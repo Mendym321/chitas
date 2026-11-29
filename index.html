@@ -6221,12 +6221,13 @@ function _renderRambamContent() {
       const heMark = num ? '<span class="rd-vn rb-hn">' + heNum + '</span>' : '';
 
       if (lang === 'both' && pg) {
-        // Each paragraph beside its Hebrew, in rows that line up
+        // Each paragraph beside its Hebrew, in rows that line up; the pieces of one halacha sit
+        // as close as paragraphs (the gap and the line come only where the next halacha begins)
         let k = 0;
         pg.he.forEach((piece, j) => {
           const enPart = styled.slice(k, k + pg.en[j]).join(PARA); k += pg.en[j];
           const last = j === pg.he.length - 1;
-          v += '<div data-u="r' + chIdx + '-' + i + '-' + j + '" style="display:grid;grid-template-columns:var(--rb-cols);gap:20px;padding:' + (j ? '4px' : '14px') + ' 0 ' + (last ? '13px' : '6px') + ';' + (last ? 'border-bottom:1px solid var(--border);' : '') + 'align-items:start;">';
+          v += '<div data-u="r' + chIdx + '-' + i + '-' + j + '" style="display:grid;grid-template-columns:var(--rb-cols);gap:20px;padding:' + (j ? '0' : '14px') + ' 0 ' + (last ? '13px' : '0.55em') + ';' + (last ? 'border-bottom:1px solid var(--border);' : '') + 'align-items:start;">';
           v += '<p class="rf-body" style="--rf-sz:15px;--rf-lh:1.82;">' + (j ? '' : enMark) + enPart + '</p>';
           v += '<p class="rf-body rd-he" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:19px;--rf-lh:1.92;font-weight:400;color:var(--t1);">' + (j ? '' : heMark) + piece + '</p>';
           v += '</div>';
@@ -6249,7 +6250,8 @@ function _renderRambamContent() {
       if (g.why?.[num]) v += '<p class="rb-why"><b>The difference</b> ' + escapeHtml(g.why[num]) + '</p>';
       // A halacha that's hard to follow: its ruling in plain words (and a term it uses), from the AI's guide
       const pw = guideOn && num && chapter.aiGuide?.notes?.[num];
-      if (pw?.text) { anyPlain = true; v += '<div class="rb-pw">' + escapeHtml(pw.text) + (pw.term ? '<span class="rb-pw-term">' + escapeHtml(pw.term) + '</span>' : '') + '</div>'; }
+      // A note: its text, and a term's meaning under it (or the term alone, when only the word needs explaining)
+      if (pw?.text || pw?.term) { anyPlain = true; v += '<div class="rb-pw">' + escapeHtml(pw.text || '') + (pw.term ? '<span class="rb-pw-term"' + (pw.text ? '' : ' style="margin-top:0"') + '>' + escapeHtml(pw.term) + '</span>' : '') + '</div>'; }
     }
     if (g.takeaways?.length) v += '<div class="tz-guide" style="margin-top:18px"><p class="tz-gl">Today\'s takeaways</p><ul class="tz-gt rb-take">'
       + g.takeaways.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul></div>';
