@@ -112,19 +112,22 @@ Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
 
 ```json
 "Hiring 11": {
- "about": "The mitzvah to pay a worker on time, for his life depends on it; when it applies, hiring through an agent, and settling disputes over wages.",
+ "about": "This chapter is about paying a worker on time: the mitzvah itself, when it doesn't apply, hiring through an agent, and disputes over wages.",
  "heads": [[1, "Pay on time"], [3, "When it doesn't apply"], [6, "Disputes over wages"]],
  "notes": {
-  "6": { "text": "With witnesses to the hiring, on payday: the worker swears and is paid, since the employer is busy and may forget. Without witnesses, or after payday: the employer is believed, with an oath.",
+  "6": { "text": "Why the worker is believed on payday: the employer is busy and may simply forget, so the Sages let the worker swear and be paid.",
          "term": "Sh'vuat hesset: a lighter oath the Sages added, for claims the Torah's oath doesn't cover." }
  },
  "splits": { "2": ["אי זהו זמנו", "ושכיר לילה גובה", "ושכיר שעות של יום", "שכיר שבת שכיר חדש"] }
 }
 ```
 
-- **about**: one line, under 35 words, the chapter's topics in order.
-- **heads**: short headings, 2 to 7 plain words, where a new topic begins, roughly every 2 to 4 halachos, the first at halacha 1.
-- **notes**: after the halachos that are hard to follow (several cases or conditions, a long list, a ruling easy to lose): the ruling in plain words, with its reason only if the text gives one. Usually 3 to 6 a chapter; none for a clear halacha; never the halacha again in other words. One or two plain sentences, under 45 words. Strictly with the text: no opinions, sources, practical rulings for today, or anything it doesn't say. **term**: a technical term the translation leaves unexplained (sh'vuat hesset, miggo, chazakah, k'nas), with a short meaning, the first time it comes up in the chapter; otherwise "".
+The same voice as the Tanya guides: what a helpful chavrusa would say, in full,
+natural sentences; never telegraphic lists or fragments.
+
+- **about**: one plain sentence, under 30 words, what the chapter is about ("This chapter is all about the lung: which holes, adhesions, blisters and colours make an animal treifah, and how each one is checked."). A sentence, not topics strung together with semicolons.
+- **heads**: short headings, 2 to 7 plain words, where a new topic begins, roughly every 2 to 4 halachos, the first at halacha 1. They show the chapter's shape.
+- **notes**: only where a chavrusa would speak up after a halacha: **the reason or logic** the text leaves implicit or spreads out ("Witnesses who saw it was yours don't help him: people sell and give things away all the time, so who holds it now is what counts."; "He could have denied having it at all, so he is believed when he says it was sold to him."), or **the rule that ties several cases together** when the thread is easy to lose ("The pattern: an extra part counts like a missing one, but only where it grows on the lung's back."). **Never the halacha again in other words, and none for a clear halacha.** Usually 2 to 5 a chapter. One or two full sentences, under 35 words. Strictly with the text: its own reasons and rulings, no opinions, sources, practical rulings for today, or anything it doesn't say. **term**: a technical term the translation leaves unexplained (sh'vuat hesset, miggo, chazakah, k'nas, treifah), with a short meaning, the first time it comes up in the chapter; otherwise "". A note may be a term alone (`"text": ""`) when only the word needs explaining.
 - **splits**: for every halacha with more than one English paragraph, the Hebrew start of English paragraphs 2, 3, … (as many as paragraphs minus one): the first 3 to 6 Hebrew words where the Hebrew that paragraph translates begins, copied exactly from the Hebrew (no vowels needed), in order. If a paragraph has no clear start in the Hebrew (the translator's own addition, or a sentence carried over), give "" for it.
 
 ## 4. Chumash
