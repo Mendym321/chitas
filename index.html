@@ -5348,7 +5348,7 @@ function _flatHtml(x){
 // Fetch a single non-spanning ref with preferred translation keyword
 // emptyOk: an answer with no text isn't a failure (Rashi has no comment on
 // some stretches of verses, e.g. Numbers 7:42-71, the princes' offerings)
-async function _fetchSingleRef(ref, keyword, { emptyOk = false } = {}){
+async function _fetchSingleRef(ref, keyword, { emptyOk = false, sameHe = false } = {}){
   const enc=encodeURIComponent(ref);
   // Step 1: get available versions
   const versions=await fetch(`${SEFARIA}/api/texts/versions/${enc}`).then(r=>r.json()).catch(()=>[]);
@@ -5358,8 +5358,11 @@ async function _fetchSingleRef(ref, keyword, { emptyOk = false } = {}){
     ?enVersions.find(v=>v.versionTitle.toLowerCase().includes(keyword.toLowerCase()))||enVersions[0]
     :enVersions[0];
   // Step 3: fetch with ven= param
+  // sameHe: the Hebrew from the same edition, when it has one (Rashi: else the two
+  // split comments differently, and an English comment sits beside the wrong Hebrew)
+  const heSame=sameHe&&picked&&Array.isArray(versions)&&versions.some(v=>v.language==='he'&&v.versionTitle===picked.versionTitle);
   const url=picked
-    ?`${SEFARIA}/api/texts/${enc}?context=0&commentary=0&ven=${encodeURIComponent(picked.versionTitle)}`
+    ?`${SEFARIA}/api/texts/${enc}?context=0&commentary=0&ven=${encodeURIComponent(picked.versionTitle)}`+(heSame?`&vhe=${encodeURIComponent(picked.versionTitle)}`:'')
     :`${SEFARIA}/api/texts/${enc}?context=0&commentary=0`;
   const d=await fetch(url).then(r=>r.json()).catch(()=>null);
   // Refused or not reached: say so, so the reader can show something is missing
@@ -5416,7 +5419,7 @@ async function _fetchRashi(ref) {
     const from = ch === ch1 ? v1 : 1, to = ch === ch2 ? v2 : 150;
     const r = 'Rashi on ' + book + ' ' + ch + ':' + from + '-' + to;
     // Missing only if Sefaria didn't answer: verses Rashi says nothing on are just that
-    const t = await _fetchSingleRef(r, 'metsudah', { emptyOk: true }).catch(() => ({ en: [], he: [], failed: true }));
+    const t = await _fetchSingleRef(r, 'metsudah', { emptyOk: true, sameHe: true }).catch(() => ({ en: [], he: [], failed: true }));
     return { ref: r, chapter: ch, startVerse: from, en: t.en || [], he: t.he || [], versionTitle: t.versionTitle, failed: !!t.failed };
   }));
   return { chunks, versionTitle: chunks.find(c => c.versionTitle)?.versionTitle || '' };
