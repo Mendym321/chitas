@@ -159,8 +159,8 @@ if (cmd === 'plan') {
     if (!titles.length) warn(`${iso} ${key}: no titles (usually 3 to 6)`);
     if (titles.some(b => words(b.title) > 6)) warn(`${iso} ${key}: a title over 6 words`);
     if (!w.summary || !(w.intro || w.recap)) err(`${iso} ${key}: needs an intro (chapter start) or recap, and a summary`);
-    const long = blocks.filter(b => words(withoutNotes(b.en)) > 30).length;
-    if (long) warn(`${iso} ${key}: ${long} pieces over 30 words`);
+    const long = blocks.filter(b => words(withoutNotes(b.en)) > 22).length;
+    if (long) warn(`${iso} ${key}: ${long} pieces over 22 words: cut them at a break both languages share`);
     console.log(`  ✓ ${iso} ${key}: ${blocks.length} pieces, ${bridges.length} bridges, ${titles.length} titles`);
   }
   // Rambam: every written entry's splits are found in the Hebrew, notes and headings on real halachos
