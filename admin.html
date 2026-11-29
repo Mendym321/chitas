@@ -34,9 +34,17 @@
   .tile b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.6px; }
   .tile span { display: block; margin-top: 2px; font-size: 13px; color: var(--t3); }
   .card { background: var(--card); border-radius: 22px; padding: 16px; }
-  .cols { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
-  .cols div { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+  .cols { display: flex; align-items: flex-end; gap: 3px; height: 136px; }
+  .cols div { flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; cursor: pointer; border-radius: 4px; }
+  .cols div.on i { filter: brightness(.88); }
+  .cols div.on .v { visibility: visible !important; color: var(--t1); }
+  .cols .v { display: flex; justify-content: center; }
+  .cols div:last-child .v { justify-content: flex-end; } .cols div:first-child .v { justify-content: flex-start; }
   .cols i { display: block; border-radius: 3px 3px 0 0; min-height: 0; }
+  .cols .v { display: block; text-align: center; font-size: 10px; font-weight: 700; color: var(--t2); line-height: 14px; white-space: nowrap; overflow: visible; }
+  @media (max-width: 640px) { .cols.many .v { visibility: hidden; } .cols.many .v.keep { visibility: visible; } }
+  .readout { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--t1); }
+  .readout span { font-weight: 500; color: var(--t3); }
   .legend { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--t3); flex-wrap: wrap; }
   .legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; background: var(--k); }
   .axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 11px; color: var(--t3); }
@@ -219,14 +227,30 @@ async function spAct(btn, action) {
 }
 
 // Columns for 30 days (or 12 weeks): one or two series, the second drawn inside the first
-function columns(rows, a, b, label) {
-  const max = Math.max(1, ...rows.map(r => r[a]));
-  return '<div class="cols" role="img" aria-label="' + esc(label) + '">' + rows.map(r =>
-    '<div title="' + esc((r.date ? short(r.date) : 'Week of ' + short(r.week)) + ': ' + r[a] + (b ? ', ' + r[b] + ' full Chitas' : '')) + '">'
-    + '<i style="height:' + (r[a] / max * 100) + '%;background:var(--hi);position:relative;">'
+// Columns for 30 days (or 12 weeks), each with its number above it (on a phone, every fifth and the
+// latest); tap one for its exact numbers underneath. One or two series: the second drawn inside the first.
+const charts = {};
+const when = r => r.date ? new Date(r.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'Week of ' + short(r.week);
+function readout(c, i) {
+  const r = c.rows[i];
+  return when(r) + ': ' + n(r[c.a]) + ' <span>' + esc(c.words[0]) + '</span>' + (c.b ? ' · ' + n(r[c.b]) + ' <span>' + esc(c.words[1]) + '</span>' : '');
+}
+window.pickCol = (id, i) => {
+  const c = charts[id], box = document.getElementById(id);
+  box.querySelectorAll('.cols > div').forEach((d, k) => d.classList.toggle('on', k === i));
+  document.getElementById(id + '-r').innerHTML = readout(c, i);
+};
+function columns(rows, a, b, label, words = ['', '']) {
+  const id = 'chart' + (Object.keys(charts).length + 1), max = Math.max(1, ...rows.map(r => r[a])), last = rows.length - 1;
+  charts[id] = { rows, a, b, words };
+  return '<div id="' + id + '"><div class="cols' + (rows.length > 14 ? ' many' : '') + '" role="img" aria-label="' + esc(label) + '">' + rows.map((r, i) =>
+    '<div onclick="pickCol(\'' + id + '\',' + i + ')"' + (i === last ? ' class="on"' : '') + ' title="' + esc(when(r) + ': ' + r[a] + (b ? ', ' + r[b] + ' ' + words[1] : '')) + '">'
+    + '<span class="v' + ((last - i) % 5 === 0 ? ' keep' : '') + '">' + (r[a] ? n(r[a]) : '') + '</span>'
+    + '<i style="height:' + Math.round(r[a] / max * 110) + 'px;background:var(--hi);position:relative;">'
     + (b && r[b] ? '<i style="position:absolute;left:0;right:0;bottom:0;height:' + (r[b] / Math.max(1, r[a]) * 100) + '%;background:var(--c-rambam);"></i>' : '')
     + '</i></div>').join('') + '</div>'
-    + '<div class="axis"><span>' + short(rows[0].date || rows[0].week) + '</span><span>' + short(rows.at(-1).date || rows.at(-1).week) + '</span></div>';
+    + '<div class="axis"><span>' + short(rows[0].date || rows[0].week) + '</span><span>' + short(rows.at(-1).date || rows.at(-1).week) + '</span></div>'
+    + '<p class="readout" id="' + id + '-r">' + readout(charts[id], last) + '</p></div>';
 }
 function rowsOf(obj, colours = {}, total) {
   const entries = Object.entries(obj);
@@ -244,6 +268,7 @@ function trend(now, then, span) {
 }
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
 function render(s) {
+  for (const k in charts) delete charts[k];
   const SEC = { chumash: 'Chumash', tehillim: 'Tehillim', tanya: 'Tanya', rambam: 'Rambam' };
   const ML = { dafYomi: 'Daf Yomi', nachYomi: 'Nach Yomi', kitzur: 'Halacha Yomis', likkuteiTorah: 'Likkutei Torah', mishnahYomi: 'Mishnah Yomi', likkuteiSichos: 'Likkutei Sichos', shaarHaBitachon: "Sha'ar HaBitachon" };
   const sections = Object.fromEntries(Object.entries(s.sections30).map(([k, v]) => [SEC[k] || k, v]));
@@ -271,7 +296,7 @@ function render(s) {
     + '<div class="tile"><b>' + n(s.active.last30) + '</b><span>learned this month (30 days)</span>' + trend(s.active.last30, b.prev30, 'the month before') + '</div>'
     + '<div class="tile"><b>' + n(acc.new7) + '</b><span>new people this week · ' + n(acc.total) + ' accounts in all</span>' + trend(acc.new7, acc.newPrev7, 'the week before') + '</div></div>'
 
-    + '<h2>The last 30 days</h2><div class="card">' + columns(s.daily, 'learned', 'chitas', 'People who learned each day, and how many finished all four')
+    + '<h2>The last 30 days</h2><div class="card">' + columns(s.daily, 'learned', 'chitas', 'People who learned each day, and how many finished all four', ['learned', 'finished all four'])
     + '<div class="legend"><span style="--k:var(--hi)">learned something</span><span style="--k:var(--c-rambam)">finished all four</span></div></div>'
 
     + '<h2>Do people stay?</h2><div class="card">' + stay
@@ -303,10 +328,10 @@ function render(s) {
     + '<div class="tile"><b>' + n(s.ai.quizzesSaved) + '</b><span>reviews made and saved (shared by everyone on that day)</span></div>'
     + '<div class="tile"><b>' + n(s.ai.quizRequestsToday) + '</b><span>review requests today, by ' + n(s.ai.quizPeopleToday) + ' people</span></div>'
     + '<div class="tile"><b>' + n(s.ai.tanyaGuides) + '</b><span>Tanya guides prepared' + (s.ai.tanyaFailed ? ' (' + n(s.ai.tanyaFailed) + ' failed)' : '') + '</span></div></div>'
-    + '<div class="card" style="margin-top:10px;">' + columns(s.ai.quizzesByDay, 'n', null, 'Reviews made each day') + '<div class="legend"><span style="--k:var(--hi)">reviews made each day</span></div></div>'
+    + '<div class="card" style="margin-top:10px;">' + columns(s.ai.quizzesByDay, 'n', null, 'Reviews made each day', ['reviews made']) + '<div class="legend"><span style="--k:var(--hi)">reviews made each day</span></div></div>'
     + '<p class="explain">The cost counts the Tanya and Rambam guides the AI wrote (from what each saved guide recorded); Review questions are not in it yet.</p>'
 
-    + '<h2>New sign-ins, by week</h2><div class="card">' + columns(acc.signedUpByWeek, 'n', null, 'New sign-ins each week') + '</div>'
+    + '<h2>New sign-ins, by week</h2><div class="card">' + columns(acc.signedUpByWeek, 'n', null, 'New sign-ins each week', ['new sign-ins']) + '</div>'
     + '<h2 id="sponsors-h">Sponsored days</h2><div id="sponsors"><p class="sub">Loading…</p></div>'
     + '<h2 id="feedback-h">Feedback and mistake reports</h2><div id="feedback"><p class="sub">Loading…</p></div>'
     + '<h2 id="errors-h">Errors on people\'s phones</h2><div id="errors"><p class="sub">Loading…</p></div>'
