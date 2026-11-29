@@ -5389,6 +5389,18 @@ async function _fetchSingleRef(ref, keyword, { emptyOk = false } = {}){
   return{en:perVerse(d.text||[]),he:perVerse(d.he||[]),versionTitle:d.versionTitle};
 }
 
+// Rashi lines the Metsudah edition (ours, from Sefaria) leaves out but many printed
+// Rashis carry, in brackets because the early manuscripts don't have them. Shown
+// after that verse's comments; the Hebrew as printed, the English our own. key: a
+// few words of the Hebrew, so a line Sefaria starts sending itself isn't shown twice.
+const RASHI_ADDED = {
+  Genesis: {
+    '35:18': [{ key: 'בן ימים',
+      he: '(דבר אחר: <b>בנימין.</b> בן ימים, שנולד לעת זקנתו, ונכתב בנו״ן, כמו לְקֵץ הַיָּמִין <small>(דניאל יב, יג)</small>)',
+      en: '(Another explanation: <b>Binyomin.</b> בֶּן יָמִים, “son of [old] days,” for he was born in his [father’s] old age. It is written with a נ, as in: “At the end of the days (הַיָּמִין).”)' }],
+  },
+};
+
 // Rashi for an aliyah, chapter by chapter, always as a verse range
 // ("Rashi on Genesis 20:1-150"). Asked for whole ("Rashi on Genesis 20"),
 // Sefaria sends a chapter of Rashi that shows nothing: Vayera's fourth aliyah
@@ -5645,6 +5657,15 @@ async function _loadChumashNative(sectionId, silent) {
           rashiMap[chunk.chapter + ':' + (chunk.startVerse + i)] = comments;
         }
       }
+      // Lines our edition leaves out but many printed Rashis carry (in brackets): added after its comments
+      const book = String(chunk.ref || '').replace(/^Rashi on /, '').replace(/\s+\d+:.*$/, '');
+      const to = +(String(chunk.ref || '').match(/-(\d+)$/) || [])[1] || 150;
+      Object.entries(RASHI_ADDED[book] || {}).forEach(([cv, adds]) => {
+        const [c, v] = cv.split(':').map(Number);
+        if (c !== chunk.chapter || v < chunk.startVerse || v > to) return;
+        const list = rashiMap[cv] || (rashiMap[cv] = []);
+        adds.forEach(a => { if (!list.some(x => String(x.he || '').replace(/<[^>]+>/g, '').includes(a.key))) list.push({ en: a.en, he: a.he }); });
+      });
     });
 
     if (!silent && _readerShows('chumash', iso)) document.getElementById('chabad-panel-sub').textContent = aliyahRef;
