@@ -73,6 +73,47 @@ export function summarize(users, { today, signups = [], ai = {} }) {
     for (const id of u.extraTracks || []) if (id !== 'hayomYom') moreLearning[id] = (moreLearning[id] || 0) + 1;
   }
 
+  // ── Context for the headline numbers: the same span just before ──
+  const learnedSets = users.map(u => { const d = daysOf(u); return new Set(Object.keys(d).filter(x => Object.values(d[x] || {}).some(Boolean))); });
+  const activeIn = (from, to) => learnedSets.filter(set => [...set].some(d => d >= from && d <= to)).length;
+  const before = {
+    sameDayLastWeek: activeIn(addDays(today, -7), addDays(today, -7)),
+    prev7: activeIn(addDays(today, -13), addDays(today, -7)),
+    prev30: activeIn(addDays(today, -59), addDays(today, -30)),
+  };
+
+  // ── Do people stay? Grouped by the week they first learned (weeks start Sunday) ──
+  const weekStart = d => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - x.getUTCDay()); return iso(x); };
+  const nowWeek = weekStart(today);
+  const cohorts = Array.from({ length: 8 }, (_, i) => ({ week: addDays(nowWeek, -7 * (7 - i)), people: 0, stayed: [0, 0, 0, 0] }));
+  const cIndex = Object.fromEntries(cohorts.map((c, i) => [c.week, i]));
+  learnedSets.forEach(set => {
+    if (!set.size) return;
+    const first = [...set].sort()[0], w = weekStart(first);
+    if (!(w in cIndex)) return;
+    const c = cohorts[cIndex[w]]; c.people++;
+    for (let k = 1; k <= 4; k++) {
+      const from = addDays(w, 7 * k), to = addDays(from, 6);
+      if ([...set].some(d => d >= from && d <= to)) c.stayed[k - 1]++;
+    }
+  });
+  // A later week that hasn't ended yet can't be counted
+  cohorts.forEach(c => { c.stayed = c.stayed.map((n, k) => addDays(c.week, 7 * (k + 1)) >= nowWeek ? null : n); });
+
+  // ── How people learn: of the days someone learned (30 days), how many were all four ──
+  const learnDays = daily.reduce((t, d) => t + d.learned, 0), fullDays = daily.reduce((t, d) => t + d.chitas, 0);
+  const sectionsPerDay = learnDays ? Math.round(SECTIONS.reduce((t, id) => t + sections30[id], 0) / learnDays * 10) / 10 : null;
+
+  // ── Settings people use (saved with the account from app version 119 on; older accounts unknown) ──
+  const known = f => users.filter(u => u[f] != null);
+  const device = { 'iPhone app': 0, 'Android app': 0, 'Website': 0 };
+  for (const u of users) { const k = { ios: 'iPhone app', android: 'Android app', web: 'Website' }[u.device]; if (k) device[k]++; }
+  const settings = {
+    knownOf: known('device').length,
+    reminders: known('remindersOn').filter(u => u.remindersOn).length, remindersKnown: known('remindersOn').length,
+    tehillim: known('tehillimCount').filter(u => u.tehillimCount > 0).length, tehillimKnown: known('tehillimCount').length,
+  };
+
   // Sign-ups per week (weeks start on Sunday), the last 12 weeks
   const weekOf = d => { const x = new Date(d.slice(0, 10) + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() - x.getUTCDay()); return iso(x); };
   const thisWeek = weekOf(today);
@@ -80,9 +121,14 @@ export function summarize(users, { today, signups = [], ai = {} }) {
   const wIndex = Object.fromEntries(weeks.map((w, i) => [w.week, i]));
   for (const s of signups) { const w = weekOf(s); if (w in wIndex) weeks[wIndex[w]].n++; }
 
+  const signedIn = (from, to) => signups.filter(x => { const d = String(x).slice(0, 10); return d >= from && d <= to; }).length;
   return {
     today,
-    accounts: { total: users.length, signIns: signups.length, signedUpByWeek: weeks },
+    accounts: { total: users.length, signIns: signups.length, signedUpByWeek: weeks,
+                new7: signedIn(from7, today), newPrev7: signedIn(addDays(today, -13), addDays(today, -7)) },
+    before, cohorts,
+    depth: { learnDays, fullDays, fullPct: learnDays ? Math.round(fullDays / learnDays * 100) : null, sectionsPerDay },
+    device, settings,
     active, daily, sections30, streaks,
     reviews: { last30: reviews.last30, quick: reviews.quick, deep: reviews.deep,
                rightPct: reviews.asked ? Math.round(reviews.right / reviews.asked * 100) : null },
@@ -93,6 +139,7 @@ export function summarize(users, { today, signups = [], ai = {} }) {
       quizRequestsToday: ai.quizRequestsToday || 0, quizPeopleToday: ai.quizPeopleToday || 0,
       tanyaGuides: ai.tanyaGuides || 0, tanyaFailed: ai.tanyaFailed || 0,
       tanyaRequestsToday: ai.tanyaRequestsToday || 0,
+      costMonth: Math.round((ai.costMonth || 0) * 100) / 100, costPrevMonth: Math.round((ai.costPrevMonth || 0) * 100) / 100,
     },
   };
 }

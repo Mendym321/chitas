@@ -41,5 +41,31 @@ const out = JSON.stringify(s);
 check('nothing personal comes out: no names, emails, cities, ids or Tehillim names',
   ['Mendy', 'mendy@', 'Crown', 'u-secret', 'Savta', 'Someone', 'New Person'].filter(w => out.includes(w)), []);
 
+// ── The redesigned page: trends, staying, depth, settings ──
+{
+  const T = '2026-10-23';   // a Friday; its week began Sunday 2026-10-18
+  const d = (iso, all) => ({ [iso]: all ? ALL : { tehillim: true } });
+  const u2 = [
+    // started the week of Sep 20 and learned every week since (marks saved by date, in `days`)
+    { days: { ...d('2026-09-21', 1), ...d('2026-09-28', 1), ...d('2026-10-05'), ...d('2026-10-12', 1), ...d('2026-10-16'), ...d(T, 1) }, streak: 1,
+      device: 'ios', remindersOn: true, tehillimCount: 3 },
+    // started the week of Sep 20, never came back
+    { days: d('2026-09-22'), device: 'web', remindersOn: false, tehillimCount: 0 },
+    // learned a week ago today, not today; an old account (no settings saved yet)
+    { days: d('2026-10-16', 1) },
+  ];
+  const t = summarize(u2, { today: T, signups: ['2026-10-20T09:00:00Z', '2026-10-12T09:00:00Z'], ai: { costMonth: 1.234, costPrevMonth: 0.5 } });
+  check('marks saved by date (days) are counted', t.active, { today: 1, last7: 1, last30: 2 });
+  check('the same span just before', t.before, { sameDayLastWeek: 2, prev7: 2, prev30: 2 });
+  check('new people this week and the week before', [t.accounts.new7, t.accounts.newPrev7], [1, 1]);
+  const sep20 = t.cohorts.find(c => c.week === '2026-09-20');
+  check('do people stay: the week of Sep 20 (2 started; 1 back in each week since; this week not over)', [sep20.people, sep20.stayed], [2, [1, 1, 1, null]]);
+  check("a week that hasn't ended isn't counted yet", t.cohorts.find(c => c.week === '2026-10-11').stayed, [null, null, null, null]);
+  check('how people learn: days with all four (6 days learned in 30, 4 of them all four)', [t.depth.learnDays, t.depth.fullDays, t.depth.fullPct], [6, 4, 67]);
+  check('devices, reminders, Personal Tehillim (only accounts that saved them)', [t.device, t.settings],
+    [{ 'iPhone app': 1, 'Android app': 0, 'Website': 1 }, { knownOf: 2, reminders: 1, remindersKnown: 2, tehillim: 1, tehillimKnown: 2 }]);
+  check('AI cost this month and last, to the cent', [t.ai.costMonth, t.ai.costPrevMonth], [1.23, 0.5]);
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nAll admin-stats tests passed');
 process.exit(failed ? 1 : 0);

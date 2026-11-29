@@ -24,8 +24,10 @@ export default async function handler(req, res) {
   try {
     const db = getDb();
     const usageDay = new Date().toISOString().slice(0, 10);   // the daily limits count by the server's (UTC) day
-    const [users, quizzes, quizUse, tanyaUse, guides, failed, signups, shares] = await Promise.all([
-      db.collection('users').select('lastDate', 'done', 'pastDone', 'streak', 'quizDone', 'pastQuizDone', 'rambamTrack', 'extraTracks').get(),
+    const [users, quizzes, quizUse, tanyaUse, guides, failed, signups, shares, tanyaCost, rambamCost] = await Promise.all([
+      // days / reviews: where the app saves marks and Review results now (by date); device, remindersOn,
+      // tehillimCount: plain facts saved from app version 119 (a count of Personal Tehillim people, never their names)
+      db.collection('users').select('lastDate', 'done', 'pastDone', 'days', 'streak', 'quizDone', 'pastQuizDone', 'reviews', 'rambamTrack', 'extraTracks', 'device', 'remindersOn', 'tehillimCount').get(),
       db.collection('quiz_cache').select('createdAt').get(),
       db.collection('quiz_usage').where('date', '==', usageDay).get(),
       db.collection('tanya_usage').where('date', '==', usageDay).get(),
@@ -33,8 +35,14 @@ export default async function handler(req, res) {
       db.collection('tanya_locks').where('state', '==', 'failed').count().get(),
       signupDates().catch(() => []),
       db.collection('share_links').select('kind', 'opens', 'createdAt').get().catch(() => null),
+      db.collection('tanya_enhanced').select('usage', 'generatedAt').get().catch(() => null),
+      db.collection('rambam_paras').select('usage', 'at').get().catch(() => null),
     ]);
     const sum = snap => snap.docs.reduce((n, d) => n + (d.get('count') || 0), 0);
+    // What the AI guides cost, this month and last (from what each saved guide recorded)
+    const month = today.slice(0, 7), prevMonth = new Date(Date.parse(month + '-15T12:00:00Z') - 30 * 864e5).toISOString().slice(0, 7);
+    const costs = [...(tanyaCost?.docs || []).map(d => [d.get('generatedAt'), d.get('usage')?.costUSD]), ...(rambamCost?.docs || []).map(d => [d.get('at'), d.get('usage')?.costUSD])];
+    const costIn = m => costs.reduce((t, [at, c]) => t + (String(at || '').startsWith(m) ? (+c || 0) : 0), 0);
     const body = summarize(users.docs.map(d => d.data()), {
       today, signups,
       ai: {
@@ -43,6 +51,7 @@ export default async function handler(req, res) {
         quizRequestsToday: sum(quizUse), quizPeopleToday: quizUse.size,
         tanyaGuides: guides.data().count, tanyaFailed: failed.data().count,
         tanyaRequestsToday: sum(tanyaUse),
+        costMonth: costIn(month), costPrevMonth: costIn(prevMonth),
       },
     });
     // Sharing: links made in the last 30 days (a Review or a whole day), and how many friends opened them

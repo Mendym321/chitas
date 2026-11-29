@@ -70,6 +70,23 @@
   .sp-acts .btn { padding: 9px 15px; }
   @media (max-width: 560px) { .sp-edit { grid-template-columns: 1fr; } }
   .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .tile em { display: inline-block; margin-top: 8px; font-style: normal; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--card2); color: var(--t2); }
+  .tile em.up { background: color-mix(in srgb, var(--c-rambam) 18%, transparent); color: var(--c-rambam); }
+  .tile em.down { background: color-mix(in srgb, var(--red) 15%, transparent); color: var(--red); }
+  .needs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+  .need { background: var(--card); border-radius: 22px; padding: 14px 16px; text-decoration: none; color: inherit; border: 2px solid transparent; }
+  .need.on { border-color: var(--c-chumash); }
+  .need b { display: block; font-size: 26px; font-weight: 800; }
+  .need span { display: block; font-size: 13px; color: var(--t3); margin-top: 2px; }
+  .calm { background: var(--card); border-radius: 22px; padding: 14px 16px; font-size: 15px; color: var(--t2); }
+  .stay { width: 100%; border-collapse: separate; border-spacing: 4px; font-size: 14px; }
+  .stay th { font-size: 11px; font-weight: 800; letter-spacing: .4px; text-transform: uppercase; color: var(--t3); text-align: center; padding: 2px 0 6px; }
+  .stay th:first-child, .stay td:first-child { text-align: left; }
+  .stay td { padding: 8px 6px; border-radius: 10px; text-align: center; font-weight: 700; }
+  .stay td.n { color: var(--t3); font-weight: 600; }
+  .stay td.p { background: color-mix(in srgb, var(--c-rambam) var(--a), var(--card2)); }
+  .stay td.wait { color: var(--t3); font-weight: 500; }
+  .explain { margin-top: 10px; font-size: 13px; color: var(--t3); line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -122,6 +139,21 @@ async function load(fresh) {
 }
 
 // Feedback and mistake reports, newest first (what people chose to write)
+const needs = { sponsors: null, feedback: null, mistakes: null, errors: null, aiFailed: 0 };
+function drawNeeds() {
+  const box = document.getElementById('needs');
+  if (!box || Object.values(needs).some(v => v === null)) return;
+  const items = [
+    ['sponsors', needs.sponsors, needs.sponsors === 1 ? 'dedication to approve' : 'dedications to approve'],
+    ['feedback', needs.mistakes, needs.mistakes === 1 ? 'mistake reported, 7 days' : 'mistakes reported, 7 days'],
+    ['feedback', needs.feedback, 'feedback messages, 7 days'],
+    ['errors', needs.errors, needs.errors === 1 ? 'error on phones, last day' : 'errors on phones, last day'],
+    ['ai', needs.aiFailed, needs.aiFailed === 1 ? 'Tanya guide failed' : 'Tanya guides failed'],
+  ].filter(([, v]) => v > 0);
+  box.innerHTML = items.length
+    ? '<div class="needs">' + items.map(([id, v, label]) => '<a class="need on" href="#' + (id === 'ai' ? 'ai' : id + '-h') + '"><b>' + n(v) + '</b><span>' + esc(label) + '</span></a>').join('') + '</div>'
+    : '<div class="calm">Nothing needs you right now.</div>';
+}
 async function loadFeedback(u) {
   const box = document.getElementById('feedback');
   if (!box) return;
@@ -129,6 +161,11 @@ async function loadFeedback(u) {
     const r = await fetch('/api/admin-feedback', { headers: { authorization: 'Bearer ' + await u.getIdToken() } });
     const { items = [], errors = [], error } = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(error || 'HTTP ' + r.status);
+    const week = Date.now() - 7 * 864e5, day = Date.now() - 864e5;
+    needs.mistakes = items.filter(f => f.kind === 'mistake' && Date.parse(f.createdAt) > week).length;
+    needs.feedback = items.filter(f => f.kind !== 'mistake' && Date.parse(f.createdAt) > week).length;
+    needs.errors = errors.filter(x => Date.parse(x.lastSeen) > day).length;
+    drawNeeds();
     const eb = document.getElementById('errors');
     if (eb) eb.innerHTML = errors.length ? errors.map(x => '<div class="fb"><div class="fb-top"><span class="fb-kind mistake">' + esc(x.count) + (x.count === 1 ? ' time' : ' times') + '</span>'
       + '<span>last ' + esc(new Date(x.lastSeen).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + '</span></div>'
@@ -154,6 +191,7 @@ async function loadSponsors(u) {
     const r = await fetch('/api/admin-sponsors', { headers: { authorization: 'Bearer ' + await u.getIdToken() } });
     const { items = [], error } = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(error || 'HTTP ' + r.status);
+    needs.sponsors = items.filter(i => i.status === 'paid').length; drawNeeds();
     box.innerHTML = items.length ? items.map(i => '<div class="sp" data-date="' + esc(i.date) + '">'
       + '<div class="sp-top"><span><b>' + esc(new Date(i.date + 'T12:00:00').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })) + '</b> · $' + esc(i.amount) + (i.email ? ' · <a href="mailto:' + esc(i.email) + '">' + esc(i.email) + '</a>' : '') + '</span>'
       + '<span class="sp-st ' + esc(i.status) + '">' + ({ paid: 'Waiting for you', approved: 'Approved', declined: 'Declined' }[i.status] || esc(i.status)) + '</span></div>'
@@ -197,54 +235,85 @@ function rowsOf(obj, colours = {}, total) {
   return '<div class="rows">' + entries.map(([k, v]) => '<p><span>' + esc(k) + '</span><span class="track"><i style="width:' + (v / max * 100) + '%;--k:' + (colours[k] || 'var(--ink)') + '"></i></span><b>' + n(v) + '</b></p>').join('') + '</div>';
 }
 
+// A small label under a number: up or down against the same span just before
+function trend(now, then, span) {
+  if (then == null) return '';
+  const d = now - then;
+  if (!d) return '<em>same as ' + span + '</em>';
+  return '<em class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '↑ ' : '↓ ') + n(Math.abs(d)) + ' from ' + span + '</em>';
+}
+const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
 function render(s) {
   const SEC = { chumash: 'Chumash', tehillim: 'Tehillim', tanya: 'Tanya', rambam: 'Rambam' };
   const ML = { dafYomi: 'Daf Yomi', nachYomi: 'Nach Yomi', kitzur: 'Halacha Yomis', likkuteiTorah: 'Likkutei Torah', mishnahYomi: 'Mishnah Yomi', likkuteiSichos: 'Likkutei Sichos', shaarHaBitachon: "Sha'ar HaBitachon" };
   const sections = Object.fromEntries(Object.entries(s.sections30).map(([k, v]) => [SEC[k] || k, v]));
   const secColours = Object.fromEntries(Object.keys(SEC).map(k => [SEC[k], 'var(--c-' + k + ')']));
   const ml = Object.fromEntries(Object.entries(s.moreLearning).sort((a, b) => b[1] - a[1]).map(([k, v]) => [ML[k] || k, v]));
+  const b = s.before || {}, acc = s.accounts, dep = s.depth || {}, set = s.settings || {};
+  const skipped = Object.entries(s.sections30).sort((x, y) => x[1] - y[1])[0];
+  needs.aiFailed = s.ai.tanyaFailed || 0;
+  // Do people stay: the weeks anyone started in, newest first
+  const cohorts = (s.cohorts || []).filter(c => c.people).reverse();
+  const stay = cohorts.length ? '<table class="stay"><tr><th>Started the week of</th><th>People</th><th>1 week on</th><th>2 weeks</th><th>3 weeks</th><th>4 weeks</th></tr>'
+    + cohorts.map(c => '<tr><td>' + short(c.week) + '</td><td class="n">' + n(c.people) + '</td>'
+      + c.stayed.map(v => v == null ? '<td class="wait">not yet</td>' : '<td class="p" style="--a:' + Math.round(v / c.people * 70) + '%">' + pct(v, c.people) + '</td>').join('') + '</tr>').join('') + '</table>'
+    : '<p class="sub">No one has started in the last 8 weeks.</p>';
+  const knownNote = set.knownOf < acc.total ? '<p class="explain">Saved from app version 119 on, so these count ' + n(set.knownOf) + ' of ' + n(acc.total) + ' accounts so far; the rest fill in as people open the new version.</p>' : '';
   show(
     '<div class="bar-top"><div><h1>Chitas numbers</h1><p class="sub">Everyone counted, no one named. As of ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.</p></div>'
     + '<div style="display:flex;gap:8px;"><button class="btn quiet" onclick="load(true)">Refresh</button><button class="btn quiet" onclick="out()">Sign out</button></div></div>'
 
-    + '<h2>People</h2><div class="tiles">'
-    + '<div class="tile"><b>' + n(s.accounts.total) + '</b><span>accounts</span></div>'
-    + '<div class="tile"><b>' + n(s.active.today) + '</b><span>learned today</span></div>'
-    + '<div class="tile"><b>' + n(s.active.last7) + '</b><span>learned in the last 7 days</span></div>'
-    + '<div class="tile"><b>' + n(s.active.last30) + '</b><span>learned in the last 30 days</span></div></div>'
+    + '<h2>Needs you</h2><div id="needs"><p class="sub">Checking…</p></div>'
+
+    + '<h2>At a glance</h2><div class="tiles">'
+    + '<div class="tile"><b>' + n(s.active.today) + '</b><span>learned today</span>' + trend(s.active.today, b.sameDayLastWeek, 'this day last week') + '</div>'
+    + '<div class="tile"><b>' + n(s.active.last7) + '</b><span>learned this week (7 days)</span>' + trend(s.active.last7, b.prev7, 'the week before') + '</div>'
+    + '<div class="tile"><b>' + n(s.active.last30) + '</b><span>learned this month (30 days)</span>' + trend(s.active.last30, b.prev30, 'the month before') + '</div>'
+    + '<div class="tile"><b>' + n(acc.new7) + '</b><span>new people this week · ' + n(acc.total) + ' accounts in all</span>' + trend(acc.new7, acc.newPrev7, 'the week before') + '</div></div>'
 
     + '<h2>The last 30 days</h2><div class="card">' + columns(s.daily, 'learned', 'chitas', 'People who learned each day, and how many finished all four')
     + '<div class="legend"><span style="--k:var(--hi)">learned something</span><span style="--k:var(--c-rambam)">finished all four</span></div></div>'
 
-    + '<div class="two"><div><h2>Sections learned, 30 days</h2><div class="card">' + rowsOf(sections, secColours) + '</div></div>'
-    + '<div><h2>Streaks now</h2><div class="card">' + rowsOf(s.streaks, {}, Math.max(1, s.accounts.total)) + '</div></div></div>'
+    + '<h2>Do people stay?</h2><div class="card">' + stay
+    + '<p class="explain">People grouped by the week they first learned. Each box: how many of them learned again that many weeks later. The greener, the more stayed.</p></div>'
 
-    + '<h2>Review</h2><div class="tiles">'
-    + '<div class="tile"><b>' + n(s.reviews.last30) + '</b><span>reviews taken, 30 days</span></div>'
-    + '<div class="tile"><b>' + n(s.reviews.quick) + ' · ' + n(s.reviews.deep) + '</b><span>quick · deep dive</span></div>'
-    + '<div class="tile"><b>' + (s.reviews.rightPct == null ? '–' : s.reviews.rightPct + '%') + '</b><span>answers right</span></div></div>'
+    + '<h2>How people learn, 30 days</h2><div class="tiles">'
+    + '<div class="tile"><b>' + (dep.fullPct == null ? '–' : dep.fullPct + '%') + '</b><span>of learning days were all four</span></div>'
+    + '<div class="tile"><b>' + (dep.sectionsPerDay ?? '–') + '</b><span>sections on a learning day, on average</span></div>'
+    + '<div class="tile"><b>' + (skipped && dep.learnDays ? esc(SEC[skipped[0]]) : '–') + '</b><span>skipped most often</span></div></div>'
+    + '<div class="two"><div><h2>Sections learned</h2><div class="card">' + rowsOf(sections, secColours) + '</div></div>'
+    + '<div><h2>Streaks now</h2><div class="card">' + rowsOf(s.streaks, {}, Math.max(1, acc.total)) + '</div></div></div>'
 
-    + (s.shares ? '<h2>Sharing, 30 days</h2><div class="tiles">'
-      + '<div class="tile"><b>' + n(s.shares.reviews + s.shares.days) + '</b><span>links shared (' + n(s.shares.reviews) + ' reviews · ' + n(s.shares.days) + ' days)</span></div>'
-      + '<div class="tile"><b>' + n(s.shares.opened) + '</b><span>of them opened by a friend</span></div>'
-      + '<div class="tile"><b>' + n(s.shares.opens) + '</b><span>times opened in all</span></div></div>' : '')
-    + '<h2>Questions and guides made (AI)</h2><div class="tiles">'
-    + '<div class="tile"><b>' + n(s.ai.quizzesSaved) + '</b><span>reviews made and saved (each is shared by everyone on that day)</span></div>'
+    + '<h2>Review and sharing, 30 days</h2><div class="tiles">'
+    + '<div class="tile"><b>' + n(s.reviews.last30) + '</b><span>reviews taken (' + n(s.reviews.quick) + ' quick · ' + n(s.reviews.deep) + ' deep)</span></div>'
+    + '<div class="tile"><b>' + (s.reviews.rightPct == null ? '–' : s.reviews.rightPct + '%') + '</b><span>answers right</span></div>'
+    + (s.shares ? '<div class="tile"><b>' + n(s.shares.reviews + s.shares.days) + '</b><span>links shared (' + n(s.shares.reviews) + ' reviews · ' + n(s.shares.days) + ' days)</span></div>'
+      + '<div class="tile"><b>' + pct(s.shares.opened, s.shares.reviews + s.shares.days) + '</b><span>opened by a friend (' + n(s.shares.opens) + ' opens in all)</span></div>' : '')
+    + '</div>'
+
+    + '<h2>What people use</h2><div class="tiles">'
+    + '<div class="tile"><b>' + pct(set.reminders, set.remindersKnown) + '</b><span>have reminders on (' + n(set.reminders) + ')</span></div>'
+    + '<div class="tile"><b>' + pct(set.tehillim, set.tehillimKnown) + '</b><span>use Personal Tehillim (' + n(set.tehillim) + ')</span></div></div>'
+    + '<div class="two"><div><h2>Where they learn</h2><div class="card">' + rowsOf(s.device || {}, { 'iPhone app': 'var(--c-tehillim)', 'Android app': 'var(--c-rambam)', 'Website': 'var(--c-chumash)' }, Math.max(1, set.knownOf)) + knownNote + '</div></div>'
+    + '<div><h2>Rambam track</h2><div class="card">' + rowsOf(s.rambamTracks, {}, Math.max(1, acc.total)) + '</div></div></div>'
+    + '<h2>More learning (beta)</h2><div class="card">' + rowsOf(ml, { 'Daf Yomi': '#B4533E', 'Nach Yomi': '#9A5B86', 'Halacha Yomis': '#2F7F86', 'Likkutei Torah': '#4F5FA8' }, Math.max(1, acc.total)) + '</div>'
+
+    + '<h2 id="ai">AI: cost and use</h2><div class="tiles">'
+    + '<div class="tile"><b>$' + (s.ai.costMonth ?? 0).toFixed(2) + '</b><span>guides written by AI this month</span>' + (s.ai.costPrevMonth != null ? '<em>$' + s.ai.costPrevMonth.toFixed(2) + ' last month</em>' : '') + '</div>'
+    + '<div class="tile"><b>' + n(s.ai.quizzesSaved) + '</b><span>reviews made and saved (shared by everyone on that day)</span></div>'
     + '<div class="tile"><b>' + n(s.ai.quizRequestsToday) + '</b><span>review requests today, by ' + n(s.ai.quizPeopleToday) + ' people</span></div>'
     + '<div class="tile"><b>' + n(s.ai.tanyaGuides) + '</b><span>Tanya guides prepared' + (s.ai.tanyaFailed ? ' (' + n(s.ai.tanyaFailed) + ' failed)' : '') + '</span></div></div>'
     + '<div class="card" style="margin-top:10px;">' + columns(s.ai.quizzesByDay, 'n', null, 'Reviews made each day') + '<div class="legend"><span style="--k:var(--hi)">reviews made each day</span></div></div>'
+    + '<p class="explain">The cost counts the Tanya and Rambam guides the AI wrote (from what each saved guide recorded); Review questions are not in it yet.</p>'
 
-    + '<div class="two"><div><h2>More learning (beta)</h2><div class="card">' + rowsOf(ml, { 'Daf Yomi': '#B4533E', 'Nach Yomi': '#9A5B86', 'Halacha Yomis': '#2F7F86', 'Likkutei Torah': '#4F5FA8' }, Math.max(1, s.accounts.total)) + '</div></div>'
-    + '<div><h2>Rambam track</h2><div class="card">' + rowsOf(s.rambamTracks, {}, Math.max(1, s.accounts.total)) + '</div></div></div>'
-
-    + '<h2>New sign-ins, by week</h2><div class="card">' + columns(s.accounts.signedUpByWeek, 'n', null, 'New sign-ins each week') + '</div>'
-
-    + '<h2>Sponsored days</h2><div id="sponsors"><p class="sub">Loading…</p></div>'
-    + '<h2>Feedback and mistake reports</h2><div id="feedback"><p class="sub">Loading…</p></div>'
-    + '<h2>Errors on people\'s phones</h2><div id="errors"><p class="sub">Loading…</p></div>'
+    + '<h2>New sign-ins, by week</h2><div class="card">' + columns(acc.signedUpByWeek, 'n', null, 'New sign-ins each week') + '</div>'
+    + '<h2 id="sponsors-h">Sponsored days</h2><div id="sponsors"><p class="sub">Loading…</p></div>'
+    + '<h2 id="feedback-h">Feedback and mistake reports</h2><div id="feedback"><p class="sub">Loading…</p></div>'
+    + '<h2 id="errors-h">Errors on people\'s phones</h2><div id="errors"><p class="sub">Loading…</p></div>'
     + '<p class="note">Counts only people with an account: someone using the app without signing in keeps their progress on their own phone, so it isn\'t here. '
-    + 'The numbers name no one, and the server never even reads names, cities or Tehillim names to make them. Feedback shows only what people chose to write (and an email if they left one).</p>'
+    + 'The numbers name no one, and the server never even reads names, cities or Tehillim names to make them (Personal Tehillim is counted from a number the app saves, never the names). Feedback shows only what people chose to write (and an email if they left one).</p>'
   );
+  drawNeeds();
 }
 </script>
 </body>

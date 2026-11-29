@@ -2074,6 +2074,11 @@ function _userPayload() {
     tanyaLog: user.tanyaLog || {},
     milestones: user.milestones || [],   // learning milestones already celebrated
     tanyaParts: user.tanyaParts || {},   // which part of Tanya each marked day was in
+    // Three plain facts for the admin page's counts (never anything about who): which kind of
+    // device, whether reminders are on, and how many Personal Tehillim people (not their names)
+    device: window.Capacitor?.isNativePlatform?.() ? (window.Capacitor.getPlatform() === 'android' ? 'android' : 'ios') : 'web',
+    remindersOn: (() => { try { return Object.values(_reminderTimes() || {}).some(Boolean); } catch (e) { return false; } })(),
+    tehillimCount: (user.tehillimPeople || []).length,
   };
 }
 
