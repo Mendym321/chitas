@@ -1909,6 +1909,7 @@ window._fsGetDoc = getDoc;
 <script src="/js/sefer-hamitzvos.js"></script>
 <script src="/js/holidays-data.js"></script>
 <script src="/js/progress.js"></script>
+<script src="/js/tanya-split.js"></script>
 <script src="/js/reminders.js"></script>
 <script src="/js/account-merge.js"></script>
 <script src="/js/learning-data.js"></script>
@@ -6543,13 +6544,69 @@ const TANYA_OPENING = [
     label: 'Shaar HaYichud VehaEmunah \u00b7 Chinuch Katan', heHead: 'חינוך קטן', hePart: 'שער היחוד והאמונה' },
 ];
 const TANYA_OPENING_RE = /Likkutei Amarim, (Title Page|Approbation|Compiler's Foreword)|Shaar HaYichud VehaEmunah, Chinukh Katan/;
-// Each day's words, by where it starts (piece.segment)
+// Each day's guide, by where the day starts (piece.segment): an intro or recap, a summary,
+// and for any paragraph ('piece.paragraph') its cuts into small pieces ([he, en, bridge, title],
+// as in the chapters' written guides, js/tanya-split.js) and a bridge or title on its first piece.
+// Pieces: 0 title page, 1 to 3 the approbations, 4 the compiler's foreword, 5 Chinuch Katan.
+// Bridges only where a reader needs one (docs/guides-batch.md).
 const TANYA_OPENING_GUIDE = {
-  '0.1': { intro: 'On 19 Kislev the Tanya begins again: first its title page, then the approbations of two great tzaddikim of the Alter Rebbe\'s time.' },
-  '3.1': { intro: 'The last approbation, written by the Alter Rebbe\'s sons for a printing after his passing.' },
-  '4.1': { intro: 'The Alter Rebbe\'s foreword, a letter to all his chassidim. Today: why a book of advice, when no book can speak to each person the way a teacher does.' },
-  '4.9': { recap: 'No book can advise each person as a teacher can. Today he says who this book is for, and how to use it when something isn\'t clear.' },
-  '4.13': { recap: 'He wrote down his answers so no one would need a private meeting to ask. Today: copies full of errors spread, so he prints a corrected one.' },
+  '0.1': {
+    intro: 'On 19 Kislev the Tanya starts again from the beginning: the title page, then letters of approval from two great tzaddikim of the Alter Rebbe\'s time.',
+    summary: 'The title tells the book\'s purpose: to show how close serving Hashem really is. Two great tzaddikim then vouch for the author and protect the printers\' rights.',
+    paras: {
+      '0.5': { cuts: [['מיוסד על פסוק', 'based on the verse', 'This verse from Devarim, that serving Hashem is “very near” to us, is the foundation of the whole book.'], ['לבאר היטב', 'to explain clearly']] },
+      '1.2': { bridge: 'Rabbi Meshulam Zusil of Anipoli is Reb Zusya, the famous tzaddik, who learned with the Alter Rebbe under the Maggid of Mezritch.' },
+      '1.3': { cuts: [['וטוב אשר עשה', 'and well he did']] },
+      '1.4': { title: 'Why it was printed', cuts: [['רק מחמת התפשטות', 'However, because these'], ['ומחמת רבוי', 'and, as a result of the many'], ['והוכרח להביא', 'he was impelled']] },
+      '1.5': { cuts: [['והרי הוא הרבני', 'and the outstanding'], ['להביא הקונטרסים', 'to bring these'], ['ולפעלא טבא', 'So I said']] },
+      '1.6': { title: 'Protecting the printers', bridge: 'An approbation also protected the printer: no one else could reprint the book for some years, so he could cover his costs.', cuts: [['אי לזאת', 'In view of this'], ['לבל ירים', 'so that no man should dare']] },
+      '1.7': { cuts: [['ושומע לדברי', 'He who will heed']] },
+      '1.8': { cuts: [['היום יום ג', 'this day, the third']] },
+      '2.3': { cuts: [['בראותי ידי', 'on seeing the work'], ['אשר מכבר נגלה', 'whose hidden [powers]', '“Our master, the world gaon” here is the Maggid of Mezritch, the teacher of the Alter Rebbe and of the approbation\'s author.'], ['ודלה מים', 'and drew water'], ['ללמד לעם', 'to teach the people']] },
+      '2.4': { cuts: [['רק מחשש', 'Only because of'], ['באתי ליתן', 'I come to confer'], ['ושומע לדברי', 'Whoever will heed']] },
+    },
+  },
+  '3.1': {
+    intro: 'The last approbation, from the Alter Rebbe\'s sons, for a printing after his passing that added his letters and essays to Likkutei Amarim.',
+    summary: 'His sons explain why the letters and essays are printed with Likkutei Amarim, and ask readers to forgive copying errors, since the Alter Rebbe\'s own manuscripts were lost.',
+    paras: {
+      '3.3': { bridge: 'This printing came out in 5574 (1814), a little over a year after the Alter Rebbe\'s passing.', cuts: [['לזכרון לבני', 'for a remembrance'], ['דברי אלקים חיים של', 'the words of the Living G–d'], ['שכל דבריו כגחלי', 'whose words are all burning coals'], ['ובשם אגרת הקדש', 'they are entitled'], ['שרובם היו', 'being mostly epistles']] },
+      '3.4': { title: 'Why they belong together', cuts: [['ומה גם בשביל', 'especially also as he introduced'], ['פלפול ועיון', 'profound discussions'], ['וברוח מבינתו', 'but he, with his inspired'], ['ראו ראינו', 'we have seen fit']] },
+      '3.5': { cuts: [['שלא ירים', 'that no man lift']] },
+      '3.6': { title: 'Lost manuscripts', cuts: [['אשר היו בדקדוק', 'which were composed'], ['ולא נשאר', 'only this little has remained'], ['ואם המצא', 'Should, therefore, an error']] },
+    },
+  },
+  '4.1': {
+    intro: 'The Alter Rebbe\'s foreword is a letter to all his chassidim. Today he explains the problem with books of advice: none can speak to each person the way a teacher does.',
+    summary: 'A book can\'t guide each person the way a teacher can: readers understand it in their own way, minds differ, and few can find their own place in the Torah.',
+    paras: {
+      '4.2': { cuts: [['וישמע אליכם', 'and may G–d hearken'], ['איש על מקומו', 'May each in his place']] },
+      '4.3': { title: 'Hearing isn\'t reading', cuts: [['שהקורא קורא', 'For the reader reads'], ['ואם שכלו', 'Hence, if his intelligence'], ['בקושי יכול', 'he finds difficulty']] },
+      '4.4': { title: 'Minds differ', cuts: [['כי אין כל השכלים', 'for not all intellects'], ['וכמו שאמרו', 'Compare with what our Rabbis', 'On seeing a huge crowd of Jews we bless Hashem, “Who knows secrets”: only He knows each one\'s mind, since no two think alike.'], ['שאין דעותיהם', 'because their minds'], ['וכמו שכתב הרמב', 'As also Rabbi Moses'], ['גבי יהושע', 'concerning Joshua']] },
+      '4.5': { title: 'Even holy books', cuts: [['אשר רוח ה', 'through whom the spirit'], ['ואורייתא וקודשא', 'and [although] the Torah'], ['וכל ששים רבוא', 'and all the 600,000'], ['כולהו מתקשראן', 'are thus bound up'], ['הרי זה דרך כללות', 'this [bond] pertains']] },
+      '4.6': { cuts: [['לכל נפש פרטית', 'to [apply to] each'], ['הרי אין כל אדם', 'nevertheless not every person']] },
+      '4.7': { title: 'Even in halachah', cuts: [['מצאנו ראינו', 'we find and witness'], ['ואלו ואלו', 'Yet “these as well', '“These and these are the words of the living G-d” is the Talmud\'s verdict on the debates between Beis Shammai and Beis Hillel.'], ['לשון רבים', 'The plural'], ['ונשמות ששרשן', 'so that the souls, whose roots']] },
+      '4.8': { cuts: [['דאינון דחילו', 'these being the awe and love'], ['כמו שכתוב בזהר', 'as explained in the holy']] },
+    },
+  },
+  '4.9': {
+    recap: 'No book can guide each person the way a teacher can. Today he says who this book is written for, and how to use it when something isn\'t clear.',
+    summary: 'The book is for chassidim who know him and shared their struggles: it holds his answers to their questions. Where it\'s unclear, ask the leading scholars in your town.',
+    paras: {
+      '4.9': { title: 'Who this book is for', bridge: 'He has just shown why a book usually can\'t guide each person. Here is why this one can: he knows his readers personally.', cuts: [['אשר היה הדבור', 'with whom words of affection'], ['וגילו לפני', 'and who have revealed'], ['אליהם תטוף', 'May my word percolate'], ['מלוקטים מפי ספרים', 'which have been selected']] },
+      '4.10': { cuts: [['וקצתם שמעתי', 'some of them I have heard', '“Our teachers in the Holy Land” are the Alter Rebbe\'s colleagues who settled in Eretz Yisrael, led by Rabbi Menachem Mendel of Vitebsk.'], ['וכולם הן תשובות', 'and all of them are responsa'], ['כל אחד לפי ערכו', 'each according to his station'], ['להיות כי אין הזמן', 'since time no longer']] },
+      '4.11': { title: 'Instead of a private meeting', bridge: 'A private meeting with the Rebbe is called yechidus. So many asked that he could no longer answer each one in person.', cuts: [['ולא ידחוק', 'so that he will no longer'], ['כי בהן ימצא', 'For in these'], ['ונכון יהיה', 'His heart will thus']] },
+      '4.12': { title: 'When something isn\'t clear', cuts: [['יפרש שיחתו', 'let him discuss'], ['ואליהם בקשתי', 'And I beg of them'], ['וכנודע עונש', 'It is known what bitter'], ['כי יאיר ה', 'for G–d will cause'], ['ומחיה חיים', 'May the Giver of life'], ['לא ילמדו', 'no longer shall one man']] },
+    },
+  },
+  '4.13': {
+    recap: 'He wrote his answers down so people wouldn\'t need a private meeting to ask. Today he explains why the book is now being printed.',
+    summary: 'Handwritten copies had spread full of errors, so a corrected edition is being printed, and he protects the printers\' rights for five years.',
+    paras: {
+      '4.13': { title: 'Why print it now', cuts: [['הנה על ידי ריבוי', 'the multitude of transcriptions'], ['ולזאת נדבה', 'Therefore the spirits'], ['לטרוח בגופם', 'to a personal and financial effort'], ['ואמינא לפעלא', 'I congratulate them']] },
+      '4.14': { title: 'Protecting the printers', bridge: 'Moving a neighbour\'s landmark means taking what is his. Reprinting a book without permission was seen the same way.', cuts: [['על כן כיהודה', 'therefore, “like Judah'], ['שלא להדפיס', 'against printing the said'], ['משך חמש שנים', 'for a period of five years'], ['ולשומעים יונעם', 'And it will be well']] },
+    },
+  },
   '5.1': { intro: 'Likkutei Amarim is finished. Today, Chinuch Katan: the Alter Rebbe\'s foreword to the second part, Shaar HaYichud VehaEmunah ("the gate of unity and faith"), based on the first section of the Shema. Fear and love are the roots of serving G-d; how can love, a feeling in the heart, be commanded as something we do?' },
 };
 // A Sefaria address → [piece, segment] if it's in one of these pieces; any
@@ -6576,15 +6633,28 @@ async function _loadTanyaOpening(iso, boundary, silent) {
   }
   if (!pieces.some(p => p.he.length || p.en.length)) return false;
   const notes = [], blocks = [];
+  const dayGuide = TANYA_OPENING_GUIDE[a.join('.')] || null;
   for (const p of pieces) {
+    const from = p.i === a[0] ? a[1] : 1;
     for (let k = 0; k < Math.max(p.he.length, p.en.length); k++) {
-      blocks.push({ he: _cleanHtml(p.he[k] || ''), en: _cleanHtml(p.en[k] || '', notes), isHagahah: false,
-        ...(k === 0 && p.first ? { heading: TANYA_OPENING[p.i].heading, always: true } : {}) });
+      const he = _cleanHtml(p.he[k] || ''), en = _cleanHtml(p.en[k] || '', notes);
+      const spec = dayGuide?.paras?.[p.i + '.' + (from + k)] || {};
+      // The paragraph in small pieces where the guide cuts it (never a word changed)
+      const parts = spec.cuts && window.tanyaApplySplits
+        ? window.tanyaApplySplits(he, en, spec.cuts.map(([h, e, heading, title]) => ({ he: h, en: e, heading, title })))
+        : [{ he, en }];
+      parts.forEach((part, n) => {
+        const pieceHead = n === 0 && k === 0 && p.first;   // a piece's own heading ("Approbation of …") stands alone
+        blocks.push({ he: part.he, en: part.en, isHagahah: false,
+          ...(pieceHead ? { heading: TANYA_OPENING[p.i].heading, always: true }
+            : n === 0 ? { heading: spec.bridge || '', title: spec.title || '' }
+            : { heading: part.heading || '', title: part.title || '' }) });
+      });
     }
   }
   const first = TANYA_OPENING[pieces[0].i];
   if (!silent && _readerShows('tanya', iso)) document.getElementById('chabad-panel-sub').textContent = first.label;
-  _textArrived('tanya', iso, { blocks, notes, guide: TANYA_OPENING_GUIDE[a.join('.')] || null, guidePending: false,
+  _textArrived('tanya', iso, { blocks, notes, guide: dayGuide ? { intro: dayGuide.intro || '', recap: dayGuide.recap || '', summary: dayGuide.summary || '', flow: 'bridges' } : null, guidePending: false,
     chapterSlug: first.slug, chapterLabel: first.label, heHead: first.heHead, hePart: first.hePart || null, chapterNum: null,
     isFirstSegment: a[1] === 1, isApproximate: !!boundary.isApproximate, quizRef: null }, silent);
   return true;

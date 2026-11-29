@@ -52,5 +52,20 @@ check('a title on a cut comes through with its piece', applySplits(HE, EN, [{ he
 const wg = writtenGuide('Tanya,_Part_IV;_Kuntres_Acharon.9', 1, null);
 check('written guides read titles on segments, and bridges on cuts', [wg.segments[0].title, wg.segments[1].title, wg.segments[2].title, wg.segments[10].splits[0].heading.slice(0, 10)], ['A last plea', '', 'Who leads the davening', '“Remember”']);
 
+// The app's copy (js/tanya-split.js, for the opening pages it reads straight from Sefaria) cuts exactly as the server does
+{
+  const { readFileSync } = await import('node:fs');
+  const vm = await import('node:vm');
+  const ctx = { globalThis: {} }; ctx.globalThis = ctx; vm.createContext(ctx);
+  vm.runInContext(readFileSync(new URL('../js/tanya-split.js', import.meta.url), 'utf8'), ctx);
+  const cases = [
+    [HE, EN, [{ he: 'נפש אחת היא', en: 'One soul comes', heading: 'A bridge', title: 'The first soul' }]],
+    ['אֲלֵיכֶם אִישִׁים אֶקְרָא, שִׁמְעוּ אֵלַי רוֹדְפֵי צֶדֶק, וְיִשְׁמַע אֲלֵיכֶם אֱלֹקִים', 'To you, O men, do I call. Listen to me' + FN_OPEN + '3' + FN_CLOSE + ', you who pursue righteousness; and may G–d hearken to you',
+      [{ he: 'שמעו אלי', en: 'Listen to me' }, { he: 'וישמע אליכם', en: 'and may G-d hearken' }, { he: 'לא נמצא', en: 'not there' }]],
+    ['אחת שתים שלש', 'one two three', 'not a list'],
+  ];
+  check("the app's copy cuts exactly as the server's", cases.map(c => JSON.stringify(ctx.tanyaApplySplits(...c))), cases.map(c => JSON.stringify(applySplits(...c))));
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nAll Tanya split tests passed');
 process.exit(failed ? 1 : 0);

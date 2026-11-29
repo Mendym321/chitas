@@ -764,12 +764,14 @@ await check('touch feedback off: nothing', () => { setHaptics(false); window.__c
 await page.evaluate(() => { delete window.Capacitor; user.done = {}; });
 // The Tanya's opening pages (19 to 23 Kislev): no chapters, so they're read in their own order.
 // The text is Sefaria's own (the app's service worker fetches it; the test can't stand in for it).
-await check('Tanya on 19 to 23 Kislev: the title page, approbations and foreword, each day just its part, with headings', async () => {
+await check('Tanya on 19 to 23 Kislev: the title page, approbations and foreword, each day just its part, in small pieces with a guide', async () => {
   const B = 'Tanya,_Part_I;_Likkutei_Amarim,_';
   const day = async (iso, todayUrl, tomorrowUrl) => {
     await _loadTanyaOpening(iso, { todayUrl, tomorrowUrl, isApproximate: false }, true);
     const d = _textFor('tanya', iso);
-    return [d.blocks.length, d.blocks.filter(b => b.heading).map(b => b.heading), d.chapterLabel, d.heHead, !!(d.guide?.intro || d.guide?.recap), d.quizRef];
+    // pieces (cut small where the guide says), the parts' own headings, labels, intro or recap, Review, summary, bridges, titles
+    return [d.blocks.length, d.blocks.filter(b => b.always).map(b => b.heading), d.chapterLabel, d.heHead, !!(d.guide?.intro || d.guide?.recap), d.quizRef,
+      !!d.guide?.summary, d.blocks.filter(b => b.heading && !b.always).length, d.blocks.filter(b => b.title).length];
   };
   const r = [
     await day('2026-11-29', B + 'Title_Page.1', B + 'Approbation.3.1'),
@@ -791,10 +793,10 @@ await check('Tanya on 19 to 23 Kislev: the title page, approbations and foreword
   document.getElementById('native-reader-content').innerHTML = '';
   return [r, drawn];
 }, [[
-  [20, ['Title page', 'Approbation of Rabbi Meshulam Zusil of Anipoli', 'Approbation of Rabbi Yehudah Leib HaCohen'], 'Likkutei Amarim · Title page and approbations', 'שער הספר והסכמות', true, null],
-  [10, ["Approbation of the author's sons"], 'Likkutei Amarim · Approbations', 'הסכמות', true, null],
-  [4, [], "Likkutei Amarim · Compiler's foreword", 'הקדמת המלקט', true, null],
-  [3, [], "Likkutei Amarim · Compiler's foreword", 'הקדמת המלקט', true, null],
+  [40, ['Title page', 'Approbation of Rabbi Meshulam Zusil of Anipoli', 'Approbation of Rabbi Yehudah Leib HaCohen'], 'Likkutei Amarim · Title page and approbations', 'שער הספר והסכמות', true, null, true, 4, 2],
+  [23, ["Approbation of the author's sons"], 'Likkutei Amarim · Approbations', 'הסכמות', true, null, true, 1, 2],
+  [21, [], "Likkutei Amarim · Compiler's foreword", 'הקדמת המלקט', true, null, true, 3, 3],
+  [11, [], "Likkutei Amarim · Compiler's foreword", 'הקדמת המלקט', true, null, true, 1, 2],
 ], [true, 3, false, true, true, false]]);
 await check('the Rambam\'s opening pieces: read in their three parts (not hundreds of "chapters"), no Review', () => {
   const parts = ['Mishneh Torah, Positive Mitzvot 84-166', 'Mishneh Torah, Transmission of the Oral Law 1-45', 'Mishneh Torah, Overview of Mishneh Torah Contents 1:1-4:8', 'Mishneh Torah, Sabbath 4']
