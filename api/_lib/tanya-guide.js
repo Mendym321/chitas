@@ -184,9 +184,13 @@ export function score(blocks) {
   const avg = body.reduce((t, b) => t + words(b.en), 0) / body.length;
   return (body.some(b => b.heading) ? 1 : 0) + 20 / Math.max(avg, 1);
 }
+// Pieces a reader would find long on a phone (eight lines and more in the half-width column)
+const LONG_PIECE = 28;
+export const longPieces = blocks => blocks.filter(b => !b.isHagahah && words(b.en) > LONG_PIECE);
 export const looksGood = blocks => {
   const body = blocks.filter(b => !b.isHagahah);
-  return body.length > 0 && body.some(b => b.heading) && body.reduce((t, b) => t + words(b.en), 0) / body.length <= 22;
+  return body.length > 0 && body.some(b => b.heading) && body.reduce((t, b) => t + words(b.en), 0) / body.length <= 22
+    && !longPieces(blocks).length;
 };
 const addUsage = (a = {}, b = {}) => ({ input_tokens: (a.input_tokens || 0) + (b.input_tokens || 0), output_tokens: (a.output_tokens || 0) + (b.output_tokens || 0) });
 
@@ -233,7 +237,10 @@ async function generate(db, cacheDoc, chapterSlug, startVerse, endVerse) {
   let blocks = assemble(ai, heSegs, enSegs, hagahah, startVerse);
   // Quality check: pieces still long, or no headings → ask once more, keep the better one
   if (!looksGood(blocks)) {
-    const again = await ask('A first try came back with pieces that were too long or without bridges. Please list every segment with its cuts (pieces of about 5 to 15 English words) and a few bridges.').catch(() => null);
+    // Name the long pieces, so the second try cuts exactly those
+    const long = longPieces(blocks).map(b => '"' + withoutNotes(b.en).split(/\s+/).slice(0, 8).join(' ') + '…" (' + words(b.en) + ' words)');
+    const again = await ask('A first try came back with pieces that were too long or without bridges. Please list every segment with its cuts (pieces of about 5 to 15 English words, none over 20) and a few bridges.'
+      + (long.length ? ' These pieces were too long; cut each where both languages have a matching break: ' + long.join('; ') + '.' : '')).catch(() => null);
     if (again) {
       const b2 = assemble(again, heSegs, enSegs, hagahah, startVerse);
       ai = { ...(score(b2) > score(blocks) ? again : ai), usage: addUsage(ai.usage, again.usage) };
