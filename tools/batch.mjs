@@ -153,8 +153,8 @@ if (cmd === 'plan') {
     const blocks = writtenBlocks(writtenGuide(p.chapterSlug, p.startVerse, p.endVerse), he.map(x => cleanTanyaHtml(x)), en.map(x => cleanTanyaHtml(x, [])), he.map((x, i) => isHagahahHtml(x, en[i])), p.startVerse);
     if (!blocks) { err(`${iso} ${key}: a segment or cut isn't in the text`); continue; }
     const bridges = blocks.filter(b => b.heading);
-    if (bridges.some(b => words(b.heading) > 45)) warn(`${iso} ${key}: a bridge over 45 words`);
-    if (bridges.length > 7) warn(`${iso} ${key}: ${bridges.length} bridges (usually 3 to 6)`);
+    if (bridges.some(b => words(b.heading) > 30)) warn(`${iso} ${key}: a bridge over 30 words`);
+    if (bridges.length > 5) warn(`${iso} ${key}: ${bridges.length} bridges (only where a reader needs one; usually 1 to 3)`);
     const titles = blocks.filter(b => b.title);
     if (!titles.length) warn(`${iso} ${key}: no titles (usually 3 to 6)`);
     if (titles.some(b => words(b.title) > 6)) warn(`${iso} ${key}: a title over 6 words`);

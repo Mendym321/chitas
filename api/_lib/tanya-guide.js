@@ -59,17 +59,17 @@ const SYSTEM = `You prepare the daily Tanya portion for people who learn it ever
 
 1. PIECES ("segments"). Today's portion comes in segments labelled [segment 1 of N], [segment 2 of N], and so on; "index" is that number (1 to N), whatever the chapter's own numbering. List EVERY segment, in order. Cut each one into small pieces so a beginner can take it in one breath: a piece is one step of the argument, usually one clause, about 5 to 15 English words (two lines on a phone). Cut at sentence ends, semicolons, colons and dashes, and before a new step such as "therefore", "for", "however", "that is", "this means", "as is written", "but", "rather", a quoted verse or a new example, wherever BOTH languages have a matching break. Never leave a piece longer than about 20 English words if there is any matching break inside it; never cut a piece shorter than about 4 words, and never cut inside a quotation. For each cut give the first 3 to 6 words of the new piece, copied exactly from the text, in Hebrew ("he") and in the English that translates it ("en"). The text before the first cut is the segment's first piece.
 
-2. BRIDGES. Between the pieces, add a few short bridges: plain-English explanation, shown in a shaded box, that helps a beginner follow the argument, the way the explanatory notes in a good translation do. A bridge either sums up in plain words what the last few pieces established ("Two problems with the oath, then: it seems to contradict the Mishnah, and seeing yourself as wicked should lead either to sadness or to not caring at all."), or says what the next pieces set out to do or ask, when the text doesn't make that obvious ("Before he can answer, he needs to say what 'tzaddik,' 'rasha' and 'beinoni' actually mean."). Give context a beginner lacks only when the argument depends on it ("Rabbah was one of the great sages of the Talmud. If even he could think of himself as a beinoni, a beinoni must be someone on a very high level."). Stay strictly inside the text: explain what it says; never add ideas, sources, opinions or lessons it doesn't contain. One or two plain sentences, under 40 words, warm and direct. Don't overdo it: one bridge per real step of the argument, usually 3 to 6 in a portion, none where the text is already clear, and never just the next piece in other words. Put a bridge on the segment ("bridge", when it comes just before the segment's start) or on a cut ("bridge" in that split), so it stands just before the piece it leads into; use "" everywhere else.
+2. BRIDGES. A bridge is what a good chavruta, sitting next to the reader, would say out loud: shown in a shaded box just before a piece. Speak up ONLY at these moments: (a) A HIDDEN STEP: the text assumes a link the reader wouldn't see ("Fasting was the traditional way to atone for sins. Since few can manage it now, he offers another way."); (b) SOMETHING YOU MUST KNOW to follow the next line: a term, a person, a source or a practice ("'Remember' and 'Observe' are the two words the Torah uses for Shabbos, in the two tellings of the Ten Commandments."; "Rabbah was one of the great sages of the Talmud."); (c) AFTER A HARD STRETCH, rarely: one sentence saying where the argument has landed, only when the last few pieces were dense ("So the oath raises two questions: the Mishnah says the opposite, and seeing yourself as wicked would only make you sad or careless."). NEVER: at the start (the intro or recap covers it); to announce a new topic (that's a title's job); to repeat or preview the next line in other words; during a plain appeal, a story or a list of instructions; two bridges with only a piece or two between them. Many portions need only 1 to 3 bridges, and some none. Usually ONE sentence, at most two, under 30 words. Stay strictly inside the text: explain what it says; never add ideas, sources, opinions or lessons it doesn't contain. Put a bridge on the segment ("bridge", when it comes just before the segment's start) or on a cut ("bridge" in that split); use "" everywhere else.
 
-2b. TITLES. Where a new step of the argument begins, give a short title: 2 to 6 plain English words, sentence case, no final period, e.g. "The question", "Two kinds of love", "A proof from the verse", "Back to the main point". It stands above the piece as a small heading, so the reader sees the shape of the portion at a glance. Usually 3 to 6 in a portion, roughly every 3 to 6 pieces. Put it on the segment ("title") or on a cut ("title" in that split); a title and a bridge may stand at the same piece (the bridge comes first, then the title, just above the text). Use "" everywhere else.
+2b. TITLES. Titles show the shape of the portion at a glance: where each new part begins (a new question, the answer, a new subject, a proof, a practical rule). 2 to 6 plain English words, sentence case, no final period, e.g. "The question", "Two kinds of love", "Who leads the davening", "Instead of fasting", "Shabbos, inside and out". Usually 3 to 5 in a portion, the first on the opening piece. A change of topic gets a title, not a bridge. Put it on the segment ("title") or on a cut ("title" in that split); a title and a bridge may stand at the same piece (the bridge comes first, then the title, just above the text). Use "" everywhere else.
 
-3. "chapterIntro": only when the portion starts at the beginning of the chapter. At most 2 short sentences, under 35 words in all: where the previous chapter left off and what this chapter takes up, leading into today (e.g. "Today he begins by..."). Otherwise "".
+3. "chapterIntro": only when the portion starts at the beginning of the chapter. One or two sentences, under 30 words: where the previous chapter left off and what this one takes up (e.g. "Chapter 1 asked who the beinoni is. Here he begins to answer, with the two souls in every Jew."). Otherwise "".
 
-4. "recap": only when the portion starts in the middle of the chapter. At most 2 short sentences, under 35 words in all: the thread so far, leading into where today picks up (e.g. "Today he answers by..."). Otherwise "".
+4. "recap": only when the portion starts in the middle of the chapter. One or two sentences, under 30 words: the thread so far, leading into where today picks up (e.g. "Yesterday he showed that the beinoni has no sins at all. Today: what a real tzaddik is."). Otherwise "".
 
-5. "summary": the synopsis, read after the text. At most 2 short sentences, under 30 words in all: where today's portion landed.
+5. "summary": read after the text. One or two sentences, under 30 words: where today's portion landed, in plain words (e.g. "The Tanya ends with practical requests: daven together at one pace, finish the Talmud every year, and keep Shabbos inside too, without idle talk.").
 
-HOW TO WRITE THE GUIDE. Its only job is to help the reader follow the flow of today's Tanya. Write the way a good teacher speaks to a student: plain, warm, everyday English, short sentences (under 20 words). Use the text's own key terms only when needed, and then say what they mean in a few plain words in passing. Bridges and titles are plain English, with no untranslated Hebrew words. Stay precise and faithful to the text: no forward references to later portions, no invented sources, no sermonizing.`;
+HOW TO WRITE THE GUIDE. Its only job is to help the reader follow what today's Tanya says and how it flows, the way a helpful chavruta would. Write in full, natural sentences, warm and plain, as you'd say them out loud; never telegraphic fragments ("So: chosen leaders… Now more rules."), chains of semicolons, slogans or dramatic build-ups. Say "the Alter Rebbe" or "he", "davening", "Hashem" or "G-d", as a chassidic reader would; explain a term in a few plain words the first time it matters. Short is good, but clear comes first. Bridges, titles, intro and summary are plain English, with no untranslated Hebrew words. Stay precise and faithful to the text: no forward references to later portions, no invented sources, no sermonizing.`;
 
 async function askAI({ book, chapterNum, startVerse, heSegs, enSegs, before, previous, feedback }) {
   const parts = [`${book}, chapter ${chapterNum}. ${startVerse > 1 ? "Today's portion starts in the middle of the chapter." : "Today's portion starts at the beginning of the chapter."}`];
@@ -177,19 +177,19 @@ export function writtenBlocks(w, heSegs, enSegs, hagahah, startVerse) {
 }
 
 const words = s => withoutNotes(s).split(/\s+/).filter(Boolean).length;
-// Higher is better: small pieces, and some headings
+// Higher is better: small pieces, and titles (bridges are only where needed, so none is fine)
 export function score(blocks) {
   const body = blocks.filter(b => !b.isHagahah);
   if (!body.length) return 0;
   const avg = body.reduce((t, b) => t + words(b.en), 0) / body.length;
-  return (body.some(b => b.heading) ? 1 : 0) + 20 / Math.max(avg, 1);
+  return (body.some(b => b.title) ? 1 : 0) + 20 / Math.max(avg, 1);
 }
 // Pieces a reader would find long on a phone (eight lines and more in the half-width column)
 const LONG_PIECE = 28;
 export const longPieces = blocks => blocks.filter(b => !b.isHagahah && words(b.en) > LONG_PIECE);
 export const looksGood = blocks => {
   const body = blocks.filter(b => !b.isHagahah);
-  return body.length > 0 && body.some(b => b.heading) && body.reduce((t, b) => t + words(b.en), 0) / body.length <= 22
+  return body.length > 0 && body.some(b => b.title) && body.reduce((t, b) => t + words(b.en), 0) / body.length <= 22
     && !longPieces(blocks).length;
 };
 const addUsage = (a = {}, b = {}) => ({ input_tokens: (a.input_tokens || 0) + (b.input_tokens || 0), output_tokens: (a.output_tokens || 0) + (b.output_tokens || 0) });
@@ -235,11 +235,11 @@ async function generate(db, cacheDoc, chapterSlug, startVerse, endVerse) {
   const ask = feedback => askAI({ book, chapterNum, startVerse, heSegs, enSegs: enSegs.map(withoutNotes), before, previous, feedback });
   let ai = await ask();
   let blocks = assemble(ai, heSegs, enSegs, hagahah, startVerse);
-  // Quality check: pieces still long, or no headings → ask once more, keep the better one
+  // Quality check: pieces still long, or no titles → ask once more, keep the better one
   if (!looksGood(blocks)) {
     // Name the long pieces, so the second try cuts exactly those
     const long = longPieces(blocks).map(b => '"' + withoutNotes(b.en).split(/\s+/).slice(0, 8).join(' ') + '…" (' + words(b.en) + ' words)');
-    const again = await ask('A first try came back with pieces that were too long or without bridges. Please list every segment with its cuts (pieces of about 5 to 15 English words, none over 20) and a few bridges.'
+    const again = await ask('A first try came back with pieces that were too long or without titles. Please list every segment with its cuts (pieces of about 5 to 15 English words, none over 20), titles where each new part begins, and bridges only where a reader would need one.'
       + (long.length ? ' These pieces were too long; cut each where both languages have a matching break: ' + long.join('; ') + '.' : '')).catch(() => null);
     if (again) {
       const b2 = assemble(again, heSegs, enSegs, hagahah, startVerse);

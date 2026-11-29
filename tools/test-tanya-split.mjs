@@ -50,7 +50,7 @@ check('hagahah label removed', [cleanTanyaHtml('<small>הגהה<br>וּמַה ש
 
 check('a title on a cut comes through with its piece', applySplits(HE, EN, [{ he: 'נפש אחת היא', en: 'One soul comes', heading: 'A bridge', title: 'The first soul' }]).map(p => [p.heading || '', p.title || '']), [['', ''], ['A bridge', 'The first soul']]);
 const wg = writtenGuide('Tanya,_Part_IV;_Kuntres_Acharon.9', 1, null);
-check('written guides read titles on segments and on cuts', [wg.segments[0].title, wg.segments[1].splits[2].title, wg.segments[2].title], ['A last plea', 'Praying together', '']);
+check('written guides read titles on segments, and bridges on cuts', [wg.segments[0].title, wg.segments[1].title, wg.segments[2].title, wg.segments[10].splits[0].heading.slice(0, 10)], ['A last plea', '', 'Who leads the davening', '“Remember”']);
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll Tanya split tests passed');
 process.exit(failed ? 1 : 0);

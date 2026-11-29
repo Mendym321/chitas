@@ -61,38 +61,42 @@ words of the new piece, copied exactly from the text, in Hebrew and in the
 English that translates it (vowels and punctuation don't matter). A segment
 marked GLOSS gets no bridge.
 
-**Intro / recap / summary** (the owner likes these as they are):
-- intro: at most 2 short sentences, under 35 words: where the previous chapter left off and what this one takes up.
-- recap: at most 2 short sentences, under 35 words: the thread so far, leading into today ("Today he …").
-- summary: at most 2 short sentences, under 30 words: where today landed.
+**The voice (Nov 2026, the owner's direction).** Write what a helpful chavrusa
+sitting next to the reader would say out loud: full, natural sentences, warm and
+plain. Never telegraphic fragments ("So: chosen leaders… Now more rules."),
+chains of semicolons, slogans or dramatic build-ups. Say "the Alter Rebbe" or
+"he", "davening", "Hashem" or "G-d"; explain a term in a few words the first time
+it matters. Short, but clear comes first.
 
-**Bridges** (the heart of it). Plain-English explanation, shown in a shaded box,
-that helps a beginner follow the argument, like the explanatory notes in a good
-translation. A bridge:
-- sums up in plain words what the last few pieces established ("Two problems with the oath, then. It seems to contradict the Mishnah. And seeing yourself as wicked should lead either to sadness or to not caring at all."), or
-- says what the next pieces set out to do or ask, when the text doesn't make it obvious ("Before he can answer, he needs to say what 'tzaddik,' 'rasha' and 'beinoni' actually mean. He starts with how the Gemara divides people."), or
-- gives context a beginner lacks, only when the argument depends on it ("Rabbah was one of the great sages of the Talmud. If even he could think of himself as a beinoni, a beinoni must be someone on a very high level.").
+**Intro / recap / summary.** One or two sentences, under 30 words each.
+- intro (chapter start): where the last chapter left off and what this one takes up ("Chapter 1 asked who the beinoni is. Here he begins to answer, with the two souls in every Jew.").
+- recap (mid-chapter): the thread so far, into today ("Yesterday he showed the beinoni has no sins at all. Today: what a real tzaddik is.").
+- summary: where today landed, in plain words ("The Tanya ends with practical requests: daven together at one pace, finish the Talmud every year, and keep Shabbos inside too, without idle talk.").
 
-Rules: strictly inside the text (no ideas, sources, opinions or lessons it
-doesn't contain); one or two plain sentences, under 40 words, warm and direct,
-the way a good chavrusa talks; **don't overdo it**: one per real step of the
-argument, usually 3 to 6 a portion, none where the text is already clear, never
-the next piece in other words; no dramatic build-ups ("X matters: everything
-turns on it"), no remarks about the structure ("this comes up again below"), no
-definitions for their own sake. A bridge goes just before the piece it leads
-into: on the segment (first slot) or on a cut (third slot).
+**Titles show the shape; bridges fill gaps.** Two different jobs, never mixed.
 
-**Titles** (back since 23 Nov 2026, the owner asked for them alongside the
-bridges). A small heading, 2 to 6 plain English words, sentence case, no final
-period, where a new step of the argument begins: "Laws that never happen",
-"Two problems", "Why David was punished", "Shabbos, inside and out". Usually 3
-to 6 a portion, roughly every 3 to 6 pieces, the first on the opening piece.
-A title goes on the segment (third slot) or on a cut (fourth slot; put `''` in
-the bridge slot if there's no bridge there). Where a bridge and a title meet,
-the app shows the bridge, then the title just above the text, so a bridge that
-sums up the last step reads as its close and the title opens the next. Don't
-repeat the bridge's words in the title. `check` warns on a portion without
-titles or a title over 6 words. Glosses get none.
+**Titles:** 2 to 6 plain English words, sentence case, no final period, where
+each new part begins (a new question, the answer, a new subject, a proof, a
+practical rule): "Who leads the davening", "Instead of fasting", "Shabbos,
+inside and out". Usually 3 to 5 a portion, the first on the opening piece. **A
+change of topic gets a title, not a bridge.** A title goes on the segment
+(third slot) or on a cut (fourth slot; `''` in the bridge slot if none).
+
+**Bridges: only where a chavrusa would speak up.** Exactly these moments:
+- **A hidden step:** the text assumes a link the reader wouldn't see ("Fasting was the traditional way to atone for sins. Since few can manage it now, he offers another way.").
+- **Something you must know** to follow the next line: a term, a person, a source, a practice ("'Remember' and 'Observe' are the two words the Torah uses for Shabbos, in the two tellings of the Ten Commandments."; "Rabbah was one of the great sages of the Talmud.").
+- **After a hard stretch,** rarely: one sentence on where the argument has landed, only when the last pieces were dense ("So the oath raises two questions: the Mishnah says the opposite, and seeing yourself as wicked would only make you sad or careless.").
+
+**Never:** at the start (the intro or recap covers it); to announce a new
+topic (a title does that); to repeat or preview the next line; during a plain
+appeal, a story or a list of instructions; two bridges with only a piece or two
+between. Many portions need 1 to 3; some none. Usually **one sentence**, at
+most two, **under 30 words**. Strictly inside the text: no ideas, sources,
+opinions or lessons it doesn't contain. A bridge goes just before the piece it
+leads into: on the segment (first slot) or on a cut (third slot). Where a bridge
+and a title meet, the app shows the bridge, then the title. `check` warns on a
+bridge over 30 words, more than 5 bridges, no titles, or a title over 6 words.
+Glosses get none.
 
 What was tried and dropped, so don't do it: tags like "THE QUESTION" in
 capitals; short "notes" that point at words or define terms.
