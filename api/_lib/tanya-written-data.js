@@ -424,8 +424,8 @@ export const WRITTEN = {
     ['Fasting was the traditional way to atone for sins. Since few can manage it now, he offers another way.', [['לזאת עצה', 'the counsel offered is'], ['כהלכתו דייקא', 'Note, according to its'], ['לכן מוטל', 'Therefore it is incumbent']], 'Instead of fasting'],
     ['', []],
     ['', [['וחיצונית מהשבת', 'The externality of Shabbat']], 'Shabbos, inside and out'],
-    ['', [['וזו היא בחינת', 'This is the state', '“Remember” and “Observe” are the two words the Torah uses for Shabbos, in the two tellings of the Ten Commandments.']]],
-    ['', [['כמו ששבת ה מיוד', 'as G–d ceased from']]],
+    ['', [['וזו היא בחינת', 'This is the state']]],
+    ['“Remember” and “Observe” are the two words the Torah uses for Shabbos, in the two tellings of the Ten Commandments.', [['כמו ששבת ה מיוד', 'as G–d ceased from']]],
   ],
 },
 
@@ -437,7 +437,7 @@ export const WRITTEN = {
   segs: [
     ['', [['ורוב זכיות מקרי צדיק', 'while he whose virtues'], ['הוא שם המושאל', 'this is only the figurative'], ['לפי שנדון אחר רובו', 'because he is judged'], ['ומקרי צדיק בדינו', 'and he is deemed'], ['אבל לענין אמיתת', 'But concerning the true'], ['צדיקים יצר טוב', 'that the righteous are motivated'], ['שאין לו יצר הרע', 'that is, void of'], ['אבל כל מי שלא הגיע', 'But whoever has not attained'], ['אף שזכיותיו מרובים', 'even though his virtues']], 'The real tzaddik'],
     ['', [['עמד ושתלן', 'so He planted them']]],
-    ['Now he starts answering the questions from the start of the chapter, beginning with the two souls in every Jew.', [['על פי מה שכתב', 'in the light of what'], ['דלכל איש ישראל', 'that in every Jew'], ['דכתיב', 'as it is written'], ['נפש אחת מצד הקליפה', 'There is one soul', 'Kelipah (“shell”) and sitra achara (“the other side”) are the Tanya’s words for the forces that hide G-dliness.'], ['והיא המתלבשת', '[and] which is clothed'], ['וכדכתיב', 'as is written'], ['וממנה באות כל המדות', 'From it stem all'], ['כעס וגאוה', 'These are: anger and pride'], ['ותאות התענוגים', 'the appetite for pleasures'], ['והוללות וליצנות', 'frivolity and scoffing']], 'Two souls'],
+    ['Now he starts answering the questions from the start of the chapter, beginning with the two souls in every Jew.', [['על פי מה שכתב', 'in the light of what'], ['דלכל איש ישראל', 'that in every Jew'], ['דכתיב', 'as it is written'], ['נפש אחת מצד הקליפה', 'There is one soul'], ['והיא המתלבשת', '[and] which is clothed'], ['וכדכתיב', 'as is written'], ['וממנה באות כל המדות', 'From it stem all', 'Kelipah (“shell”) and sitra achara (“the other side”) are the Tanya’s words for the forces that hide G-dliness.'], ['כעס וגאוה', 'These are: anger and pride'], ['ותאות התענוגים', 'the appetite for pleasures'], ['והוללות וליצנות', 'frivolity and scoffing']], 'Two souls'],
     ['', [['כמו רחמנות', 'such as mercy']], 'Good traits too'],
     ['', [['שיש בה גם כן טוב', 'which also contains good']]],
     ['', [['כמו שכתוב בעץ', 'as is written in Etz'], ['וכל טיבו דעבדין', 'that all the good'], ['וכדאיתא בגמרא', 'So the Gemara comments'], ['שכל צדקה וחסד', 'that all the charity']]],
