@@ -93,7 +93,12 @@ appeal, a story or a list of instructions; two bridges with only a piece or two
 between. Many portions need 1 to 3; some none. Usually **one sentence**, at
 most two, **under 30 words**. Strictly inside the text: no ideas, sources,
 opinions or lessons it doesn't contain. A bridge goes just before the piece it
-leads into: on the segment (first slot) or on a cut (third slot). Where a bridge
+leads into: on the segment (first slot) or on a cut (third slot). **Where it
+goes:** a hidden step or a "so far" goes just before the piece it leads into;
+**something you must know goes right after the piece where that word, name,
+verse or source appears**, at the next sentence end, never before the reader
+has seen it ("This verse…" must follow the verse), so attach it to the piece
+after the one with the word. Where a bridge
 and a title meet, the app shows the bridge, then the title. `check` warns on a
 bridge over 30 words, more than 5 bridges, no titles, or a title over 6 words.
 Glosses get none.
