@@ -6221,12 +6221,13 @@ function _renderRambamContent() {
       const heMark = num ? '<span class="rd-vn rb-hn">' + heNum + '</span>' : '';
 
       if (lang === 'both' && pg) {
-        // Each paragraph beside its Hebrew, in rows that line up
+        // Each paragraph beside its Hebrew, in rows that line up; the pieces of one halacha sit
+        // as close as paragraphs (the gap and the line come only where the next halacha begins)
         let k = 0;
         pg.he.forEach((piece, j) => {
           const enPart = styled.slice(k, k + pg.en[j]).join(PARA); k += pg.en[j];
           const last = j === pg.he.length - 1;
-          v += '<div data-u="r' + chIdx + '-' + i + '-' + j + '" style="display:grid;grid-template-columns:var(--rb-cols);gap:20px;padding:' + (j ? '4px' : '14px') + ' 0 ' + (last ? '13px' : '6px') + ';' + (last ? 'border-bottom:1px solid var(--border);' : '') + 'align-items:start;">';
+          v += '<div data-u="r' + chIdx + '-' + i + '-' + j + '" style="display:grid;grid-template-columns:var(--rb-cols);gap:20px;padding:' + (j ? '0' : '14px') + ' 0 ' + (last ? '13px' : '0.55em') + ';' + (last ? 'border-bottom:1px solid var(--border);' : '') + 'align-items:start;">';
           v += '<p class="rf-body" style="--rf-sz:15px;--rf-lh:1.82;">' + (j ? '' : enMark) + enPart + '</p>';
           v += '<p class="rf-body rd-he" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:19px;--rf-lh:1.92;font-weight:400;color:var(--t1);">' + (j ? '' : heMark) + piece + '</p>';
           v += '</div>';
