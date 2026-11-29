@@ -5399,10 +5399,52 @@ async function _fetchSingleRef(ref, keyword, { emptyOk = false, sameHe = false }
 const RASHI_ADDED = {
   Genesis: {
     '35:18': [{ key: 'בן ימים',
-      he: '(דבר אחר: <b>בנימין.</b> בן ימים, שנולד לעת זקנתו, ונכתב בנו״ן, כמו לְקֵץ הַיָּמִין <small>(דניאל יב, יג)</small>)',
+      he: '(דָּבָר אַחֵר: <b>בנימין.</b> בֶּן יָמִים, שֶׁנּוֹלַד לְעֵת זִקְנָתוֹ, וְנִכְתַּב בְּנוּ״ן, כְּמוֹ לְקֵץ הַיָּמִין <small>(דניאל יב, יג)</small>)',
       en: '(Another explanation: <b>Binyomin.</b> בֶּן יָמִים, “son of [old] days,” for he was born in his [father’s] old age. It is written with a נ, as in: “At the end of the days (הַיָּמִין).”)' }],
   },
 };
+
+// Rashi's vowels. Our Rashi (Metsudah) has Hebrew and English that match comment for comment,
+// but vowels only on the verses it quotes; the 1929 edition (Rosenbaum–Silbermann) has every
+// word vowelled. The words are the same Rashi, so each Metsudah word whose letters match the
+// 1929 word at the same place takes its vowels. A word that doesn't match exactly (another
+// spelling, an abbreviation, a reference in small print) stays as it was: never a wrong vowel.
+const RASHI_VOWELS = "Pentateuch with Rashi's commentary by M. Rosenbaum and A.M. Silbermann, 1929-1934";
+const _heKey = w => (String(w).match(/[א-ת]/g) || []).join('');
+// The same word spelled fuller or shorter (with or without a ו or י) still matches: with vowels it's written short
+const _heSkel = k => k.length > 2 ? k.replace(/[וי]/g, '') : k;
+const _heCore = w => String(w).replace(/[^֑-ׇֽֿׁׂׅׄא-ת]/g, '');
+function _vowelRashi(comments, vowelled) {
+  try {
+    const src = (Array.isArray(vowelled) ? vowelled : [vowelled]).filter(x => typeof x === 'string')
+      .flatMap(c => c.replace(/<[^>]+>/g, ' ').split(/[\s־]+/)).map(w => ({ key: _heSkel(_heKey(w)), core: _heCore(w) })).filter(w => w.key);
+    if (!src.length) return comments;
+    // Our words, where they can take vowels: outside <small>, letters only between the ends, none yet
+    const parts = comments.map(c => String(c).split(/(<[^>]+>)/)), slots = [];
+    parts.forEach((segs, ci) => { let small = 0;
+      segs.forEach((seg, si) => {
+        if (seg.startsWith('<')) { if (/^<small/i.test(seg)) small++; else if (/^<\/small/i.test(seg)) small = Math.max(0, small - 1); return; }
+        if (small) return;
+        const toks = seg.split(/(\s+)/); parts[ci][si] = toks;
+        toks.forEach((t, ti) => { const full = _heKey(t); if (full) slots.push({ ci, si, ti, full, key: _heSkel(full) }); });
+      });
+    });
+    // Line the two up (longest common run of words), then copy vowels onto the matches
+    const n = slots.length, m = src.length, L = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--)
+      L[i][j] = slots[i].key === src[j].key ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    for (let i = 0, j = 0; i < n && j < m;) {
+      if (slots[i].key === src[j].key) {
+        const s = slots[i], tok = parts[s.ci][s.si][s.ti];
+        const a = tok.search(/[א-ת]/), b = tok.length - [...tok].reverse().join('').search(/[א-ת]/);
+        const mid = tok.slice(a, b);
+        if (mid === s.full && /[ְ-ּ]/.test(src[j].core) && !/[ְ-ּ]/.test(tok)) parts[s.ci][s.si][s.ti] = tok.slice(0, a) + src[j].core + tok.slice(b);
+        i++; j++;
+      } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+    }
+    return parts.map(segs => segs.map(x => Array.isArray(x) ? x.join('') : x).join(''));
+  } catch (e) { return comments; }
+}
 
 // Rashi for an aliyah, chapter by chapter, always as a verse range
 // ("Rashi on Genesis 20:1-150"). Asked for whole ("Rashi on Genesis 20"),
@@ -5419,7 +5461,13 @@ async function _fetchRashi(ref) {
     const from = ch === ch1 ? v1 : 1, to = ch === ch2 ? v2 : 150;
     const r = 'Rashi on ' + book + ' ' + ch + ':' + from + '-' + to;
     // Missing only if Sefaria didn't answer: verses Rashi says nothing on are just that
-    const t = await _fetchSingleRef(r, 'metsudah', { emptyOk: true, sameHe: true }).catch(() => ({ en: [], he: [], failed: true }));
+    const [t, vw] = await Promise.all([
+      _fetchSingleRef(r, 'metsudah', { emptyOk: true, sameHe: true }).catch(() => ({ en: [], he: [], failed: true })),
+      fetch(`${SEFARIA}/api/texts/${encodeURIComponent(r)}?context=0&commentary=0&vhe=${encodeURIComponent(RASHI_VOWELS)}`).then(x => x.json()).catch(() => null),
+    ]);
+    // The vowels, if they came (without them, the Rashi is shown as before)
+    if (vw && vw.heVersionTitle === RASHI_VOWELS && Array.isArray(vw.he) && Array.isArray(t.he))
+      t.he = t.he.map((cs, i) => cs && vw.he[i] ? _vowelRashi(cs, vw.he[i]) : cs);
     return { ref: r, chapter: ch, startVerse: from, en: t.en || [], he: t.he || [], versionTitle: t.versionTitle, failed: !!t.failed };
   }));
   return { chunks, versionTitle: chunks.find(c => c.versionTitle)?.versionTitle || '' };
@@ -5667,7 +5715,7 @@ async function _loadChumashNative(sectionId, silent) {
         const [c, v] = cv.split(':').map(Number);
         if (c !== chunk.chapter || v < chunk.startVerse || v > to) return;
         const list = rashiMap[cv] || (rashiMap[cv] = []);
-        adds.forEach(a => { if (!list.some(x => String(x.he || '').replace(/<[^>]+>/g, '').includes(a.key))) list.push({ en: a.en, he: a.he }); });
+        adds.forEach(a => { if (!list.some(x => String(x.he || '').replace(/<[^>]+>/g, '').replace(/[\u0591-\u05C7]/g, '').includes(a.key))) list.push({ en: a.en, he: a.he }); });
       });
     });
 
