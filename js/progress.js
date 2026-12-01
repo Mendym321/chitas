@@ -187,3 +187,19 @@ function reviewsToSend(cloudReviews, localReviews) {
   }
   return out;
 }
+
+// Never send an EMPTY map in a merge-save: Firestore takes an empty map as "replace this
+// field with nothing", so {days: {}} once wiped a person's marks (Nov 2026). Drops empty
+// plain objects at every level; everything else is sent as is.
+function _noEmptyMaps(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o) || o instanceof Date) return o;
+  const out = {};
+  for (const [k, v] of Object.entries(o)) {
+    const proto = v && typeof v === 'object' && !Array.isArray(v) ? Object.getPrototypeOf(v) : undefined;
+    const isMap = proto === null || (proto && proto.constructor && proto.constructor.name === 'Object');   // a plain object, from any window (not a Date or a Firestore value)
+    if (!isMap) { if (v !== undefined) out[k] = v; continue; }
+    const inner = _noEmptyMaps(v);
+    if (Object.keys(inner).length) out[k] = inner;
+  }
+  return out;
+}

@@ -1379,7 +1379,9 @@ window._fb = {
   },
   // Several at once (marks this device had that the account didn't yet)
   async addRecords(uid, days, reviews) {
-    try { await setDoc(doc(db, 'users', uid), { days, reviews, updatedAt: serverTimestamp() }, { merge: true }); }
+    const add = _noEmptyMaps({ days, reviews });   // only what there is: never an empty days or reviews
+    if (!Object.keys(add).length) return;
+    try { await setDoc(doc(db, 'users', uid), { ...add, updatedAt: serverTimestamp() }, { merge: true }); }
     catch (e) { console.error('addRecords:', e); }
   },
   // Watch the account: called now, and again whenever any device changes it
@@ -1393,7 +1395,7 @@ window._fb = {
   async saveUser(uid, data) {
     try {
       await setDoc(doc(db, 'users', uid), {
-        ...data,
+        ..._noEmptyMaps(data),   // an empty map here would wipe that field in the account
         updatedAt: serverTimestamp(),
       }, { merge: true });
     } catch(e) { console.error('saveUser:', e); }

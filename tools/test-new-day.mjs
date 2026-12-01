@@ -13,7 +13,7 @@ const ctx = {};
 vm.createContext(ctx);
 for (const f of ['../js/holidays-data.js', '../js/progress.js'])
   vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), ctx);
-const P = vm.runInContext('({ daysFrom, reviewsFrom, dayView, marksToSend, reviewsToSend, progressISO, appNow })', ctx);
+const P = vm.runInContext('({ daysFrom, reviewsFrom, dayView, marksToSend, reviewsToSend, progressISO, appNow, _noEmptyMaps })', ctx);
 
 let failed = 0;
 function check(name, actual, expected) {
@@ -71,6 +71,16 @@ console.log('Several devices, one account (saves merge, one field per mark, as F
   check('what a device has that the account doesn\'t: only those, to send', P.marksToSend(P.daysFrom(account), local), [[SUN, 'chumash', true], [SUN, 'tehillim', true], [SUN, 'tanya', true], [SUN, 'rambam', true], [TUE, 'rambam', true]]);
   check('a mark the account already has, either way, stays as the account says', P.marksToSend(P.daysFrom(account), local).some(([iso, id]) => iso === TUE && id === 'tanya'), false);
   check('Review results to send the same way', P.reviewsToSend({ [MON]: { tanya: { quick: 3 } } }, { [MON]: { tanya: { quick: 3, deep: 5 } } }), [[MON, 'tanya', 'deep', 5]]);
+}
+
+// Never an empty map in a save: Firestore takes {days: {}} in a merge-save as "replace with
+// nothing", which wiped a person's marks from 10 to 30 November 2026
+{
+  check('a Review to send with no marks sends no days at all', P._noEmptyMaps({ days: {}, reviews: { [MON]: { chumash: { quick: { r: 3, n: 4 } } } } }),
+    { reviews: { [MON]: { chumash: { quick: { r: 3, n: 4 } } } } });
+  check('nothing to send: nothing', P._noEmptyMaps({ days: {}, reviews: {} }), {});
+  check('an everyday save keeps real values and drops empty maps, at any depth', P._noEmptyMaps({ name: 'x', streak: 0, done: false, tanyaLog: {}, lifetime: { psalms: 3, tanyaChapsSeen: {} }, milestones: [] }),
+    { name: 'x', streak: 0, done: false, lifetime: { psalms: 3 }, milestones: [] });
 }
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll new-day tests passed');
