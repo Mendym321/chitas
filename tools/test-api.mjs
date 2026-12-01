@@ -228,6 +228,14 @@ const t1 = await tanya(T, null);
 check('asking again → the saved guide (no AI call), with the portion it is for', [t1.status, t1.json.source, t1.json.startVerse, claudeCalls - calls0], [200, 'cache', 2, 1]);
 check('split at the real start only (vowels ignored); the made-up one is ignored', t1.json.blocks.map(b => b.en.replace(/\uE000\d+\uE001/g, '[n]')),
   ['Every Jew has two souls.[n]', 'One soul comes from the kelipah. The second soul is truly a part of G-d above.', 'a gloss']);
+{
+  // A guide made long ago is still served, for any date (no AI call)
+  const far = '2020-01-01', fp = await tanyaPortion(far);
+  store.set('tanya_enhanced/' + guideDocId(fp.chapterSlug, fp.startVerse, fp.endVerse), { blocks: [{ he: 'א', en: 'an old guide' }] });
+  const old = await tanya({ date: far }, null);
+  check('a guide made long ago is served for its old date (no AI call)', [old.status, old.json.source, old.json.blocks?.[0]?.en, claudeCalls - calls0], [200, 'cache', 'an old guide', 1]);
+  store.delete('tanya_enhanced/' + guideDocId(fp.chapterSlug, fp.startVerse, fp.endVerse));
+}
 check('Hebrew is the exact original text', t1.json.blocks.slice(0, 2).map(b => b.he).join(' '),
   'וְהִנֵּה בְּכָל נֶפֶשׁ יִשְׂרָאֵל יֵשׁ שְׁתֵּי נְפָשׁוֹת. נֶפֶשׁ אַחַת הִיא מִצַּד הַקְּלִיפָּה. ונפש השנית היא חלק אלוק ממעל ממש.');
 check('the Alter Rebbe\'s gloss (hagahah) is marked, without its label', [t1.json.blocks.map(b => b.isHagahah), t1.json.blocks[2].he], [[false, false, true], 'הערה']);
