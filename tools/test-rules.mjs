@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, getDocs, collection, deleteDoc, updateDoc, deleteField, FieldPath } from 'firebase/firestore';
+import { doc, getDoc, setDoc, getDocs, collection, deleteDoc, updateDoc, deleteField, FieldPath, serverTimestamp } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-chitas',
@@ -57,6 +57,34 @@ console.log('Your place in the reader (the app\'s savePlaces):');
   })());
   await check('someone else can\'t write your places', assertFails(updateDoc(doc(bob, 'users/alice'), new FieldPath('places', 'x_2026-10-28'), { y: 1 })));
   await check('can\'t make yourself admin through it', assertFails(updateDoc(doc(alice, 'users/alice'), new FieldPath('places', 'x_2026-10-28'), { y: 1 }, 'isAdmin', true)));
+}
+
+console.log('Your history can only grow (the 30 Nov wipe):');
+{
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), 'users/carol'), { name: 'Carol',
+      days: { '2026-11-20': { chumash: true }, '2026-11-21': { tanya: true } },
+      reviews: { '2026-11-24': { chumash: { 1: 2 } } }, pastDone: { '2026-11-01': { chumash: true } } });
+  });
+  const carol = env.authenticatedContext('carol').firestore();
+  const ref = doc(carol, 'users/carol');
+  await check('the old bug is refused: an empty days with a Review', assertFails(setDoc(ref, { days: {}, reviews: { '2026-11-30': { tanya: { 1: 1 } } } }, { merge: true })));
+  await check('replacing days with fewer dates is refused', assertFails(setDoc(ref, { days: { '2026-11-20': { chumash: true } } })));
+  await check('removing one date is refused', assertFails(updateDoc(ref, new FieldPath('days', '2026-11-21'), deleteField())));
+  await check('wiping Reviews is refused', assertFails(setDoc(ref, { reviews: {} }, { merge: true })));
+  await check('wiping the older history (pastDone) is refused', assertFails(setDoc(ref, { pastDone: {} }, { merge: true })));
+  await check('dropping the days field entirely is refused', assertFails(updateDoc(ref, 'days', deleteField())));
+  await check('a fake reset (resetAt from the phone\'s clock) is refused', assertFails(setDoc(ref, { name: 'Carol', resetAt: new Date() })));
+  await check('marking a section still works', assertSucceeds(setDoc(ref, { days: { '2026-11-30': { rambam: true } } }, { merge: true })));
+  await check('unmarking a section still works', assertSucceeds(setDoc(ref, { days: { '2026-11-30': { rambam: false } } }, { merge: true })));
+  await check('a Review still saves', assertSucceeds(setDoc(ref, { reviews: { '2026-11-30': { tanya: { 1: 1 } } } }, { merge: true })));
+  await check('a settings save still works', assertSucceeds(setDoc(ref, { streak: 2, tanyaParts: {} }, { merge: true })));
+  await check('history is all still there', (async () => {
+    const d = (await getDoc(ref)).data();
+    if (Object.keys(d.days).length !== 3 || !d.reviews['2026-11-24'] || !d.pastDone['2026-11-01']) throw new Error(JSON.stringify(d));
+  })());
+  await check('Reset progress (with resetAt) can still erase it', assertSucceeds(setDoc(ref, { name: 'Carol', days: {}, reviews: {}, resetAt: serverTimestamp() })));
+  await check('and after a reset, history grows again', assertSucceeds(setDoc(ref, { days: { '2026-12-01': { chumash: true } } }, { merge: true })));
 }
 
 console.log('Other people\'s data:');
