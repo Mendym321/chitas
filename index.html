@@ -833,6 +833,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #moment-modal.m-full #moment-xp { display:none; }
 #moment-modal.m-full .btn-quiet { background:#2B2112 !important; color:#FBF7EF !important; height:56px; border-radius:999px; font-weight:700; }
 #moment-modal.m-full .btn-link { background:none; border:none; color:#5C4B2C; font:600 15px var(--ui-font); padding:12px; cursor:pointer; min-height:44px; }
+#moment-corner { position:absolute; top:calc(14px + env(safe-area-inset-top, 0px)); right:16px; width:44px; height:44px; border-radius:50%; border:none; background:#F1E8D6; color:#2B2112; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+#moment-corner:active { transform:scale(.94); }
 #moment-modal.m-full .day-he { color:#B07A12; font-size:26px; margin-top:18px; }
 .done-rings { width:170px; height:170px; }
 .done-rings circle { fill:none; stroke:var(--c); stroke-width:9; stroke-linecap:round; transform:rotate(-90deg); transform-origin:100px 100px; }
@@ -4139,6 +4141,16 @@ function showMoment(opts) {
     btn.onclick = () => { closeMoment(); if (b.action) b.action(); };
     btnsEl.appendChild(btn);
   });
+  // A small round button in the top corner (All four done: share), instead of one more big button
+  document.getElementById('moment-corner')?.remove();
+  if (opts.corner) {
+    const c = document.createElement('button');
+    c.type = 'button'; c.id = 'moment-corner';
+    c.setAttribute('aria-label', opts.corner.label);
+    c.innerHTML = opts.corner.icon;
+    c.onclick = () => opts.corner.action();
+    document.getElementById('moment-card').appendChild(c);
+  }
   const modal = document.getElementById('moment-modal');
   modal.classList.toggle('m-full', !!opts.full);
   modal.style.display = 'flex';
@@ -4284,7 +4296,8 @@ function celebrateAllDone(milestone, learn) {
   const offerReminder = !!_nativePlugin('LocalNotifications') && !Object.values(_reminderTimes()).some(Boolean);
   _makeDayLink(iso);   // ready by the time "Share your day" is tapped
   setTimeout(() => showMoment({ full: true, icon: rings, title: 'All four done', sub, xp: '', extra: tiles + next,
-    btns: [{ label: 'See you tomorrow', primary: false }, { label: 'Share your day', link: true, action: _shareDay }]
+    corner: { label: 'Share your day', icon: _shareIcon.replace(/width="16" height="16"/, 'width="20" height="20"'), action: _shareDay },
+    btns: [{ label: 'See you tomorrow', primary: false }]
       .concat(offerReminder ? [{ label: 'Remind me tomorrow', link: true, action: () => { switchTab('profile'); openReminders(); } }] : []) }), 250);
 }
 // Sharing a finished day: a link whose preview is the day card (the four rings

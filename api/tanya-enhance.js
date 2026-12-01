@@ -15,14 +15,16 @@
  *
  * Costs nothing unless someone learns: the first person to open a day's Tanya
  * (signed in or not) starts preparing it (in the background, about half a
- * minute), and it's saved for good, by text range, for everyone after. Only the
- * last week (for catching up) through tomorrow can be prepared, so at most
- * about one portion a day. &bust=1 (prepare again) is for admins (ADMIN_UIDS).
+ * minute), and it's saved for good, by text range, for everyone after. A saved
+ * guide is served for any date. A new AI guide is only prepared for the last
+ * week (for catching up) through tomorrow, so at most about one a day; a guide
+ * written ahead (no AI cost) is prepared for any date. &bust=1 (prepare again) is for admins (ADMIN_UIDS).
  */
 import { waitUntil } from '@vercel/functions';
 import { getDb, verifyUserToken, isAdmin } from './_lib/firebase.js';
 import { readGuide, startPreparing } from './_lib/tanya-guide.js';
 import { tanyaPortion } from './_lib/tanya-portion.js';
+import { writtenGuide } from './_lib/tanya-written.js';
 import { rambamParasHandler } from './_lib/rambam-paras-route.js';
 
 export const config = { maxDuration: 300 };
@@ -43,15 +45,19 @@ export default async function handler(req, res) {
   try {
     const bust = req.query.bust === '1';
     if (bust && !isAdmin(await verifyUserToken(req))) return send(res, 403, { error: 'admins only' });
-    const off = daysBetween(todayNY(), date);
-    if (!bust && (off < -7 || off > 1)) return send(res, 403, { error: 'only the last week through tomorrow' });
-
     const p = await tanyaPortion(date);
     if (!p) return send(res, 404, { error: 'no Tanya Yomi found for ' + date });
 
+    // A guide already made is served for any date, old or new
     const db = getDb();
     const saved = !bust && await readGuide(db, p);
     if (saved) return send(res, 200, reply(p, saved, 'cache'));
+
+    // Making a new one: a guide written ahead costs nothing, so any date;
+    // an AI guide only for the last week through tomorrow
+    const off = daysBetween(todayNY(), date);
+    const written = writtenGuide(p.chapterSlug, p.startVerse, p.endVerse);
+    if (!bust && !written && (off < -7 || off > 1)) return send(res, 403, { error: 'no guide was made for this day' });
 
     const run = await startPreparing(db, p, { force: bust });
     if (run.state === 'busy') return send(res, 202, { preparing: true });
