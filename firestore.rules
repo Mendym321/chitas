@@ -20,13 +20,28 @@ service cloud.firestore {
     // ── Each person's own progress ──────────────────────────────────────────
     // Only you can read or write your document, and you can't make yourself
     // an admin: isAdmin / role must stay exactly as they were.
+    // Your learning history can only grow: a save may add days, never drop
+    // one. (Unmarking sets a section to false; the day stays.) This guards
+    // against a bug wiping history, like the empty "days" of 30 Nov 2026.
+    function keepsDays(field) {
+      return !(field in resource.data)
+        || (field in request.resource.data
+            && request.resource.data[field].keys().hasAll(resource.data[field].keys()));
+    }
+    // Reset progress is the one way to erase history: the app marks that save
+    // with resetAt set to the server's clock, which a normal save can't fake.
+    function isReset() {
+      return request.resource.data.get('resetAt', null) == request.time;
+    }
+
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow create: if signedIn() && request.auth.uid == uid
         && !('isAdmin' in request.resource.data) && !('role' in request.resource.data);
       allow update: if signedIn() && request.auth.uid == uid
         && request.resource.data.get('isAdmin', null) == resource.data.get('isAdmin', null)
-        && request.resource.data.get('role', null) == resource.data.get('role', null);
+        && request.resource.data.get('role', null) == resource.data.get('role', null)
+        && (isReset() || (keepsDays('days') && keepsDays('reviews') && keepsDays('pastDone')));
       allow delete: if false;
     }
 

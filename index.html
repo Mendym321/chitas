@@ -1404,7 +1404,8 @@ window._fb = {
   // Replace the whole user document (used by Reset progress — a normal
   // merge-save would leave old history behind)
   async replaceUser(uid, data) {
-    await setDoc(doc(db, 'users', uid), { ...data, updatedAt: serverTimestamp() });
+    // resetAt tells the database rules this is a real reset, the one save allowed to erase history
+    await setDoc(doc(db, 'users', uid), { ...data, updatedAt: serverTimestamp(), resetAt: serverTimestamp() });
   },
 
   // Load user data from Firestore
