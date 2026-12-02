@@ -856,6 +856,11 @@ await check('another day: its own Tehillim and Rambam from the week\'s calendar 
   user.rambamTrack = keep;
   return [three.tehTitle, three.rambamTitle, one.rambamTitle];
 }, ['Psalms 5', 'Gifts 15-17', 'Gifts 5']);
+await check('the Rambam\'s books by their Hebrew names ("Hilchos Malveh V\'Loveh", not "Creditor and Debtor"), in the header and on the tile', () => [
+  _rambamSubtitle([20, 21, 22].map(n => ({ title: 'Creditor and Debtor ' + n, chapter: n }))),
+  _rambamSubtitle([{ title: 'Sanctification of the New Month 19', chapter: 19 }, { title: 'Fasts 1', chapter: 1 }]),
+  rambamBookNames('Vessels of the Sanctuary and Those who Serve Therein 3-5'), rambamBookNames('Vessels 2'), rambamBookNames('The Order of Prayer 3'),
+], ["Hilchos Malveh V'Loveh 20–22", 'Hilchos Kiddush HaChodesh 19 · Hilchos Taaniyos 1', 'Hilchos Klei HaMikdash 3-5', 'Hilchos Keilim 2', 'Seder HaTefillah 3']);
 await check('Rambam and Tanya tiles take their piece\'s name when the text arrives (not "Daily Rambam" or the date), and keep it when drawn again', async () => {
   const keep = { r: schedule.rambam, t: schedule.tanya }, iso = _viewedISO();
   schedule.rambam = { ...keep.r, subtitle: 'Daily Rambam' }; schedule.tanya = { ...keep.t, subtitle: '25 Cheshvan' };

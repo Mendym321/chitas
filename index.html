@@ -1915,6 +1915,7 @@ window._fsGetDoc = getDoc;
 <script src="/js/holidays-data.js"></script>
 <script src="/js/progress.js"></script>
 <script src="/js/tanya-split.js"></script>
+<script src="/js/rambam-names.js"></script>
 <script src="/js/reminders.js"></script>
 <script src="/js/account-merge.js"></script>
 <script src="/js/learning-data.js"></script>
@@ -2542,7 +2543,7 @@ function parseHebcal(data) {
     : (items.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')&&!i.title?.includes('1 Chapter'))||items.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')));
 
   // "Rambam: Robbery 13-14" → "Robbery 13-14" (the header and tile already say Rambam)
-  const rambamTitle = String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '') || 'Daily Rambam';
+  const rambamTitle = rambamBookNames(String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')) || 'Daily Rambam';
   return { parshaName, aliyaNum, aliyaRef, tehTitle, tehChapters, rambamTitle };
 }
 
@@ -3272,7 +3273,7 @@ function parseHebcalForDate(data, d) {
   return {
     parshaName, aliyaNum, aliyaRef,
     tehTitle: tehItem?.title || null,
-    rambamTitle: String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '') || null,
+    rambamTitle: rambamBookNames(String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')) || null,
   };
 }
 
@@ -5887,7 +5888,7 @@ function _rambamSubtitle(chapters) {
     const last = books[books.length - 1];
     if (last && last.book === book) last.to = ch.chapter; else books.push({ book, from: ch.chapter, to: ch.chapter });
   });
-  return books.map(b => b.op ? b.op.en + ' ' + _rambamOpeningRange(b.op) : b.book + ' ' + b.from + (b.to !== b.from ? '–' + b.to : '')).join(' · ');
+  return books.map(b => b.op ? b.op.en + ' ' + _rambamOpeningRange(b.op) : rambamBookName(b.book) + ' ' + b.from + (b.to !== b.from ? '–' + b.to : '')).join(' · ');
 }
 
 // Expand range refs like "Mishneh Torah, Eruvin 3-5" into individual chapter refs
@@ -6190,7 +6191,7 @@ function _renderRambamContent() {
       + '<p class="tz-part" lang="he">משנה תורה' + (chapter.heBook ? ' · ' + escapeHtml(chapter.heBook) : '') + '</p>'
       + '<p class="tz-ch" lang="he">' + (op ? (op.part ? 'חלק ' + _toHebrewNumeral(op.part) : heRange) : 'פרק ' + _toHebrewNumeral(chapter.chapter)) + '</p>'
       + '<p class="tz-en-label">' + escapeHtml((op ? op.en + (op.part ? ' · Part ' + op.part : '') + ' · ' + (op.sections ? 'sections ' : '') + _rambamOpeningRange(op)
-        : chapter.title.replace(/\s+\d+$/, '') + ' · Chapter ' + chapter.chapter) + (chapters.length > 1 ? ' · ' + (chIdx + 1) + ' of ' + chapters.length + ' today' : '')) + '</p></div>';
+        : rambamBookName(chapter.title.replace(/\s+\d+$/, '')) + ' · Chapter ' + chapter.chapter) + (chapters.length > 1 ? ' · ' + (chIdx + 1) + ' of ' + chapters.length + ' today' : '')) + '</p></div>';
     // The chapter's guide: a line on what it decides, and (written since Dec 2026)
     // its parts, a word on the difference where neighbouring halachos seem to
     // clash, and the takeaways at the end
