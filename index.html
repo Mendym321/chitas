@@ -6306,6 +6306,15 @@ function _renderRambamContent() {
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
 }
 
+// A guide's sentence may end with its source: "… {{src:Lessons in Tanya|https://…}}" or
+// "{{src:Ketubot 111b|Ketubot 111b}}" (a Sefaria ref). Shown small at the end, opening the source
+function _guideTextWithSource(text) {
+  const m = String(text || '').match(/^([\s\S]*?)\s*\{\{src:([^|}]+)\|([^}]*)\}\}\s*$/);
+  if (!m) return escapeHtml(text);
+  if (!m[3].trim()) return escapeHtml(m[1]) + ' <span class="rb-src">' + escapeHtml(m[2].trim()) + '</span>';   // a source with no link (a book)
+  const href = /^https:\/\//.test(m[3]) ? m[3] : 'https://www.sefaria.org/' + encodeURIComponent(m[3].trim().replace(/ /g, '_')).replace(/%2C/g, ',');
+  return escapeHtml(m[1]) + ' <a class="rb-src" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' + escapeHtml(m[2].trim()) + '</a>';
+}
 // Translator's notes: a small tappable number in the text → the note opens
 // right there in a bubble (tap again or anywhere else to close)
 // A chapter's written guide: a line (older entries), or { about, parts, why, takeaways }
@@ -6952,7 +6961,7 @@ function _renderTanyaContent() {
     // The guide in between: a bridge in plain words that helps follow the argument
     // (guides since Dec 2026, flow 'bridges'), or, in older ones, a heading
     if ((guideOn || b.always) && b.heading && !b.isHagahah)
-      v += (g?.flow === 'bridges' && !b.always ? '<p class="tz-bridge">' : g?.flow === 'notes' && !b.always ? '<p class="tz-note">' : '<p class="tz-h">') + escapeHtml(b.heading) + '</p>';
+      v += (g?.flow === 'bridges' && !b.always ? '<p class="tz-bridge">' : g?.flow === 'notes' && !b.always ? '<p class="tz-note">' : '<p class="tz-h">') + _guideTextWithSource(b.heading) + '</p>';
     // A short title where a new step begins: after any bridge, just above the text it heads
     if (guideOn && b.title && !b.isHagahah) v += '<p class="tz-h">' + escapeHtml(b.title) + '</p>';
     const opening = d.isFirstSegment && !opened && !b.isHagahah;

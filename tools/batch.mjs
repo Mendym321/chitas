@@ -2,7 +2,8 @@
  * The weekly guide batch's helper (see docs/guides-batch.md, the playbook).
  *
  *   node batch.mjs plan  [--from YYYY-MM-DD] [--days 10]   what's coming, and what still needs a guide
- *   node batch.mjs tanya "Likkutei Amarim 5|1|7"            a Tanya portion's text, to write its guide
+ *   node batch.mjs tanya "Likkutei Amarim 5|1|7" [--notes]  a Tanya portion's text, to write its guide; --notes adds
+ *                                                           each segment's footnotes (the translator's, the Rebbe's) and linked sources
  *   node batch.mjs pieces "Likkutei Amarim 5|1|7"           a written portion's pieces, with word counts
  *   node batch.mjs rambam "Hiring 11" [--comm]              a Rambam chapter's text, to write its guide and splits;
  *                                                           --comm adds, under each halacha, what the commentaries say
@@ -107,10 +108,27 @@ if (cmd === 'plan') {
   const c = await fetchChapter(keyToSlug(key));
   const end = to === 'end' ? c.allHe.length : +to;
   console.log(key, '·', end - from + 1, 'segments (of', c.allHe.length + ')');
+  // --notes: under each segment, the translation's footnotes (many are the Rebbe's) and the sources
+  // Sefaria links it to: a bridge's explanation must come from these, the Tanya itself, or Lessons in Tanya
+  const withNotes = args.includes('--notes');
+  const links = {};
+  if (withNotes) {
+    const ref = keyToSlug(key).replace(/_/g, ' ').replace(/\.(\d+)$/, ' $1');
+    const ls = await fetch('https://www.sefaria.org/api/links/' + encodeURIComponent(ref) + '?with_text=0').then(r => r.json()).catch(() => []);
+    for (const l of Array.isArray(ls) ? ls : []) {
+      const n = +((l.anchorRef || '').match(/:(\d+)$/) || [])[1];
+      if (n && l.category !== 'Chasidut') (links[n] ||= new Set()).add(l.ref);
+    }
+  }
   for (let i = +from - 1; i < end; i++) {
     console.log('\n[' + (i + 1) + ']' + (isHagahahHtml(c.allHe[i], c.allEn[i]) ? ' (GLOSS: no bridge on it)' : ''));
     console.log('HE: ' + noVowels(cleanTanyaHtml(c.allHe[i])));
-    console.log('EN: ' + withoutNotes(cleanTanyaHtml(c.allEn[i], [])));
+    const notes = [];
+    console.log('EN: ' + withoutNotes(cleanTanyaHtml(c.allEn[i], notes)));
+    if (withNotes) {
+      notes.forEach((n, k) => console.log('  note ' + (k + 1) + ': ' + String(n).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()));
+      if (links[i + 1]) console.log('  sources: ' + [...links[i + 1]].join(' · '));
+    }
   }
 } else if (cmd === 'pieces') {
   // A written portion as the reader shows it: each piece's English word count (>> over 15), and the bridges
@@ -156,6 +174,7 @@ if (cmd === 'plan') {
   let rambamAi, chumash;
   try { rambamAi = json('data/guides/rambam-ai.json'); chumash = json('data/guides/chumash.json'); json('data/guides/rambam.json'); json('data/guides/rambam-heads.json'); }
   catch (e) { err('a guide file is not valid JSON: ' + e.message); }
+  const tanyaSrcs = [];   // [where, label, ref] of each bridge's source, checked after the Tanya
   // Tanya: every written bridges entry for these days fits its text
   console.log('Tanya');
   for (const iso of dates) {
@@ -170,7 +189,9 @@ if (cmd === 'plan') {
     const blocks = writtenBlocks(writtenGuide(p.chapterSlug, p.startVerse, p.endVerse), he.map(x => cleanTanyaHtml(x)), en.map(x => cleanTanyaHtml(x, [])), he.map((x, i) => isHagahahHtml(x, en[i])), p.startVerse);
     if (!blocks) { err(`${iso} ${key}: a segment or cut isn't in the text`); continue; }
     const bridges = blocks.filter(b => b.heading);
-    if (bridges.some(b => words(b.heading) > 30)) warn(`${iso} ${key}: a bridge over 30 words`);
+    const noSrc = t => String(t || '').replace(/\s*\{\{src:[^}]*\}\}\s*$/, '');   // a bridge's source marker isn't part of its words
+    if (bridges.some(b => words(noSrc(b.heading)) > 30)) warn(`${iso} ${key}: a bridge over 30 words`);
+    bridges.forEach(b => { const m = String(b.heading).match(/\{\{src:([^|}]+)\|([^}]*)\}\}\s*$/); if (m && m[2].trim()) tanyaSrcs.push([iso + ' ' + key, m[1], m[2]]); });
     if (bridges.length > 5) warn(`${iso} ${key}: ${bridges.length} bridges (only where a reader needs one; usually 1 to 3)`);
     const titles = blocks.filter(b => b.title);
     if (!titles.length) warn(`${iso} ${key}: no titles (usually 3 to 6)`);
@@ -181,6 +202,17 @@ if (cmd === 'plan') {
     console.log(`  ✓ ${iso} ${key}: ${blocks.length} pieces, ${bridges.length} bridges, ${titles.length} titles`);
   }
   const refOk = new Set();   // sources already opened in this run
+  // A bridge's Sefaria source must open (a chabad.org link is checked by the writer, by reading it)
+  for (const [where, label, ref] of tanyaSrcs) {
+    if (/^https:\/\//.test(ref)) { if (!/^https:\/\/www\.chabad\.org\//.test(ref)) warn(`${where}: the source "${label}" links outside Sefaria and chabad.org`); continue; }
+    let ok = false;
+    for (const wait of [400, 3000, 8000]) {
+      await new Promise(res => setTimeout(res, wait));
+      const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(ref)).then(r => r.json()).catch(() => null);
+      if (r && !r.error && r.versions?.length) { ok = true; break; }
+    }
+    if (!ok) err(`${where}: the bridge source "${ref}" doesn't open on Sefaria`);
+  }
   // Rambam: every written entry's splits are found in the Hebrew, notes and headings on real halachos
   console.log('Rambam');
   const rd = await rambamDays();
