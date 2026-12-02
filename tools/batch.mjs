@@ -187,6 +187,13 @@ if (cmd === 'plan') {
       const parts = (g.splits?.[hal] || []).length + 1;
       if (part !== undefined && !(part >= 1 && part <= parts)) { err(`${t}: a note on part ${h}, but halacha ${hal} has ${parts} part${parts > 1 ? 's' : ''}`); bad++; }
     }
+    // A source must be a real text: its ref has to open on Sefaria (checking that it says what the note says is the writer's job)
+    for (const [h, x] of Object.entries(g.notes || {})) {
+      if (!x.src && !x.ref) continue;
+      if (!x.src || !x.ref) { err(`${t} ${h}: a source needs both "src" (the label) and "ref" (the Sefaria ref)`); bad++; continue; }
+      const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
+      if (!r || r.error || !r.versions?.length) { err(`${t} ${h}: the source "${x.ref}" doesn't open on Sefaria`); bad++; }
+    }
     const noteCount = Object.values(g.notes || {}).filter(x => x.text).length;   // terms alone don't count
     if (noteCount > Math.ceil(n / 2)) warn(`${t}: ${noteCount} notes for ${n} halachos (only where a reader would ask why: never a retelling)`);
     if (!(g.takeaways || []).length) warn(`${t}: no takeaways`);

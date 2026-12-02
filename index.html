@@ -1032,6 +1032,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-ex td { text-align:right; padding:5px 4px; border-top:1px solid var(--border); color:var(--t1); }
 .rb-ex .rb-ex-sum td { font-weight:700; border-top:1.5px solid var(--t2); }
 .rb-ex-f { font-size:11.5px; color:var(--t3); margin:8px 0 0; line-height:1.45; }
+.rb-src { font-family:var(--ui-font); font-size:.82em; color:var(--t3); text-decoration:none; white-space:nowrap; margin-left:2px; }
+.rb-src::before { content:'— '; }
 .rb-pw-term { display:block; margin-top:6px; font-size:calc(11.5px * var(--rf-scale, 1)); color:var(--t3); }
 .rb-pw-ai { font-size:var(--fs-1); color:var(--t3); text-align:center; margin:18px 0 0; }
 /* Rambam side by side: the English (with the translator's additions) is about
@@ -6268,7 +6270,9 @@ function _renderRambamContent() {
       const noteBox = x => {
         if (!x?.text && !x?.term) return '';
         anyPlain = true;
-        return '<div class="rb-pw">' + escapeHtml(x.text || '') + (x.term ? '<span class="rb-pw-term"' + (x.text ? '' : ' style="margin-top:0"') + '>' + escapeHtml(x.term) + '</span>' : '') + '</div>';
+        // Where a reason comes from beyond the Rambam's own words, its source, checked, opening on Sefaria
+        const src = x.src && x.ref ? ' <a class="rb-src" href="https://www.sefaria.org/' + encodeURIComponent(x.ref.replace(/ /g, '_')).replace(/%2C/g, ',') + '" target="_blank" rel="noopener">' + escapeHtml(x.src) + '</a>' : '';
+        return '<div class="rb-pw">' + escapeHtml(x.text || '') + src + (x.term ? '<span class="rb-pw-term"' + (x.text ? '' : ' style="margin-top:0"') + '>' + escapeHtml(x.term) + '</span>' : '') + '</div>';
       };
       let k = 0;
       pieces.forEach((piece, j) => {
