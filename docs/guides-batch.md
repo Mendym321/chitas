@@ -73,6 +73,8 @@ it matters. Short, but clear comes first.
 - recap (mid-chapter): the thread so far, into today ("Yesterday he showed the beinoni has no sins at all. Today: what a real tzaddik is.").
 - summary: where today landed, in plain words ("The Tanya ends with practical requests: daven together at one pace, finish the Talmud every year, and keep Shabbos inside too, without idle talk.").
 
+**Sources for a bridge.** `node batch.mjs tanya "<key>" --notes` shows each segment's footnotes (the translator's, many of them the Rebbe's) and the sources Sefaria links it to (the Gemara, Midrash, Zohar, verses). A bridge's explanation must come from the Tanya's own words, those footnotes, or a source the Tanya quotes, opened and read. End it with its source where it brings one: `{{src:Bereishis Rabbah 1:4|Bereshit Rabbah 1:4}}` (a Sefaria ref, which `check` opens) or `{{src:Translator's note|}}` (no link). **Not Lessons in Tanya** or other copyrighted commentaries, and never by getting around a site that blocks automated access.
+
 **Titles show the shape; bridges fill gaps.** Two different jobs, never mixed.
 
 **Titles:** 3 to 7 plain English words, sentence case, no final period, where
