@@ -108,9 +108,20 @@ capitals; short "notes" that point at words or define terms.
 
 ## 3. Rambam: line, headings, notes, splits
 
-`node batch.mjs rambam "Hiring 11"` prints each halacha: the Hebrew (without
-vowels) and the English paragraphs, numbered, and says which halachos need
-splits.
+`node batch.mjs rambam "Hiring 11" --comm` prints each halacha: the Hebrew
+(without vowels) and the English paragraphs, numbered, says which halachos need
+splits, and under each one what the commentaries printed with the Rambam say:
+**Steinsaltz** (a plain explanation of each phrase and its reason, written for a
+reader like ours), **Maggid Mishneh** and **Kesef Mishneh** (where the Rambam's
+ruling comes from, and why), **Lechem Mishneh**, and the **Raavad**'s glosses.
+
+**Read the commentaries before writing a note.** They are where a note's reason
+comes from: the Rambam's own words, or what a commentator says, never your own
+explanation. Write it in your own short English (don't copy their wording) and
+cite it: `"src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Hiring 11:6"`
+or `"src": "Maggid Mishneh", "ref": "Maggid Mishneh on Mishneh Torah, Hiring 11:6"`.
+Steinsaltz first; Maggid Mishneh or Kesef Mishneh for where a ruling comes from
+or why; leave the Raavad's disagreements out unless they help a beginner follow.
 
 Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
 `plan` shows it:

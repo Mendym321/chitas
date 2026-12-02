@@ -4,7 +4,9 @@
  *   node batch.mjs plan  [--from YYYY-MM-DD] [--days 10]   what's coming, and what still needs a guide
  *   node batch.mjs tanya "Likkutei Amarim 5|1|7"            a Tanya portion's text, to write its guide
  *   node batch.mjs pieces "Likkutei Amarim 5|1|7"           a written portion's pieces, with word counts
- *   node batch.mjs rambam "Hiring 11"                       a Rambam chapter's text, to write its guide and splits
+ *   node batch.mjs rambam "Hiring 11" [--comm]              a Rambam chapter's text, to write its guide and splits;
+ *                                                           --comm adds, under each halacha, what the commentaries say
+ *                                                           (Steinsaltz, Maggid Mishneh, Kesef Mishneh, Lechem Mishneh, Raavad)
  *   node batch.mjs check [--from YYYY-MM-DD] [--days 10]    everything written for those days, against the real text
  *
  * Run from tools/ with: NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
@@ -125,12 +127,27 @@ if (cmd === 'plan') {
   }
 } else if (cmd === 'rambam') {
   const { en, he } = await fetchRambam(args[1]);
+  // The commentaries printed with the Rambam, by halacha: a note's reason must come from the
+  // Rambam himself or from one of these (cited), never from the writer's own guess
+  const comm = {};
+  if (args.includes('--comm')) {
+    const COMM = ['Steinsaltz', 'Maggid Mishneh', 'Kessef Mishneh', 'Lechem Mishneh', "Hasagot HaRa'avad"];
+    const links = await fetch('https://www.sefaria.org/api/links/' + encodeURIComponent('Mishneh Torah, ' + args[1]) + '?with_text=1').then(r => r.json()).catch(() => []);
+    const flat = x => (Array.isArray(x) ? x.flat(9).join(' ') : String(x || '')).replace(/<[^>]+>/g, '').replace(/[\u0591-\u05C7]/g, '').replace(/\s+/g, ' ').trim();
+    for (const l of Array.isArray(links) ? links : []) {
+      const who = l.collectiveTitle?.en, h = +((l.anchorRef || '').match(/:(\d+)/) || [])[1];
+      if (!COMM.includes(who) || !h) continue;
+      const t = flat(l.he);
+      if (t) (comm[h] ||= []).push([COMM.indexOf(who), who.replace('Kessef', 'Kesef').replace("Hasagot HaRa'avad", 'Raavad'), t]);
+    }
+  }
   console.log(args[1], '·', en.length, 'halachos');
   en.forEach((e, i) => {
     const paras = enParagraphs(e);
     console.log('\n[halacha ' + (i + 1) + ']' + (paras.length > 1 ? ' ' + paras.length + ' English paragraphs: splits needed for 2..' + paras.length : ''));
     console.log('HE: ' + noVowels(he[i] || ''));
     paras.forEach((p, k) => console.log('EN ' + (k + 1) + ': ' + p));
+    (comm[i + 1] || []).sort((a, b) => a[0] - b[0]).forEach(([, who, t]) => console.log('  ' + who + ': ' + t));
   });
 } else if (cmd === 'check') {
   let errors = 0, warnings = 0;
@@ -191,7 +208,9 @@ if (cmd === 'plan') {
     for (const [h, x] of Object.entries(g.notes || {})) {
       if (!x.src && !x.ref) continue;
       if (!x.src || !x.ref) { err(`${t} ${h}: a source needs both "src" (the label) and "ref" (the Sefaria ref)`); bad++; continue; }
-      const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
+      const open = () => fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
+      let r = await open();
+      if (!r || r.error || !r.versions?.length) { await new Promise(ok => setTimeout(ok, 1500)); r = await open(); }   // once more: Sefaria sometimes refuses a burst
       if (!r || r.error || !r.versions?.length) { err(`${t} ${h}: the source "${x.ref}" doesn't open on Sefaria`); bad++; }
     }
     const noteCount = Object.values(g.notes || {}).filter(x => x.text).length;   // terms alone don't count
