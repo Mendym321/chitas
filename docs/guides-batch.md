@@ -159,6 +159,8 @@ Tanya guides: the Rambam is law, and a reference-book tone suits it.
 
   **Nothing made up.** Every note must stand on something you can point to: the Rambam's own words (in this halacha, elsewhere in the chapter, or elsewhere in the Rambam), the plain meaning of the Hebrew, or a source you have opened and read that says it (then cite it). A reason that only *sounds* right, your own explanation of why, does not go in, however plausible: if you can't point to where it's written, leave the note out. A wrong note costs more trust than a missing one.
 
+  **Read once, understood.** One idea per sentence, everyday words, no formal phrases ("rests on the presumption that"), never circular ("no definite claim, only his doubt"). If it needs a second read, rewrite it.
+
   **Never** the halacha again in other words, a note where the text gives its own reason, or one on a clear halacha. **As many as the chapter needs**: in a hard chapter roughly one for every two or three halachos, fewer in an easy one; terms are tiny and don't count. Each **under 30 words**, plain statements, no "you", no opinions or practical rulings for today.
 
   **Sources**: when a note brings a reason from beyond the Rambam's own words (the Gemara, or another place in the Rambam), give its source: `"src": "Bava Metzia 3a"` (the label shown, at the note's end) and `"ref": "Bava Metzia 3a"` (the Sefaria ref it opens). **Only a source you have checked**: open it and find the words that say what the note says. A wrong source does more harm than none. No source for a word's meaning or a step that follows from the text itself. `check` makes sure every ref opens on Sefaria. (The server's AI, for chapters not written ahead, gives no sources: they can't be checked.)
