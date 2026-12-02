@@ -180,6 +180,7 @@ if (cmd === 'plan') {
     if (long) warn(`${iso} ${key}: ${long} pieces over 22 words: cut them at a break both languages share`);
     console.log(`  ✓ ${iso} ${key}: ${blocks.length} pieces, ${bridges.length} bridges, ${titles.length} titles`);
   }
+  const refOk = new Set();   // sources already opened in this run
   // Rambam: every written entry's splits are found in the Hebrew, notes and headings on real halachos
   console.log('Rambam');
   const rd = await rambamDays();
@@ -208,9 +209,16 @@ if (cmd === 'plan') {
     for (const [h, x] of Object.entries(g.notes || {})) {
       if (!x.src && !x.ref) continue;
       if (!x.src || !x.ref) { err(`${t} ${h}: a source needs both "src" (the label) and "ref" (the Sefaria ref)`); bad++; continue; }
-      const open = () => fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
-      let r = await open();
-      if (!r || r.error || !r.versions?.length) { await new Promise(ok => setTimeout(ok, 1500)); r = await open(); }   // once more: Sefaria sometimes refuses a burst
+      // Each ref is opened once per run, a moment apart, with two slower retries: Sefaria refuses a burst
+      const ok = refOk.has(x.ref) ? true : await (async () => {
+        for (const wait of [400, 3000, 8000]) {
+          await new Promise(res => setTimeout(res, wait));
+          const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
+          if (r && !r.error && r.versions?.length) { refOk.add(x.ref); return true; }
+        }
+        return false;
+      })();
+      const r = ok ? { versions: [1] } : null;
       if (!r || r.error || !r.versions?.length) { err(`${t} ${h}: the source "${x.ref}" doesn't open on Sefaria`); bad++; }
     }
     const noteCount = Object.values(g.notes || {}).filter(x => x.text).length;   // terms alone don't count
