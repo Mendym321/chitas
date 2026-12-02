@@ -75,10 +75,12 @@ it matters. Short, but clear comes first.
 
 **Titles show the shape; bridges fill gaps.** Two different jobs, never mixed.
 
-**Titles:** 2 to 6 plain English words, sentence case, no final period, where
+**Titles:** 3 to 7 plain English words, sentence case, no final period, where
 each new part begins (a new question, the answer, a new subject, a proof, a
-practical rule): "Who leads the davening", "Instead of fasting", "Shabbos,
-inside and out". Usually 3 to 5 a portion, the first on the opening piece. **A
+practical rule). **A title says something**: what the reader will learn in this
+stretch, as the point itself or the question it answers, understood before
+reading it ("Every Jew has two souls", "Who leads the davening?", "Instead of
+fasting, give charity"). Never a bare label ("Two problems", "Good traits too"). Usually 3 to 5 a portion, the first on the opening piece. **A
 change of topic gets a title, not a bridge.** A title goes on the segment
 (third slot) or on a cut (fourth slot; `''` in the bridge slot if none).
 
@@ -100,7 +102,7 @@ verse or source appears**, at the next sentence end, never before the reader
 has seen it ("This verse…" must follow the verse), so attach it to the piece
 after the one with the word. Where a bridge
 and a title meet, the app shows the bridge, then the title. `check` warns on a
-bridge over 30 words, more than 5 bridges, no titles, or a title over 6 words.
+bridge over 30 words, more than 5 bridges, no titles, or a title under 3 or over 7 words.
 Glosses get none.
 
 What was tried and dropped, so don't do it: tags like "THE QUESTION" in
@@ -129,7 +131,7 @@ Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
 ```json
 "Creditor and Debtor 20": {
  "about": "Who collects first when several people are owed money.",
- "heads": [[1, "The earlier debt first"], [3, "Notes of the same date"], [4, "Dividing among creditors"]],
+ "heads": [[1, "The earlier loan collects first"], [3, "Notes from the same day"], [4, "Not enough for all: how they share"]],
  "notes": {
   "2.2": { "text": "A loan puts no lien on movables: they change hands without a record, so nothing is bound to a lender until he collects.", "term": "" },
   "4.3": { "text": "", "term": "Maneh: 100 zuz." }
@@ -151,7 +153,7 @@ short, and silent where the text is clear. Not the chatty chavrusa voice of the
 Tanya guides: the Rambam is law, and a reference-book tone suits it.
 
 - **about**: what the chapter is about, shown in the "This chapter" box. Like the takeaways, it must be **got at a glance**: one plain line, **12 words or fewer**, everyday words, no list of topics, no jargon ("When you must swear in a money dispute, and when you don't.").
-- **heads**: 2 to 5 words naming the topic where a new one begins ("Dividing among creditors"), roughly every 2 to 4 halachos, the first at halacha 1.
+- **heads**: where a new topic begins, roughly every 2 to 4 halachos, the first at halacha 1. **A heading says something**: what the reader will learn in this stretch, as the rule itself or the question it answers, in plain words understood before reading it, 3 to 7 words ("Whoever holds it is presumed the owner", "When the Torah requires an oath", "No oath if the claimant isn't sure"). Never a bare label or keyword ("Utensils", "Minors", "A pledge") and no unexplained terms ("Netulah").
 - **notes**: the test is **"would a reader stop here and ask *why?* or *what does that mean?*"** Write one only for:
   1. **a reason** the text leaves out: the one its sources (the Gemara) give, stated plainly, with no source named ("A person won't deny a whole debt to his creditor's face, so admitting part hints he may owe the rest.");
   2. **a hidden step**, or the rule that ties a list of cases together ("He admits owing at least one of the two; barley is worth less, so only barley is certain.");

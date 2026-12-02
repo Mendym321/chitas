@@ -174,7 +174,7 @@ if (cmd === 'plan') {
     if (bridges.length > 5) warn(`${iso} ${key}: ${bridges.length} bridges (only where a reader needs one; usually 1 to 3)`);
     const titles = blocks.filter(b => b.title);
     if (!titles.length) warn(`${iso} ${key}: no titles (usually 3 to 6)`);
-    if (titles.some(b => words(b.title) > 6)) warn(`${iso} ${key}: a title over 6 words`);
+    titles.filter(b => words(b.title) < 3 || words(b.title) > 7).forEach(b => warn(`${iso} ${key}: the title "${b.title}" (3 to 7 words that say something, not a label)`));
     if (!w.summary || !(w.intro || w.recap)) err(`${iso} ${key}: needs an intro (chapter start) or recap, and a summary`);
     const long = blocks.filter(b => words(withoutNotes(b.en)) > 22).length;
     if (long) warn(`${iso} ${key}: ${long} pieces over 22 words: cut them at a break both languages share`);
@@ -218,6 +218,7 @@ if (cmd === 'plan') {
     if (!(g.takeaways || []).length) warn(`${t}: no takeaways`);
     (g.takeaways || []).forEach(x => { if (words(x) > 12) warn(`${t}: a takeaway of ${words(x)} words (12 or fewer, got at a glance)`); });
     for (const [h] of g.heads || []) if (!(+h >= 1 && +h <= n)) { err(`${t}: a heading on halacha ${h}, of ${n}`); bad++; }
+    for (const [h, x] of g.heads || []) if (words(x) < 3 || words(x) > 7) warn(`${t} ${h}: the heading "${x}" (3 to 7 words that say something, not a label)`);
     if (!g.about) err(`${t}: no "about" line`);
     else if (words(g.about) > 12) warn(`${t}: an "about" line of ${words(g.about)} words (12 or fewer, got at a glance)`);
     Object.entries(g.notes || {}).forEach(([h, x]) => { if (words(x.text) > 30) warn(`${t} ${h}: a note of ${words(x.text)} words (keep it under 30)`); });
