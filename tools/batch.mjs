@@ -190,7 +190,7 @@ if (cmd === 'plan') {
     const noteCount = Object.values(g.notes || {}).filter(x => x.text).length;   // terms alone don't count
     if (noteCount > Math.ceil(n / 2)) warn(`${t}: ${noteCount} notes for ${n} halachos (only where a reader would ask why: never a retelling)`);
     if (!(g.takeaways || []).length) warn(`${t}: no takeaways`);
-    (g.takeaways || []).forEach(x => { if (words(x) > 20) warn(`${t}: a takeaway over 20 words`); });
+    (g.takeaways || []).forEach(x => { if (words(x) > 12) warn(`${t}: a takeaway of ${words(x)} words (12 or fewer, got at a glance)`); });
     for (const [h] of g.heads || []) if (!(+h >= 1 && +h <= n)) { err(`${t}: a heading on halacha ${h}, of ${n}`); bad++; }
     if (!g.about) err(`${t}: no "about" line`);
     Object.entries(g.notes || {}).forEach(([h, x]) => { if (words(x.text) > 30) warn(`${t} ${h}: a note of ${words(x.text)} words (keep it under 30)`); });

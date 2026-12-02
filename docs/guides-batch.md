@@ -124,7 +124,7 @@ Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
   "4.3": { "text": "", "term": "Maneh: 100 zuz." }
  },
  "splits": { "2": ["אין דין קדימה במטלטלין", "קדם אחד משאר אדם"] },
- "takeaways": ["The earliest debt collects first from land owned when it was lent.", "Movables and land bought later have no order: whoever collects first keeps it.", "Short of money, creditors share equally until the smallest debt is paid, and so on."],
+ "takeaways": ["The earlier loan collects first.", "With movables, whoever collects first keeps it.", "Not enough for all? They share equally."],
  "examples": { "4": { "title": "600 zuz among debts of 100, 200 and 300",
    "cols": ["", "Owed 100", "Owed 200", "Owed 300"],
    "rows": [["300 split three ways", "100", "100", "100"], ["200 split two ways", "", "100", "100"], ["The last 100", "", "", "100"], ["Each receives", "100", "200", "300"]],
@@ -149,7 +149,7 @@ Tanya guides: the Rambam is law, and a reference-book tone suits it.
   **Never** the halacha again in other words, a note where the text gives its own reason, or one on a clear halacha. **As many as the chapter needs**: in a hard chapter roughly one for every two or three halachos, fewer in an easy one; terms are tiny and don't count. Each **under 30 words**, plain statements, no "you", no opinions or practical rulings for today.
 
   **Where**: right after the part where the question arises. A halacha with splits is shown in parts, numbered (4₁, 4₂…) when they're real stretches of text; the key `"4.2"` puts the note after part 2, `"4"` after the whole halacha (for a note on a list of cases).
-- **takeaways**: 3 or 4 short rules, each under 20 words, that the reader walks away from the chapter knowing, shown in a box at its end ("No oath for a doubtful claim, or for one that wouldn't cost money even if admitted."). The chapter's main rules, not a summary of every halacha.
+- **takeaways**: 3 or 4 rules the reader walks away with, shown in a box at the chapter's end. Each must be **got at a glance**: if it takes a second read or a moment's thought, it fails. One idea each, **12 words or fewer**, everyday words, no Hebrew terms or legal jargon, "you" is fine ("Admit part of a claim, and you must swear about the rest."; "No oath if the claimer himself isn't sure."). The chapter's main rules, not a summary of every halacha.
 - **examples** (rare, maybe once a week): only where the Rambam counts something out (dividing money, counting days or measures), a small table that shows the steps. The last row is the result. Keep it to a few rows.
 - **splits**: for every halacha with more than one English paragraph, the Hebrew start of English paragraphs 2, 3, … (as many as paragraphs minus one): the first 3 to 6 Hebrew words where the Hebrew that paragraph translates begins, copied exactly from the Hebrew (no vowels needed), in order. If a paragraph has no clear start in the Hebrew (the translator's own addition, or a sentence carried over), give "" for it. The splits also number the parts (4₁, 4₂), so make them where the topic really turns, as a printed edition does.
 
