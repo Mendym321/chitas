@@ -1020,7 +1020,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-h::after { background:color-mix(in srgb, var(--rc) 25%, transparent); }
 .rb-para { display:block; height:0.7em; }
 .rb-pw { font-family:var(--read-font); font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.5; color:var(--t2); background:color-mix(in srgb, var(--rc) 9%, var(--bg)); border-radius:10px; padding:10px 13px; margin:10px 0 6px; }   /* a hard halacha in plain words */
-.rb-sub { font-family:var(--read-font); font-size:calc(14px * var(--rf-scale, 1)); line-height:1.5; color:var(--t2); margin:10px auto 0; max-width:32em; font-style:italic; }   /* (v2) the chapter's line, under its name */
+/* Every reader, one language at a time: justified like a printed page, the last line flush to
+   its start, English hyphenated. Side by side ("both") the columns are too narrow to justify well */
+#native-reader-content[data-lang="he"] .rf-body, #native-reader-content[data-lang="en"] .rf-body { text-align:justify !important; text-align-last:start; }
+#native-reader-content[data-lang="en"] .rf-body { -webkit-hyphens:auto; hyphens:auto; }
 .rb-hn sub { font-size:.62em; vertical-align:-.25em; margin-left:1px; }
 .rb-gl { font-family:var(--read-font); font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.5; color:var(--t2); border-left:2px solid color-mix(in srgb, var(--rc) 45%, transparent); padding:2px 0 2px 11px; margin:4px 0 12px; }
 .rb-gl p { margin:0 0 4px; } .rb-gl b { color:var(--t1); font-weight:600; }
@@ -5619,6 +5622,7 @@ function _renderChumashContent() {
   const { torahChunks, rashiMap } = window._chumashData || {};
   if (!torahChunks || !torahChunks.length) return;
   const lang = localStorage.getItem('chitas_lang_chumash') || 'both';
+  _readerLangAttr(lang);   // one rule for every reader (see .rf-body justify)
   const el = document.getElementById('native-reader-content');
   if (!el) return;
 
@@ -6155,6 +6159,7 @@ function _renderRambamContent() {
   const { chapters } = window._rambamData || {};
   if (!chapters || !chapters.length) return;
   const readLang = localStorage.getItem('chitas_lang_rambam') || 'both';
+  _readerLangAttr(readLang);   // one rule for every reader (see .rf-body justify)
   const el = document.getElementById('native-reader-content');
   if (!el) return;
 
@@ -6197,21 +6202,20 @@ function _renderRambamContent() {
     // Each chapter opens like a printed page: the book, then the chapter
     // (an opening piece: its name, and the range of it read today)
     const op = chapter.opening;
-    // A guide in the newer style (v: 2): the chapter's line sits under its name, the parts of a
-    // halacha are numbered (4₁, 4₂), and its notes are tied to the words they explain
+    // A guide in the newer style (v: 2): the parts of a halacha are numbered (4₁, 4₂), and
+    // its notes are tied to the words they explain, under the part they belong to
     const w2 = _readerOpt('rambam', 'guide') && chapter._written?.v === 2 ? chapter._written : null;
     const heRange = op && _toHebrewNumeral(op.from) + (op.to !== op.from ? '–' + _toHebrewNumeral(op.to) : '');
     v += '<div class="tz-head"' + (chIdx > 0 ? ' style="margin-top:34px"' : '') + '>'
       + '<p class="tz-part" lang="he">משנה תורה' + (chapter.heBook ? ' · ' + escapeHtml(chapter.heBook) : '') + '</p>'
       + '<p class="tz-ch" lang="he">' + (op ? (op.part ? 'חלק ' + _toHebrewNumeral(op.part) : heRange) : 'פרק ' + _toHebrewNumeral(chapter.chapter)) + '</p>'
       + '<p class="tz-en-label">' + escapeHtml((op ? op.en + (op.part ? ' · Part ' + op.part : '') + ' · ' + (op.sections ? 'sections ' : '') + _rambamOpeningRange(op)
-        : rambamBookName(chapter.title.replace(/\s+\d+$/, '')) + ' · Chapter ' + chapter.chapter) + (chapters.length > 1 ? ' · ' + (chIdx + 1) + ' of ' + chapters.length + ' today' : '')) + '</p>'
-      + (w2?.about ? '<p class="rb-sub">' + escapeHtml(w2.about) + '</p>' : '') + '</div>';
+        : rambamBookName(chapter.title.replace(/\s+\d+$/, '')) + ' · Chapter ' + chapter.chapter) + (chapters.length > 1 ? ' · ' + (chIdx + 1) + ' of ' + chapters.length + ' today' : '')) + '</p></div>';
     // The chapter's guide: a line on what it decides, and (written since Dec 2026)
     // its parts, a word on the difference where neighbouring halachos seem to
     // clash, and the takeaways at the end
-    const g = guideOn ? _rambamGuide(guideOf(chapter)) : {};
-    if (!w2 && (g.about || g.parts?.length)) v += '<div class="tz-guide">'
+    const g = guideOn ? _rambamGuide(w2?.about || guideOf(chapter)) : {};
+    if (g.about || g.parts?.length) v += '<div class="tz-guide">'
       + (g.about ? '<p class="tz-gl">This chapter</p><p class="tz-gt">' + escapeHtml(g.about) + '</p>' : '')
       + (g.parts?.length ? '<p class="tz-gl">In ' + (['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][g.parts.length] || g.parts.length) + ' parts</p><ol class="tz-gt rb-map">' + g.parts.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ol>' : '')
       + '</div>';
@@ -6276,6 +6280,17 @@ function _renderRambamContent() {
           v += '</div>';
           v += glossBox(num + '.' + (j + 1));
         });
+      } else if (w2 && pg && pg.he.length > 1 && (lang === 'he' || lang === 'en')) {
+        let k = 0;
+        pg.he.forEach((piece, j) => {
+          const enPart = styled.slice(k, k + pg.en[j]).join(PARA); k += pg.en[j];
+          const last = j === pg.he.length - 1;
+          v += '<div data-u="r' + chIdx + '-' + i + '-' + j + '" style="padding:' + (j ? '0' : '14px') + ' 0 ' + (last ? '13px' : '0.55em') + ';' + (last ? 'border-bottom:1px solid var(--border);' : '') + '">';
+          v += lang === 'he'
+            ? '<p class="rf-body rd-he" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:19px;--rf-lh:1.92;font-weight:400;color:var(--t1);"><span class="rd-vn rb-hn">' + heNum + subN(j) + '</span>' + piece + '</p>'
+            : '<p class="rf-body" style="--rf-sz:15px;--rf-lh:1.82;"><span class="rd-vn rb-hn">' + num + subN(j) + '</span>' + enPart + '</p>';
+          v += '</div>' + glossBox(num + '.' + (j + 1));
+        });
       } else if (lang === 'both') {
         v += '<div data-u="r' + chIdx + '-' + i + '-0" style="display:grid;grid-template-columns:var(--rb-cols);gap:20px;padding:14px 0 13px;border-bottom:1px solid var(--border);align-items:start;">';
         v += '<p class="rf-body" style="--rf-sz:15px;--rf-lh:1.82;">' + enMark + en + '</p>';
@@ -6290,7 +6305,7 @@ function _renderRambamContent() {
         v += '<p class="rf-body" style="--rf-sz:15px;--rf-lh:1.82;">' + enMark + en + '</p>';
         v += '</div>';
       }
-      if (w2) v += glossBox(String(num)) + (!pg || lang !== 'both' ? glossBox(num + '.1') : '') + exBox;
+      if (w2) v += glossBox(String(num)) + (!pg || pg.he.length < 2 ? glossBox(num + '.1') : '') + exBox;
       // Where neighbouring halachos seem to clash: a word on the difference, in the guide's voice
       if (g.why?.[num]) v += '<p class="rb-why"><b>The difference</b> ' + escapeHtml(g.why[num]) + '</p>';
       // A halacha that's hard to follow: its ruling in plain words (and a term it uses), from the AI's guide
@@ -6454,6 +6469,7 @@ function _renderTehillimContent() {
   const { chapters, psalmLabel, dayNum } = window._tehillimData || {};
   if (!chapters || !chapters.length) return;
   const lang = localStorage.getItem('chitas_lang_tehillim') || 'he';
+  _readerLangAttr(lang);   // one rule for every reader (see .rf-body justify)
   const el = document.getElementById('native-reader-content');
   if (!el) return;
   const BLUE = 'var(--c-tehillim)';
@@ -6898,6 +6914,7 @@ function _renderTanyaContent() {
   const el = document.getElementById('native-reader-content');
   if (!el) return;
   const lang = localStorage.getItem('chitas_lang_tanya') || 'both';
+  _readerLangAttr(lang);   // one rule for every reader (see .rf-body justify)
   const guideOn = localStorage.getItem('chitas_tanya_guide') !== 'off';
   const nikud = true;   // always with nekudos (the switch was taken out)
   const fixHe = h => nikud ? h : h.replace(/[֑-ֽֿ-ׇ]/g, '');
@@ -7010,6 +7027,7 @@ function _setTanyaLang(lang) {
 
 
 function openChabadPanel(sectionId) {
+  _readerLangAttr('');
   _readerBars(false);   // the bars in place (a phone on its side hides them while reading)
   const s = schedule[sectionId];
   if (!s) return;
@@ -7295,6 +7313,12 @@ function _buildSettingsSectionOpts(sectionId) {
 // The Hebrew / Both / English switch, the same in every reader (the
 // segmented bar Tanya and Tehillim started with). `call` is the code to run,
 // with LANG where the choice goes.
+// The reader's language on its content box (data-lang): with one language the text is
+// justified like a printed page; side by side ("both"), the narrow columns stay ragged
+function _readerLangAttr(lang) {
+  const el = document.getElementById('native-reader-content');
+  if (el) el.dataset.lang = lang || '';
+}
 function _langSeg(lang, call) {
   return '<div class="tz-seg" role="group" aria-label="Language">'
     + [['he', 'עברית'], ['both', 'Both'], ['en', 'English']].map(([l, lb]) =>
@@ -8758,6 +8782,7 @@ function _toggleExtraTrack(id) {
 
 // ── Extra track reader ─────────────────────────────────────────────────────────
 async function openExtraReader(id) {
+  _readerLangAttr('');
   _readerBars(false);
   const def = EXTRA_TRACK_DEFS[id];
   if (!def) return;
@@ -8928,6 +8953,7 @@ function _rerenderDaf() {
 
   const HE = "'Vilna','Shlomo','Noto Serif Hebrew',serif";
   const lang = localStorage.getItem('chitas_lang_extra_dafYomi') || 'he';
+  _readerLangAttr(lang);   // one rule for every reader (see .rf-body justify)
   const commStr = localStorage.getItem('chitas_daf_commentary') || '';
   const commSet = new Set(commStr.split(',').filter(Boolean));
   const showRashi = commSet.has('rashi');
@@ -9723,6 +9749,7 @@ function _renderBilingualReader(id, title, heSegs, enSegs, color, sectionLabel) 
     : "'Vilna','Shlomo','Noto Serif Hebrew',serif";   // like Chumash and Rambam
   const langKey = 'chitas_lang_extra_' + id;
   const lang = localStorage.getItem(langKey) || (enSegs.length ? 'both' : 'he');
+  _readerLangAttr(lang);   // one rule for every reader (see .rf-body justify)
 
   // Lang toggle — only show if we have English
   let t = '';
