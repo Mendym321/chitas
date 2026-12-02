@@ -478,4 +478,19 @@ export const WRITTEN = {
     ['', [['המולידות אהבת', 'which give birth to']], 'The mind gives birth to feelings'],
   ],
 },
+'Likkutei Amarim 3|8|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: every soul has ten powers, three of the mind that give birth to seven feelings. Today: how that birth happens.',
+  summary: 'Thinking deeply about Hashem\'s greatness gives birth to awe, then love. Daas, holding that thought firmly, is what makes those feelings real and alive.',
+  segs: [
+    ['', [['איך הוא ממלא כל עלמין', 'how He fills all worlds'], ['נולדה ונתעוררה מדת', 'there will be born', '\'Fills all worlds\' means Hashem is within everything; \'encompasses all worlds\', that He is also beyond them. {{src:Translator\'s note|}}'], ['לירא ולהתבושש', 'to fear and be humble'], ['ופחד ה׳ בלבו', 'and to have the dread']], 'Thinking deeply brings awe'],
+    ['', [['בחשיקה וחפיצה', 'with a passion, desire']], 'Then love, like burning coals'],
+    ['', [['וכתיב צמאה נפשי לאלהים', 'and My soul thirsts for G-d']]],
+    ['', [['וכמו שכתבו הטבעיים', 'As students of natural science'], ['ומקור המים', 'while the source of'], ['וכמו שכתוב בעץ חיים שער', 'which is explained in Etz Chaim']]],
+    ['Water flows down from high places, so it stands for chochmah, the highest of the soul\'s powers. {{src:Translator\'s note|}}', [], 'All other feelings grow from these'],
+    ['', [['שמקשר דעתו', 'That is, one binds'], ['ויתקע מחשבתו', 'and firmly fixes his thought']], 'Daas means holding the thought tight'],
+    ['', [['הנה אם לא יקשר', 'will not—unless he binds'], ['לא יוליד בנפשו', 'produce in his soul']]],
+    ['', [['והוא כולל חסד', 'it contains chesed']]],
+  ],
+},
 };
