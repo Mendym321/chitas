@@ -990,11 +990,11 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rd-ch::after { content:''; flex:1; height:1px; background:color-mix(in srgb, var(--rc) 30%, transparent); }
 .rd-comm { background:var(--card); border-radius:12px; padding:10px 14px; margin:6px 0 8px; }   /* Rashi: no label and no side bar (it's the only commentary; the bold opening words say it), just a soft ground */
 #chabad-panel-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.tz-gt { font-family:var(--ui-font); font-size:calc(14px * var(--rf-scale, 1)); line-height:1.5; color:var(--t1); }
+.tz-gt { font-family:var(--read-font); font-size:calc(13.5px * var(--rf-scale, 1)); line-height:1.5; color:var(--t1); }
 .tz-gt + .tz-gl { margin-top:12px; }
 
 .tz-ai { font-size:11px; color:var(--t3); margin-top:10px; }
-.tz-h { display:flex; align-items:center; gap:10px; font:600 calc(14px * var(--rf-scale, 1)) var(--ui-font); color:var(--purple); margin:26px 0 10px; }
+.tz-h { display:flex; align-items:center; gap:10px; font:600 calc(12.5px * var(--rf-scale, 1)) var(--ui-font); color:var(--purple); margin:26px 0 10px; }
 .tz-h::after { content:''; flex:1; height:1px; background:color-mix(in srgb, var(--purple) 22%, transparent); }
 .sm-row { padding:14px 0 13px; border-bottom:1px solid var(--border); }
 .sm-row.both { display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start; }
@@ -1019,7 +1019,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
 .rb-h::after { background:color-mix(in srgb, var(--rc) 25%, transparent); }
 .rb-para { display:block; height:0.7em; }
-.rb-pw { font-family:var(--ui-font); font-size:calc(14px * var(--rf-scale, 1)); line-height:1.5; color:var(--t1); background:color-mix(in srgb, var(--rc) 9%, var(--bg)); border-radius:10px; padding:10px 13px; margin:10px 0 6px; }   /* a hard halacha in plain words */
+.rb-pw { font-family:var(--read-font); font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.5; color:var(--t2); background:color-mix(in srgb, var(--rc) 9%, var(--bg)); border-radius:10px; padding:10px 13px; margin:10px 0 6px; }   /* a hard halacha in plain words */
 /* Every reader, one language at a time: justified like a printed page, the last line flush to
    its start, English hyphenated. Side by side ("both") the columns are too narrow to justify well */
 #native-reader-content[data-lang="he"] .rf-body, #native-reader-content[data-lang="en"] .rf-body { text-align:justify !important; text-align-last:start; }
@@ -1032,20 +1032,19 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-ex td { text-align:right; padding:5px 4px; border-top:1px solid var(--border); color:var(--t1); }
 .rb-ex .rb-ex-sum td { font-weight:700; border-top:1.5px solid var(--t2); }
 .rb-ex-f { font-size:11.5px; color:var(--t3); margin:8px 0 0; line-height:1.45; }
-.rb-src { font-family:var(--ui-font); font-size:calc(12.5px * var(--rf-scale, 1)); color:var(--t2); text-decoration:none; white-space:nowrap; margin-left:2px; }
+.rb-src { font-family:var(--ui-font); font-size:.82em; color:var(--t3); text-decoration:none; white-space:nowrap; margin-left:2px; }
 .rb-src::before { content:'— '; }
-.rb-pw-term { display:block; margin-top:6px; font-size:calc(12.5px * var(--rf-scale, 1)); color:var(--t2); }
+.rb-pw-term { display:block; margin-top:6px; font-size:calc(11.5px * var(--rf-scale, 1)); color:var(--t3); }
 .rb-pw-ai { font-size:var(--fs-1); color:var(--t3); text-align:center; margin:18px 0 0; }
 /* Rambam side by side: the English (with the translator's additions) is about
    1.5 times the Hebrew, so it gets 60% of the width and each pair comes out
    about the same height (measured on real chapters, phone and desktop) */
 #native-reader-content { --rb-cols: 1.5fr 1fr; }   /* the translation's own paragraph break, inside a halacha */
 .rb-map, .rb-take { margin:4px 0 0; padding-left:20px; } .rb-map li, .rb-take li { margin:3px 0; } .rb-take li { margin:5px 0; }
-.rb-why { font-family:var(--ui-font); font-size:calc(14px * var(--rf-scale, 1)); line-height:1.5; color:var(--t1); border-left:2px solid color-mix(in srgb, var(--rc) 30%, transparent); padding:2px 0 2px 10px; margin:8px 0 12px; }
-.rb-why b { font:600 calc(12.5px * var(--rf-scale, 1)) var(--ui-font); color:var(--t2); margin-right:3px; }
-/* Guides: one look everywhere. The text (the Rambam's, the Tanya's) is serif; everything of ours is the app's sans, so a glance
-   tells them apart, as a printed edition sets its commentary apart. Two sizes: 14 to read (boxes, headers, notes), 12.5 for labels */
-.tz-bridge { font-family:var(--ui-font); font-size:calc(14px * var(--rf-scale, 1)); line-height:1.5; color:var(--t1); background:color-mix(in srgb, var(--purple) 7%, var(--bg)); border-radius:10px; padding:10px 13px; margin:8px 0 16px; }   /* Tanya's guide: plain words that help follow the argument */
+.rb-why { font-family:var(--read-font); font-style:italic; font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.45; color:var(--t2); border-left:2px solid color-mix(in srgb, var(--rc) 30%, transparent); padding:2px 0 2px 10px; margin:8px 0 12px; }
+.rb-why b { font:600 11px var(--ui-font); font-style:normal; color:var(--t3); margin-right:3px; }
+/* Guides (these, .rb-pw, .rb-why, .tz-gt) are set about 85% of the text they explain, as notes in a printed edition are */
+.tz-bridge { font-family:var(--read-font); font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.5; color:var(--t2); background:color-mix(in srgb, var(--purple) 7%, var(--bg)); border-radius:10px; padding:10px 13px; margin:8px 0 16px; }   /* Tanya's guide: plain words that help follow the argument */
 .tz-note { font-family:var(--read-font); font-style:italic; font-size:calc(13px * var(--rf-scale, 1)); line-height:1.45; color:var(--purple); border-left:2px solid color-mix(in srgb, var(--purple) 30%, transparent); padding:1px 0 1px 11px; margin:22px 0 12px; }   /* Tanya's guide: a word from a chavrusa where the thread could be lost */
 .tz-p { margin-bottom:16px; }
 .tz-he { direction:rtl; text-align:justify; text-align-last:right; font-family:'Vilna','Frank Ruhl Libre','Noto Serif Hebrew',serif; font-weight:500; --rf-sz:20px; --rf-lh:1.72; font-size:var(--rf-sz); line-height:var(--rf-lh); color:var(--t1); }
