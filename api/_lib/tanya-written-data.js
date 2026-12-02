@@ -464,4 +464,18 @@ export const WRITTEN = {
     ['', [['הנה לפעמים', 'it sometimes happens that'], ['כמו שכתב הארי', 'All this has been explained']], 'The soul itself doesn\'t depend on parents'],
   ],
 },
+'Likkutei Amarim 3|1|7': {
+  flow: 'bridges',
+  intro: 'Chapter 2 showed that every Jewish soul comes from G-d\'s wisdom. Now he looks inside the soul: its ten powers, of mind and of feeling.',
+  summary: 'Like the ten sefirot above, each soul has ten powers: three of the mind, chochmah, binah and daas, and seven feelings, which the mind gives birth to.',
+  segs: [
+    ['', [['כלולה מעשר', 'consists of ten faculties'], ['כנגד עשר ספירות', 'corresponding to the supernal'], ['הנחלקות לשתים', 'which are subdivided into'], ['שהן שלש אמות', 'namely, the three'], ['פירוש חכמה', 'namely, chochmah'], ['ושבעת ימי', 'and the seven days']], 'Ten powers in every soul'],
+    ['The soul itself can\'t be known; it shows itself through these ten powers, as he explains elsewhere. {{src:Translator\'s note|}}', [], 'Two kinds: mind and feelings'],
+    ['', [['והמדות הן', 'while the middot are']]],
+    ['', []],
+    ['', [['כי הנה השכל', 'The intellect of the'], ['נקרא בשם', 'is given the appellation']], 'What chochmah and binah mean'],
+    ['', [['שמתבונן בשכלו', 'that is, when'], ['מתוך איזה דבר', 'as it evolves from'], ['נקרא בינה', 'this is called binah']]],
+    ['', [['המולידות אהבת', 'which give birth to']], 'The mind gives birth to feelings'],
+  ],
+},
 };

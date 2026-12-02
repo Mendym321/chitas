@@ -189,6 +189,8 @@ if (cmd === 'plan') {
     const blocks = writtenBlocks(writtenGuide(p.chapterSlug, p.startVerse, p.endVerse), he.map(x => cleanTanyaHtml(x)), en.map(x => cleanTanyaHtml(x, [])), he.map((x, i) => isHagahahHtml(x, en[i])), p.startVerse);
     if (!blocks) { err(`${iso} ${key}: a segment or cut isn't in the text`); continue; }
     const bridges = blocks.filter(b => b.heading);
+    // No bridge on the day's first piece: the opening box (intro or recap) already says where we are
+    if (w.segs?.[0]?.[0]) warn(`${iso} ${key}: a bridge on the first piece repeats the opening box`);
     const noSrc = t => String(t || '').replace(/\s*\{\{src:[^}]*\}\}\s*$/, '');   // a bridge's source marker isn't part of its words
     if (bridges.some(b => words(noSrc(b.heading)) > 30)) warn(`${iso} ${key}: a bridge over 30 words`);
     bridges.forEach(b => { const m = String(b.heading).match(/\{\{src:([^|}]+)\|([^}]*)\}\}\s*$/); if (m && m[2].trim()) tanyaSrcs.push([iso + ' ' + key, m[1], m[2]]); });

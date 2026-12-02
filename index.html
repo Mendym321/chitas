@@ -6644,7 +6644,7 @@ const TANYA_OPENING_GUIDE = {
     recap: 'No book can guide each person the way a teacher can. Today he says who this book is written for, and how to use it when something isn\'t clear.',
     summary: 'The book is for chassidim who know him and shared their struggles: it holds his answers to their questions. Where it\'s unclear, ask the leading scholars in your town.',
     paras: {
-      '4.9': { title: 'Who this book is for', bridge: 'He has just shown why a book usually can\'t guide each person. Here is why this one can: he knows his readers personally.', cuts: [['אשר היה הדבור', 'with whom words of affection'], ['וגילו לפני', 'and who have revealed'], ['אליהם תטוף', 'May my word percolate'], ['מלוקטים מפי ספרים', 'which have been selected']] },
+      '4.9': { title: 'Who this book is for', cuts: [['אשר היה הדבור', 'with whom words of affection'], ['וגילו לפני', 'and who have revealed'], ['אליהם תטוף', 'May my word percolate'], ['מלוקטים מפי ספרים', 'which have been selected']] },
       '4.10': { cuts: [['וקצתם שמעתי', 'some of them I have heard', '“Our teachers in the Holy Land” are the Alter Rebbe\'s colleagues who settled in Eretz Yisrael, led by Rabbi Menachem Mendel of Vitebsk.'], ['וכולם הן תשובות', 'and all of them are responsa'], ['כל אחד לפי ערכו', 'each according to his station'], ['להיות כי אין הזמן', 'since time no longer']] },
       '4.11': { title: 'Instead of a private meeting', cuts: [['ולא ידחוק', 'so that he will no longer'], ['כי בהן ימצא', 'For in these', 'A private meeting with the Rebbe is called yechidus. So many asked that he could no longer answer each one in person.'], ['ונכון יהיה', 'His heart will thus']] },
       '4.12': { title: 'When something isn\'t clear', cuts: [['יפרש שיחתו', 'let him discuss'], ['ואליהם בקשתי', 'And I beg of them'], ['וכנודע עונש', 'It is known what bitter'], ['כי יאיר ה', 'for G–d will cause'], ['ומחיה חיים', 'May the Giver of life'], ['לא ילמדו', 'no longer shall one man']] },
@@ -6707,6 +6707,7 @@ async function _loadTanyaOpening(iso, boundary, silent) {
   if (!silent && _readerShows('tanya', iso)) document.getElementById('chabad-panel-sub').textContent = first.label;
   _textArrived('tanya', iso, { blocks, notes, guide: dayGuide ? { intro: dayGuide.intro || '', recap: dayGuide.recap || '', summary: dayGuide.summary || '', flow: 'bridges' } : null, guidePending: false,
     chapterSlug: first.slug, chapterLabel: first.label, heHead: first.heHead, hePart: first.hePart || null, chapterNum: null,
+    position: (() => { const cutEnd = pieces.length === 1 && pieces[0].i === b[0] && b[1] > 1; return a[1] > 1 ? (cutEnd ? 'continued' : 'end') : (cutEnd ? 'beginning' : ''); })(),
     isFirstSegment: a[1] === 1, isApproximate: !!boundary.isApproximate, quizRef: null }, silent);
   return true;
 }
@@ -6845,7 +6846,8 @@ async function _loadTanyaNative(sectionId, silent) {
     }
     const quizRef = { chapterSlug, startVerse: startV, endVerse: endV !== allHe.length ? endV : null };
     // Shown at once; the guide (below) replaces the blocks when it comes
-    _textArrived('tanya', iso, { blocks, notes, guide: null, guidePending: true, chapterSlug, chapterLabel, chapterNum: tp.chapter, isFirstSegment, isApproximate, quizRef }, silent);
+    const position = startV > 1 ? (endV < allHe.length ? 'continued' : 'end') : (endV < allHe.length ? 'beginning' : '');   // where today sits in the chapter
+    _textArrived('tanya', iso, { blocks, notes, guide: null, guidePending: true, chapterSlug, chapterLabel, chapterNum: tp.chapter, isFirstSegment, isApproximate, quizRef, position }, silent);
 
     // The guide is asked for by DATE: the server works out the portion itself.
     // 202 = being prepared (the first person to open a day's Tanya starts it,
@@ -6925,7 +6927,7 @@ function _renderTanyaContent() {
   t += '<div class="tz-head">'
     + (part && num ? '<p class="tz-part" lang="he">' + part[1] + '</p><p class="tz-ch" lang="he">' + part[2] + ' ' + _toHebrewNumeral(num) + '</p>'
       : d.heHead ? '<p class="tz-part" lang="he">' + (d.hePart || 'ליקוטי אמרים') + '</p><p class="tz-ch" lang="he">' + d.heHead + '</p>' : '')   // the pieces without chapters
-    + '<p class="tz-en-label">' + escapeHtml(chapterLabel || '') + '</p></div>';
+    + '<p class="tz-en-label">' + escapeHtml((chapterLabel || '') + ({ beginning: ' · beginning', continued: ' · continued', end: ' · end' }[d.position] || '')) + '</p></div>';
 
   // The guide card (or a note while it's being prepared)
   const g = d.guide;
