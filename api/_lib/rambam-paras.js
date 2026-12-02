@@ -65,6 +65,7 @@ const AnswerSchema = z.object({
   about: z.string(),
   heads: z.array(z.object({ index: z.number().int(), heading: z.string() })),
   notes: z.array(z.object({ index: z.number().int(), text: z.string(), term: z.string() })),
+  takeaways: z.array(z.string()),
 });
 
 const SYSTEM = `You help people who learn the Rambam's Mishneh Torah every day, many of them beginners, read today's chapter. The app shows the Hebrew and its English translation side by side. You never change or translate the text; you line it up, and write a light guide around it.
@@ -75,7 +76,9 @@ const SYSTEM = `You help people who learn the Rambam's Mishneh Torah every day, 
 
 3. "heads": 2 to 5 plain English words naming the topic, at the halachos where a new topic begins, roughly every 2 to 4 halachos, the first at halacha 1 (for example "The earlier debt first", "Dividing among creditors").
 
-4. "notes": the reader comes first: the text is the main thing, and a note appears only where a reader would get stuck. The model is a good printed edition: precise, calm, short, and silent where the text is clear. Write a note ONLY for one of these: (a) A REASON the text leaves out or spreads out ("A loan puts no lien on movables: they change hands without a record, so nothing is bound to a lender until he collects."); (b) A HIDDEN STEP, or the rule that ties a list of cases together ("The pattern: an extra part counts like a missing one, but only where it grows on the lung's back."). NEVER the halacha again in other words, and never a note on a clear halacha. 3 to 5 in a chapter, some chapters fewer. Each under 30 words, plain statements, no "you", no chatty tone. Stay strictly with the text: its own reasons and rulings, never opinions, sources, practical rulings for today, or anything it doesn't say. "term": when that halacha uses a technical term the translation doesn't explain (sh'vuat hesset, miggo, kablan, asmachta, treifah), give it with a short meaning, the first time it comes up in the chapter ("Kablan: one who takes the debt on himself, so he may be asked first."); otherwise "". A term may stand alone, with no note text, when only the word needs explaining.`;
+4. "notes": the reader comes first: the text is the main thing, and a note appears only where a reader would stop and ask "why?" or "what does that mean?". The model is a good printed edition: precise, calm, short, and silent where the text is clear. Write a note ONLY for: (a) A REASON the text leaves out, the one its sources give, stated plainly ("A person won't deny a whole debt to his creditor's face, so admitting part hints he may owe the rest."); (b) A HIDDEN STEP, or the rule that ties a list of cases together ("He admits owing at least one of the two; barley is worth less, so only barley is certain."). NEVER the halacha again in other words, never a note where the text gives its own reason, never one on a clear halacha. As many as the chapter needs: in a hard chapter roughly one for every two or three halachos, fewer in an easy one. Each under 30 words, plain statements, no "you", no chatty tone. No sources named, no opinions, no practical rulings for today. "term": when a halacha uses a word the translation doesn't explain (sh'vuat hesset, miggo, kablan, k'nas, reversing an oath), give it with a short meaning the FIRST time it appears in the chapter, even if the Rambam explains it later ("K'nas: a fixed penalty beyond the actual loss, never paid on one's own admission."); otherwise "". A term may stand alone, with no note text.
+
+5. "takeaways": 3 or 4 short rules, each under 20 words, that a reader should walk away from the chapter knowing (for example "No oath for a doubtful claim, or for one that wouldn't cost money even if admitted."). The chapter's main rules, not a summary of every halacha.`;
 
 async function askAI(items) {
   const content = items.map(({ index, he, paras }) =>
@@ -114,6 +117,7 @@ export function cleanGuide(ai, count) {
     about: txt(ai.about, 300),
     heads: (ai.heads || []).filter(h => ok(h.index) && txt(h.heading, 80)).map(h => [h.index, txt(h.heading, 80)]),
     notes,
+    takeaways: (ai.takeaways || []).map(x => txt(x, 200)).filter(Boolean).slice(0, 4),
   };
 }
 

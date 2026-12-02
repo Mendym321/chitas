@@ -6041,7 +6041,7 @@ function _rambamWritten(chapter, entry) {
     if (cut) paras[i] = cut;
   });
   chapter.paras = paras;
-  chapter.aiGuide = { about: entry.about || chapter.aiGuide?.about || '', heads: entry.heads || chapter.aiGuide?.heads || [], notes: entry.notes || chapter.aiGuide?.notes || {} };
+  chapter.aiGuide = { about: entry.about || chapter.aiGuide?.about || '', heads: entry.heads || chapter.aiGuide?.heads || [], notes: entry.notes || chapter.aiGuide?.notes || {}, takeaways: entry.takeaways || chapter.aiGuide?.takeaways || [] };
 }
 const _askRambamParas = ref => fetch('/api/rambam-paras?ref=' + encodeURIComponent(ref)).then(r => r.ok ? r.json() : null).catch(() => null);
 async function _rambamParas(asked, enSegs, heSegs) {
@@ -6210,6 +6210,8 @@ function _renderRambamContent() {
     // its parts, a word on the difference where neighbouring halachos seem to
     // clash, and the takeaways at the end
     const g = guideOn ? _rambamGuide(guideOf(chapter)) : {};
+    // What to walk away with: a few of the chapter's main rules, at its end
+    if (guideOn && !g.takeaways?.length && chapter.aiGuide?.takeaways?.length) g.takeaways = chapter.aiGuide.takeaways;
     if (g.about || g.parts?.length) v += '<div class="tz-guide">'
       + (g.about ? '<p class="tz-gl">This chapter</p><p class="tz-gt">' + escapeHtml(g.about) + '</p>' : '')
       + (g.parts?.length ? '<p class="tz-gl">In ' + (['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][g.parts.length] || g.parts.length) + ' parts</p><ol class="tz-gt rb-map">' + g.parts.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ol>' : '')
@@ -6290,7 +6292,7 @@ function _renderRambamContent() {
         + ex.rows.map((r, ri) => '<tr' + (ri === ex.rows.length - 1 ? ' class="rb-ex-sum"' : '') + '>' + r.map(c => '<td>' + escapeHtml(c) + '</td>').join('') + '</tr>').join('') + '</table>'
         + (ex.foot ? '<p class="rb-ex-f">' + escapeHtml(ex.foot) + '</p>' : '') + '</div>';
     }
-    if (g.takeaways?.length) v += '<div class="tz-guide" style="margin-top:18px"><p class="tz-gl">Today\'s takeaways</p><ul class="tz-gt rb-take">'
+    if (g.takeaways?.length) v += '<div class="tz-guide" style="margin-top:18px"><p class="tz-gl">Takeaways</p><ul class="tz-gt rb-take">'
       + g.takeaways.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul></div>';
   });
 

@@ -124,6 +124,7 @@ Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
   "4.3": { "text": "", "term": "Maneh: 100 zuz." }
  },
  "splits": { "2": ["אין דין קדימה במטלטלין", "קדם אחד משאר אדם"] },
+ "takeaways": ["The earliest debt collects first from land owned when it was lent.", "Movables and land bought later have no order: whoever collects first keeps it.", "Short of money, creditors share equally until the smallest debt is paid, and so on."],
  "examples": { "4": { "title": "600 zuz among debts of 100, 200 and 300",
    "cols": ["", "Owed 100", "Owed 200", "Owed 300"],
    "rows": [["300 split three ways", "100", "100", "100"], ["200 split two ways", "", "100", "100"], ["The last 100", "", "", "100"], ["Each receives", "100", "200", "300"]],
@@ -140,12 +141,15 @@ Tanya guides: the Rambam is law, and a reference-book tone suits it.
 
 - **about**: one sentence, under 25 words, what the chapter covers. Shown in the "This chapter" box.
 - **heads**: 2 to 5 words naming the topic where a new one begins ("Dividing among creditors"), roughly every 2 to 4 halachos, the first at halacha 1.
-- **notes**: only for one of three things, and never anything else:
-  1. **a reason** the text leaves out or spreads out ("A loan puts no lien on movables: they change hands without a record, so nothing is bound to a lender until he collects.");
-  2. **a hidden step**, or the rule that ties a list of cases together;
-  3. **a word** the translation leaves unexplained, as a `term` ("Kablan: one who takes the debt on himself, so he may be asked first."), the first time it comes up. A term may stand alone (`"text": ""`).
+- **notes**: the test is **"would a reader stop here and ask *why?* or *what does that mean?*"** Write one only for:
+  1. **a reason** the text leaves out: the one its sources (the Gemara) give, stated plainly, with no source named ("A person won't deny a whole debt to his creditor's face, so admitting part hints he may owe the rest.");
+  2. **a hidden step**, or the rule that ties a list of cases together ("He admits owing at least one of the two; barley is worth less, so only barley is certain.");
+  3. **a word** the translation leaves unexplained, as a `term` ("K'nas: a fixed penalty beyond the actual loss, never paid on one's own admission."), **the first time it appears**, even if the Rambam explains it later (the reader is stuck now). A term may stand alone (`"text": ""`).
 
-  **Never the halacha again in other words**, and none for a clear halacha. **3 to 5 a chapter** (some need fewer), each **under 30 words**, plain statements, no "you". Strictly the text's own reasons and rulings: no opinions, sources or practical rulings for today. Put a note **on the part it's about**: a halacha with splits is shown in numbered parts (4₁, 4₂…), and the key `"4.2"` puts the note right after part 2; `"4"` puts it after the whole halacha.
+  **Never** the halacha again in other words, a note where the text gives its own reason, or one on a clear halacha. **As many as the chapter needs**: in a hard chapter roughly one for every two or three halachos, fewer in an easy one; terms are tiny and don't count. Each **under 30 words**, plain statements, no "you", no opinions or practical rulings for today.
+
+  **Where**: right after the part where the question arises. A halacha with splits is shown in parts, numbered (4₁, 4₂…) when they're real stretches of text; the key `"4.2"` puts the note after part 2, `"4"` after the whole halacha (for a note on a list of cases).
+- **takeaways**: 3 or 4 short rules, each under 20 words, that the reader walks away from the chapter knowing, shown in a box at its end ("No oath for a doubtful claim, or for one that wouldn't cost money even if admitted."). The chapter's main rules, not a summary of every halacha.
 - **examples** (rare, maybe once a week): only where the Rambam counts something out (dividing money, counting days or measures), a small table that shows the steps. The last row is the result. Keep it to a few rows.
 - **splits**: for every halacha with more than one English paragraph, the Hebrew start of English paragraphs 2, 3, … (as many as paragraphs minus one): the first 3 to 6 Hebrew words where the Hebrew that paragraph translates begins, copied exactly from the Hebrew (no vowels needed), in order. If a paragraph has no clear start in the Hebrew (the translator's own addition, or a sentence carried over), give "" for it. The splits also number the parts (4₁, 4₂), so make them where the topic really turns, as a printed edition does.
 
