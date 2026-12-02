@@ -372,7 +372,7 @@ await check('the new guides: Tanya\'s guiding notes (older guides keep headings)
     el.querySelector('.rb-why')?.textContent, el.querySelectorAll('.rb-take li').length);
   [_rv.sid, window._tanyaData, window._rambamData, _guides.rambam] = keep; el.innerHTML = '';
   return r;
-}, [[1, 0], [0, 1], 1, ['This chapter', 'In two parts', "Today's takeaways"], 2, 'The difference Because.', 2]);
+}, [[1, 0], [0, 1], 1, ['This chapter', 'In two parts', 'Takeaways'], 2, 'The difference Because.', 2]);
 
 await check('Rambam: the translation\'s own paragraph breaks (<br> on Sefaria) show as paragraphs, not run together', () => {
   localStorage.setItem('chitas_lang_rambam', 'en');
