@@ -3107,7 +3107,7 @@
   }
  },
  "Plaintiff and Defendant 2": {
-  "about": "This chapter is about someone suspected of swearing falsely: who counts as suspect, who swears in his place, and how he can be trusted again.",
+  "about": "Someone suspected of lying under oath: who counts, and who swears instead.",
   "heads": [
    [
     1,
@@ -3127,29 +3127,37 @@
    ]
   ],
   "notes": {
-   "3": {
-    "text": "Only witnesses make him suspect. If he says it about himself, he may still swear: if he is truthful let him swear; if not, let him admit the claim.",
+   "1": {
+    "text": "",
+    "term": "Sh'vuat heset: a lighter oath the Sages added, taken without holding a sacred article."
+   },
+   "2.1": {
+    "term": "Sh'vuat bitui: an oath about one's own doings; sh'vuat edut: a witness denying what he knows; sh'vuat hapikadon: denying a deposit.",
+    "text": ""
+   },
+   "2.2": {
+    "text": "A dice player with no other trade, and a dove racer, are presumed to live off other people's money.",
+    "src": "Hilchos Edus 10:4",
+    "ref": "Mishneh Torah, Testimony 10:4",
     "term": ""
    },
-   "4": {
-    "text": "When a suspect defendant owes a Torah oath, the plaintiff swears instead and collects. If both are suspect, the defendant, unable to swear, pays.",
+   "3.1": {
+    "text": "Why his own word doesn't make him suspect: no one is believed when he calls himself wicked.",
+    "src": "Sanhedrin 9b",
+    "ref": "Sanhedrin 9b",
     "term": ""
    },
-   "7": {
-    "text": "If the suspect owes only a sh'vuat hesset, the plaintiff doesn't swear in his place: that oath is itself a concession, so the defendant goes free without swearing.",
-    "term": "Sh'vuat hesset: a lighter oath the Sages added, for claims the Torah's oath doesn't cover."
+   "5.2": {
+    "term": "Impairs his note: admits part was repaid, so he must swear to collect the rest.",
+    "text": ""
    },
-   "8": {
-    "text": "When the plaintiff is the suspect, the defendant can't turn the oath back onto him. He must swear or pay.",
-    "term": ""
-   },
-   "9": {
-    "text": "If it turns out the one who swore was already suspect, his oath counts for nothing: what it won is taken back, or the other side swears and collects.",
-    "term": ""
+   "11.2": {
+    "term": "An additional fifth: added to the repayment, as part of atoning for the false oath.",
+    "text": ""
    },
    "12": {
-    "text": "Proved after his oath to have owed, he pays, but isn't counted a false swearer, since no one testified he hadn't paid.",
-    "term": ""
+    "text": "",
+    "term": "Kinyan: a formal act of acquisition that makes a commitment binding."
    }
   },
   "splits": {
@@ -3172,10 +3180,16 @@
    "11": [
     "וכבר בארנו בשבועות"
    ]
-  }
+  },
+  "takeaways": [
+   "Someone known to lie under oath isn't allowed to swear.",
+   "Usually the other side swears instead and collects.",
+   "Admitting a sin yourself doesn't stop you from swearing.",
+   "After lashes and repentance, he can swear again."
+  ]
  },
  "Plaintiff and Defendant 3": {
-  "about": "This chapter is about how much must be admitted and denied for a Torah oath, and why the admission has to match what was claimed.",
+  "about": "Minimum amounts for an oath, and admitting the same kind of thing.",
   "heads": [
    [
     1,
@@ -3203,37 +3217,25 @@
    ]
   ],
   "notes": {
-   "2": {
-    "text": "For a Torah oath he must admit at least a p'rutah and deny at least two silver ma'ah, the Jerusalem coin. The Rambam rejects his teachers' smaller figure.",
-    "term": "P'rutah: the smallest coin that counts as money, half a barleycorn of silver."
+   "1.1": {
+    "term": "P'rutah: the smallest sum that counts as money. Ma'ah (plural me'in): a small silver coin of Jerusalem.",
+    "text": ""
    },
-   "4": {
-    "text": "Produce and goods are valued: the part denied must be worth two ma'ah, and the part admitted a p'rutah.",
+   "8.2": {
+    "term": "Letach: half a kor.",
+    "text": ""
+   },
+   "10.2": {
+    "text": "The defendant himself says he owes the barley, so the plaintiff may keep what he took.",
     "term": ""
    },
-   "5": {
-    "text": "Utensils aren't valued: admitting one needle and denying another brings an oath, since the verse puts utensils together with money.",
+   "11.2": {
+    "text": "Answering \"only barley\" before the second claim is heard would dodge the oath by making it look like a different item.",
     "term": ""
    },
-   "6": {
-    "text": "With one witness, denying even a p'rutah brings an oath. Less than a p'rutah isn't money, and the court doesn't hear it.",
-    "term": ""
-   },
-   "8": {
-    "text": "Admitting something other than what was claimed, like barley for wheat or silver coins for gold, brings no Torah oath.",
-    "term": ""
-   },
-   "10": {
-    "text": "He doesn't even pay for the barley, since the plaintiff says it isn't owed. But if the plaintiff took it, it isn't taken back.",
-    "term": ""
-   },
-   "11": {
-    "text": "Claimed together, admitting one of two kinds brings an oath. If he cut in before the second claim to trick, he swears; if in good faith, he doesn't.",
-    "term": ""
-   },
-   "15": {
-    "text": "\"Not liable\" in these cases means free of the Torah oath; he still swears a sh'vuat hesset.",
-    "term": "Sh'vuat hesset: a lighter oath the Sages added, for claims the Torah's oath doesn't cover."
+   "15.1": {
+    "text": "He handed the utensil over at once, so nothing he admitted is left owing (as in chapter 1, halacha 3).",
+    "term": "Sh'vuat heset: a lighter oath the Sages added, taken without holding a sacred article."
    }
   },
   "splits": {
@@ -3279,10 +3281,16 @@
     "אמר בעל הכלי",
     "כל מקום שנאמר"
    ]
-  }
+  },
+  "takeaways": [
+   "No oath over tiny amounts.",
+   "Utensils count, however cheap.",
+   "What he admits must be the same kind as what was claimed.",
+   "Handing it over on the spot means only a lighter oath."
+  ]
  },
  "Plaintiff and Defendant 4": {
-  "about": "This chapter is about when a partial admission really brings an oath: the claim must be exact, and the admission something he could have denied.",
+  "about": "When admitting part of a claim truly brings an oath.",
   "heads": [
    [
     1,
@@ -3310,32 +3318,28 @@
    ]
   ],
   "notes": {
-   "1": {
-    "text": "Only a claim of an exact measure, weight or number brings an oath: \"ten dinarim\", not \"a purse full of them\" or \"a bundle you never counted before me\".",
+   "1.3": {
+    "text": "Neither side names an exact sum the other denies, so no measured part is admitted.",
     "term": ""
    },
-   "4": {
-    "text": "Admitting the part written in a promissory note isn't a real admission, since he couldn't deny it anyway; he swears only a sh'vuat hesset on the rest.",
-    "term": "Sh'vuat hesset: a lighter oath the Sages added, for claims the Torah's oath doesn't cover."
-   },
-   "5": {
-    "text": "Admitting more than could be proved from him, he is like one returning a lost object, whom the Sages freed from oaths. An heir who is sure of the debt makes it a real admission.",
+   "3": {
+    "text": "\"Up to the ledge\" and \"up to the window\" are both exact measures, so this is a real partial admission.",
     "term": ""
    },
-   "6": {
-    "text": "With a pledge, the lender may claim up to its value. Worth 80: the lender swears to 80 and takes it, and the borrower swears on the other 20.",
+   "4.2": {
+    "text": "",
+    "term": "Sh'vuat hesset: a lighter oath the Sages added, taken without holding a sacred article."
+   },
+   "5.2": {
+    "text": "No one could have made him pay that extra sela; admitting it is pure honesty, so he isn't made to swear.",
     "term": ""
    },
-   "7": {
-    "text": "Admitting half and unsure of the rest, he owes an oath he can't take, so he pays it all.",
+   "6.2": {
+    "text": "Holding the pledge, the lender is believed up to its worth: he could even have claimed it as his own.",
     "term": ""
    },
-   "8": {
-    "text": "Agreeing with a single witness but claiming a debt in return or that he paid, he can't swear against the witness, so he pays.",
-    "term": ""
-   },
-   "10": {
-    "text": "If witnesses prove half of a claim he denied, he pays that half and swears on the rest, just as if he had admitted it.",
+   "9.2": {
+    "text": "Having denied the loan outright, he can't now say he repaid it: his first claim was shown false.",
     "term": ""
    }
   },
@@ -3368,10 +3372,16 @@
    "9": [
     "חזר ואמר פרעתי"
    ]
-  }
+  },
+  "takeaways": [
+   "The claim must name an exact amount.",
+   "Admitting what's already in writing doesn't count.",
+   "Unsure about the rest? He pays it all.",
+   "Agreeing with one witness but claiming he paid: he pays."
+  ]
  },
  "Plaintiff and Defendant 5": {
-  "about": "This chapter is about claims that bring no Torah oath, like land, servants, documents and consecrated property, and claims by a child or someone not of sound mind.",
+  "about": "Claims that bring no Torah oath: land, servants, notes, and minors.",
   "heads": [
    [
     1,
@@ -3399,41 +3409,17 @@
    ]
   ],
   "notes": {
-   "1": {
-    "text": "The verse speaks of money or utensils, so land, servants and notes bring no Torah oath, only a sh'vuat hesset. For consecrated property the Sages required a full oath, so it isn't treated lightly.",
-    "term": "Sh'vuat hesset: a lighter oath the Sages added, for claims the Torah's oath doesn't cover."
+   "1.2": {
+    "text": "",
+    "term": "Sh'vuat hesset: a lighter oath the Sages added, taken without holding a sacred article."
    },
-   "3": {
-    "text": "Only when he admits some of the movables and denies the rest does his oath reach the land claimed along with them.",
+   "6.3": {
+    "text": "A note is only proof of a debt, not money itself, so losing it is not counted as destroying property.",
     "term": ""
    },
-   "4": {
-    "text": "Grapes or grain ready to be cut count as movables. While they still need the ground, they count as land.",
-    "term": ""
-   },
-   "5": {
-    "text": "Rent is money, not land, so a disputed month's rent brings an oath like any movable.",
-    "term": ""
-   },
-   "6": {
-    "text": "If he admits he was given the note and lost it, he owes nothing, not even a sh'vuat hesset: losing a promissory note, even through negligence, isn't a liability.",
-    "term": ""
-   },
-   "9": {
-    "text": "A minor's claim brings no Torah oath: what is admitted to him is like returning a lost object, and his claim isn't a full one. A watchman for a minor still swears.",
-    "term": ""
-   },
-   "10": {
-    "text": "A sh'vuat hesset is taken on a minor's claim, so no one can take a child's money and walk away. It can't be turned back onto the child.",
-    "term": ""
-   },
-   "11": {
-    "text": "A minor sued over business he gains from pays if he admits it. For damage or injury he caused, he never pays, even when grown.",
-    "term": ""
-   },
-   "12": {
-    "text": "A deaf-mute or a shoteh is outside all claims and oaths, for or against him. A blind man is like anyone else.",
-    "term": "Shoteh: a person not of sound mind."
+   "11.2": {
+    "term": "A storekeeper's ledger: an employer tells a shopkeeper to pay his workers; the shopkeeper swears by his book and collects.",
+    "text": ""
    }
   },
   "splits": {
@@ -3473,7 +3459,13 @@
    "11": [
     "ואם טענו בדבר שאין"
    ]
-  }
+  },
+  "takeaways": [
+   "No Torah oath over land, servants or documents.",
+   "Crops ready to cut count as movables; so does rent.",
+   "A child's claim brings only a lighter oath.",
+   "Someone not of sound mind is outside all claims."
+  ]
  },
  "Ritual Slaughter 6": {
   "about": "This chapter is about holes in the organs: which eleven organs a hole makes treifah, what can seal a hole, and how to tell when a hole was made.",
@@ -3573,7 +3565,7 @@
   }
  },
  "Plaintiff and Defendant 6": {
-  "about": "This chapter is about stating a claim exactly, when a defendant is shown to be a liar, and why a casual or overheard admission isn't testimony.",
+  "about": "Saying exactly what happened, getting caught in a lie, and casual admissions.",
   "heads": [
    [
     1,
@@ -3593,33 +3585,13 @@
    ]
   ],
   "notes": {
-   "1": {
-    "text": "Both sides must say exactly what happened, since a vague \"I owe nothing\" may hide a mistake, like repaying the lender's son. Denying the loan, then shown to have borrowed, he can't switch to \"I repaid\": he pays.",
-    "term": "Miggo: a claim believed because he could have said something better for himself."
+   "1.2": {
+    "term": "Miggo: he is believed, since he could have said something better for himself.",
+    "text": ""
    },
-   "2": {
-    "text": "Saying the money was a gift or a repayment, he is believed with a sh'vuat hesset. Only a denial in court, contradicted by two witnesses, makes him a proven denier.",
-    "term": "Sh'vuat hesset: a lighter oath the Sages added, for claims the Torah's oath doesn't cover."
-   },
-   "3": {
-    "text": "Denying the loan when witnesses saw it repaid, he still pays: denying it was as good as saying he never repaid, and his own word outweighs theirs.",
-    "term": ""
-   },
-   "4": {
-    "text": "Witnesses who don't recall a repayment, or a small detail like standing by a pillar, don't make him a liar: people remember only what they were asked to witness.",
-    "term": ""
-   },
-   "6": {
-    "text": "\"Yes, I owe you\", said before people not asked to be witnesses, isn't testimony. If he says he was joking, he swears a sh'vuat hesset and is free.",
-    "term": ""
-   },
-   "7": {
-    "text": "Even hidden witnesses don't bind him. Testimony needs the borrower to say \"you are my witnesses\", or to stay silent when the lender says it before him.",
-    "term": ""
-   },
-   "8": {
-    "text": "The court still asks him why he doesn't pay what he said he owed. If he offers no defence, the court doesn't offer one for him.",
-    "term": ""
+   "1.5": {
+    "text": "\"I owe you nothing\" never denied the loan, so \"I repaid it\" doesn't contradict what he said.",
+    "term": "Sh'vuat hesset: a lighter oath the Sages added, taken without holding a sacred article."
    }
   },
   "splits": {
@@ -3650,7 +3622,13 @@
    "8": [
     "אמר אין לו אצלי"
    ]
-  }
+  },
+  "takeaways": [
+   "Both sides must say exactly what happened.",
+   "Deny the loan, then claim you repaid: you pay.",
+   "\"I owe nothing\" still leaves room for \"I repaid.\"",
+   "An admission not made before chosen witnesses doesn't bind."
+  ]
  },
  "Ritual Slaughter 7": {
   "about": "This chapter is all about the lung: which holes, adhesions, blisters and colours make an animal treifah, and how each one is checked.",
@@ -3746,7 +3724,7 @@
   }
  },
  "Plaintiff and Defendant 7": {
-  "about": "This chapter is about admitting a debt before witnesses or a court: when it binds, when it may be written down, and when he can still say \"I paid\".",
+  "about": "Admitting a debt before witnesses or a court: when it binds.",
   "heads": [
    [
     1,
@@ -3766,28 +3744,20 @@
    ]
   ],
   "notes": {
-   "1": {
-    "text": "An admission made as an admission, not in passing chatter, before two people is testimony, even if he never said \"you are my witnesses\".",
-    "term": "Sh'vuat hesset: a lighter oath, instituted by the Sages, taken by one who denies a claim entirely."
-   },
-   "2": {
-    "text": "Witnesses to an admission may testify to it, but write it down as a document only if he told them: \"Write, sign and give it to him.\"",
+   "1.1": {
+    "text": "Unlike chapter 6, this was said as a real admission, not in passing chatter, so it binds even without asking them to witness.",
     "term": ""
    },
-   "3": {
-    "text": "A court that summoned him in its usual place may write his admission down. Judges he gathered himself may not: he might pay and then face the document too.",
-    "term": ""
+   "1.2": {
+    "text": "No one admits a debt to his creditor's face just to look poor.",
+    "term": "Sh'vuat hesset: a lighter oath the Sages added, taken without holding a sacred article."
    },
-   "5": {
-    "text": "An admission or a ruling in a lawsuit he came to himself isn't a document: if he later says \"I paid\", he is believed with a sh'vuat hesset.",
-    "term": ""
+   "3.2": {
+    "text": "",
+    "term": "Kinyan: a formal act of acquisition that makes a commitment binding."
    },
-   "6": {
-    "text": "Told \"Go and pay him\" and caught lying about paying, he is presumed a liar about that money. Told only \"You owe him\", he isn't: he may have been stalling.",
-    "term": ""
-   },
-   "8": {
-    "text": "A litigant may change his claim until witnesses contradict it. After that, only if he explains how his first claim meant the new one, and only while still in court.",
+   "5.1": {
+    "text": "Like a promissory note: once summoned and admitting in court, he can't later just say \"I paid\".",
     "term": ""
    }
   },
@@ -3819,10 +3789,16 @@
     "אבל מאחר שיבואו עדים",
     "והוא שלא יצא מבית"
    ]
-  }
+  },
+  "takeaways": [
+   "A real admission before two people binds, even unasked.",
+   "Summoned and admitting in court, he can't just say \"I paid.\"",
+   "Told \"go pay\" and caught lying, he loses his credibility.",
+   "A claim can change until witnesses contradict it."
+  ]
  },
  "Plaintiff and Defendant 8": {
-  "about": "This chapter is about owning movable things: whoever holds them is presumed the owner, except things made to be lent or rented out.",
+  "about": "Who owns movable things: whoever holds them, with one exception.",
   "heads": [
    [
     1,
@@ -3842,28 +3818,20 @@
    ]
   ],
   "notes": {
-   "1": {
-    "text": "Witnesses who saw it was yours don't help: people sell and give things away all the time, so who holds it now is what counts.",
-    "term": "Sh'vuat hesset: a lighter oath, instituted by the Sages, taken by one who denies a claim entirely."
-   },
-   "3": {
-    "text": "Things made to be lent or rented out stay their owner's: holding one proves nothing, since it may well have been borrowed.",
+   "1.1": {
+    "text": "People sell and give things away all the time, so who holds it now counts more than who owned it before.",
     "term": ""
    },
-   "4": {
-    "text": "That holds only if the article is seen in his hands. If not, he could have denied having it at all, so he is believed that he has it because it was sold to him.",
+   "1.3": {
+    "text": "",
+    "term": "Sh'vuat hesset: a lighter oath the Sages added, taken without holding a sacred article."
+   },
+   "3.1": {
+    "text": "Holding such a thing proves nothing: it may well have been borrowed or rented.",
     "term": ""
    },
-   "5": {
-    "text": "If the owner says it was stolen or lost, and the holder says he bought it from someone else, it stays with the holder with no oath: no claim is made against him.",
-    "term": ""
-   },
-   "9": {
-    "text": "Not things that can be lent (that's everything, even a cloak) but things made from the start to be rented out: big pots for party halls, gold-inlaid jewellery for brides.",
-    "term": ""
-   },
-   "10": {
-    "text": "Something people won't lend, because the risk outweighs the fee, like a shochet's knife, never counts as made for lending, even if he lent it now and then.",
+   "6.1": {
+    "text": "The market ordinance: one who bought in good faith is repaid, so people aren't afraid to buy.",
     "term": ""
    }
   },
@@ -3894,7 +3862,13 @@
     "ראיה לדברינו",
     "ודבר זה עקר גדול"
    ]
-  }
+  },
+  "takeaways": [
+   "Whoever holds a movable item is presumed its owner.",
+   "Things made for renting out stay with their owner.",
+   "\"Made for renting\" means made to rent, not just lendable.",
+   "A good-faith buyer of stolen goods gets his money back."
+  ]
  },
  "Ritual Slaughter 8": {
   "about": "This chapter is about parts that are missing or removed: the lung's lobes, the legs, the leg sinews, the liver and the jaw, and finally the kidneys.",
@@ -3963,7 +3937,7 @@
   }
  },
  "Plaintiff and Defendant 9": {
-  "about": "This chapter goes on with who owns what: things in a craftsman's shop, things carried out hidden, a felled tree, and two people holding one garment.",
+  "about": "Who owns what: a craftsman's shop, hidden items, two holding one garment.",
   "heads": [
    [
     1,
@@ -3983,33 +3957,21 @@
    ]
   ],
   "notes": {
-   "1": {
-    "text": "Things in a craftsman's hands came in for repair, so holding them proves nothing: an owner with witnesses that the article is his takes it back with a sh'vuat hesset.",
-    "term": "Sh'vuat hesset: a lighter oath, instituted by the Sages, taken by one who denies a claim entirely."
-   },
-   "2": {
-    "text": "If the article isn't seen in his shop, the craftsman is believed that it was sold to him, since he could have said he returned it.",
+   "1.1": {
+    "text": "Things in a craftsman's hands usually came in for repair, so holding them proves nothing.",
     "term": ""
    },
-   "4": {
-    "text": "Leaving with things hidden under his cloak, from someone who doesn't sell his things, he isn't believed that he bought them: he hid them in order to deny it.",
+   "1.3": {
+    "text": "",
+    "term": "Sh'vuat hesset: a lighter oath the Sages added, taken without holding a sacred article."
+   },
+   "8.1": {
+    "text": "Half is undisputed for the one who claims it all; only the other half is in dispute, and it is split.",
     "term": ""
    },
-   "6": {
-    "text": "One who says he's off to cut the tree he bought, and cuts it, is presumed honest: no one is that bold with someone else's tree. So too one who eats a field's produce.",
-    "term": ""
-   },
-   "7": {
-    "text": "Two holding one article, each saying \"it's all mine\", each swear they own no less than half, and split it. The oath stops people grabbing others' garments.",
-    "term": ""
-   },
-   "8": {
-    "text": "\"All mine\" against \"half mine\": three quarters and one quarter. An oath to collect covers only what one gets, not all one claims.",
-    "term": ""
-   },
-   "12": {
-    "text": "If one pulls it away in court and the other stays silent, the silence counts as agreeing, even if he protests later.",
-    "term": ""
+   "9": {
+    "term": "Gilgul sh'vuah: adding other claims to an oath someone already has to take.",
+    "text": ""
    }
   },
   "splits": {
@@ -4049,6 +4011,12 @@
    "12": [
     "חזר השני ותקפה"
    ]
-  }
+  },
+  "takeaways": [
+   "Items in a craftsman's hands don't prove he owns them.",
+   "Carrying things out hidden suggests he took them.",
+   "Two holding a garment, each claiming all: they split it.",
+   "Staying silent as it's taken from you counts as agreeing."
+  ]
  }
 }
