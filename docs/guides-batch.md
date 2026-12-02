@@ -10,7 +10,7 @@ the owner over many rounds (November 2026); don't drift from them.
 | Text | File | What |
 |---|---|---|
 | Tanya | `api/_lib/tanya-written-data.js` | intro or recap, summary, small pieces, a few **bridges** and short **titles** |
-| Rambam | `data/guides/rambam-ai.json` | a line on the chapter, headings, **plain-words notes**, the Hebrew **splits** |
+| Rambam | `data/guides/rambam-ai.json` | a line on the chapter, headings, a few **notes** (reasons, hidden steps, words), the Hebrew **splits**, rare worked **examples** |
 | Chumash | `data/guides/chumash.json` | one line a day |
 
 Anything not written in time is covered by the server's AI (the same style, a
@@ -75,10 +75,12 @@ it matters. Short, but clear comes first.
 
 **Titles show the shape; bridges fill gaps.** Two different jobs, never mixed.
 
-**Titles:** 2 to 6 plain English words, sentence case, no final period, where
+**Titles:** 3 to 7 plain English words, sentence case, no final period, where
 each new part begins (a new question, the answer, a new subject, a proof, a
-practical rule): "Who leads the davening", "Instead of fasting", "Shabbos,
-inside and out". Usually 3 to 5 a portion, the first on the opening piece. **A
+practical rule). **A title says something**: what the reader will learn in this
+stretch, as the point itself or the question it answers, understood before
+reading it ("Every Jew has two souls", "Who leads the davening?", "Instead of
+fasting, give charity"). Never a bare label ("Two problems", "Good traits too"). Usually 3 to 5 a portion, the first on the opening piece. **A
 change of topic gets a title, not a bridge.** A title goes on the segment
 (third slot) or on a cut (fourth slot; `''` in the bridge slot if none).
 
@@ -100,40 +102,75 @@ verse or source appears**, at the next sentence end, never before the reader
 has seen it ("This verse…" must follow the verse), so attach it to the piece
 after the one with the word. Where a bridge
 and a title meet, the app shows the bridge, then the title. `check` warns on a
-bridge over 30 words, more than 5 bridges, no titles, or a title over 6 words.
+bridge over 30 words, more than 5 bridges, no titles, or a title under 3 or over 7 words.
 Glosses get none.
 
 What was tried and dropped, so don't do it: tags like "THE QUESTION" in
 capitals; short "notes" that point at words or define terms.
 
-## 3. Rambam: line, headings, plain-words notes, splits
+## 3. Rambam: line, headings, notes, splits
 
-`node batch.mjs rambam "Hiring 11"` prints each halacha: the Hebrew (without
-vowels) and the English paragraphs, numbered, and says which halachos need
-splits.
+`node batch.mjs rambam "Hiring 11" --comm` prints each halacha: the Hebrew
+(without vowels) and the English paragraphs, numbered, says which halachos need
+splits, and under each one what the commentaries printed with the Rambam say:
+**Steinsaltz** (a plain explanation of each phrase and its reason, written for a
+reader like ours), **Maggid Mishneh** and **Kesef Mishneh** (where the Rambam's
+ruling comes from, and why), **Lechem Mishneh**, and the **Raavad**'s glosses.
+
+**Read the commentaries before writing a note.** They are where a note's reason
+comes from: the Rambam's own words, or what a commentator says, never your own
+explanation. Write it in your own short English (don't copy their wording) and
+cite it: `"src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Hiring 11:6"`
+or `"src": "Maggid Mishneh", "ref": "Maggid Mishneh on Mishneh Torah, Hiring 11:6"`.
+Steinsaltz first; Maggid Mishneh or Kesef Mishneh for where a ruling comes from
+or why; leave the Raavad's disagreements out unless they help a beginner follow.
 
 Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
 `plan` shows it:
 
 ```json
-"Hiring 11": {
- "about": "This chapter is about paying a worker on time: the mitzvah itself, when it doesn't apply, hiring through an agent, and disputes over wages.",
- "heads": [[1, "Pay on time"], [3, "When it doesn't apply"], [6, "Disputes over wages"]],
+"Creditor and Debtor 20": {
+ "about": "Who collects first when several people are owed money.",
+ "heads": [[1, "The earlier loan collects first"], [3, "Notes from the same day"], [4, "Not enough for all: how they share"]],
  "notes": {
-  "6": { "text": "Why the worker is believed on payday: the employer is busy and may simply forget, so the Sages let the worker swear and be paid.",
-         "term": "Sh'vuat hesset: a lighter oath the Sages added, for claims the Torah's oath doesn't cover." }
+  "2.2": { "text": "A loan puts no lien on movables: they change hands without a record, so nothing is bound to a lender until he collects.", "term": "" },
+  "4.3": { "text": "", "term": "Maneh: 100 zuz." }
  },
- "splits": { "2": ["אי זהו זמנו", "ושכיר לילה גובה", "ושכיר שעות של יום", "שכיר שבת שכיר חדש"] }
+ "splits": { "2": ["אין דין קדימה במטלטלין", "קדם אחד משאר אדם"] },
+ "takeaways": ["The earlier loan collects first.", "With movables, whoever collects first keeps it.", "Not enough for all? They share equally."],
+ "examples": { "4": { "title": "600 zuz among debts of 100, 200 and 300",
+   "cols": ["", "Owed 100", "Owed 200", "Owed 300"],
+   "rows": [["300 split three ways", "100", "100", "100"], ["200 split two ways", "", "100", "100"], ["The last 100", "", "", "100"], ["Each receives", "100", "200", "300"]],
+   "foot": "Split equally until the smallest debt is paid; that creditor steps out, and the rest continue." } }
 }
 ```
 
-The same voice as the Tanya guides: what a helpful chavrusa would say, in full,
-natural sentences; never telegraphic lists or fragments.
+**The reader first.** Someone learning the Rambam on a phone needs three things: to
+know where they are, help at the few places they'd get stuck, and nothing else.
+The text is the main thing; the guide stays out of the way until it's needed.
+The model is a good printed edition (the Rambam L'Am style): precise, calm,
+short, and silent where the text is clear. Not the chatty chavrusa voice of the
+Tanya guides: the Rambam is law, and a reference-book tone suits it.
 
-- **about**: one plain sentence, under 30 words, what the chapter is about ("This chapter is all about the lung: which holes, adhesions, blisters and colours make an animal treifah, and how each one is checked."). A sentence, not topics strung together with semicolons.
-- **heads**: short headings, 2 to 7 plain words, where a new topic begins, roughly every 2 to 4 halachos, the first at halacha 1. They show the chapter's shape.
-- **notes**: only where a chavrusa would speak up after a halacha: **the reason or logic** the text leaves implicit or spreads out ("Witnesses who saw it was yours don't help him: people sell and give things away all the time, so who holds it now is what counts."; "He could have denied having it at all, so he is believed when he says it was sold to him."), or **the rule that ties several cases together** when the thread is easy to lose ("The pattern: an extra part counts like a missing one, but only where it grows on the lung's back."). **Never the halacha again in other words, and none for a clear halacha.** Usually 2 to 5 a chapter. One or two full sentences, under 35 words. Strictly with the text: its own reasons and rulings, no opinions, sources, practical rulings for today, or anything it doesn't say. **term**: a technical term the translation leaves unexplained (sh'vuat hesset, miggo, chazakah, k'nas, treifah), with a short meaning, the first time it comes up in the chapter; otherwise "". A note may be a term alone (`"text": ""`) when only the word needs explaining.
-- **splits**: for every halacha with more than one English paragraph, the Hebrew start of English paragraphs 2, 3, … (as many as paragraphs minus one): the first 3 to 6 Hebrew words where the Hebrew that paragraph translates begins, copied exactly from the Hebrew (no vowels needed), in order. If a paragraph has no clear start in the Hebrew (the translator's own addition, or a sentence carried over), give "" for it.
+- **about**: what the chapter is about, shown in the "This chapter" box. Like the takeaways, it must be **got at a glance**: one plain line, **12 words or fewer**, everyday words, no list of topics, no jargon ("When you must swear in a money dispute, and when you don't.").
+- **heads**: where a new topic begins, roughly every 2 to 4 halachos, the first at halacha 1. **A heading says something**: what the reader will learn in this stretch, as the rule itself or the question it answers, in plain words understood before reading it, 3 to 7 words ("Whoever holds it is presumed the owner", "When the Torah requires an oath", "No oath if the claimant isn't sure"). Never a bare label or keyword ("Utensils", "Minors", "A pledge") and no unexplained terms ("Netulah").
+- **notes**: the test is **"would a reader stop here and ask *why?* or *what does that mean?*"** Write one only for:
+  1. **a reason** the text leaves out: the one its sources (the Gemara) give, stated plainly, with no source named ("A person won't deny a whole debt to his creditor's face, so admitting part hints he may owe the rest.");
+  2. **a hidden step**, or the rule that ties a list of cases together ("He admits owing at least one of the two; barley is worth less, so only barley is certain.");
+  3. **a word** the translation leaves unexplained, as a `term` ("K'nas: a fixed penalty beyond the actual loss, never paid on one's own admission."), **the first time it appears**, even if the Rambam explains it later (the reader is stuck now). A term may stand alone (`"text": ""`).
+
+  **Nothing made up.** Every note must stand on something you can point to: the Rambam's own words (in this halacha, elsewhere in the chapter, or elsewhere in the Rambam), the plain meaning of the Hebrew, or a source you have opened and read that says it (then cite it). A reason that only *sounds* right, your own explanation of why, does not go in, however plausible: if you can't point to where it's written, leave the note out. A wrong note costs more trust than a missing one.
+
+  **Read once, understood.** One idea per sentence, everyday words, no formal phrases ("rests on the presumption that"), never circular ("no definite claim, only his doubt"). If it needs a second read, rewrite it.
+
+  **Never** the halacha again in other words, a note where the text gives its own reason, or one on a clear halacha. **As many as the chapter needs**: in a hard chapter roughly one for every two or three halachos, fewer in an easy one; terms are tiny and don't count. Each **under 30 words**, plain statements, no "you", no opinions or practical rulings for today.
+
+  **Sources**: when a note brings a reason from beyond the Rambam's own words (the Gemara, or another place in the Rambam), give its source: `"src": "Bava Metzia 3a"` (the label shown, at the note's end) and `"ref": "Bava Metzia 3a"` (the Sefaria ref it opens). **Only a source you have checked**: open it and find the words that say what the note says. A wrong source does more harm than none. No source for a word's meaning or a step that follows from the text itself. `check` makes sure every ref opens on Sefaria. (The server's AI, for chapters not written ahead, gives no sources: they can't be checked.)
+
+  **Where**: right after the part where the question arises. A halacha with splits is shown in parts, numbered (4₁, 4₂…) when they're real stretches of text; the key `"4.2"` puts the note after part 2, `"4"` after the whole halacha (for a note on a list of cases).
+- **takeaways**: 3 or 4 rules the reader walks away with, shown in a box at the chapter's end. Each must be **got at a glance**: if it takes a second read or a moment's thought, it fails. One idea each, **12 words or fewer**, everyday words, no Hebrew terms or legal jargon, "you" is fine ("Admit part of a claim, and you must swear about the rest."; "No oath if the claimer himself isn't sure."). The chapter's main rules, not a summary of every halacha.
+- **examples** (rare, maybe once a week): only where the Rambam counts something out (dividing money, counting days or measures), a small table that shows the steps. The last row is the result. Keep it to a few rows.
+- **splits**: for every halacha with more than one English paragraph, the Hebrew start of English paragraphs 2, 3, … (as many as paragraphs minus one): the first 3 to 6 Hebrew words where the Hebrew that paragraph translates begins, copied exactly from the Hebrew (no vowels needed), in order. If a paragraph has no clear start in the Hebrew (the translator's own addition, or a sentence carried over), give "" for it. The splits also number the parts (4₁, 4₂), so make them where the topic really turns, as a printed edition does.
 
 ## 4. Chumash
 

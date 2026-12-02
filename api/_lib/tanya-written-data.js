@@ -290,7 +290,7 @@ export const WRITTEN = {
   summary: "So the beinoni can't be half good and half bad: even one small sin makes a person \"wicked\" while he's in it. The beinoni must have no sins at all.",
   segs: [
     ['', [['משביעים אותו', 'An oath is administered'], ['ואפילו כל העולם', 'and even if the whole world'], ['היה בעיניך', 'in your own eyes regard']], 'The oath before birth'],
-    ['', [], 'Two problems'],
+    ['', [], 'The oath raises two problems'],
     ['', [['ולא יוכל לעבוד', 'and he will not be able'], ['ואם לא ירע לבבו', 'while if he is not perturbed']]],
     ['', [['כי הנה מצינו', 'We find in the Gemara', 'Before answering, he needs to define tzaddik, rasha and beinoni, so he starts with how the Gemara divides people.', 'Five kinds of people'], ['צדיק וטוב לו', 'a righteous man who prospers'], ['רשע וטוב לו', 'a wicked man who prospers']]],
     ['', [['צדיק ורע לו צדיק שאינו', 'the “righteous man who suffers” is the imperfect'], ['וברעיא מהימנא', 'In Raaya Mehemna'], ['שהרע שבו', 'is one whose evil nature'], ['ובגמרא סוף פרק ט', 'In the Gemara, end of ch. 9'], ['רשעים יצר הרע', 'the wicked by their evil nature'], ['אמר רבה', 'Rabbah declared', 'Rabbah was one of the greatest sages of the Talmud, which makes what he says about himself surprising.'], ['אמר ליה אביי', 'Said Abbaye to him']]],
@@ -435,10 +435,10 @@ export const WRITTEN = {
   recap: 'Yesterday he showed that the beinoni has no sins at all. Today: what a real tzaddik is, and the first of the two souls in every Jew.',
   summary: 'A real tzaddik has no evil inclination left at all. And every Jew has two souls: the first gives the body life, and our traits, bad and good, come from it.',
   segs: [
-    ['', [['ורוב זכיות מקרי צדיק', 'while he whose virtues'], ['הוא שם המושאל', 'this is only the figurative'], ['לפי שנדון אחר רובו', 'because he is judged'], ['ומקרי צדיק בדינו', 'and he is deemed'], ['אבל לענין אמיתת', 'But concerning the true'], ['צדיקים יצר טוב', 'that the righteous are motivated'], ['שאין לו יצר הרע', 'that is, void of'], ['אבל כל מי שלא הגיע', 'But whoever has not attained'], ['אף שזכיותיו מרובים', 'even though his virtues']], 'The real tzaddik'],
+    ['', [['ורוב זכיות מקרי צדיק', 'while he whose virtues'], ['הוא שם המושאל', 'this is only the figurative'], ['לפי שנדון אחר רובו', 'because he is judged'], ['ומקרי צדיק בדינו', 'and he is deemed'], ['אבל לענין אמיתת', 'But concerning the true'], ['צדיקים יצר טוב', 'that the righteous are motivated'], ['שאין לו יצר הרע', 'that is, void of'], ['אבל כל מי שלא הגיע', 'But whoever has not attained'], ['אף שזכיותיו מרובים', 'even though his virtues']], 'A real tzaddik has no evil left'],
     ['', [['עמד ושתלן', 'so He planted them']]],
-    ['Now he starts answering the questions from the start of the chapter, beginning with the two souls in every Jew.', [['על פי מה שכתב', 'in the light of what'], ['דלכל איש ישראל', 'that in every Jew'], ['דכתיב', 'as it is written'], ['נפש אחת מצד הקליפה', 'There is one soul'], ['והיא המתלבשת', '[and] which is clothed'], ['וכדכתיב', 'as is written'], ['וממנה באות כל המדות', 'From it stem all', 'Kelipah (“shell”) and sitra achara (“the other side”) are the Tanya’s words for the forces that hide G-dliness.'], ['כעס וגאוה', 'These are: anger and pride'], ['ותאות התענוגים', 'the appetite for pleasures'], ['והוללות וליצנות', 'frivolity and scoffing']], 'Two souls'],
-    ['', [['כמו רחמנות', 'such as mercy']], 'Good traits too'],
+    ['Now he starts answering the questions from the start of the chapter, beginning with the two souls in every Jew.', [['על פי מה שכתב', 'in the light of what'], ['דלכל איש ישראל', 'that in every Jew'], ['דכתיב', 'as it is written'], ['נפש אחת מצד הקליפה', 'There is one soul'], ['והיא המתלבשת', '[and] which is clothed'], ['וכדכתיב', 'as is written'], ['וממנה באות כל המדות', 'From it stem all', 'Kelipah (“shell”) and sitra achara (“the other side”) are the Tanya’s words for the forces that hide G-dliness.'], ['כעס וגאוה', 'These are: anger and pride'], ['ותאות התענוגים', 'the appetite for pleasures'], ['והוללות וליצנות', 'frivolity and scoffing']], 'Every Jew has two souls'],
+    ['', [['כמו רחמנות', 'such as mercy']], 'Good traits come from it too'],
     ['', [['שיש בה גם כן טוב', 'which also contains good']]],
     ['', [['כמו שכתוב בעץ', 'as is written in Etz'], ['וכל טיבו דעבדין', 'that all the good'], ['וכדאיתא בגמרא', 'So the Gemara comments'], ['שכל צדקה וחסד', 'that all the charity']]],
   ],

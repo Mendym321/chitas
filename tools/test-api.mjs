@@ -87,7 +87,8 @@ const tanyaAnswers = [];   // queued answers for particular tests (then fakeSpli
 // Pretend Claude for the Rambam's paragraphs: one start that's in the Hebrew, one that isn't
 const fakeParas = { halachot: [{ index: 1, starts: ['כיצד', 'מילים שאינן כאן'] }],
   about: 'Oaths, and a short halacha.', heads: [{ index: 1, heading: 'Oaths' }, { index: 9, heading: 'no such halacha' }],
-  notes: [{ index: 1, text: 'The rule, in plain words.', term: 'Sh\'vuat hesset: a lighter oath.' }, { index: 7, text: 'not a real halacha', term: '' }] };
+  notes: [{ index: 1, text: 'The rule, in plain words.', term: 'Sh\'vuat hesset: a lighter oath.' }, { index: 7, text: 'not a real halacha', term: '' }],
+  takeaways: ['One rule to keep.', '', 'Another rule.', 'A third.', 'A fourth.', 'A fifth is one too many.'] };
 // Pretend Claude for Tanya: a good split (typed without vowels, with a heading),
 // a made-up start, a recap and a summary
 const fakeSplits = { chapterIntro: 'should be dropped mid-chapter', recap: 'So far: every Jew has two souls.', summary: 'The Alter Rebbe continues explaining the two souls.', segments: [
@@ -300,7 +301,8 @@ check('a written guide with a cut that isn\'t in the text → the AI prepares it
   check('first time: one AI call; the Hebrew cut at the start that was found, the unfound paragraph kept with the one before',
     [p1.status, claudeCalls - c0, p1.json.halachot], [200, 1, { 1: { he: ['כְּלָל בִּשְׁבוּעוֹת.', 'כֵּיצַד? מַעֲשֶׂה. סוֹף דָּבָר.'], en: [1, 2] } }]);
   check('…and the chapter\'s guide from the same call, keeping only real halachos', p1.json.guide,
-    { about: 'Oaths, and a short halacha.', heads: [[1, 'Oaths']], notes: { 1: { text: 'The rule, in plain words.', term: 'Sh\'vuat hesset: a lighter oath.' } } });
+    { about: 'Oaths, and a short halacha.', heads: [[1, 'Oaths']], notes: { 1: { text: 'The rule, in plain words.', term: 'Sh\'vuat hesset: a lighter oath.' } },
+      takeaways: ['One rule to keep.', 'Another rule.', 'A third.', 'A fourth.'] });
   const asked = claude.lastRequest.messages[0].content;
   check('the AI saw every halacha (for the guide), without the footnote', [asked.includes('[halacha 1]'), asked.includes('[halacha 2]'), asked.includes('translator'), asked.includes('EN 3: And a last word.')], [true, true, false, true]);
   const p2 = await run('Mishneh Torah, Test Laws 1');

@@ -4,7 +4,9 @@
  *   node batch.mjs plan  [--from YYYY-MM-DD] [--days 10]   what's coming, and what still needs a guide
  *   node batch.mjs tanya "Likkutei Amarim 5|1|7"            a Tanya portion's text, to write its guide
  *   node batch.mjs pieces "Likkutei Amarim 5|1|7"           a written portion's pieces, with word counts
- *   node batch.mjs rambam "Hiring 11"                       a Rambam chapter's text, to write its guide and splits
+ *   node batch.mjs rambam "Hiring 11" [--comm]              a Rambam chapter's text, to write its guide and splits;
+ *                                                           --comm adds, under each halacha, what the commentaries say
+ *                                                           (Steinsaltz, Maggid Mishneh, Kesef Mishneh, Lechem Mishneh, Raavad)
  *   node batch.mjs check [--from YYYY-MM-DD] [--days 10]    everything written for those days, against the real text
  *
  * Run from tools/ with: NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
@@ -125,12 +127,27 @@ if (cmd === 'plan') {
   }
 } else if (cmd === 'rambam') {
   const { en, he } = await fetchRambam(args[1]);
+  // The commentaries printed with the Rambam, by halacha: a note's reason must come from the
+  // Rambam himself or from one of these (cited), never from the writer's own guess
+  const comm = {};
+  if (args.includes('--comm')) {
+    const COMM = ['Steinsaltz', 'Maggid Mishneh', 'Kessef Mishneh', 'Lechem Mishneh', "Hasagot HaRa'avad"];
+    const links = await fetch('https://www.sefaria.org/api/links/' + encodeURIComponent('Mishneh Torah, ' + args[1]) + '?with_text=1').then(r => r.json()).catch(() => []);
+    const flat = x => (Array.isArray(x) ? x.flat(9).join(' ') : String(x || '')).replace(/<[^>]+>/g, '').replace(/[\u0591-\u05C7]/g, '').replace(/\s+/g, ' ').trim();
+    for (const l of Array.isArray(links) ? links : []) {
+      const who = l.collectiveTitle?.en, h = +((l.anchorRef || '').match(/:(\d+)/) || [])[1];
+      if (!COMM.includes(who) || !h) continue;
+      const t = flat(l.he);
+      if (t) (comm[h] ||= []).push([COMM.indexOf(who), who.replace('Kessef', 'Kesef').replace("Hasagot HaRa'avad", 'Raavad'), t]);
+    }
+  }
   console.log(args[1], '·', en.length, 'halachos');
   en.forEach((e, i) => {
     const paras = enParagraphs(e);
     console.log('\n[halacha ' + (i + 1) + ']' + (paras.length > 1 ? ' ' + paras.length + ' English paragraphs: splits needed for 2..' + paras.length : ''));
     console.log('HE: ' + noVowels(he[i] || ''));
     paras.forEach((p, k) => console.log('EN ' + (k + 1) + ': ' + p));
+    (comm[i + 1] || []).sort((a, b) => a[0] - b[0]).forEach(([, who, t]) => console.log('  ' + who + ': ' + t));
   });
 } else if (cmd === 'check') {
   let errors = 0, warnings = 0;
@@ -157,12 +174,13 @@ if (cmd === 'plan') {
     if (bridges.length > 5) warn(`${iso} ${key}: ${bridges.length} bridges (only where a reader needs one; usually 1 to 3)`);
     const titles = blocks.filter(b => b.title);
     if (!titles.length) warn(`${iso} ${key}: no titles (usually 3 to 6)`);
-    if (titles.some(b => words(b.title) > 6)) warn(`${iso} ${key}: a title over 6 words`);
+    titles.filter(b => words(b.title) < 3 || words(b.title) > 7).forEach(b => warn(`${iso} ${key}: the title "${b.title}" (3 to 7 words that say something, not a label)`));
     if (!w.summary || !(w.intro || w.recap)) err(`${iso} ${key}: needs an intro (chapter start) or recap, and a summary`);
     const long = blocks.filter(b => words(withoutNotes(b.en)) > 22).length;
     if (long) warn(`${iso} ${key}: ${long} pieces over 22 words: cut them at a break both languages share`);
     console.log(`  ✓ ${iso} ${key}: ${blocks.length} pieces, ${bridges.length} bridges, ${titles.length} titles`);
   }
+  const refOk = new Set();   // sources already opened in this run
   // Rambam: every written entry's splits are found in the Hebrew, notes and headings on real halachos
   console.log('Rambam');
   const rd = await rambamDays();
@@ -180,10 +198,38 @@ if (cmd === 'plan') {
       const found = hebrewStarts(he[i], starts);
       found.forEach((at, k) => { if (at < 0 && starts[k]) { err(`${t} ${h}: start "${starts[k]}" (paragraph ${k + 2}) isn't in the Hebrew`); bad++; } });
     }
-    for (const h of Object.keys(g.notes || {})) if (!(+h >= 1 && +h <= n)) { err(`${t}: a note on halacha ${h}, of ${n}`); bad++; }
+    // A note on a halacha ("4") or on one of its parts ("4.2", the part's number among its English paragraphs)
+    for (const h of Object.keys(g.notes || {})) {
+      const [hal, part] = h.split('.').map(Number);
+      if (!(hal >= 1 && hal <= n)) { err(`${t}: a note on halacha ${h}, of ${n}`); bad++; continue; }
+      const parts = (g.splits?.[hal] || []).length + 1;
+      if (part !== undefined && !(part >= 1 && part <= parts)) { err(`${t}: a note on part ${h}, but halacha ${hal} has ${parts} part${parts > 1 ? 's' : ''}`); bad++; }
+    }
+    // A source must be a real text: its ref has to open on Sefaria (checking that it says what the note says is the writer's job)
+    for (const [h, x] of Object.entries(g.notes || {})) {
+      if (!x.src && !x.ref) continue;
+      if (!x.src || !x.ref) { err(`${t} ${h}: a source needs both "src" (the label) and "ref" (the Sefaria ref)`); bad++; continue; }
+      // Each ref is opened once per run, a moment apart, with two slower retries: Sefaria refuses a burst
+      const ok = refOk.has(x.ref) ? true : await (async () => {
+        for (const wait of [400, 3000, 8000]) {
+          await new Promise(res => setTimeout(res, wait));
+          const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
+          if (r && !r.error && r.versions?.length) { refOk.add(x.ref); return true; }
+        }
+        return false;
+      })();
+      const r = ok ? { versions: [1] } : null;
+      if (!r || r.error || !r.versions?.length) { err(`${t} ${h}: the source "${x.ref}" doesn't open on Sefaria`); bad++; }
+    }
+    const noteCount = Object.values(g.notes || {}).filter(x => x.text).length;   // terms alone don't count
+    if (noteCount > Math.ceil(n / 2)) warn(`${t}: ${noteCount} notes for ${n} halachos (only where a reader would ask why: never a retelling)`);
+    if (!(g.takeaways || []).length) warn(`${t}: no takeaways`);
+    (g.takeaways || []).forEach(x => { if (words(x) > 12) warn(`${t}: a takeaway of ${words(x)} words (12 or fewer, got at a glance)`); });
     for (const [h] of g.heads || []) if (!(+h >= 1 && +h <= n)) { err(`${t}: a heading on halacha ${h}, of ${n}`); bad++; }
+    for (const [h, x] of g.heads || []) if (words(x) < 3 || words(x) > 7) warn(`${t} ${h}: the heading "${x}" (3 to 7 words that say something, not a label)`);
     if (!g.about) err(`${t}: no "about" line`);
-    Object.values(g.notes || {}).forEach(x => { if (words(x.text) > 50) warn(`${t}: a note over 50 words`); });
+    else if (words(g.about) > 12) warn(`${t}: an "about" line of ${words(g.about)} words (12 or fewer, got at a glance)`);
+    Object.entries(g.notes || {}).forEach(([h, x]) => { if (words(x.text) > 30) warn(`${t} ${h}: a note of ${words(x.text)} words (keep it under 30)`); });
     const multi = en.filter(e => enParagraphs(e).length > 1).length, done = Object.keys(g.splits || {}).length;
     if (done < multi) warn(`${t}: splits for ${done} of ${multi} halachos with English paragraphs`);
     if (!bad) console.log(`  ✓ ${t}: ${n} halachos, ${done} split, ${Object.keys(g.notes || {}).length} notes`);
