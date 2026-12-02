@@ -12,7 +12,7 @@
  * - Offline resilience (cached API responses shown if network fails)
  */
 
-const VERSION     = 'v125';
+const VERSION     = 'v126';
 const SHELL_CACHE = `chitas-shell-${VERSION}`;
 const DATA_CACHE  = `chitas-data-${VERSION}`;
 
@@ -43,6 +43,7 @@ const SHELL_URLS = [
   '/js/holidays-data.js',
   '/js/progress.js',
   '/js/tanya-split.js',
+  '/js/rambam-names.js',
   '/js/reminders.js',
   '/js/learning-data.js',
   '/js/learning-stats.js',
