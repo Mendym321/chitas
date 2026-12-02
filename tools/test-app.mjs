@@ -795,7 +795,7 @@ await check('Tanya on 19 to 23 Kislev: the title page, approbations and foreword
 }, [[
   [40, ['Title page', 'Approbation of Rabbi Meshulam Zusil of Anipoli', 'Approbation of Rabbi Yehudah Leib HaCohen'], 'Likkutei Amarim · Title page and approbations', 'שער הספר והסכמות', true, null, true, 4, 2],
   [23, ["Approbation of the author's sons"], 'Likkutei Amarim · Approbations', 'הסכמות', true, null, true, 1, 2],
-  [21, [], "Likkutei Amarim · Compiler's foreword", 'הקדמת המלקט', true, null, true, 3, 3],
+  [21, [], "Likkutei Amarim · Compiler's foreword", 'הקדמת המלקט', true, null, true, 2, 3],   // no bridge right under the recap
   [11, [], "Likkutei Amarim · Compiler's foreword", 'הקדמת המלקט', true, null, true, 1, 2],
 ], [true, 3, false, true, true, false]]);
 await check('the Rambam\'s opening pieces: read in their three parts (not hundreds of "chapters"), no Review', () => {
