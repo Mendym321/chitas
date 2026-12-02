@@ -193,6 +193,7 @@ if (cmd === 'plan') {
     (g.takeaways || []).forEach(x => { if (words(x) > 12) warn(`${t}: a takeaway of ${words(x)} words (12 or fewer, got at a glance)`); });
     for (const [h] of g.heads || []) if (!(+h >= 1 && +h <= n)) { err(`${t}: a heading on halacha ${h}, of ${n}`); bad++; }
     if (!g.about) err(`${t}: no "about" line`);
+    else if (words(g.about) > 12) warn(`${t}: an "about" line of ${words(g.about)} words (12 or fewer, got at a glance)`);
     Object.entries(g.notes || {}).forEach(([h, x]) => { if (words(x.text) > 30) warn(`${t} ${h}: a note of ${words(x.text)} words (keep it under 30)`); });
     const multi = en.filter(e => enParagraphs(e).length > 1).length, done = Object.keys(g.splits || {}).length;
     if (done < multi) warn(`${t}: splits for ${done} of ${multi} halachos with English paragraphs`);

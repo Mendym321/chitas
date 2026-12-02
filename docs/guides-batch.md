@@ -117,7 +117,7 @@ Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
 
 ```json
 "Creditor and Debtor 20": {
- "about": "Several creditors: who collects first, and how the money is divided when there isn't enough for all.",
+ "about": "Who collects first when several people are owed money.",
  "heads": [[1, "The earlier debt first"], [3, "Notes of the same date"], [4, "Dividing among creditors"]],
  "notes": {
   "2.2": { "text": "A loan puts no lien on movables: they change hands without a record, so nothing is bound to a lender until he collects.", "term": "" },
@@ -139,7 +139,7 @@ The model is a good printed edition (the Rambam L'Am style): precise, calm,
 short, and silent where the text is clear. Not the chatty chavrusa voice of the
 Tanya guides: the Rambam is law, and a reference-book tone suits it.
 
-- **about**: one sentence, under 25 words, what the chapter covers. Shown in the "This chapter" box.
+- **about**: what the chapter is about, shown in the "This chapter" box. Like the takeaways, it must be **got at a glance**: one plain line, **12 words or fewer**, everyday words, no list of topics, no jargon ("When you must swear in a money dispute, and when you don't.").
 - **heads**: 2 to 5 words naming the topic where a new one begins ("Dividing among creditors"), roughly every 2 to 4 halachos, the first at halacha 1.
 - **notes**: the test is **"would a reader stop here and ask *why?* or *what does that mean?*"** Write one only for:
   1. **a reason** the text leaves out: the one its sources (the Gemara) give, stated plainly, with no source named ("A person won't deny a whole debt to his creditor's face, so admitting part hints he may owe the rest.");

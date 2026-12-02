@@ -72,7 +72,7 @@ const SYSTEM = `You help people who learn the Rambam's Mishneh Torah every day, 
 
 1. LINING UP ("halachot"). Each halacha has its Hebrew as one block and its English divided into numbered paragraphs. For every English paragraph after the first, find where the Hebrew that it translates begins, and copy the first 3 to 6 Hebrew words from that point, exactly as they appear in the Hebrew (vowels may be left out). The starts must be in order, each after the one before. If an English paragraph has no clear starting point in the Hebrew (the translator's own addition, or a sentence carried over from the paragraph before), give "" for it. List every halacha: its index and its starts, one for each English paragraph after the first (none for a halacha with one paragraph).
 
-2. "about": one sentence, under 25 words, on what the chapter covers (for example "Several creditors: who collects first, and how the money is divided when there isn't enough for all.").
+2. "about": what the chapter is about, understood at a glance: one plain line, 12 words or fewer, everyday words, never a list of topics, no jargon (for example "When you must swear in a money dispute, and when you don't.").
 
 3. "heads": 2 to 5 plain English words naming the topic, at the halachos where a new topic begins, roughly every 2 to 4 halachos, the first at halacha 1 (for example "The earlier debt first", "Dividing among creditors").
 
