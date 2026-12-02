@@ -180,10 +180,18 @@ if (cmd === 'plan') {
       const found = hebrewStarts(he[i], starts);
       found.forEach((at, k) => { if (at < 0 && starts[k]) { err(`${t} ${h}: start "${starts[k]}" (paragraph ${k + 2}) isn't in the Hebrew`); bad++; } });
     }
-    for (const h of Object.keys(g.notes || {})) if (!(+h >= 1 && +h <= n)) { err(`${t}: a note on halacha ${h}, of ${n}`); bad++; }
+    // A note on a halacha ("4") or on one of its parts ("4.2", the part's number among its English paragraphs)
+    for (const h of Object.keys(g.notes || {})) {
+      const [hal, part] = h.split('.').map(Number);
+      if (!(hal >= 1 && hal <= n)) { err(`${t}: a note on halacha ${h}, of ${n}`); bad++; continue; }
+      const parts = (g.splits?.[hal] || []).length + 1;
+      if (part !== undefined && !(part >= 1 && part <= parts)) { err(`${t}: a note on part ${h}, but halacha ${hal} has ${parts} part${parts > 1 ? 's' : ''}`); bad++; }
+    }
+    const noteCount = Object.keys(g.notes || {}).length;
+    if (noteCount > 6) warn(`${t}: ${noteCount} notes (aim for 3 to 5: only reasons, hidden steps and words)`);
     for (const [h] of g.heads || []) if (!(+h >= 1 && +h <= n)) { err(`${t}: a heading on halacha ${h}, of ${n}`); bad++; }
     if (!g.about) err(`${t}: no "about" line`);
-    Object.values(g.notes || {}).forEach(x => { if (words(x.text) > 50) warn(`${t}: a note over 50 words`); });
+    Object.entries(g.notes || {}).forEach(([h, x]) => { if (words(x.text) > 30) warn(`${t} ${h}: a note of ${words(x.text)} words (keep it under 30)`); });
     const multi = en.filter(e => enParagraphs(e).length > 1).length, done = Object.keys(g.splits || {}).length;
     if (done < multi) warn(`${t}: splits for ${done} of ${multi} halachos with English paragraphs`);
     if (!bad) console.log(`  ✓ ${t}: ${n} halachos, ${done} split, ${Object.keys(g.notes || {}).length} notes`);

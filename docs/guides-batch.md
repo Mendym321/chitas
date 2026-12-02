@@ -10,7 +10,7 @@ the owner over many rounds (November 2026); don't drift from them.
 | Text | File | What |
 |---|---|---|
 | Tanya | `api/_lib/tanya-written-data.js` | intro or recap, summary, small pieces, a few **bridges** and short **titles** |
-| Rambam | `data/guides/rambam-ai.json` | a line on the chapter, headings, **plain-words notes**, the Hebrew **splits** |
+| Rambam | `data/guides/rambam-ai.json` | a line on the chapter, headings, a few **notes** (reasons, hidden steps, words), the Hebrew **splits**, rare worked **examples** |
 | Chumash | `data/guides/chumash.json` | one line a day |
 
 Anything not written in time is covered by the server's AI (the same style, a
@@ -106,7 +106,7 @@ Glosses get none.
 What was tried and dropped, so don't do it: tags like "THE QUESTION" in
 capitals; short "notes" that point at words or define terms.
 
-## 3. Rambam: line, headings, plain-words notes, splits
+## 3. Rambam: line, headings, notes, splits
 
 `node batch.mjs rambam "Hiring 11"` prints each halacha: the Hebrew (without
 vowels) and the English paragraphs, numbered, and says which halachos need
@@ -116,24 +116,38 @@ Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
 `plan` shows it:
 
 ```json
-"Hiring 11": {
- "about": "This chapter is about paying a worker on time: the mitzvah itself, when it doesn't apply, hiring through an agent, and disputes over wages.",
- "heads": [[1, "Pay on time"], [3, "When it doesn't apply"], [6, "Disputes over wages"]],
+"Creditor and Debtor 20": {
+ "about": "Several creditors: who collects first, and how the money is divided when there isn't enough for all.",
+ "heads": [[1, "The earlier debt first"], [3, "Notes of the same date"], [4, "Dividing among creditors"]],
  "notes": {
-  "6": { "text": "Why the worker is believed on payday: the employer is busy and may simply forget, so the Sages let the worker swear and be paid.",
-         "term": "Sh'vuat hesset: a lighter oath the Sages added, for claims the Torah's oath doesn't cover." }
+  "2.2": { "text": "A loan puts no lien on movables: they change hands without a record, so nothing is bound to a lender until he collects.", "term": "" },
+  "4.3": { "text": "", "term": "Maneh: 100 zuz." }
  },
- "splits": { "2": ["אי זהו זמנו", "ושכיר לילה גובה", "ושכיר שעות של יום", "שכיר שבת שכיר חדש"] }
+ "splits": { "2": ["אין דין קדימה במטלטלין", "קדם אחד משאר אדם"] },
+ "examples": { "4": { "title": "600 zuz among debts of 100, 200 and 300",
+   "cols": ["", "Owed 100", "Owed 200", "Owed 300"],
+   "rows": [["300 split three ways", "100", "100", "100"], ["200 split two ways", "", "100", "100"], ["The last 100", "", "", "100"], ["Each receives", "100", "200", "300"]],
+   "foot": "Split equally until the smallest debt is paid; that creditor steps out, and the rest continue." } }
 }
 ```
 
-The same voice as the Tanya guides: what a helpful chavrusa would say, in full,
-natural sentences; never telegraphic lists or fragments.
+**The reader first.** Someone learning the Rambam on a phone needs three things: to
+know where they are, help at the few places they'd get stuck, and nothing else.
+The text is the main thing; the guide stays out of the way until it's needed.
+The model is a good printed edition (the Rambam L'Am style): precise, calm,
+short, and silent where the text is clear. Not the chatty chavrusa voice of the
+Tanya guides: the Rambam is law, and a reference-book tone suits it.
 
-- **about**: one plain sentence, under 30 words, what the chapter is about ("This chapter is all about the lung: which holes, adhesions, blisters and colours make an animal treifah, and how each one is checked."). A sentence, not topics strung together with semicolons.
-- **heads**: short headings, 2 to 7 plain words, where a new topic begins, roughly every 2 to 4 halachos, the first at halacha 1. They show the chapter's shape.
-- **notes**: only where a chavrusa would speak up after a halacha: **the reason or logic** the text leaves implicit or spreads out ("Witnesses who saw it was yours don't help him: people sell and give things away all the time, so who holds it now is what counts."; "He could have denied having it at all, so he is believed when he says it was sold to him."), or **the rule that ties several cases together** when the thread is easy to lose ("The pattern: an extra part counts like a missing one, but only where it grows on the lung's back."). **Never the halacha again in other words, and none for a clear halacha.** Usually 2 to 5 a chapter. One or two full sentences, under 35 words. Strictly with the text: its own reasons and rulings, no opinions, sources, practical rulings for today, or anything it doesn't say. **term**: a technical term the translation leaves unexplained (sh'vuat hesset, miggo, chazakah, k'nas, treifah), with a short meaning, the first time it comes up in the chapter; otherwise "". A note may be a term alone (`"text": ""`) when only the word needs explaining.
-- **splits**: for every halacha with more than one English paragraph, the Hebrew start of English paragraphs 2, 3, … (as many as paragraphs minus one): the first 3 to 6 Hebrew words where the Hebrew that paragraph translates begins, copied exactly from the Hebrew (no vowels needed), in order. If a paragraph has no clear start in the Hebrew (the translator's own addition, or a sentence carried over), give "" for it.
+- **about**: one sentence, under 25 words, what the chapter covers. Shown in the "This chapter" box.
+- **heads**: 2 to 5 words naming the topic where a new one begins ("Dividing among creditors"), roughly every 2 to 4 halachos, the first at halacha 1.
+- **notes**: only for one of three things, and never anything else:
+  1. **a reason** the text leaves out or spreads out ("A loan puts no lien on movables: they change hands without a record, so nothing is bound to a lender until he collects.");
+  2. **a hidden step**, or the rule that ties a list of cases together;
+  3. **a word** the translation leaves unexplained, as a `term` ("Kablan: one who takes the debt on himself, so he may be asked first."), the first time it comes up. A term may stand alone (`"text": ""`).
+
+  **Never the halacha again in other words**, and none for a clear halacha. **3 to 5 a chapter** (some need fewer), each **under 30 words**, plain statements, no "you". Strictly the text's own reasons and rulings: no opinions, sources or practical rulings for today. Put a note **on the part it's about**: a halacha with splits is shown in numbered parts (4₁, 4₂…), and the key `"4.2"` puts the note right after part 2; `"4"` puts it after the whole halacha.
+- **examples** (rare, maybe once a week): only where the Rambam counts something out (dividing money, counting days or measures), a small table that shows the steps. The last row is the result. Keep it to a few rows.
+- **splits**: for every halacha with more than one English paragraph, the Hebrew start of English paragraphs 2, 3, … (as many as paragraphs minus one): the first 3 to 6 Hebrew words where the Hebrew that paragraph translates begins, copied exactly from the Hebrew (no vowels needed), in order. If a paragraph has no clear start in the Hebrew (the translator's own addition, or a sentence carried over), give "" for it. The splits also number the parts (4₁, 4₂), so make them where the topic really turns, as a printed edition does.
 
 ## 4. Chumash
 
