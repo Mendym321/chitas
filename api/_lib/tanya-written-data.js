@@ -501,4 +501,14 @@ export const WRITTEN = {
     ['', [['שהם מחשבה דבור ומעשה', 'viz., thought, speech'], ['שכשהאדם מקיים', 'For, when a person'], ['ובדבור הוא עוסק', 'and with his power of speech'], ['ובמחשבה הוא משיג', 'and with his power of thought'], ['הרי כללות', 'then the totality', 'Pardes stands for the four levels of Torah study: plain meaning, hint, homiletic teaching and secret. {{src:Translator\'s note|}}']], 'Three garments: thought, speech, action'],
   ],
 },
+'Likkutei Amarim 4|2|4': {
+  flow: 'bridges',
+  recap: 'Yesterday: the soul acts through three garments, thought, speech and action, in the 613 mitzvos. Today: which of its powers goes into which.',
+  summary: 'The mind\'s powers are clothed in understanding Torah; love and fear, in doing mitzvos and studying. Love is the root of the do\'s, fear of the don\'ts.',
+  segs: [
+    ['', [['מלובשות בהשגת התורה', 'are clothed in the comprehension', 'Chabad stands for chochmah, binah and daas, the three powers of the mind from chapter 3. {{src:Tanya, chapter 3|Tanya, Part I; Likkutei Amarim 3}}'], ['כפי יכולת השגתו', 'to the extent of his mental'], ['והמדות שהן יראה', 'And the middot, namely fear'], ['מלובשות בקיום המצות', 'are clothed in the fulfillment'], ['שהוא תלמוד תורה', 'namely, in the study of Torah']], 'The mind learns; the feelings act'],
+    ['', [['כי המקימן באמת', 'inasmuch as he who fulfills'], ['ואי אפשר לדבקה', 'for one cannot truly cleave'], ['שהם רמ״ח אברין', 'which are the 248'], ['והיראה היא שרש', 'while fear is the root'], ['כי ירא למרוד', 'fearing to rebel']], 'Love roots the do\'s, fear the don\'ts'],
+    ['', [['למרות עיני כבודו', 'to rebel against His glory'], ['כל תועבת', 'namely, any of the abominable'], ['הם הקליפות', 'which are the kelipot'], ['אשר יניקתם מהאדם', 'which draw their nurture']]],
+  ],
+},
 };
