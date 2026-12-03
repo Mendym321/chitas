@@ -1031,6 +1031,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-ex th { text-align:right; font-weight:600; color:var(--t3); padding:3px 4px; } .rb-ex th:first-child, .rb-ex td:first-child { text-align:left; }
 .rb-ex td { text-align:right; padding:5px 4px; border-top:1px solid var(--border); color:var(--t1); }
 .rb-ex .rb-ex-sum td { font-weight:700; border-top:1.5px solid var(--t2); }
+.rb-ex-list th, .rb-ex-list td { text-align:left; } .rb-ex-list td:first-child { width:1.6em; color:var(--t3); }
 .rb-ex-f { font-size:11.5px; color:var(--t3); margin:8px 0 0; line-height:1.45; }
 .rb-src { font-family:var(--ui-font); font-size:.82em; color:var(--t3); text-decoration:none; white-space:nowrap; margin-left:2px; }
 .rb-src::before { content:'— '; }
@@ -6292,8 +6293,9 @@ function _renderRambamContent() {
       v += noteBox(notes[num] || (!many ? notes[num + '.1'] : null));
       // Where the Rambam counts things out (dividing among creditors…), a small worked table
       const ex = guideOn && num && chapter._written?.examples?.[num];
-      if (ex) v += '<div class="rb-ex"><p class="rb-ex-t">' + escapeHtml(ex.title) + '</p><table><tr>' + ex.cols.map(c => '<th>' + escapeHtml(c) + '</th>').join('') + '</tr>'
-        + ex.rows.map((r, ri) => '<tr' + (ri === ex.rows.length - 1 ? ' class="rb-ex-sum"' : '') + '>' + r.map(c => '<td>' + escapeHtml(c) + '</td>').join('') + '</tr>').join('') + '</table>'
+      // A table of sums ends in a bold total row; a list (ex.list: an order, a sequence) has none and reads left to right
+      if (ex) v += '<div class="rb-ex' + (ex.list ? ' rb-ex-list' : '') + '"><p class="rb-ex-t">' + escapeHtml(ex.title) + '</p><table><tr>' + ex.cols.map(c => '<th>' + escapeHtml(c) + '</th>').join('') + '</tr>'
+        + ex.rows.map((r, ri) => '<tr' + (ri === ex.rows.length - 1 && !ex.list ? ' class="rb-ex-sum"' : '') + '>' + r.map(c => '<td>' + escapeHtml(c) + '</td>').join('') + '</tr>').join('') + '</table>'
         + (ex.foot ? '<p class="rb-ex-f">' + escapeHtml(ex.foot) + '</p>' : '') + '</div>';
     }
     if (g.takeaways?.length) v += '<div class="tz-guide" style="margin-top:18px"><p class="tz-gl">Takeaways</p><ul class="tz-gt rb-take">'
