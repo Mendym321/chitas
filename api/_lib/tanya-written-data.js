@@ -493,4 +493,12 @@ export const WRITTEN = {
     ['', [['והוא כולל חסד', 'it contains chesed']]],
   ],
 },
+'Likkutei Amarim 4|1|1': {
+  flow: 'bridges',
+  intro: 'Chapter 3 described the soul\'s ten inner powers. Now he shows how they come out: through three garments, thought, speech and action.',
+  summary: 'The soul acts through three garments: thought, speech and action. Using them for all 613 mitzvos clothes the soul\'s 613 "organs", one for each mitzvah.',
+  segs: [
+    ['', [['שהם מחשבה דבור ומעשה', 'viz., thought, speech'], ['שכשהאדם מקיים', 'For, when a person'], ['ובדבור הוא עוסק', 'and with his power of speech'], ['ובמחשבה הוא משיג', 'and with his power of thought'], ['הרי כללות', 'then the totality', 'Pardes stands for the four levels of Torah study: plain meaning, hint, homiletic teaching and secret. {{src:Translator\'s note|}}']], 'Three garments: thought, speech, action'],
+  ],
+},
 };
