@@ -37,7 +37,9 @@ await ctx.route('**/*', async r => {
   if (u === BASE + '/api/quiz') return r.fulfill({ json: REVIEW });
   if (u.startsWith(BASE) && !u.startsWith(BASE + '/api/')) return r.continue();
   if (/gstatic\.com\/firebasejs/.test(u)) return r.abort();
-  const target = u.startsWith(BASE + '/api/') ? 'https://chitas.vercel.app' + u.slice(BASE.length) : u;
+  let target = u.startsWith(BASE + '/api/') ? 'https://chitas.vercel.app' + u.slice(BASE.length) : u;
+  // "Today's" calendar is the server's today: ask for the day on screen instead
+  if (target.endsWith('/api/sefaria-calendar')) target += '?gy=' + shownDay.getFullYear() + '&gm=' + (shownDay.getMonth() + 1) + '&gd=' + shownDay.getDate();
   try {
     const key = req.method() + ' ' + target + ' ' + (req.postData() || '');
     let got = cache.get(key);
@@ -72,10 +74,12 @@ const seed = (today) => {                                          // today: wha
 // questions (review.mjs, from this day's Chumash) match, and every scene is one day.
 const DAY = '2026-11-11';
 
+let shownDay = new Date(DAY + 'T08:40:00');
 async function open(today = { chumash: true, tehillim: true }, shift = 0) {
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('  page error:', e.message.split('\n')[0]));
   const t = new Date(DAY + 'T08:40:00'); t.setDate(t.getDate() + shift);   // a scene may show another day (shift)
+  shownDay = t;
   await p.clock.install({ time: t });
   await p.addInitScript(seed, today);
   await p.goto(BASE + '/');

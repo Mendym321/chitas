@@ -28,7 +28,7 @@ Upload them in number order. The first three are the ones people see in search r
 | 9 | Hayom Yom, every day | The original, with a clear English translation | Hayom Yom (Apple only) |
 | 10 | Rambam your way | Three chapters, one, or Sefer HaMitzvos. Light or dark. | Rambam, dark mode (Apple only) |
 
-Google takes 8: numbers 1 to 8. The screens show 11 November 2026 (1 Kislev, Toldos), fixed in `tools/store/shoot.mjs` (`DAY`) so the Review questions match the day's Chumash; Tanya (5) shows 21 November and Rambam (10) 24 November (`SHIFT`), days with the guides in their current style: the Tanya's bridges, and the Rambam's matched paragraphs and plain-words notes (on the one-chapter track that day, Forbidden Foods 14).
+Google takes 8: numbers 1 to 8. The screens show 11 November 2026 (1 Kislev, Toldos), fixed in `tools/store/shoot.mjs` (`DAY`) so the Review questions match the day's Chumash; Tanya (5) and Rambam (10) show 9 December (`SHIFT`), a day with the written guides in their current style: Tanya chapter 4 with a sourced note, and the Rambam on the three-chapter track (Hilchos Nachalos 3–5) with a share table and its Takeaways.
 
 **Why these.** People who search for a Chitas app already learn, or want to. What they want to know in three seconds: does it have *today's* portions, worked out for me (1); is it the real text, the way I learn it, Hebrew and English with Rashi (2); and does it fit my day (3 and 4). Two things answer that, and both are reasons to have the app rather than a website: it keeps your place when you stop, and it reminds you at your own time for each part, saying what's waiting and opening right to it. So they come early. Then: will I understand it (5), and did it stay with me (6). After that, what no other app does for them: their own family's Tehillim (7) and a quiet record of what they've learned (8), with Hayom Yom (9) and the Rambam tracks (10) on Apple.
 
@@ -62,7 +62,7 @@ Use the same name in both stores, because people search for it. On the phone, un
 > A beautiful, easy way to learn Chumash, Tehillim, Tanya and Rambam every day. Open the app and today's learning is waiting, in Hebrew and English.
 >
 > Helpful guides
-> Plain-English guides walk you through the Tanya, and short notes explain the harder halachos in the Rambam. There when you want them, out of the way when you don't.
+> Plain-English guides walk you through the Tanya. In the Rambam, a line on each chapter, headings that say what comes next, and short notes on the harder halachos, drawn from the commentaries. There when you want them, out of the way when you don't.
 >
 > Quizzes
 > A few quick questions after you learn, each with the answer explained. See what stayed with you, and send it to a friend to try.
@@ -86,7 +86,7 @@ Use the same name in both stores, because people search for it. On the phone, un
 >
 > No ads.
 >
-> Texts from Sefaria. The guides and quizzes are written with AI from the day's text, and labelled in the app.
+> Texts from Sefaria. The guides and quizzes are written with AI from the day's text, and labelled in the app; the guides written ahead are checked against the commentaries.
 
 What's deliberately not promised: the short note on the Chumash ("Today in the parsha") is written ahead in batches, so it appears on most days but not all. The Rambam's line and notes are there every day (written ahead where possible, otherwise made by the AI once per chapter and saved), so the description can promise them.
 
@@ -178,7 +178,7 @@ These must match the privacy page. If the app changes what it saves, update both
 **Export compliance / encryption (Apple).** "Does your app use encryption?" **Yes**, then "Does it qualify for any of the exemptions?" **Yes: it only uses standard encryption (HTTPS) built into the operating system.** No paperwork is needed. `app/README.md` (Part 2, one time in Xcode) adds `ITSAppUsesNonExemptEncryption = NO` to the app's settings, so Apple stops asking on every upload.
 
 **Sign-in for review (Apple: App Review Information).** "Sign-in required?" **No.** Notes for the reviewer:
-> Sign-in is optional. Tap "Start today" on the first screen to use the full app without an account. To test an account, use Sign in with Apple from Profile. Account deletion is in Profile → Delete account. Reminders (local notifications) are in Profile → Reminders. The app shows the daily Jewish learning schedule (Chumash, Tehillim, Tanya, Rambam) in Hebrew and English; texts come from Sefaria. The reading guides and Review questions are generated with AI from the day's text only; no user data is sent, and they are labelled in the app. Beyond the daily texts, the app uses native Sign in with Apple and Google, local notification reminders for each section, and haptics. It runs on iPhone and iPad. After a Review, or on finishing all four, the result can be shared as a link ("Share your result", "Share your day"); the link opens a web page where anyone can answer the same questions without an account.
+> Sign-in is optional. Tap "Start today" on the first screen to use the full app without an account. To test an account, use Sign in with Apple from Profile. Account deletion is in Profile → Delete account. Reminders (local notifications) are in Profile → Reminders. The app shows the daily Jewish learning schedule (Chumash, Tehillim, Tanya, Rambam) in Hebrew and English; texts come from Sefaria. The reading guides and Review questions are written with AI from the day's text (the guides written ahead are checked against standard commentaries, which they cite); no user data is sent, and they are labelled in the app. Beyond the daily texts, the app uses native Sign in with Apple and Google, local notification reminders for each section, and haptics. It runs on iPhone and iPad. After a Review, or on finishing all four, the result can be shared as a link ("Share your result", "Share your day"); the link opens a web page where anyone can answer the same questions without an account.
 
 **Google: App access.** "All functionality is available without special access."
 
@@ -199,7 +199,7 @@ These must match the privacy page. If the app changes what it saves, update both
 3. ~~**Hayom Yom English**~~ Done: the app ships its own English translation.
 4. ~~**Fonts**~~ Decided: you have permission to ship them.
 5. **Free forever?** If you might charge later, it's easier to decide now: a paid app can't become free and back without hassle, but adding optional in-app purchases later is fine.
-6. **Guide runway**: written (and checked) so far: Rambam through 8 December, Tanya through 5 December, Chumash through 19 December. Past that the server's AI covers each day in the same style, so nothing breaks; the weekly batch (`docs/guides-batch.md`) keeps the written ones ahead.
+6. **Guide runway**: written (and checked) so far: Rambam and Tanya through 10 December, Chumash through 19 December. Past that the server's AI covers each day in the same style, so nothing breaks; the weekly batch (`docs/guides-batch.md`) keeps the written ones ahead.
 
 ---
 

@@ -33,7 +33,9 @@ await ctx.route('**/*', async r => {
   if (u === BASE + '/api/quiz') return r.fulfill({ json: REVIEW });
   if (u.startsWith(BASE) && !u.startsWith(BASE + '/api/')) return r.continue();
   if (/gstatic\.com\/firebasejs/.test(u)) return r.abort();             // no account in screenshots
-  const target = u.startsWith(BASE + '/api/') ? 'https://chitas.vercel.app' + u.slice(BASE.length) : u;
+  let target = u.startsWith(BASE + '/api/') ? 'https://chitas.vercel.app' + u.slice(BASE.length) : u;
+  // "Today's" calendar is the server's today: ask for the day on screen instead
+  if (target.endsWith('/api/sefaria-calendar')) target += '?gy=' + shownDay.getFullYear() + '&gm=' + (shownDay.getMonth() + 1) + '&gd=' + shownDay.getDate();
   try {
     const key = req.method() + ' ' + target + ' ' + (req.postData() || '');
     let got = cache.get(key);
@@ -73,10 +75,12 @@ const seed = () => {
 // so the Review questions (review.mjs, written from this day's Chumash) match the screen.
 const DAY = '2026-11-11';
 
+let shownDay = new Date(DAY + 'T08:40:00');
 async function open(dayShift = 0) {
+  shownDay = new Date(DAY + 'T08:40:00'); shownDay.setDate(shownDay.getDate() + dayShift);
   const p = await ctx.newPage();
   p.on('pageerror', e => console.log('  page error:', e.message.split('\n')[0]));
-  await p.clock.install({ time: (() => { const d = new Date(DAY + 'T08:40:00'); d.setDate(d.getDate() + dayShift); return d; })() });
+  await p.clock.install({ time: shownDay });
   await p.addInitScript(seed);
   await p.goto(BASE + '/');
   await p.waitForFunction(() => typeof init === 'function' && typeof dayNote === 'function', null, { timeout: 20000 });
@@ -91,11 +95,10 @@ const scrollReaderTo = (p, sel, off = 0) => p.evaluate(([sel, off]) => {
 }, [sel, off]);
 
 // Some shots on other days: Hayom Yom on a day whose entry fills the page; Tanya and Rambam
-// on days with the written guides in the current style (Tanya's bridges; the Rambam's
-// paragraphs, chapter line and plain-words notes)
-// Tanya on 24 Nov: its guide has the bridges and the titles (and the server prepares
-// Tanya only for the last week, so a later shoot moves this on)
-const SHIFT = { hayomyom: -1, tanya: 13, rambam: 13 };
+// on 9 December, a day with the written guides in their current style: Tanya 4 with its
+// titles, a sourced bridge and the Quiz button (the opening pieces have no Review); the
+// Rambam (three chapters, Hilchos Nachalos 3-5) with its headings, notes and a share table
+const SHIFT = { hayomyom: -1, tanya: 28, rambam: 28 };
 const SHOTS = {
   today: async p => {},
   chumash: async p => { await p.evaluate(() => { user.done = { tehillim: true }; openChabadPanel('chumash'); }); await settle(p, 6000); await scrollReaderTo(p, '.rd-comm', 470); await settle(p, 800); },
@@ -106,8 +109,8 @@ const SHOTS = {
   hayomyom3: async p => { await p.evaluate(() => openExtraReader('hayomYom')); await settle(p, 3000); await p.evaluate(() => _readerGoDay(-1)); await settle(p, 3000); },
   progress: async p => { await p.evaluate(() => switchTab('stats')); await settle(p, 1800); },
   reminders: async p => { await p.evaluate(() => { switchTab('profile'); openReminders(); }); await settle(p, 1200); },
-  // The one-chapter track that day (Forbidden Foods 14): short halachos, so a plain-words note shows with them
-  rambam: async p => { await p.evaluate(() => { user.rambamTrack = '1'; openChabadPanel('rambam'); }); await settle(p, 6000); await scrollReaderTo(p, '.rb-pw', 620); await settle(p, 800); },
+  // Three chapters that day (Hilchos Nachalos 3-5): the share table in chapter 4, with the halacha above it
+  rambam: async p => { await p.evaluate(() => { user.rambamTrack = '3'; openChabadPanel('rambam'); }); await settle(p, 6000); await scrollReaderTo(p, '.rb-ex', 430); await settle(p, 800); },
   // Your place: halfway through the day's Tehillim, and the offer to go on from your other device
   place: async p => { await p.evaluate(() => { user.done = { chumash: true }; openChabadPanel('tehillim'); }); await settle(p, 6000);
     await p.evaluate(() => { const r = document.getElementById('native-reader'); r.scrollTop = (r.scrollHeight - r.clientHeight) * .42; onReaderScroll(); });
