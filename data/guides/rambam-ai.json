@@ -5338,5 +5338,407 @@
    "By custom, every lung is checked for sirchos.",
    "A lung lost before checking doesn't forbid the animal."
   ]
+ },
+ "Inheritances 3": {
+  "about": "The double share: only what the father held, and waiving it.",
+  "heads": [
+   [
+    1,
+    "Only what the father already held"
+   ],
+   [
+    4,
+    "Growth after the father's death"
+   ],
+   [
+    6,
+    "Giving up the double share"
+   ],
+   [
+    7,
+    "The yavam inherits like a firstborn"
+   ],
+   [
+    9,
+    "A widow awaiting yibum dies"
+   ]
+  ],
+  "notes": {
+   "2": {
+    "text": "Others held the cow, but it was his property, so it counts as in his hands.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 3:2",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "3": {
+    "text": "The father was a kohen. The gifts a kohen receives from a slaughtered animal became his once it was slaughtered.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 3:3",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "4.2": {
+    "text": "Growing by itself without changing, it is still the same thing the father left.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 3:4",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "6.1": {
+    "text": "His extra share is in everything, so giving it up in one part shows he gives it up in all.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 3:6",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "6.3": {
+    "text": "Grapes pressed into wine have truly changed, so his protest over the grapes doesn't cover the wine.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 3:6",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "7.1": {
+    "term": "Yibum: marrying the widow of a brother who died childless. The brother who does so is the yavam.",
+    "text": ""
+   },
+   "9.1": {
+    "term": "Nichsei melog: her own property; he only eats its produce. Nichsei tzon barzel: property he must return at full value.",
+    "text": ""
+   }
+  },
+  "splits": {
+   "1": [
+    "כיצד. אחד"
+   ],
+   "4": [
+    "והוא שישתנו"
+   ],
+   "5": [
+    "היה לאב מלוה"
+   ],
+   "6": [
+    "במה דברים אמורים בשלא",
+    "ואפלו מחה בענבים"
+   ],
+   "7": [
+    "וכשם שאינו נוטל",
+    "משעת מיתה עד"
+   ],
+   "9": [
+    "ויורשי הבעל חיבין"
+   ]
+  },
+  "takeaways": [
+   "The double share covers only what the father held at death.",
+   "A debt owed to the father is shared equally.",
+   "Sharing one part equally gives up the double share.",
+   "The yavam, like a firstborn, takes only what his brother held."
+  ]
+ },
+ "Inheritances 4": {
+  "about": "Who is believed about heirs, and when one heir accepts another.",
+  "heads": [
+   [
+    1,
+    "A man is believed about his heirs"
+   ],
+   [
+    3,
+    "\"My son,\" then \"my servant\""
+   ],
+   [
+    5,
+    "Don't call a servant \"Abba\""
+   ],
+   [
+    6,
+    "A son born to a maidservant"
+   ],
+   [
+    7,
+    "Common knowledge is enough to inherit"
+   ],
+   [
+    8,
+    "One brother accepts a new brother"
+   ]
+  ],
+  "notes": {
+   "1": {
+    "text": "He could give them his property as a gift anyway.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 4:1",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "2.2": {
+    "text": "Once the son has children, the claim would affect them too, so it no longer counts for lineage.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 4:2",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "4": {
+    "text": "No one makes himself pay duty for nothing by calling his son a servant.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 4:4",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "6.1": {
+    "text": "People like this know the prohibition, so we presume he freed her first.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 4:6",
+    "term": "",
+    "src": "Steinsaltz"
+   }
+  },
+  "splits": {
+   "2": [
+    "ויראה לי שאפלו"
+   ],
+   "3": [
+    "אמר עבדי וחזר"
+   ],
+   "6": [
+    "וזה הוא הדין שיראה"
+   ],
+   "8": [
+    "תפס ראובן",
+    "מת לוי",
+    "השביח השתות",
+    "אמר שמעון אין"
+   ]
+  },
+  "takeaways": [
+   "A man is believed about who his heirs are.",
+   "He can deny a son, but not a known brother.",
+   "Common knowledge that someone is a son is enough.",
+   "One heir's admission affects only his own share."
+  ],
+  "examples": {
+   "8": {
+    "title": "Reuven accepts Levi; Shimon doesn't",
+    "cols": [
+     "",
+     "Share"
+    ],
+    "rows": [
+     [
+      "Shimon",
+      "1/2"
+     ],
+     [
+      "Reuven",
+      "1/3"
+     ],
+     [
+      "Levi",
+      "1/6"
+     ],
+     [
+      "In all",
+      "1"
+     ]
+    ],
+    "foot": "Shimon keeps his half. Reuven shares his half as if there were three brothers."
+   }
+  }
+ },
+ "Inheritances 5": {
+  "about": "Doubtful heirs, and deaths where no one knows who died first.",
+  "heads": [
+   [
+    1,
+    "A certain heir beats a doubtful one"
+   ],
+   [
+    3,
+    "A son whose father is uncertain"
+   ],
+   [
+    6,
+    "When no one knows who died first"
+   ]
+  ],
+  "notes": {
+   "1.1": {
+    "text": "Whoever claims from another must bring proof, and a doubtful heir can't.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 5:1",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "4.5": {
+    "text": "The estate was already divided by ruling, and he can't reopen it now.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 5:4",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "6.2": {
+    "text": "In a doubt, each kind of property stays with the side that held it.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 5:6",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "7.1": {
+    "text": "Unlike the mother's case, the estate here already passed to his daughter, so neither side holds it.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 5:7",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "8": {
+    "text": "The father's heirs inherit either way, so the creditors are the ones who must prove.",
+    "ref": "Steinsaltz on Mishneh Torah, Inheritances 5:8",
+    "term": "",
+    "src": "Steinsaltz"
+   }
+  },
+  "splits": {
+   "1": [
+    "לפיכך מי שמת והניח בן"
+   ],
+   "2": [
+    "בזמן שהנכסים מרבין אין",
+    "לפיכך מי שמת והניח בנים"
+   ],
+   "3": [
+    "אין זה הבן יורש"
+   ],
+   "4": [
+    "זה הספק אומר",
+    "והיבם אומר",
+    "הואיל וגם זה",
+    "מת היבם אחר"
+   ],
+   "5": [
+    "הניח היבם שני",
+    "והשנים אומרים",
+    "החצי שמודה",
+    "מת הספק",
+    "מת היבם הספק"
+   ],
+   "6": [
+    "כיצד דינם",
+    "אבל אם נפל הבית"
+   ],
+   "7": [
+    "וכן אם"
+   ]
+  },
+  "takeaways": [
+   "A certain heir takes all before a doubtful one.",
+   "Two doubtful heirs split the estate equally.",
+   "When it's unknown who died first, property stays with its holders.",
+   "Creditors must prove their claim to collect from heirs."
+  ],
+  "examples": {
+   "5": {
+    "title": "The grandfather's estate: the doubtful son and the two sons",
+    "cols": [
+     "",
+     "The two sons",
+     "The doubtful son"
+    ],
+    "rows": [
+     [
+      "What the other side admits",
+      "1/2",
+      "1/3"
+     ],
+     [
+      "The disputed sixth, halved",
+      "1/12",
+      "1/12"
+     ],
+     [
+      "In all",
+      "7/12",
+      "5/12"
+     ]
+    ],
+    "foot": "Each side gets what the other admits is theirs; the rest is split."
+   }
+  }
+ },
+ "Ritual Slaughter 12": {
+  "about": "Not slaughtering an animal and its young on the same day.",
+  "heads": [
+   [
+    1,
+    "Not an animal and its young together"
+   ],
+   [
+    3,
+    "Only real slaughter counts"
+   ],
+   [
+    8,
+    "Kosher animals, and mixed breeds"
+   ],
+   [
+    10,
+    "A pregnant animal may be slaughtered"
+   ],
+   [
+    12,
+    "Counting the lashes for several"
+   ],
+   [
+    13,
+    "A seller must warn the buyer"
+   ],
+   [
+    17,
+    "The day begins at night"
+   ]
+  ],
+  "notes": {
+   "1": {
+    "term": "Oso v'es b'no (\"it and its young\"): the ban on slaughtering an animal and its young on one day.",
+    "text": ""
+   },
+   "3": {
+    "term": "Nevelah: an animal that died without a valid slaughter.",
+    "text": ""
+   },
+   "7": {
+    "text": "One who incurs the death penalty is punished only with the more severe one.",
+    "ref": "Steinsaltz on Mishneh Torah, Ritual Slaughter 12:7",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "8.2": {
+    "text": "The young counts as a domestic animal through either parent, but the mother here is a wild deer.",
+    "ref": "Steinsaltz on Mishneh Torah, Ritual Slaughter 12:8",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "10": {
+    "text": "Born alive, it needs slaughter only by rabbinic law, so the Torah's lashes don't apply.",
+    "ref": "Steinsaltz on Mishneh Torah, Ritual Slaughter 12:10",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "12": {
+    "text": "Lashes come only for the later slaughter, so slaughtering the mother last is one sin.",
+    "ref": "Steinsaltz on Mishneh Torah, Ritual Slaughter 12:12",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "14": {
+    "text": "These are the days people slaughter for the festival.",
+    "ref": "Steinsaltz on Mishneh Torah, Ritual Slaughter 12:14",
+    "term": "",
+    "src": "Steinsaltz"
+   },
+   "17": {
+    "term": "Bein hashemashos: dusk, which may be day or night.",
+    "text": ""
+   }
+  },
+  "splits": {
+   "8": [
+    "ונוהג בכלאים"
+   ]
+  },
+  "takeaways": [
+   "Don't slaughter an animal and its young on one day.",
+   "It applies to kosher domestic animals, at all times.",
+   "Before a festival, a seller warns buyers of mother and young.",
+   "The day runs from nightfall to nightfall."
+  ]
  }
 }
