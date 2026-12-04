@@ -204,6 +204,12 @@ if (cmd === 'plan') {
     console.log(`  ✓ ${iso} ${key}: ${blocks.length} pieces, ${bridges.length} bridges, ${titles.length} titles`);
   }
   const refOk = new Set();   // sources already opened in this run
+  // A source opens in the app's bubble, which shows its first 12 lines: so it points at the lines it
+  // means ("Likkutei Amarim 3:3"), not a whole chapter
+  const tooWide = (r, what) => {
+    const lines = [r.versions[0]?.text].flat(Infinity).filter(Boolean).length;
+    if (lines > 12) warn(`${what} is ${lines} lines: point it at the lines it means (the bubble shows 12)`);
+  };
   // A bridge's Sefaria source must open (a chabad.org link is checked by the writer, by reading it)
   for (const [where, label, ref] of tanyaSrcs) {
     if (/^https:\/\//.test(ref)) { if (!/^https:\/\/www\.chabad\.org\//.test(ref)) warn(`${where}: the source "${label}" links outside Sefaria and chabad.org`); continue; }
@@ -211,7 +217,7 @@ if (cmd === 'plan') {
     for (const wait of [400, 3000, 8000]) {
       await new Promise(res => setTimeout(res, wait));
       const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(ref)).then(r => r.json()).catch(() => null);
-      if (r && !r.error && r.versions?.length) { ok = true; break; }
+      if (r && !r.error && r.versions?.length) { ok = true; tooWide(r, `${where}: the bridge source "${ref}"`); break; }
     }
     if (!ok) err(`${where}: the bridge source "${ref}" doesn't open on Sefaria`);
   }
@@ -248,7 +254,7 @@ if (cmd === 'plan') {
         for (const wait of [400, 3000, 8000]) {
           await new Promise(res => setTimeout(res, wait));
           const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
-          if (r && !r.error && r.versions?.length) { refOk.add(x.ref); return true; }
+          if (r && !r.error && r.versions?.length) { refOk.add(x.ref); tooWide(r, `${t} ${h}: the source "${x.ref}"`); return true; }
         }
         return false;
       })();

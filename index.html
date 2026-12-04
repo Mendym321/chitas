@@ -1071,6 +1071,13 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 }
 #rambam-note-popup .rn-label { font-size:var(--fs-1); font-weight: 700; color: var(--t3); margin-bottom: 5px; }
 #rambam-note-popup .rn-text { font-size:var(--fs-2); line-height: 1.55; color: var(--t1); }
+/* A source in the bubble: its Hebrew in the reading font, the English under it, a link to the whole page */
+#rambam-note-popup .rn-he p { font-family:var(--he-font); font-size:1.12rem; line-height:1.6; color:var(--t1); margin:0 0 6px; }
+#rambam-note-popup .rn-en p { font-size:var(--fs-2); line-height:1.55; color:var(--t2); margin:0 0 6px; }
+#rambam-note-popup .rn-he + .rn-en { border-top:1px solid var(--border); padding-top:8px; margin-top:4px; }
+#rambam-note-popup .rn-more { display:inline-block; margin-top:6px; font-size:var(--fs-1); font-weight:700; color:var(--t3); text-decoration:none; }
+.rb-src.active { color:var(--t1); }
+#rambam-note-popup .rn-where { font-weight:500; }
 .rambam-fn {
   /* A footnote: a small raised number, like in a printed sefer. The tap
      area is bigger than it looks (padding pulled back with margins) */
@@ -6287,7 +6294,7 @@ function _renderRambamContent() {
         if (!x?.text && !x?.term) return '';
         anyPlain = true;
         // Where a reason comes from beyond the Rambam's own words, its source, checked, opening on Sefaria
-        const src = x.src && x.ref ? ' <a class="rb-src" href="https://www.sefaria.org/' + encodeURIComponent(x.ref.replace(/ /g, '_')).replace(/%2C/g, ',') + '" target="_blank" rel="noopener">' + escapeHtml(x.src) + '</a>' : '';
+        const src = x.src && x.ref ? ' <a class="rb-src" data-ref="' + escapeHtml(x.ref) + '" href="https://www.sefaria.org/' + encodeURIComponent(x.ref.replace(/ /g, '_')).replace(/%2C/g, ',') + '" target="_blank" rel="noopener">' + escapeHtml(x.src) + '</a>' : '';
         return '<div class="rb-pw">' + escapeHtml(x.text || '') + src + (x.term ? '<span class="rb-pw-term"' + (x.text ? '' : ' style="margin-top:0"') + '>' + escapeHtml(x.term) + '</span>' : '') + '</div>';
       };
       let k = 0;
@@ -6330,8 +6337,51 @@ function _guideTextWithSource(text) {
   if (!m) return escapeHtml(text);
   if (!m[3].trim()) return escapeHtml(m[1]) + ' <span class="rb-src">' + escapeHtml(m[2].trim()) + '</span>';   // a source with no link (a book)
   const href = /^https:\/\//.test(m[3]) ? m[3] : 'https://www.sefaria.org/' + encodeURIComponent(m[3].trim().replace(/ /g, '_')).replace(/%2C/g, ',');
-  return escapeHtml(m[1]) + ' <a class="rb-src" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' + escapeHtml(m[2].trim()) + '</a>';
+  const ref = /^https:\/\//.test(m[3]) ? '' : ' data-ref="' + escapeHtml(m[3].trim()) + '"';
+  return escapeHtml(m[1]) + ' <a class="rb-src"' + ref + ' href="' + escapeHtml(href) + '" target="_blank" rel="noopener">' + escapeHtml(m[2].trim()) + '</a>';
 }
+
+// A source opens here, in the note bubble, not in the browser: what it says (Hebrew, and English
+// where Sefaria has it; the Steinsaltz on the Rambam is Hebrew only), and a small link to the whole
+// page on Sefaria for anyone who wants more. A long range shows its start
+const _srcCache = {};
+async function _showSource(e, a) {
+  e.preventDefault(); e.stopPropagation();
+  const popup = document.getElementById('rambam-note-popup');
+  if (!popup) return;
+  if (a.classList.contains('active')) { _hideRambamNote(); return; }
+  _hideRambamNote();
+  a.classList.add('active');
+  const ref = a.dataset.ref, label = a.textContent;
+  // "Steinsaltz" and where: "Hilchos Nachalos 3:2" (the Rambam's books by their Hebrew names)
+  const where = rambamBookNames(ref.replace(/^.+? on Mishneh Torah, /, '').replace(/^Mishneh Torah, /, '').replace(/^Tanya, Part I; /, ''));
+  const head = '<p class="rn-label">' + escapeHtml(label) + (where && !/\d/.test(label) ? ' <span class="rn-where">· ' + escapeHtml(where) + '</span>' : '') + '</p>';
+  const foot = '<a class="rn-more" href="' + escapeHtml(a.href) + '" target="_blank" rel="noopener">Open in Sefaria ›</a>';
+  popup.classList.add('rn-src');
+  popup.innerHTML = head + '<p class="rn-text" style="color:var(--t3)">Loading…</p>';
+  _positionPopup(popup, a, 340);
+  const flat = x => Array.isArray(x) ? x.flatMap(flat) : x ? [String(x)] : [];
+  // Sefaria's text is HTML: keep bold and italics, drop the rest (and its footnotes)
+  const clean = t => t.replace(/<sup[^>]*>[\s\S]*?<\/sup>|<i class="footnote">[\s\S]*?<\/i>/g, '').replace(/<(?!\/?(b|i)>)[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+  try {
+    const d = _srcCache[ref] || (_srcCache[ref] = await fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(ref) + '?context=0&commentary=0').then(r => r.json()));
+    const he = flat(d.he).map(clean).filter(Boolean), en = flat(d.text).map(clean).filter(Boolean);
+    if (!he.length && !en.length) throw new Error('empty');
+    const MAX = 12, more = Math.max(he.length, en.length) > MAX ? '<p class="rn-text" style="color:var(--t3)">…</p>' : '';
+    const body = (he.length ? '<div class="rn-he" dir="rtl" lang="he">' + he.slice(0, MAX).map(t => '<p>' + t + '</p>').join('') + '</div>' : '')
+      + (en.length ? '<div class="rn-en">' + en.slice(0, MAX).map(t => '<p>' + t + '</p>').join('') + '</div>' : '');
+    if (!a.classList.contains('active')) return;   // closed while loading
+    popup.innerHTML = head + body + more + foot;
+  } catch (err) {
+    if (!a.classList.contains('active')) return;
+    popup.innerHTML = head + '<p class="rn-text">Couldn\'t load it just now.</p>' + foot;
+  }
+  _positionPopup(popup, a, 340);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest?.('a.rb-src[data-ref]');
+  if (a) _showSource(e, a);
+}, true);
 // Translator's notes: a small tappable number in the text → the note opens
 // right there in a bubble (tap again or anywhere else to close)
 // A chapter's written guide: a line (older entries), or { about, parts, why, takeaways }
@@ -6360,11 +6410,11 @@ function _showRambamNote(e, chIdx, n) {
 
 function _hideRambamNote() {
   const popup = document.getElementById('rambam-note-popup');
-  if (popup) popup.style.display = 'none';
-  document.querySelectorAll('.rambam-fn.active').forEach(b => b.classList.remove('active'));
+  if (popup) { popup.style.display = 'none'; popup.classList.remove('rn-src'); }
+  document.querySelectorAll('.rambam-fn.active, .rb-src.active').forEach(b => b.classList.remove('active'));
 }
-document.addEventListener('click', e => { if (!e.target.closest('#rambam-note-popup')) _hideRambamNote(); });
-document.addEventListener('scroll', _hideRambamNote, true);
+document.addEventListener('click', e => { if (!e.target.closest('#rambam-note-popup') && !e.target.closest('a.rb-src[data-ref]')) _hideRambamNote(); });
+document.addEventListener('scroll', e => { if (!e.target.closest?.('#rambam-note-popup')) _hideRambamNote(); }, true);   // (scrolling a long note inside it keeps it open)
 
 function _setRambamLang(lang) {
   localStorage.setItem('chitas_lang_rambam', lang);
@@ -9523,19 +9573,21 @@ const _PARSHA_HE = {
 };
 
 // Place a small pop-up (a footnote) above its marker, or below if there is no room
-function _positionPopup(popup, anchor) {
+function _positionPopup(popup, anchor, width = 280) {
   const rect = anchor.getBoundingClientRect();
   const PAD  = 10;
   const VW   = window.innerWidth;
   const VH   = window.innerHeight;
-  const pw   = Math.min(280, VW - PAD * 2);
+  const pw   = Math.min(width, VW - PAD * 2);
+  popup.style.width = width > 280 ? pw + 'px' : '';
   popup.style.maxWidth = pw + 'px';
   popup.style.display  = 'block';
 
   const aboveTop = rect.top - popup.offsetHeight - PAD;
   const belowTop = rect.bottom + PAD;
   let top  = aboveTop >= 60 ? aboveTop : belowTop;
-  let left = rect.left + rect.width / 2 - pw / 2;
+  // A narrow one (a footnote) sits over its marker; a wide one (a source) in the middle of the screen
+  let left = width > 280 ? (VW - pw) / 2 : rect.left + rect.width / 2 - pw / 2;
   left = Math.max(PAD, Math.min(left, VW - pw - PAD));
   if (top + popup.offsetHeight > VH - PAD) top = Math.max(60, aboveTop);
   top  = Math.max(60, top);

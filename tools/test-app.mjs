@@ -867,6 +867,11 @@ await check('Hebcal\'s newer shape (dailyRambam1 / dailyRambam3, no "Rambam:" in
   user.rambamTrack = keep;
   return [three.tehTitle, three.rambamTitle, one.rambamTitle];
 }, [null, "Hilchos To'en V'Nit'an 4-6", 'Hilchos Shechitah 2']);
+await check('a source opens in the app\'s bubble (it carries its Sefaria ref), not the browser; a web link or a book has none', () => [
+  /class="rb-src" data-ref="Ketubot 111b"/.test(_guideTextWithSource('Then. {{src:Ketubot 111b|Ketubot 111b}}')),
+  /data-ref/.test(_guideTextWithSource('Then. {{src:Lessons|https://example.org/x}}')),
+  /<span class="rb-src">Translator/.test(_guideTextWithSource("Then. {{src:Translator's note|}}")),
+], [true, false, true]);
 await check('the Rambam\'s books by their Hebrew names ("Hilchos Malveh V\'Loveh", not "Creditor and Debtor"), in the header and on the tile', () => [
   _rambamSubtitle([20, 21, 22].map(n => ({ title: 'Creditor and Debtor ' + n, chapter: n }))),
   _rambamSubtitle([{ title: 'Sanctification of the New Month 19', chapter: 19 }, { title: 'Fasts 1', chapter: 1 }]),
