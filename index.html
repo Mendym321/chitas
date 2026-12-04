@@ -989,6 +989,16 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rd-ch { display:flex; align-items:center; gap:10px; margin:22px 0 4px; font:800 13px var(--ui-font); color:var(--rc); }
 .rd-ch::after { content:''; flex:1; height:1px; background:color-mix(in srgb, var(--rc) 30%, transparent); }
 .rd-comm { background:var(--card); border-radius:12px; padding:10px 14px; margin:6px 0 8px; }   /* Rashi: no label and no side bar (it's the only commentary; the bold opening words say it), just a soft ground */
+/* Rashi's question: what in the verse Rashi is answering, one line at the top of his comment, in the section's colour */
+.rs-sws { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-s); overflow:hidden; }
+.rs-sw { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px 8px 13px; font-size:var(--fs-2); font-weight:600; color:var(--t1); }
+.rs-sw + .rs-sw { border-top:1px solid var(--border); }
+.rs-sw.sub { padding-left:24px; font-weight:500; }
+.rs-sw small { display:block; font-size:var(--fs-1); font-weight:500; color:var(--t3); }
+.rs-sw.dim { opacity:.45; }
+.tz-tip { display:flex; align-items:center; gap:10px; font:500 var(--fs-1)/1.4 var(--ui-font); color:var(--t2); background:var(--card); border-radius:12px; padding:9px 12px; margin:-10px 0 22px; }
+.tz-tip button { flex-shrink:0; border:none; background:none; font:700 var(--fs-1) var(--ui-font); color:var(--rc, var(--purple)); cursor:pointer; padding:4px 2px; }
+.rd-q { font-family:var(--ui-font); font-size:var(--fs-2); font-weight:650; line-height:1.45; color:color-mix(in srgb, var(--rc, var(--t1)) 72%, var(--t1)); margin:2px 0 8px; }
 #chabad-panel-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tz-gt { font-family:var(--read-font); font-size:calc(13.5px * var(--rf-scale, 1)); line-height:1.5; color:var(--t1); }
 .tz-gt + .tz-gl { margin-top:12px; }
@@ -1846,13 +1856,13 @@ window._fsGetDoc = getDoc;
         <button onclick="_readerFontStep(1)" id="rs-font-inc" style="width:36px;height:36px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--border);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--ui-font);font-size:var(--fs-4);font-weight:800;flex-shrink:0;">A</button>
       </div>
     </div>
-    <!-- Section-specific options injected here by JS -->
-    <div id="rs-section-opts"></div>
-    <!-- Light or dark for the whole app, after the options for this text -->
+    <!-- Light or dark for the whole app, right under text size: how the page looks first, then what's on it -->
     <div>
       <p class="lbl">Appearance</p>
       <div class="tz-seg th-seg" role="group" aria-label="Appearance"><button type="button" data-th="auto" onclick="setThemePref('auto')">Automatic</button><button type="button" data-th="light" onclick="setThemePref('light')">Light</button><button type="button" data-th="dark" onclick="setThemePref('dark')">Dark</button></div>
     </div>
+    <!-- Section-specific options injected here by JS -->
+    <div id="rs-section-opts"></div>
     <button type="button" class="rs-report" onclick="closeReaderSettings();openFeedback('mistake')">Report a mistake in this text</button>
   </div>
 
@@ -4968,7 +4978,8 @@ function _sendPlaces() {
 // out a moment after you make it (or when you leave the app) and comes in
 // with your account when the app opens or comes back (loadUser).
 const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_tanya', 'chitas_lang_rambam', 'hayomYomLang',
-  'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
+  'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_chumash_why', 'chitas_chumash_summary', 'chitas_rambam_guide',
+  'chitas_rambam_summary', 'chitas_rambam_heads', 'chitas_rambam_notes', 'chitas_tanya_summary', 'chitas_tanya_heads', 'chitas_tip_guide',
   'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates'];
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
 var _prefsOut = {}, _prefsTimer = null;
@@ -5625,8 +5636,47 @@ function _toggleReaderOpt(section, name) {
   const key = 'chitas_' + section + '_' + name;
   localStorage.setItem(key, _readerOpt(section, name) ? 'off' : 'on');
   const pos = _readerPlace();
-  ({ chumash: _renderChumashContent, rambam: _renderRambamContent })[section]();
+  if (name === 'guide') _guideTipSeen();
+  ({ chumash: _renderChumashContent, rambam: _renderRambamContent, tanya: _renderTanyaContent })[section]();
   _putReaderAt(section, pos);
+}
+// The Guide: one switch per reader for everything added to help (the chip at the top, last in
+// its row), and in the gear its parts, each with its own switch. A part shows when the Guide
+// is on and the part is on. Each reader lists, as it draws the day, the parts it has
+// (_guideHas), so the gear never offers a switch for something that isn't there
+const _GUIDE_PARTS = {
+  chumash: [['summary', 'Today in the parsha'], ['why', 'Rashi\'s questions']],
+  rambam: [['summary', 'Chapter summary and takeaways'], ['heads', 'Headings'], ['notes', 'Notes and examples']],
+  tanya: [['summary', 'Introduction and summary'], ['heads', 'Headings along the way']],
+};
+var _guideHas = {};
+const _guidePart = (section, part) => _readerOpt(section, 'guide') && _readerOpt(section, part);
+// The first time a reader shows its guide: a line on what it is and where to change it, once
+function _guideTip() {
+  try { if (localStorage.getItem('chitas_tip_guide')) return ''; } catch (e) { return ''; }
+  return '<p class="tz-tip" id="tz-tip"><span>Added to help you learn. Tap <b>Guide</b> to hide it, or the gear ⚙ to choose what you see.</span><button type="button" onclick="_guideTipSeen()">Got it</button></p>';
+}
+function _guideTipSeen() {
+  try { localStorage.setItem('chitas_tip_guide', '1'); } catch (e) {}
+  document.getElementById('tz-tip')?.remove();
+}
+// The Guide's switches in the gear
+function _rsGuideGroup(section) {
+  const has = _guideHas[section] || [];
+  if (!has.length || !_GUIDE_PARTS[section]) return '';
+  const on = _readerOpt(section, 'guide');
+  const sw = (name, label, sub, child) => '<div class="rs-sw' + (child ? ' sub' + (on ? '' : ' dim') : '') + '"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span>'
+    + '<button type="button" role="switch" class="ml-sw" aria-checked="' + _readerOpt(section, name) + '" aria-label="' + label + '"' + (child && !on ? ' disabled' : '')
+    + ' onclick="_toggleGuideOpt(\'' + section + '\',\'' + name + '\')"></button></div>';
+  const sub = k => section === 'chumash' && k === 'why' && !_readerOpt('chumash', 'rashi') ? 'Shown with Rashi' : '';
+  return _rsDivider() + '<div><p class="lbl">Guide</p><div class="rs-sws">' + sw('guide', 'Show the guide')
+    + _GUIDE_PARTS[section].filter(([k]) => has.includes(k)).map(([k, l]) => sw(k, l, sub(k), true)).join('') + '</div></div>';
+}
+function _toggleGuideOpt(section, name) {
+  haptic('select');
+  _guideTipSeen();
+  _toggleReaderOpt(section, name);
+  _buildSettingsSectionOpts(section);
 }
 const _optChip = (section, name, label) => '<button type="button" class="tz-opt' + (_readerOpt(section, name) ? ' on' : '') + '" aria-pressed="' + _readerOpt(section, name) + '" onclick="_toggleReaderOpt(\'' + section + '\',\'' + name + '\')">' + label + '</button>';
 
@@ -5654,10 +5704,23 @@ function _renderChumashContent() {
   const lines = _guideLines('chumash', _renderChumashContent);
   const guide = day && lines ? day.parsha.split('-').map(p => lines[p + ' ' + day.aliyah]).filter(Boolean).join(' ') : '';
   const rashiOn = _readerOpt('chumash', 'rashi'), guideOn = _readerOpt('chumash', 'guide');
+  // Rashi's question: before some Rashis, the question in the verse that Rashi answers (written ahead,
+  // from Siftei Chakhamim; data/guides/chumash-rashi.json). A part of the Guide, with Rashi
+  const rq = _guideLines('chumash-rashi', _renderChumashContent) || {};
+  const bookOf = chunk => chunk.ref.split(' ')[0];
+  const qKey = (chunk, vn) => bookOf(chunk) + ' ' + chunk.chapter + ':' + vn;
+  const anyQ = torahChunks.some(c => c.en.some((_, i) => rq[qKey(c, c.startVerse + i)]));
+  const qOn = rashiOn && anyQ && _guidePart('chumash', 'why');
+  _guideHas.chumash = [guide && 'summary', anyQ && 'why'].filter(Boolean);
+  const shown = (guide && _guidePart('chumash', 'summary')) || qOn;
+  const plainHe = h => String(h || '').replace(/<[^>]+>/g, '').replace(/[\u0591-\u05C7]/g, '').replace(/\s+/g, ' ').trim();
+  const qFor = (list, rc) => (list || []).find(x => plainHe(rc.he).slice(0, 60).includes(x.d));
+  const qLine = x => x ? '<p class="rd-q">' + _guideTextWithSource(x.q + ' {{src:' + x.src + '|' + x.ref + '}}') + '</p>' : '';
 
   // Language, then the options (the translation is chosen in the gear)
   let t = _langSeg(lang, "_setChumashLang('LANG')")
-    + '<div class="tz-opts">' + (guide ? _optChip('chumash', 'guide', 'Guide') : '') + _optChip('chumash', 'rashi', 'Rashi') + '</div>';
+    + '<div class="tz-opts">' + _optChip('chumash', 'rashi', 'Rashi') + (_guideHas.chumash.length ? _optChip('chumash', 'guide', 'Guide') : '') + '</div>'
+    + (shown ? _guideTip() : '');
 
   // Heading like the top of a printed Chumash: book and parsha, then the aliyah
   if (day) {
@@ -5672,7 +5735,7 @@ function _renderChumashContent() {
   } else {
     t += '<div class="tz-head"><p class="tz-en-label">' + escapeHtml(schedule?.chumash?.subtitle || '') + '</p></div>';
   }
-  if (guide && guideOn) t += '<div class="tz-guide"><p class="tz-gl">Today in the parsha</p><p class="tz-gt">' + escapeHtml(guide) + '</p></div>';
+  if (guide && _guidePart('chumash', 'summary')) t += '<div class="tz-guide"><p class="tz-gl">Today in the parsha</p><p class="tz-gt">' + escapeHtml(guide) + '</p></div>';
   // Part of the day didn't come from Sefaria: say so instead of showing less
   const missing = (window._chumashData || {}).missing || {};
   if (missing.torah || (missing.rashi && rashiOn)) t += '<p class="sm-soon" id="ch-missing">Some of today\'s ' + (missing.torah ? 'Chumash' : 'Rashi') + ' didn\'t load. <button type="button" onclick="_dropTexts(\'chumash\');_reopenReader(\'chumash\')">Try again</button></p>';
@@ -5682,7 +5745,6 @@ function _renderChumashContent() {
   // Render chapter by chapter — each chunk knows its own chapter number
   // and startVerse, so verse numbering is always correct
   // Show the book name in headings only when a day spans two books (Simchas Torah)
-  const bookOf = chunk => chunk.ref.split(' ')[0];
   const multiBook = new Set(torahChunks.map(bookOf)).size > 1;
 
   torahChunks.forEach((chunk, chunkIdx) => {
@@ -5704,6 +5766,7 @@ function _renderChumashContent() {
 
       // rashiComments is an array of {en, he} — one per distinct Rashi comment.
       const rashiComments = rashiOn ? ((rashiMap && rashiMap[rashiKey]) || []) : [];
+      const qs = qOn ? rq[qKey(chunk, vn)] : null;
 
       // Bold the dibbur hamatchil (opening quote) of each Hebrew Rashi comment.
       function boldRashiHe(text) {
@@ -5720,7 +5783,7 @@ function _renderChumashContent() {
         v += '</div>';
         // One Rashi block per comment — each aligned in two columns
         rashiComments.forEach(rc => {
-          v += '<div class="rd-comm"><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">';
+          v += '<div class="rd-comm">' + qLine(qFor(qs, rc)) + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">';
           v += '<p class="rf-body" style="--rf-sz:13px;--rf-lh:1.72;color:var(--t1);font-weight:400;">' + rc.en + '</p>';
           v += '<p class="rf-body" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:18px;--rf-lh:1.92;color:var(--t1);">' + boldRashiHe(rc.he) + '</p>';
           v += '</div></div>';
@@ -5731,7 +5794,7 @@ function _renderChumashContent() {
         v += '</div>';
         rashiComments.forEach(rc => {
           if (rc.he) {
-            v += '<div class="rd-comm">';
+            v += '<div class="rd-comm">' + qLine(qFor(qs, rc));
             v += '<p class="rf-body" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:18px;--rf-lh:1.92;color:var(--t1);">' + boldRashiHe(rc.he) + '</p>';
             v += '</div>';
           }
@@ -5742,7 +5805,7 @@ function _renderChumashContent() {
         v += '</div>';
         rashiComments.forEach(rc => {
           if (rc.en) {
-            v += '<div class="rd-comm">';
+            v += '<div class="rd-comm">' + qLine(qFor(qs, rc));
             v += '<p class="rf-body" style="--rf-sz:13px;--rf-lh:1.72;color:var(--t1);font-weight:400;">' + rc.en + '</p>';
             v += '</div>';
           }
@@ -6214,10 +6277,18 @@ function _renderRambamContent() {
   if (written) chapters.forEach(ch => _rambamWritten(ch, written[ch.title]));
   const headsOf = ch => Object.fromEntries(ch._written?.heads || (heads && heads[ch.title]) || ch.aiGuide?.heads || []);
   const guideOn = _readerOpt('rambam', 'guide');
+  const sumOn = _guidePart('rambam', 'summary'), headsOn = _guidePart('rambam', 'heads'), notesOn = _guidePart('rambam', 'notes');
+  const n = o => Object.keys(o || {}).length;
+  _guideHas.rambam = [
+    chapters.some(ch => guideOf(ch) || ch.aiGuide?.takeaways?.length) && 'summary',
+    chapters.some(ch => n(headsOf(ch))) && 'heads',
+    chapters.some(ch => n(ch.aiGuide?.notes) || n(ch._written?.examples) || n(_rambamGuide(guideOf(ch)).why)) && 'notes',
+  ].filter(Boolean);
 
   // Language, then the options
   let t = _langSeg(readLang, "_setRambamLang('LANG')")
-    + (chapters.some(ch => guideOf(ch) || Object.keys(headsOf(ch)).length) ? '<div class="tz-opts">' + _optChip('rambam', 'guide', 'Guide') + '</div>' : '');
+    + (_guideHas.rambam.length ? '<div class="tz-opts">' + _optChip('rambam', 'guide', 'Guide') + '</div>' : '')
+    + (sumOn || headsOn || notesOn ? _guideTip() : '');
 
   let v = '', anyPlain = false;
 
@@ -6237,11 +6308,11 @@ function _renderRambamContent() {
     const g = guideOn ? _rambamGuide(guideOf(chapter)) : {};
     // What to walk away with: a few of the chapter's main rules, at its end
     if (guideOn && !g.takeaways?.length && chapter.aiGuide?.takeaways?.length) g.takeaways = chapter.aiGuide.takeaways;
-    if (g.about || g.parts?.length) v += '<div class="tz-guide">'
+    if (sumOn && (g.about || g.parts?.length)) v += '<div class="tz-guide">'
       + (g.about ? '<p class="tz-gl">This chapter</p><p class="tz-gt">' + escapeHtml(g.about) + '</p>' : '')
       + (g.parts?.length ? '<p class="tz-gl">In ' + (['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'][g.parts.length] || g.parts.length) + ' parts</p><ol class="tz-gt rb-map">' + g.parts.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ol>' : '')
       + '</div>';
-    const hs = guideOn ? headsOf(chapter) : {};
+    const hs = headsOn ? headsOf(chapter) : {};
 
     // A few chapters have no English on Sefaria (The Order of Prayer 3 to 5, the
     // prayers themselves): their Hebrew is shown whatever the language, with a word why
@@ -6288,7 +6359,7 @@ function _renderRambamContent() {
       const partWords = counts.map(c => { const t = styled.slice(at, at += c).join(' ').replace(/<[^>]+>/g, ' '); return t.split(/\s+/).filter(Boolean).length; });
       const numbered = many && partWords.every(w => w >= 15);
       const mark = (n, j) => !num || (j && !numbered) ? '' : '<span class="rd-vn rb-hn">' + n + (numbered ? '<sub>' + (j + 1) + '</sub>' : '') + '</span>';
-      const notes = guideOn && num ? chapter.aiGuide?.notes || {} : {};
+      const notes = notesOn && num ? chapter.aiGuide?.notes || {} : {};
       // A note: its text, and a term's meaning under it (or the term alone, when only the word needs explaining)
       const noteBox = x => {
         if (!x?.text && !x?.term) return '';
@@ -6310,17 +6381,17 @@ function _renderRambamContent() {
         if (many) v += noteBox(notes[num + '.' + (j + 1)]);
       });
       // Where neighbouring halachos seem to clash: a word on the difference, in the guide's voice
-      if (g.why?.[num]) v += '<p class="rb-why"><b>The difference</b> ' + escapeHtml(g.why[num]) + '</p>';
+      if (notesOn && g.why?.[num]) v += '<p class="rb-why"><b>The difference</b> ' + escapeHtml(g.why[num]) + '</p>';
       // A note on the whole halacha (or its one part), from the written guide or the AI's
       v += noteBox(notes[num] || (!many ? notes[num + '.1'] : null));
       // Where the Rambam counts things out (dividing among creditors…), a small worked table
-      const ex = guideOn && num && chapter._written?.examples?.[num];
+      const ex = notesOn && num && chapter._written?.examples?.[num];
       // A table of sums ends in a bold total row; a list (ex.list: an order, a sequence) has none and reads left to right
       if (ex) v += '<div class="rb-ex' + (ex.list ? ' rb-ex-list' : '') + '"><p class="rb-ex-t">' + escapeHtml(ex.title) + '</p><table><tr>' + ex.cols.map(c => '<th>' + escapeHtml(c) + '</th>').join('') + '</tr>'
         + ex.rows.map((r, ri) => '<tr' + (ri === ex.rows.length - 1 && !ex.list ? ' class="rb-ex-sum"' : '') + '>' + r.map(c => '<td>' + escapeHtml(c) + '</td>').join('') + '</tr>').join('') + '</table>'
         + (ex.foot ? '<p class="rb-ex-f">' + escapeHtml(ex.foot) + '</p>' : '') + '</div>';
     }
-    if (g.takeaways?.length) v += '<div class="tz-guide" style="margin-top:18px"><p class="tz-gl">Takeaways</p><ul class="tz-gt rb-take">'
+    if (sumOn && g.takeaways?.length) v += '<div class="tz-guide" style="margin-top:18px"><p class="tz-gl">Takeaways</p><ul class="tz-gt rb-take">'
       + g.takeaways.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul></div>';
   });
 
@@ -6354,7 +6425,8 @@ async function _showSource(e, a) {
   a.classList.add('active');
   const ref = a.dataset.ref, label = a.textContent;
   // "Steinsaltz" and where: "Hilchos Nachalos 3:2" (the Rambam's books by their Hebrew names)
-  const where = rambamBookNames(ref.replace(/^.+? on Mishneh Torah, /, '').replace(/^Mishneh Torah, /, '').replace(/^Tanya, Part I; /, '').replace(/(\d+:\d+):\d+(-\d+)?$/, '$1'));   // (a commentary's comment number isn't shown: "3:2", not "3:2:4")
+  // (a commentary on the Chumash: "Siftei Chakhamim, Genesis 41:14:4" → "Bereishis 41:14")
+  const where = rambamBookNames(ref.replace(label + ', ', '').replace(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy)\b/, b => _TORAH_BOOKS[b][1]).replace(/^.+? on Mishneh Torah, /, '').replace(/^Mishneh Torah, /, '').replace(/^Tanya, Part I; /, '').replace(/(\d+:\d+):\d+(-\d+)?$/, '$1'));   // (a commentary's comment number isn't shown: "3:2", not "3:2:4")
   const head = '<p class="rn-label">' + escapeHtml(label) + (where && !/\d/.test(label) ? ' <span class="rn-where">· ' + escapeHtml(where) + '</span>' : '') + '</p>';
   const foot = '<a class="rn-more" href="' + escapeHtml(a.href) + '" target="_blank" rel="noopener">Open in Sefaria ›</a>';
   popup.classList.add('rn-src');
@@ -6976,7 +7048,10 @@ function _renderTanyaContent() {
   if (!el) return;
   const lang = localStorage.getItem('chitas_lang_tanya') || 'both';
   _readerLangAttr(lang);   // one rule for every reader (see .rf-body justify)
-  const guideOn = localStorage.getItem('chitas_tanya_guide') !== 'off';
+  const guideOn = _readerOpt('tanya', 'guide');
+  const sumOn = _guidePart('tanya', 'summary'), headsOn = _guidePart('tanya', 'heads');
+  const gd = d.guide;
+  _guideHas.tanya = [gd && (gd.intro || gd.recap || gd.summary) && 'summary', blocks.some(b => (b.heading && !b.always) || b.title) && 'heads'].filter(Boolean);
   const nikud = true;   // always with nekudos (the switch was taken out)
   const fixHe = h => nikud ? h : h.replace(/[֑-ֽֿ-ׇ]/g, '');
   const fixEn = e => _tanyaNoteMarkers(e);
@@ -6984,9 +7059,8 @@ function _renderTanyaContent() {
   // Controls: language, then the guide switch
   let t = _langSeg(lang, "_setTanyaLang('LANG')")
     + '<div class="tz-opts">'
-    + '<button class="tz-opt' + (guideOn ? ' on' : '') + '" onclick="_toggleTanyaOpt(\'guide\')">Guide</button>'
-
-    + '</div>';
+    + _optChip('tanya', 'guide', 'Guide')
+    + '</div>' + ((sumOn && _guideHas.tanya.includes('summary')) || (headsOn && _guideHas.tanya.includes('heads')) ? _guideTip() : '');
 
   // Heading: part and chapter, like the top of a printed page
   const part = TANYA_PARTS.find(([re]) => re.test(d.chapterSlug || ''));
@@ -7002,7 +7076,7 @@ function _renderTanyaContent() {
   if (guideOn && !g && !d.guidePending && d.guideError) t += '<div class="tz-guide"><p class="tz-ai" style="margin:0;">The guide isn\'t available right now: ' + escapeHtml(d.guideError) + '. Here is the plain text.</p></div>';
   // Before the text: context that leads into today (first day of a chapter: what
   // it's about; other days: what it has said so far)
-  if (guideOn && g && (g.intro || g.recap)) {
+  if (sumOn && g && (g.intro || g.recap)) {
     t += '<div class="tz-guide">'
       + (g.intro ? '<p class="tz-gl">' + (d.heHead ? 'About today' : 'About this chapter') + '</p><p class="tz-gt">' + escapeHtml(g.intro) + '</p>' : '')
       + (g.recap ? '<p class="tz-gl">' + (d.heHead ? 'So far' : 'So far in this chapter') + '</p><p class="tz-gt">' + escapeHtml(g.recap) + '</p>' : '')
@@ -7029,10 +7103,10 @@ function _renderTanyaContent() {
     if (!b.isHagahah && inHag) { v += '</div>'; inHag = false; }
     // The guide in between: a bridge in plain words that helps follow the argument
     // (guides since Dec 2026, flow 'bridges'), or, in older ones, a heading
-    if ((guideOn || b.always) && b.heading && !b.isHagahah)
+    if ((headsOn || b.always) && b.heading && !b.isHagahah)
       v += (g?.flow === 'bridges' && !b.always ? '<p class="tz-bridge">' : g?.flow === 'notes' && !b.always ? '<p class="tz-note">' : '<p class="tz-h">') + _guideTextWithSource(b.heading) + '</p>';
     // A short title where a new step begins: after any bridge, just above the text it heads
-    if (guideOn && b.title && !b.isHagahah) v += '<p class="tz-h">' + escapeHtml(b.title) + '</p>';
+    if (headsOn && b.title && !b.isHagahah) v += '<p class="tz-h">' + escapeHtml(b.title) + '</p>';
     const opening = d.isFirstSegment && !opened && !b.isHagahah;
     if (!b.isHagahah) opened = true;
     v += piece(b, opening);
@@ -7040,7 +7114,7 @@ function _renderTanyaContent() {
   if (inHag) v += '</div>';
 
   // After the text: the synopsis, tying today together
-  if (guideOn && g?.summary) {
+  if (sumOn && g?.summary) {
     v += '<div class="tz-guide tz-synopsis"><p class="tz-gl">Today\'s Tanya in brief</p><p class="tz-gt">' + escapeHtml(g.summary) + '</p>'
       + '<p class="tz-ai">The guide is AI-written to help you follow the flow; the text is the Alter Rebbe\'s.</p></div>';
   }
@@ -7069,14 +7143,6 @@ function _showTanyaNote(e, n) {
   btn.classList.add('active');
   popup.innerHTML = '<p class="rn-label" style="color:var(--purple);">Translator\'s note ' + (n + 1) + '</p><p class="rn-text">' + escapeHtml(note) + '</p>';
   _positionPopup(popup, btn);
-}
-
-function _toggleTanyaOpt(name) {
-  const key = 'chitas_tanya_' + name;
-  localStorage.setItem(key, localStorage.getItem(key) === 'off' ? 'on' : 'off');
-  const pos = _readerPlace();
-  _renderTanyaContent();
-  _putReaderAt('tanya', pos);
 }
 
 function _setTanyaLang(lang) {
@@ -7365,6 +7431,7 @@ function _buildSettingsSectionOpts(sectionId) {
     }
   }
 
+  html += _rsGuideGroup(sectionId);   // the Guide and its parts (chumash, rambam, tanya)
   el.innerHTML = html;
   el.style.display = html ? 'flex' : 'none';
   el.style.flexDirection = 'column';
