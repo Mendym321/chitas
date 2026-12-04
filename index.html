@@ -1856,13 +1856,13 @@ window._fsGetDoc = getDoc;
         <button onclick="_readerFontStep(1)" id="rs-font-inc" style="width:36px;height:36px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--border);color:var(--t2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:var(--ui-font);font-size:var(--fs-4);font-weight:800;flex-shrink:0;">A</button>
       </div>
     </div>
-    <!-- Section-specific options injected here by JS -->
-    <div id="rs-section-opts"></div>
-    <!-- Light or dark for the whole app, after the options for this text -->
+    <!-- Light or dark for the whole app, right under text size: how the page looks first, then what's on it -->
     <div>
       <p class="lbl">Appearance</p>
       <div class="tz-seg th-seg" role="group" aria-label="Appearance"><button type="button" data-th="auto" onclick="setThemePref('auto')">Automatic</button><button type="button" data-th="light" onclick="setThemePref('light')">Light</button><button type="button" data-th="dark" onclick="setThemePref('dark')">Dark</button></div>
     </div>
+    <!-- Section-specific options injected here by JS -->
+    <div id="rs-section-opts"></div>
     <button type="button" class="rs-report" onclick="closeReaderSettings();openFeedback('mistake')">Report a mistake in this text</button>
   </div>
 
