@@ -2531,8 +2531,19 @@ const REGULAR_PARSHIOT = new Set([
   "Nitzavim","Vayeilech","Nitzavim-Vayeilech","Haazinu","Vezot Haberakhah",
 ]);
 
+// Hebcal now files the daily Rambam under its own categories ("dailyRambam1": "Ritual Slaughter 6",
+// "dailyRambam3": "Plaintiff and Defendant 1-3"); older replies had dailyLearning items titled
+// "Rambam (1 Chapter): …" and "Rambam: …". Turned into the older shape here, so the code below reads
+// one shape. (Not its dailyPsalms: a different cycle from Chabad's, e.g. 108-112 on 23 Kislev, not
+// 107-112; the Tehillim comes from the app's own table when Hebcal has no "Psalms" dailyLearning)
+function _hebcalItems(data) {
+  return (data?.items || []).map(i =>
+    i.category === 'dailyRambam1' ? { ...i, category: 'dailyLearning', title: 'Rambam (1 Chapter): ' + i.title }
+    : i.category === 'dailyRambam3' ? { ...i, category: 'dailyLearning', title: 'Rambam: ' + i.title }
+    : i);
+}
 function parseHebcal(data) {
-  const items = data.items || [];
+  const items = _hebcalItems(data);
   const allParshaItems = items.filter(i => i.category === 'parashat');
   const parshaItem = allParshaItems.find(i => {
     const name = (i.title || '').replace(/Parashat |Parasha /, '');
@@ -2544,7 +2555,11 @@ function parseHebcal(data) {
   const aliyaRef = leyning[String(aliyaNum)] || null;
   const parshaName = parshaItem?.title?.replace(/Parashat |Parasha /, '') || null;
 
-  const tehItem = items.find(i => i.category==='dailyLearning' && (i.title?.startsWith('Psalms')||i.title?.startsWith('Tehillim')));
+  // Tehillim and Rambam: today's (the week comes at once, for its parsha)
+  const todayISO = dateISO(appNow());
+  const dayItems = items.filter(i => String(i.date || '').slice(0, 10) === todayISO);
+  const learnToday = dayItems.length ? dayItems : items;
+  const tehItem = learnToday.find(i => i.category==='dailyLearning' && (i.title?.startsWith('Psalms')||i.title?.startsWith('Tehillim')));
   let tehChapters=[], tehTitle='';
   if (tehItem) {
     tehTitle = tehItem.title;
@@ -2554,8 +2569,8 @@ function parseHebcal(data) {
 
   const rt = user.rambamTrack;
   const rambamItem = rt==='1'
-    ? (items.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')&&i.title?.includes('1 Chapter'))||items.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')))
-    : (items.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')&&!i.title?.includes('1 Chapter'))||items.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')));
+    ? (learnToday.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')&&i.title?.includes('1 Chapter'))||learnToday.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')))
+    : (learnToday.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')&&!i.title?.includes('1 Chapter'))||learnToday.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')));
 
   // "Rambam: Robbery 13-14" → "Robbery 13-14" (the header and tile already say Rambam)
   const rambamTitle = rambamBookNames(String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')) || 'Daily Rambam';
@@ -3258,7 +3273,7 @@ async function rebuildScheduleForOffset() {
 }
 
 function parseHebcalForDate(data, d) {
-  const all = data.items || [];
+  const all = _hebcalItems(data);
   // The week comes at once (for its parsha): the day's own entries, by their date ("2026-11-05")
   const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   const day = all.filter(i => String(i.date || '').slice(0, 10) === iso);

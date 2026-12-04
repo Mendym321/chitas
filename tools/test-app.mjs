@@ -856,6 +856,17 @@ await check('another day: its own Tehillim and Rambam from the week\'s calendar 
   user.rambamTrack = keep;
   return [three.tehTitle, three.rambamTitle, one.rambamTitle];
 }, ['Psalms 5', 'Gifts 15-17', 'Gifts 5']);
+await check('Hebcal\'s newer shape (dailyRambam1 / dailyRambam3, no "Rambam:" in the title): today\'s Rambam on your track, by its Hebrew name; its dailyPsalms (another cycle) is not taken', () => {
+  const week = { items: [1, 2, 3].flatMap(n => [
+    { category: 'dailyPsalms', date: '2026-12-0' + n, title: 'Psalms ' + (100 + n) },
+    { category: 'dailyRambam1', date: '2026-12-0' + n, title: 'Ritual Slaughter ' + n },
+    { category: 'dailyRambam3', date: '2026-12-0' + n, title: 'Plaintiff and Defendant ' + (n * 3 - 2) + '-' + (n * 3) }]) };
+  const keep = user.rambamTrack, wed = new Date(2026, 11, 2, 12);
+  user.rambamTrack = '3'; const three = parseHebcalForDate(week, wed);
+  user.rambamTrack = '1'; const one = parseHebcalForDate(week, wed);
+  user.rambamTrack = keep;
+  return [three.tehTitle, three.rambamTitle, one.rambamTitle];
+}, [null, "Hilchos To'en V'Nit'an 4-6", 'Hilchos Shechitah 2']);
 await check('the Rambam\'s books by their Hebrew names ("Hilchos Malveh V\'Loveh", not "Creditor and Debtor"), in the header and on the tile', () => [
   _rambamSubtitle([20, 21, 22].map(n => ({ title: 'Creditor and Debtor ' + n, chapter: n }))),
   _rambamSubtitle([{ title: 'Sanctification of the New Month 19', chapter: 19 }, { title: 'Fasts 1', chapter: 1 }]),

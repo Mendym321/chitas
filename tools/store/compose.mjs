@@ -13,7 +13,7 @@ const C = { cream: ['#F3EBDB', '#1F1B16', '#6B6152'], gold: ['#E0A030', '#2E1E00
 export const SET = [   // Apple shows up to 10; Google 8 (the ones without google: false)
   { n: 1,  raw: 'today-light',     bg: 'cream',  head: 'Chitas and Rambam,<br>ready every day',      sub: 'Today’s portions, worked out for you' },
   { n: 2,  raw: 'chumash-light',   bg: 'gold',   head: 'Chumash with Rashi',                         sub: 'Hebrew and English, side by side' },
-  { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Stop anywhere.<br>Pick up right there.',     sub: 'Your place is kept, even on your other devices' },
+  { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Stop anywhere.<br>Pick up right there.',     sub: 'Your place is kept, even on your other devices', google: false },   // Google: the video shows it; the Rambam guide takes its place
   // The phone's lock screen that morning, with the app's reminders exactly as it sends them that day
   // (_reminderText in index.html): the part, and what's waiting. The wallpaper is Today, blurred.
   { n: 4,  raw: 'today-light',     name: 'reminders', bg: 'ink',    head: 'A reminder for each,<br>at your time',       sub: 'Says what’s waiting, and opens right to it',
@@ -23,7 +23,7 @@ export const SET = [   // Apple shows up to 10; Google 8 (the ones without googl
   { n: 7,  raw: 'tehillim-light',  bg: 'green',  head: 'Your Tehillim,<br>and your family’s',         sub: 'Each person’s chapter, from their Hebrew birthday' },
   { n: 8,  raw: 'progress-light',  bg: 'gold',   head: 'Watch your learning<br>add up',               sub: 'Every passuk, chapter and halacha you’ve learned' },
   { n: 9,  raw: 'hayomyom-light',  bg: 'cream',  head: 'Hayom Yom,<br>every day',                     sub: 'The original, with a clear English translation', google: false },
-  { n: 10, raw: 'rambam-dark',     bg: 'green',  head: 'Rambam your way',                             sub: 'Three chapters, one, or Sefer HaMitzvos. Light or dark.', google: false },
+  { n: 10, raw: 'rambam-dark',     bg: 'green',  head: 'Understand<br>the Rambam',                   sub: 'Headings, notes and tables, from the commentaries' },
 ];
 const SIZES = {
   apple:  { w: 1290, h: 2796, dev: 'phone', screenW: 980,  top: 560, head: 92,  sub: 44, radius: 92, bezel: 22 },
