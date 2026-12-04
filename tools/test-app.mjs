@@ -293,7 +293,7 @@ await check('Tanya: guide labeled and shown as text; headings, opening word, hag
     c.querySelector('.tz-h')?.textContent, c.querySelector('.tz-open')?.textContent, !!c.querySelector('.tz-hag .tz-he'), c.querySelectorAll('.tanya-fn').length];
   c.querySelector('.tanya-fn').click();
   const note = document.getElementById('rambam-note-popup').querySelector('.rn-text')?.textContent;
-  _toggleTanyaOpt('guide');   // (nekudos are always on now: no switch)
+  _toggleReaderOpt('tanya', 'guide');   // (nekudos are always on now: no switch)
   const off = [!!c.querySelector('.tz-guide'), !!c.querySelector('.tz-h'), c.querySelector('.tz-open')?.textContent];
   localStorage.removeItem('chitas_tanya_guide'); localStorage.removeItem('chitas_tanya_nikud');
   return [on, note, off];
@@ -373,6 +373,29 @@ await check('the new guides: Tanya\'s guiding notes (older guides keep headings)
   [_rv.sid, window._tanyaData, window._rambamData, _guides.rambam] = keep; el.innerHTML = '';
   return r;
 }, [[1, 0], [0, 1], 1, ['This chapter', 'In two parts', 'Takeaways'], 2, 'The difference Because.', 2]);
+
+await check('the Guide: one chip for all of it; its parts each switch off in the gear; the tip shows once', () => {
+  const keep = [_rv.sid, window._rambamData, _guides.rambam];
+  const K = ['guide', 'summary', 'heads', 'notes'].map(k => 'chitas_rambam_' + k).concat('chitas_tip_guide');
+  K.forEach(k => localStorage.removeItem(k));
+  _guides.rambam = { 'Sales 9': { about: 'What it decides.', why: { 2: 'Because.' }, takeaways: ['One'] } };
+  window._rambamData = { chapters: [{ title: 'Sales 9', chapter: 9, en: ['a', 'b'], he: ['א', 'ב'], notes: [] }] };
+  _rv.sid = 'rambam'; _renderRambamContent();
+  const el = document.getElementById('native-reader-content');
+  const look = () => [el.querySelectorAll('.tz-guide').length, !!el.querySelector('.rb-why'), !!el.querySelector('#tz-tip')];
+  const r = [look(), _guideHas.rambam.join(',')];
+  // The gear lists the Guide and only the parts this day has
+  _buildSettingsSectionOpts('rambam');
+  r.push([...document.querySelectorAll('#rs-section-opts .rs-sw')].map(x => x.textContent));
+  _toggleGuideOpt('rambam', 'summary');            // the summary off: the note stays, and the tip is gone for good
+  r.push(look());
+  _toggleReaderOpt('rambam', 'guide');            // the chip: everything off, the parts' switches dimmed
+  _buildSettingsSectionOpts('rambam');
+  r.push(look(), document.querySelectorAll('#rs-section-opts .rs-sw.dim').length);
+  K.forEach(k => localStorage.removeItem(k));
+  [_rv.sid, window._rambamData, _guides.rambam] = keep; el.innerHTML = '';
+  return r;
+}, [[2, true, true], 'summary,notes', ['Show the guide', 'Chapter summary and takeaways', 'Notes and examples'], [0, true, false], [0, false, false], 2]);
 
 await check('Rambam: the translation\'s own paragraph breaks (<br> on Sefaria) show as paragraphs, not run together', () => {
   localStorage.setItem('chitas_lang_rambam', 'en');
