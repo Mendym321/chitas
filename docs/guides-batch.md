@@ -223,7 +223,11 @@ is answering, so Rashi reads as an answer, not a list of comments. Keyed by vers
   About one in four or five Rashis; a quiet aliyah may have two.
 - **The question comes from Siftei Chakhamim**, which says what each Rashi is answering ("Rashi is answering
   the question: …"). Cite the comment that says it (`Genesis 41:1:2`). It is on Sefaria in English.
-- **12 words or fewer**, in everyday words, as a reader would ask it: "Why tell us that Yosef shaved?"
+- **What a careful reader notices, then the question** (the Rebbe's way into Rashi: what in the verse is
+  bothering him?). An extra word, a missing name, a detail out of place, something that doesn't fit what came
+  before. Not "Why tell us that Yosef shaved?" but "They rushed him out of prison, yet he stopped to shave. Why,
+  before he knew his fate?" Once the reader feels the puzzle, Rashi's answer clicks.
+- **Never give the answer away**, and **16 words or fewer**, in everyday words.
 - `d` must be found in our edition's Rashi (Metsudah), which spells fuller (היאור, not היאר): keep it to the
   first word or two. `check` finds each question's Rashi and opens its source.
 - The reader has its own switch for these ("Rashi's question"), apart from the Guide line.

@@ -301,7 +301,7 @@ if (cmd === 'plan') {
     }
     for (const x of list) {
       if (!comments.some(c => c.slice(0, 60).includes(x.d))) err(`Rashi's questions ${verse}: no Rashi there opens with "${x.d}" (in our edition, Metsudah: ${comments.map(c => c.slice(0, 20)).join(' | ') || 'none'})`);
-      if (words(x.q) > 12) warn(`Rashi's questions ${verse}: a question of ${words(x.q)} words (12 or fewer)`);
+      if (words(x.q) > 16) warn(`Rashi's questions ${verse}: a question of ${words(x.q)} words (16 or fewer: what you notice, then the question)`);
       if (!x.src || !x.ref) { err(`Rashi's questions ${verse}: a question needs its source ("src" and "ref")`); continue; }
       const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
       if (!r || r.error || !r.versions?.length) err(`Rashi's questions ${verse}: the source "${x.ref}" doesn't open on Sefaria`);
