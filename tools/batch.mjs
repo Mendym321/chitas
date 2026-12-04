@@ -156,7 +156,8 @@ if (cmd === 'plan') {
       const who = l.collectiveTitle?.en, h = +((l.anchorRef || '').match(/:(\d+)/) || [])[1];
       if (!COMM.includes(who) || !h) continue;
       const t = flat(l.he);
-      if (t) (comm[h] ||= []).push([COMM.indexOf(who), who.replace('Kessef', 'Kesef').replace("Hasagot HaRa'avad", 'Raavad'), t]);
+      // with its own ref, to cite as a note's source: "Steinsaltz on Mishneh Torah, Hiring 11:6:2" (that one comment)
+      if (t) (comm[h] ||= []).push([COMM.indexOf(who) * 1000 + (+((l.ref || '').match(/:(\d+)$/) || [])[1] || 0), who.replace('Kessef', 'Kesef').replace("Hasagot HaRa'avad", 'Raavad'), t, l.ref]);
     }
   }
   console.log(args[1], '·', en.length, 'halachos');
@@ -165,7 +166,7 @@ if (cmd === 'plan') {
     console.log('\n[halacha ' + (i + 1) + ']' + (paras.length > 1 ? ' ' + paras.length + ' English paragraphs: splits needed for 2..' + paras.length : ''));
     console.log('HE: ' + noVowels(he[i] || ''));
     paras.forEach((p, k) => console.log('EN ' + (k + 1) + ': ' + p));
-    (comm[i + 1] || []).sort((a, b) => a[0] - b[0]).forEach(([, who, t]) => console.log('  ' + who + ': ' + t));
+    (comm[i + 1] || []).sort((a, b) => a[0] - b[0]).forEach(([, who, t, ref]) => console.log('  ' + who + ' [' + ref + ']: ' + t));
   });
 } else if (cmd === 'check') {
   let errors = 0, warnings = 0;
@@ -204,6 +205,14 @@ if (cmd === 'plan') {
     console.log(`  ✓ ${iso} ${key}: ${blocks.length} pieces, ${bridges.length} bridges, ${titles.length} titles`);
   }
   const refOk = new Set();   // sources already opened in this run
+  // A source opens in the app's bubble, which shows its first 12 lines: so it points at the lines it
+  // means ("Likkutei Amarim 3:3"), not a whole chapter
+  const tooWide = (r, what, ref = '') => {
+    const lines = [r.versions[0]?.text].flat(Infinity).filter(Boolean).length;
+    if (lines > 12) warn(`${what} is ${lines} lines: point it at the lines it means (the bubble shows 12)`);
+    // A commentary on the Rambam (Steinsaltz, Maggid Mishneh) is a list of comments on each halacha: point at the comment ("…3:2:4")
+    else if (lines > 1 && / on Mishneh Torah, .+ \d+:\d+$/.test(ref)) warn(`${what} is the whole halacha's ${lines} comments: point it at the comment that says it ("…:n", the number --comm shows)`);
+  };
   // A bridge's Sefaria source must open (a chabad.org link is checked by the writer, by reading it)
   for (const [where, label, ref] of tanyaSrcs) {
     if (/^https:\/\//.test(ref)) { if (!/^https:\/\/www\.chabad\.org\//.test(ref)) warn(`${where}: the source "${label}" links outside Sefaria and chabad.org`); continue; }
@@ -211,7 +220,7 @@ if (cmd === 'plan') {
     for (const wait of [400, 3000, 8000]) {
       await new Promise(res => setTimeout(res, wait));
       const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(ref)).then(r => r.json()).catch(() => null);
-      if (r && !r.error && r.versions?.length) { ok = true; break; }
+      if (r && !r.error && r.versions?.length) { ok = true; tooWide(r, `${where}: the bridge source "${ref}"`); break; }
     }
     if (!ok) err(`${where}: the bridge source "${ref}" doesn't open on Sefaria`);
   }
@@ -248,7 +257,7 @@ if (cmd === 'plan') {
         for (const wait of [400, 3000, 8000]) {
           await new Promise(res => setTimeout(res, wait));
           const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
-          if (r && !r.error && r.versions?.length) { refOk.add(x.ref); return true; }
+          if (r && !r.error && r.versions?.length) { refOk.add(x.ref); tooWide(r, `${t} ${h}: the source "${x.ref}"`, x.ref); return true; }
         }
         return false;
       })();
