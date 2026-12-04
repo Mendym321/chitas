@@ -5705,7 +5705,7 @@ function _renderChumashContent() {
   const guide = day && lines ? day.parsha.split('-').map(p => lines[p + ' ' + day.aliyah]).filter(Boolean).join(' ') : '';
   const rashiOn = _readerOpt('chumash', 'rashi'), guideOn = _readerOpt('chumash', 'guide');
   // Rashi's question: before some Rashis, the question in the verse that Rashi answers (written ahead,
-  // from Siftei Chakhamim; data/guides/chumash-rashi.json). A part of the Guide, with Rashi
+  // from Sifsei Chachamim; data/guides/chumash-rashi.json). A part of the Guide, with Rashi
   const rq = _guideLines('chumash-rashi', _renderChumashContent) || {};
   const bookOf = chunk => chunk.ref.split(' ')[0];
   const qKey = (chunk, vn) => bookOf(chunk) + ' ' + chunk.chapter + ':' + vn;
@@ -6425,8 +6425,8 @@ async function _showSource(e, a) {
   a.classList.add('active');
   const ref = a.dataset.ref, label = a.textContent;
   // "Steinsaltz" and where: "Hilchos Nachalos 3:2" (the Rambam's books by their Hebrew names)
-  // (a commentary on the Chumash: "Siftei Chakhamim, Genesis 41:14:4" → "Bereishis 41:14")
-  const where = rambamBookNames(ref.replace(label + ', ', '').replace(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy)\b/, b => _TORAH_BOOKS[b][1]).replace(/^.+? on Mishneh Torah, /, '').replace(/^Mishneh Torah, /, '').replace(/^Tanya, Part I; /, '').replace(/(\d+:\d+):\d+(-\d+)?$/, '$1'));   // (a commentary's comment number isn't shown: "3:2", not "3:2:4")
+  // (a commentary on the Chumash: "Siftei Chakhamim, Genesis 41:14:4" → "Bereishis 41:14", whatever the label's spelling)
+  const where = rambamBookNames(ref.replace(/^[^,]+, (?=(Genesis|Exodus|Leviticus|Numbers|Deuteronomy)\b)/, '').replace(/^(Genesis|Exodus|Leviticus|Numbers|Deuteronomy)\b/, b => _TORAH_BOOKS[b][1]).replace(/^.+? on Mishneh Torah, /, '').replace(/^Mishneh Torah, /, '').replace(/^Tanya, Part I; /, '').replace(/(\d+:\d+):\d+(-\d+)?$/, '$1'));   // (a commentary's comment number isn't shown: "3:2", not "3:2:4")
   const head = '<p class="rn-label">' + escapeHtml(label) + (where && !/\d/.test(label) ? ' <span class="rn-where">· ' + escapeHtml(where) + '</span>' : '') + '</p>';
   const foot = '<a class="rn-more" href="' + escapeHtml(a.href) + '" target="_blank" rel="noopener">Open in Sefaria ›</a>';
   popup.classList.add('rn-src');

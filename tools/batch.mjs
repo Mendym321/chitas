@@ -303,7 +303,10 @@ if (cmd === 'plan') {
       if (!comments.some(c => c.slice(0, 60).includes(x.d))) err(`Rashi's questions ${verse}: no Rashi there opens with "${x.d}" (in our edition, Metsudah: ${comments.map(c => c.slice(0, 20)).join(' | ') || 'none'})`);
       if (words(x.q) > 16) warn(`Rashi's questions ${verse}: a question of ${words(x.q)} words (16 or fewer: what you notice, then the question)`);
       if (!x.src || !x.ref) { err(`Rashi's questions ${verse}: a question needs its source ("src" and "ref")`); continue; }
-      const r = await fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
+      // Sefaria now and then drops one of a quick run of calls: a second try before calling it broken
+      const get = () => fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
+      let r = await get();
+      if (!r || r.error || !r.versions?.length) { await new Promise(res => setTimeout(res, 1500)); r = await get(); }
       if (!r || r.error || !r.versions?.length) err(`Rashi's questions ${verse}: the source "${x.ref}" doesn't open on Sefaria`);
       else tooWide(r, `Rashi's questions ${verse}: the source "${x.ref}"`);
     }
