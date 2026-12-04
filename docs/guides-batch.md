@@ -128,8 +128,10 @@ ruling comes from, and why), **Lechem Mishneh**, and the **Raavad**'s glosses.
 **Read the commentaries before writing a note.** They are where a note's reason
 comes from: the Rambam's own words, or what a commentator says, never your own
 explanation. Write it in your own short English (don't copy their wording) and
-cite it: `"src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Hiring 11:6"`
-or `"src": "Maggid Mishneh", "ref": "Maggid Mishneh on Mishneh Torah, Hiring 11:6"`.
+cite the one comment that says it, by the ref `--comm` prints beside it:
+`"src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Hiring 11:6:2"` (or two in a row, `…11:6:2-3`),
+or `"src": "Maggid Mishneh", "ref": "Maggid Mishneh on Mishneh Torah, Hiring 11:6:1"`. The source opens in
+the app's bubble, so it should show just that comment, not the whole halacha's; `check` warns otherwise.
 Steinsaltz first; Maggid Mishneh or Kesef Mishneh for where a ruling comes from
 or why; leave the Raavad's disagreements out unless they help a beginner follow.
 

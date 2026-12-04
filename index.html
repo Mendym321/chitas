@@ -6354,7 +6354,7 @@ async function _showSource(e, a) {
   a.classList.add('active');
   const ref = a.dataset.ref, label = a.textContent;
   // "Steinsaltz" and where: "Hilchos Nachalos 3:2" (the Rambam's books by their Hebrew names)
-  const where = rambamBookNames(ref.replace(/^.+? on Mishneh Torah, /, '').replace(/^Mishneh Torah, /, '').replace(/^Tanya, Part I; /, ''));
+  const where = rambamBookNames(ref.replace(/^.+? on Mishneh Torah, /, '').replace(/^Mishneh Torah, /, '').replace(/^Tanya, Part I; /, '').replace(/(\d+:\d+):\d+(-\d+)?$/, '$1'));   // (a commentary's comment number isn't shown: "3:2", not "3:2:4")
   const head = '<p class="rn-label">' + escapeHtml(label) + (where && !/\d/.test(label) ? ' <span class="rn-where">· ' + escapeHtml(where) + '</span>' : '') + '</p>';
   const foot = '<a class="rn-more" href="' + escapeHtml(a.href) + '" target="_blank" rel="noopener">Open in Sefaria ›</a>';
   popup.classList.add('rn-src');
