@@ -8,7 +8,7 @@ Screenshots and graphics are in `docs/store/` (made from the real app with real 
 |---|---|---|
 | `apple/1-…10-*.png` | App Store, "iPhone 6.9-inch" slot (Apple scales them for smaller iPhones) | 1290 × 2796 |
 | `ipad/1-…10-*.png` | App Store, "iPad 13-inch" slot (needed because the app also runs on iPad) | 2064 × 2752 |
-| `google/1-…8-*.png` | Google Play, phone screenshots (Google takes 8: the same set without Hayom Yom and Rambam) | 1080 × 2160 |
+| `google/*.png` | Google Play, phone screenshots (Google takes 8: the same set without 3, your place, which its video shows, and 9, Hayom Yom) | 1080 × 2160 |
 | `feature-graphic.png` | Google Play, feature graphic | 1024 × 500 |
 | `icons/icon-1024.png` (repo root) | App Store icon | 1024 × 1024 |
 | `icons/icon-512.png` (repo root) | Google Play icon | 512 × 512 |
@@ -19,18 +19,18 @@ Upload them in number order. The first three are the ones people see in search r
 |---|---|---|---|
 | 1 | Chitas and Rambam, ready every day | Today's portions, worked out for you | Today |
 | 2 | Chumash with Rashi | Hebrew and English, side by side | Chumash |
-| 3 | Stop anywhere. Pick up right there. | Your place is kept, even on your other devices | Tehillim halfway, "Continue from your other device" |
+| 3 | Stop anywhere. Pick up right there. | Your place is kept, even on your other devices | Tehillim halfway, "Continue from your other device" (Apple only) |
 | 4 | A reminder for each, at your time | Says what's waiting, and opens right to it | The phone's lock screen that morning (7:45) with two of the app's real reminders: Tehillim, Psalms 1–9, and Chumash, Toldos · Aliya 4 |
 | 5 | Understand the Tanya | A plain-English guide walks you through | Tanya with its guide |
 | 6 | Check what stayed with you | A few questions, written from today's text | A Review question, answered |
 | 7 | Your Tehillim, and your family's | Each person's chapter, from their Hebrew birthday | Personal Tehillim |
 | 8 | Watch your learning add up | Every passuk, chapter and halacha you've learned | Progress |
 | 9 | Hayom Yom, every day | The original, with a clear English translation | Hayom Yom (Apple only) |
-| 10 | Rambam your way | Three chapters, one, or Sefer HaMitzvos. Light or dark. | Rambam, dark mode (Apple only) |
+| 10 | Understand the Rambam | Headings, notes and tables, from the commentaries | Rambam with its guide (a share table and the Takeaways), dark mode |
 
-Google takes 8: numbers 1 to 8. The screens show 11 November 2026 (1 Kislev, Toldos), fixed in `tools/store/shoot.mjs` (`DAY`) so the Review questions match the day's Chumash; Tanya (5) and Rambam (10) show 9 December (`SHIFT`), a day with the written guides in their current style: Tanya chapter 4 with a sourced note, and the Rambam on the three-chapter track (Hilchos Nachalos 3–5) with a share table and its Takeaways.
+Google takes 8: all but 3 and 9, in number order (the video, which Google shows first, tells about your place). The screens show 11 November 2026 (1 Kislev, Toldos), fixed in `tools/store/shoot.mjs` (`DAY`) so the Review questions match the day's Chumash; Tanya (5) and Rambam (10) show 9 December (`SHIFT`), a day with the written guides in their current style: Tanya chapter 4 with a sourced note, and the Rambam on the three-chapter track (Hilchos Nachalos 3–5) with a share table and its Takeaways.
 
-**Why these.** People who search for a Chitas app already learn, or want to. What they want to know in three seconds: does it have *today's* portions, worked out for me (1); is it the real text, the way I learn it, Hebrew and English with Rashi (2); and does it fit my day (3 and 4). Two things answer that, and both are reasons to have the app rather than a website: it keeps your place when you stop, and it reminds you at your own time for each part, saying what's waiting and opening right to it. So they come early. Then: will I understand it (5), and did it stay with me (6). After that, what no other app does for them: their own family's Tehillim (7) and a quiet record of what they've learned (8), with Hayom Yom (9) and the Rambam tracks (10) on Apple.
+**Why these.** People who search for a Chitas app already learn, or want to. What they want to know in three seconds: does it have *today's* portions, worked out for me (1); is it the real text, the way I learn it, Hebrew and English with Rashi (2); and does it fit my day (3 and 4). Two things answer that, and both are reasons to have the app rather than a website: it keeps your place when you stop, and it reminds you at your own time for each part, saying what's waiting and opening right to it. So they come early. Then: will I understand it (5, and 10 for the Rambam), and did it stay with me (6). After that, what no other app does for them: their own family's Tehillim (7) and a quiet record of what they've learned (8), with Hayom Yom (9) on Apple. The Rambam tracks (three chapters, one, or Sefer HaMitzvos) are in the description.
 
 ---
 
