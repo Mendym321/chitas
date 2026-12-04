@@ -217,11 +217,12 @@ errors; rewrite guides already written for past days.
 
 `data/guides/chumash-rashi.json`: before some Rashis, one line with the question in the verse that Rashi
 is answering, so Rashi reads as an answer, not a list of comments. Keyed by verse (`"Genesis 41:1"`), each
-`{ "d": "<the Rashi's opening Hebrew words, no vowels>", "q": "<the question>", "src": "Siftei Chakhamim", "ref": "Siftei Chakhamim, Genesis 41:1:2" }`.
+`{ "d": "<the Rashi's opening Hebrew words, no vowels>", "q": "<the question>", "src": "Sifsei Chachamim", "ref": "Siftei Chakhamim, Genesis 41:1:2" }`.
+  The label (`src`) is in the app's Ashkenazi spelling, like Bereishis and Shabbos; the `ref` keeps Sefaria's spelling, or it won't open.
 
 - **Only where a reader would wonder.** Not on a Rashi that only translates a word (most of the Old French ones).
   About one in four or five Rashis; a quiet aliyah may have two.
-- **The question comes from Siftei Chakhamim**, which says what each Rashi is answering ("Rashi is answering
+- **The question comes from Sifsei Chachamim**, which says what each Rashi is answering ("Rashi is answering
   the question: …"). Cite the comment that says it (`Genesis 41:1:2`). It is on Sefaria in English.
 - **What a careful reader notices, then the question** (the Rebbe's way into Rashi: what in the verse is
   bothering him?). An extra word, a missing name, a detail out of place, something that doesn't fit what came
