@@ -140,7 +140,7 @@ const elulPart = p => p.evaluate(() => {
 console.log('Elul:');
 {
   const p = await openOn('2027-09-04');
-  ok('Today\'s line says the Elul chapters too', await p.evaluate(() => schedule.tehillim.subtitle), 'Psalms 10–17 + Elul 4–6');
+  ok('Today\'s line says the Elul chapters too', await p.evaluate(() => schedule.tehillim.subtitle), 'Chapters 10–17 + Elul 4–6');
   ok('the reader has the three after the day\'s', await elulPart(p), ['Elul Tehillim', 3, []]);
   ok('chapters 4, 5, 6 (ד ה ו)', await p.evaluate(() => [...document.querySelectorAll('.th-elul .th-ch-num')].map(e => e.textContent)), ['ד.', 'ה.', 'ו.']);
   ok('they come before Personal Tehillim', await p.evaluate(() => !!(document.querySelector('.th-elul').compareDocumentPosition(document.getElementById('tehillim-personal')) & Node.DOCUMENT_POSITION_FOLLOWING)), true);
@@ -154,7 +154,7 @@ console.log('Elul:');
 {
   const p = await openOn('2027-10-11');
   ok('Yom Kippur: 36 chapters in four nines, each under when it\'s said', await elulPart(p), ['Yom Kippur Tehillim', 36, ['Before Kol Nidrei', 'Before going to sleep', 'After Musaf', 'After Ne\'ilah']]);
-  ok('Today\'s line', await p.evaluate(() => schedule.tehillim.subtitle), 'Psalms 55–59 + Yom Kippur 115–150');
+  ok('Today\'s line', await p.evaluate(() => schedule.tehillim.subtitle), 'Chapters 55–59 + Yom Kippur 115–150');
   ok('no errors', p.__errors, []);
   await p.close();
 }
