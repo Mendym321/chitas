@@ -85,21 +85,31 @@ await check('the More learning sheet offers the five tracks, what each is, and t
   await new Promise(r => setTimeout(r, 300));
   return [...document.querySelectorAll('#extra-tracks-modal .ml-r')].map(r => r.querySelector('.ml-n').textContent + ' | ' + r.querySelector('.ml-p').textContent + ' | ' + r.querySelector('[role=switch]').getAttribute('aria-checked'));
 }, [
-  'Shnayim Mikra | The parsha twice and Onkelos, an aliyah a day. Today: Lech Lecha · Aliya 6 and Shabbos | false',
+  'Shnayim Mikra | The parsha twice and Onkelos, once a week. Today: Parshas Lech Lecha | false',
   'Daf Yomi | A page of Gemara a day. Today: Bechoros 35 | false',
   'Nach Yomi | A chapter of Nach a day. Today: Yirmiyahu 41 | false',
   "Halacha Yomis | Kitzur Shulchan Aruch, a few se'ifim a day. Today: Siman 10:20–26 | false",
   "Likkutei Torah | The parsha's maamarim, once a week. Today: Parshas Lech Lecha · Torah Ohr | false",
 ]);
 
-await check('Shnayim Mikra: the day\'s aliyah as in Chitas; Friday adds Shabbos\'s and lists the week\'s unmarked days', () => {
-  const d = iso => _shnayimMikraPiece(iso);
-  const sun = d('2026-12-06'), fri = d('2026-12-11');
-  const keep = user.pastDone; user.pastDone = { '2026-12-07': { shnayimMikra: true }, '2026-12-09': { shnayimMikra: true } };
-  const left = _shnayimMikraLeft('2026-12-11').map(x => x.aliyah + '/' + x.back);
-  user.pastDone = keep;
-  return [sun.label, sun.refs, fri.label, fri.refs, fri.friday, left];
-}, ['Miketz · Aliya 1', ['Genesis 41:1-41:14'], 'Miketz · Aliya 6 and Shabbos', ['Genesis 43:16-43:29', 'Genesis 43:30-44:17'], true, ['1/5', '3/3', '5/1']]);
+await check('Shnayim Mikra: the week\'s whole parsha, its seven aliyos; learned for the week; on Today on Friday only', () => {
+  const p = _shnayimMikraPiece('2026-12-08');
+  const r = [p.label, p.aliyot.length, p.aliyot[0].ref, p.aliyot[6].ref, _torahRange('Genesis 43:30-44:17'), WEEKLY_TRACKS.includes('shnayimMikra'), _scrollKey('extra_shnayimMikra', '2026-12-07') === _scrollKey('extra_shnayimMikra', '2026-12-11')];
+  return r;
+}, ['Parshas Miketz', 7, 'Genesis 41:1-41:14', 'Genesis 43:30-44:17', { book: 'Genesis', from: [43, 30], to: [44, 17] }, true, true]);
+
+await check('Shnayim Mikra on Today: on a Friday (until it\'s learned that week), not on other days', () => {
+  const keep = [user.extraTracks, user.pastDone, user.done];
+  user.extraTracks = ['shnayimMikra'];
+  const fri = dateISO(appNow()), thu = (() => { const d = appNow(); d.setDate(d.getDate() - 1); return dateISO(d); })();
+  const show = () => { _renderShnayimCard(); return document.getElementById('smk-card').style.display; };
+  const r = [new Date(fri + 'T12:00:00').getDay(), show()];
+  user.pastDone = { ...(user.pastDone || {}), [thu]: { shnayimMikra: true } };   // learned earlier in the week: no card
+  r.push(show());
+  user.extraTracks = []; r.push(show());                                         // not added: no card
+  [user.extraTracks, user.pastDone, user.done] = keep;
+  return r;
+}, [5, 'block', 'none', 'none']);
 
 await check('a switch turns a track on (and off)', () => {
   ['dafYomi', 'nachYomi', 'kitzur', 'likkuteiTorah', 'nachYomi', 'nachYomi'].forEach(id => document.getElementById('ml-add-' + id).click());
