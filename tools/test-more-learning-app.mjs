@@ -85,7 +85,7 @@ await check('the More learning sheet offers the five tracks, what each is, and t
   await new Promise(r => setTimeout(r, 300));
   return [...document.querySelectorAll('#extra-tracks-modal .ml-r')].map(r => r.querySelector('.ml-n').textContent + ' | ' + r.querySelector('.ml-p').textContent + ' | ' + r.querySelector('[role=switch]').getAttribute('aria-checked'));
 }, [
-  'Shnayim Mikra | The parsha twice and Onkelos, once a week. Today: Parshas Lech Lecha | false',
+  'Shnayim Mikra | The weekly parsha. Today: Parshas Lech Lecha | false',
   'Daf Yomi | A page of Gemara a day. Today: Bechoros 35 | false',
   'Nach Yomi | A chapter of Nach a day. Today: Yirmiyahu 41 | false',
   "Halacha Yomis | Kitzur Shulchan Aruch, a few se'ifim a day. Today: Siman 10:20–26 | false",
@@ -124,7 +124,7 @@ await check('turning on Shnayim Mikra asks about Fridays on Today, then keeps it
   user.extraTracks = keep; localStorage.removeItem('chitas_smk_friday');
   _openExtraTracksMenu(); await new Promise(r => setTimeout(r, 100));   // (the sheet stays open for the next check)
   return [before, ask, after];
-}, ['', 'Show it on Today on Fridays?', ['on', 'true']]);
+}, ['', 'Show on Fridays?', ['on', 'true']]);
 
 await check('Shnayim Mikra haftoros: the parsha\'s own, then a special Shabbos\'s; Rosh Chodesh on Shabbos and Sunday adds Machar Chodesh', async () => {
   const realFetch = window.fetch;
@@ -146,8 +146,8 @@ await check('Shnayim Mikra haftoros: the parsha\'s own, then a special Shabbos\'
   window.fetch = realFetch; _haftData = null;
   return r;
 }, [
-  ['he:I Kings 3:15-4:1 | The parsha\'s haftorah', 'he:I Kings 7:40-7:50 | Shabbos Chanukah · read in shul'],
-  ['he:Isaiah 54:1-54:10 | The parsha\'s haftorah', 'he:Isaiah 66:1-66:24 | Shabbos Rosh Chodesh · read in shul', 'he:I Samuel 20:18-20:42 | Machar Chodesh · Rosh Chodesh is Sunday too'],
+  ['he:I Kings 3:15-4:1 | ', 'he:I Kings 7:40-7:50 | Shabbos Chanukah'],
+  ['he:Isaiah 54:1-54:10 | ', 'he:Isaiah 66:1-66:24 | Shabbos Rosh Chodesh', 'he:I Samuel 20:18-20:42 | Machar Chodesh'],
   ['he:Isaiah 54:1-54:10 | '],
 ]);
 

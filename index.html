@@ -996,7 +996,6 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rd-ch::after { content:''; flex:1; height:1px; background:color-mix(in srgb, var(--rc) 30%, transparent); }
 .rd-comm { background:var(--card); border-radius:12px; padding:10px 14px; margin:6px 0 8px; }   /* Rashi: no label and no side bar (it's the only commentary; the bold opening words say it), just a soft ground */
 /* Rashi's question: what in the verse Rashi is answering, one line at the top of his comment, in the section's colour */
-.smk-how { font:500 var(--fs-1) var(--ui-font); color:var(--t3); text-align:center; margin:-6px 0 14px; }
 .smk-run { direction:rtl; text-align:justify; font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; --rf-sz:21px; --rf-lh:1.95; color:var(--t1); margin:0 0 6px; }
 .smk-al { font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; font-weight:700; font-size:19px; text-align:center; color:var(--rc); margin:22px 0 8px; }
 .smk-n { font-size:.62em; color:var(--rc); font-weight:600; }
@@ -8837,7 +8836,7 @@ const EXTRA_TRACK_DEFS = {
   shnayimMikra: {
     id: 'shnayimMikra',
     label: 'Shnayim Mikra',
-    desc: 'The parsha twice and Onkelos, once a week',
+    desc: 'The weekly parsha',
     duration: 'weekly',
     color: '#9C6B30',
     heOnly: true,   // read in the original: no language switch
@@ -8937,9 +8936,9 @@ const _smkFriday = () => { try { return localStorage.getItem('chitas_smk_friday'
 function _smkFridayRow() {
   if (!(user.extraTracks || []).includes('shnayimMikra')) return '';
   const v = _smkFriday();
-  if (!v) return '<div class="ml-r ml-ask" style="--rc:' + EXTRA_TRACK_DEFS.shnayimMikra.color + '"><span class="ml-x"><span class="ml-n">Show it on Today on Fridays?</span><span class="ml-p">Most read Shnayim Mikra on Friday. It comes up under Hayom Yom until you mark it learned.</span></span>'
-    + '<span class="ml-ask-b"><button type="button" class="tz-opt on" onclick="_setSmkFriday(\'on\')">Yes</button><button type="button" class="tz-opt" onclick="_setSmkFriday(\'off\')">No thanks</button></span></div>';
-  return '<div class="ml-r ml-sub" style="cursor:default"><span class="ml-x"><span class="ml-n">On Today on Fridays</span></span>'
+  if (!v) return '<div class="ml-r ml-ask" style="--rc:' + EXTRA_TRACK_DEFS.shnayimMikra.color + '"><span class="ml-x"><span class="ml-n">Show on Fridays?</span><span class="ml-p">On your Today page</span></span>'
+    + '<span class="ml-ask-b"><button type="button" class="tz-opt on" onclick="_setSmkFriday(\'on\')">Yes</button><button type="button" class="tz-opt" onclick="_setSmkFriday(\'off\')">No</button></span></div>';
+  return '<div class="ml-r ml-sub" style="cursor:default"><span class="ml-x"><span class="ml-n">Show on Fridays</span></span>'
     + '<button type="button" role="switch" class="ml-sw" aria-label="Shnayim Mikra on Today on Fridays" aria-checked="' + (v === 'on') + '"' + (v === 'on' ? ' style="background:' + EXTRA_TRACK_DEFS.shnayimMikra.color + '"' : '') + ' onclick="_setSmkFriday(\'' + (v === 'on' ? 'off' : 'on') + '\')"></button></div>';
 }
 function _setSmkFriday(v) {
@@ -9585,9 +9584,9 @@ async function _shnayimHaftoros(iso) {
   let list;
   if (!reason || !own || own.join() === day.join()) list = [{ refs: day, note: why }];
   else {
-    list = [{ refs: own, note: 'The parsha\'s haftorah' }, { refs: day, note: (why || 'This Shabbos') + ' · read in shul' }];
+    list = [{ refs: own, note: '' }, { refs: day, note: why || 'This Shabbos' }];
     // Rosh Chodesh on Shabbos and Sunday (Shabbos is the 30th): Machar Chodesh too
-    if (reason.includes('Rosh Chodesh') && /^30 /.test(it.hdate || '')) list.push({ refs: ['I Samuel 20:18-20:42'], note: 'Machar Chodesh · Rosh Chodesh is Sunday too' });
+    if (reason.includes('Rosh Chodesh') && /^30 /.test(it.hdate || '')) list.push({ refs: ['I Samuel 20:18-20:42'], note: 'Machar Chodesh' });
   }
   return Promise.all(list.map(async h => {
     const texts = await Promise.all(h.refs.map(r => fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(r) + '?context=0&commentary=0').then(x => x.ok ? x.json() : Promise.reject(new Error('HTTP ' + x.status)))));
@@ -9626,7 +9625,6 @@ function _renderShnayimMikra(piece, groups, rs, haft) {
   let t = '<div class="tz-head"><p class="tz-part" lang="he">שנים מקרא ואחד תרגום</p>'
     + (heParsha ? '<p class="tz-ch" lang="he">פרשת ' + heParsha + '</p>' : '')
     + '<p class="tz-en-label">' + escapeHtml(piece.label + (range ? ' · ' + range : '')) + '</p></div>'
-    + '<p class="smk-how">Each pasuk twice, then Onkelos.</p>'
     + '<div class="smk-jump" role="navigation" aria-label="Jump to an aliyah">' + groups.map((g, i) => g.length ? '<button type="button" data-i="' + i + '" onclick="_smkJump(' + i + ')">' + _ALIYAH_HE[piece.aliyot[i].n] + '</button>' : '').join('')
     + (haft.length ? '<button type="button" data-i="' + groups.length + '" onclick="_smkJump(' + groups.length + ')">הפטרה</button>' : '') + '</div>';
   // As the printed Shnayim Mikra sets it: the aliyah's name, then its pesukim in one run, each
@@ -9660,7 +9658,7 @@ function _renderShnayimCard() {
   const p = _savedPlace('extra_shnayimMikra', iso);
   const started = p && p.y > 0;
   el.innerHTML = '<p class="thought-k">Shnayim Mikra · ' + escapeHtml(piece.label) + '</p>'
-    + '<p class="smk-card-t">' + (started ? 'Pick up where you left off, before Shabbos.' : 'The parsha twice and Onkelos, before Shabbos.') + '</p>';
+    + '<p class="smk-card-t">' + (started ? 'Continue' : 'Before Shabbos') + '</p>';
   el.style.display = 'block';
 }
 
