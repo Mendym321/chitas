@@ -990,6 +990,11 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rd-ch::after { content:''; flex:1; height:1px; background:color-mix(in srgb, var(--rc) 30%, transparent); }
 .rd-comm { background:var(--card); border-radius:12px; padding:10px 14px; margin:6px 0 8px; }   /* Rashi: no label and no side bar (it's the only commentary; the bold opening words say it), just a soft ground */
 /* Rashi's question: what in the verse Rashi is answering, one line at the top of his comment, in the section's colour */
+.smk-how { font:500 var(--fs-1) var(--ui-font); color:var(--t3); text-align:center; margin:-6px 0 14px; }
+.smk-v { direction:rtl; text-align:justify; font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; --rf-sz:21px; --rf-lh:1.95; color:var(--t1); margin:0 0 12px; }
+.smk-n { font-size:.62em; color:var(--rc); font-weight:600; }
+.smk-onk { font-size:.74em; color:var(--t2); }
+.smk-go { border:1px solid color-mix(in srgb, var(--rc) 50%, transparent); background:color-mix(in srgb, var(--rc) 10%, transparent); color:var(--rc); border-radius:20px; padding:3px 11px; font:700 var(--fs-1) var(--ui-font); cursor:pointer; margin:4px 2px 0 0; }
 .rs-sws { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-s); overflow:hidden; }
 .rs-sw { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px 8px 13px; font-size:var(--fs-2); font-weight:600; color:var(--t1); }
 .rs-sw + .rs-sw { border-top:1px solid var(--border); }
@@ -4977,7 +4982,7 @@ function _sendPlaces() {
 // out a moment after you make it (or when you leave the app) and comes in
 // with your account when the app opens or comes back (loadUser).
 const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_tanya', 'chitas_lang_rambam', 'hayomYomLang',
-  'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_chumash_summary', 'chitas_rambam_guide',
+  'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
   'chitas_rambam_summary', 'chitas_rambam_heads', 'chitas_rambam_notes', 'chitas_tanya_summary', 'chitas_tanya_heads', 'chitas_tip_guide',
   'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates'];
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
@@ -5644,16 +5649,16 @@ function _toggleReaderOpt(section, name) {
 // is on and the part is on. Each reader lists, as it draws the day, the parts it has
 // (_guideHas), so the gear never offers a switch for something that isn't there
 const _GUIDE_PARTS = {
-  chumash: [['summary', 'Today in the parsha']],
   rambam: [['summary', 'Chapter summary and takeaways'], ['heads', 'Headings'], ['notes', 'Notes and examples']],
   tanya: [['summary', 'Introduction and summary'], ['heads', 'Headings along the way']],
 };
 var _guideHas = {};
-const _guidePart = (section, part) => _readerOpt(section, 'guide') && _readerOpt(section, part);
+// (a reader whose guide is one thing, Chumash's line on the day, has just the chip: no parts, no gear section)
+const _guidePart = (section, part) => _readerOpt(section, 'guide') && (!(_GUIDE_PARTS[section] || []).some(([k]) => k === part) || _readerOpt(section, part));
 // The first time a reader shows its guide: a line on what it is and where to change it, once
-function _guideTip() {
+function _guideTip(parts = true) {
   try { if (localStorage.getItem('chitas_tip_guide')) return ''; } catch (e) { return ''; }
-  return '<p class="tz-tip" id="tz-tip"><span>Added to help you learn. Tap <b>Guide</b> to hide it, or the gear ⚙ to choose what you see.</span><button type="button" onclick="_guideTipSeen()">Got it</button></p>';
+  return '<p class="tz-tip" id="tz-tip"><span>Added to help you learn. Tap <b>Guide</b> to hide it' + (parts ? ', or the gear ⚙ to choose what you see' : '') + '.</span><button type="button" onclick="_guideTipSeen()">Got it</button></p>';
 }
 function _guideTipSeen() {
   try { localStorage.setItem('chitas_tip_guide', '1'); } catch (e) {}
@@ -5709,7 +5714,7 @@ function _renderChumashContent() {
   // Language, then the options (the translation is chosen in the gear)
   let t = _langSeg(lang, "_setChumashLang('LANG')")
     + '<div class="tz-opts">' + _optChip('chumash', 'rashi', 'Rashi') + (_guideHas.chumash.length ? _optChip('chumash', 'guide', 'Guide') : '') + '</div>'
-    + (shown ? _guideTip() : '');
+    + (shown ? _guideTip(false) : '');
 
   // Heading like the top of a printed Chumash: book and parsha, then the aliyah
   if (day) {
@@ -7395,7 +7400,7 @@ function _buildSettingsSectionOpts(sectionId) {
     const color = def?.color || 'var(--gold)';
 
     // Lang toggle for bilingual extra tracks
-    if (def) {
+    if (def && !def.heOnly) {
       html += _rsLangToggleCustom(lang, sectionId, langKey);
     }
 
@@ -8634,7 +8639,7 @@ function _renderExtraTrackCards(iso, isToday) {
   if (!ids.length) {
     box.innerHTML = '<button type="button" class="ml-card ml-r ml-empty" onclick="_openExtraTracksMenu()">'
       + '<span class="ml-x"><span class="ml-n">More learning<span class="beta-chip">Beta</span></span>'
-      + '<span class="ml-p">Add Daf Yomi, Nach, Halacha or Likkutei Torah</span></span>' + _ML_CHEV + '</button>';
+      + '<span class="ml-p">Add Shnayim Mikra, Daf Yomi, Nach, Halacha or Likkutei Torah</span></span>' + _ML_CHEV + '</button>';
     return;
   }
   // Small tiles, two across, a lighter kin of Chitas's: tap one to read it;
@@ -8721,7 +8726,7 @@ function unmarkExtraDonePast(id, iso) {
 // Hayom Yom isn't one: it lives on Today, in the card on top. (Likkutei
 // Sichos, Sha'ar HaBitachon and Mishnah Yomi were here until Nov 2026; they
 // are kept in archive/likkutei-sichos/.)
-const OFFERED_TRACKS = ['dafYomi', 'nachYomi', 'kitzur', 'likkuteiTorah'];
+const OFFERED_TRACKS = ['shnayimMikra', 'dafYomi', 'nachYomi', 'kitzur', 'likkuteiTorah'];
 const _shownTracks = () => (user.extraTracks || []).filter(id => id !== 'hayomYom' && EXTRA_TRACK_DEFS[id]);
 function _syncMoreLearning() {
   const has = _shownTracks().length > 0 || !!window._sotahDaf;
@@ -8747,6 +8752,7 @@ function _moreLearningData() {
 // schedule has nothing that day, undefined outside its dates. Weekly
 // (Likkutei Torah): { parsha, list, books } for the week the day is in.
 async function _trackPiece(id, iso) {
+  if (id === 'shnayimMikra') return _shnayimMikraPiece(iso);
   const { cycles, weeks } = await _moreLearningData();
   if (id === 'likkuteiTorah') {
     const parsha = getParshaForDate(new Date(iso + 'T12:00:00'));
@@ -8806,6 +8812,15 @@ const EXTRA_TRACK_DEFS = {
     duration: '~10 min',
     color: '#9A5B86',
     iconPath: '<path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 4 0V6a2 2 0 0 0-2-2z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 9h4M12 13h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  },
+  shnayimMikra: {
+    id: 'shnayimMikra',
+    label: 'Shnayim Mikra',
+    desc: 'The parsha twice and Onkelos, an aliyah a day',
+    duration: '~15 min',
+    color: '#9C6B30',
+    heOnly: true,   // read in the original: no language switch
+    iconPath: '<path d="M5 6h14M5 10h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 15h9M5 19h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>',
   },
   kitzur: {
     id: 'kitzur',
@@ -8952,6 +8967,7 @@ async function openExtraReader(id) {
   try {
     if (id === 'dafYomi')            await _loadDafYomi();
     else if (id === 'nachYomi' || id === 'kitzur') await _loadDailyText(id);
+    else if (id === 'shnayimMikra')  await _loadShnayimMikra();
     else if (id === 'sotah')         await _loadSotah();
     else if (id === 'hayomYom')      await _loadHayomYomNative(false);
     else if (id === 'likkuteiTorah') await _loadLikkuteiTorah();
@@ -9451,6 +9467,86 @@ async function _loadDailyText(id) {
   _renderBilingualReader(id, piece.label, segs.map(s => s.he && num(s) + s.he), segs.map(s => s.en && num(s) + s.en), def.color,
     id === 'nachYomi' ? 'Nach Yomi' : 'Kitzur Shulchan Aruch');
   _restoreExtraScroll(id);
+}
+
+// ── Shnayim Mikra: the week's parsha, each pasuk twice and its Onkelos ──────
+// The same aliyah as Chitas's Chumash each day (Sunday the first … Shabbos the seventh).
+// Friday also has Shabbos's aliyah, so the parsha can be finished before Shabbos, and
+// says which of the week's earlier days aren't marked yet, with a way back to each.
+function _shnayimMikraPiece(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  const ref = getChumashAliyaRef(d);
+  if (!ref) return null;
+  const refs = ref.split('|');
+  if (d.getDay() === 5) {
+    const sat = new Date(d); sat.setDate(d.getDate() + 1);
+    const shabbos = getChumashAliyaRef(sat);
+    if (shabbos && !shabbos.includes('|') && getParshaForDate(sat) === getParshaForDate(d)) refs.push(shabbos);
+  }
+  const label = _chumashLine(getChumashDayLabel(d)) + (refs.length > ref.split('|').length ? ' and Shabbos' : '');
+  return { label, refs, friday: d.getDay() === 5 };
+}
+// The week's earlier days (Sunday to Thursday) not marked yet, seen from Friday: [{ aliyah, back }]
+function _shnayimMikraLeft(iso) {
+  const d = new Date(iso + 'T12:00:00'), now = appNow(), left = [];
+  for (let k = 0; k < 5; k++) {
+    const day = new Date(d); day.setDate(d.getDate() - (5 - k));
+    if (!dayDone(user, day, now).shnayimMikra) left.push({ aliyah: k + 1, back: 5 - k });
+  }
+  return left;
+}
+async function _loadShnayimMikra() {
+  const def = EXTRA_TRACK_DEFS.shnayimMikra, sid = 'extra_shnayimMikra', iso = _viewedISO();
+  const piece = _shnayimMikraPiece(iso);
+  const sub = document.getElementById('chabad-panel-sub');
+  if (!piece) { sub.textContent = def.label; _readerNote('There\'s no parsha for this day.'); return; }
+  sub.textContent = piece.label;
+  const get = r => fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(r) + '?context=0&commentary=0')
+    .then(x => x.ok ? x.json() : Promise.reject(new Error('HTTP ' + x.status)));
+  // Each aliyah: the Chumash (with its cantillation, as it's read) and Onkelos, verse by verse
+  const parts = await Promise.all(piece.refs.map(r => Promise.all([get(r), get('Onkelos ' + r)])));
+  if (!_readerShows(sid, iso)) return;                           // you moved on while it loaded
+  // (Sefaria's Onkelos sets a few words in bold, its own marks: plain here, like the Chumash beside it)
+  const clean = h => String(h || '').replace(/\{[פס]\}/g, '').replace(/<\/?b>/g, '').trim();
+  const sections = piece.refs.map((r, i) => ({ ref: r, segs: _numberedSegments(parts[i][0].he, parts[i][1].he, r).map(x => ({ ...x, he: clean(x.he), en: clean(x.en) })) }));
+  if (!sections.some(x => x.segs.some(v => v.he))) throw new Error('No text for ' + piece.refs.join(', '));
+  _renderShnayimMikra(piece, sections, piece.friday ? _shnayimMikraLeft(iso) : []);
+  _restoreExtraScroll('shnayimMikra');
+}
+function _renderShnayimMikra(piece, sections, left) {
+  const loadEl = document.getElementById('native-reader-loading'), contEl = document.getElementById('native-reader-content');
+  if (loadEl) loadEl.style.display = 'none';
+  if (!contEl) return;
+  contEl.style.display = 'block';
+  _readerLangAttr('he');
+  const he = n => _toHebrewNumeral(n);
+  let t = '';
+  // Friday: the week's days still to read, each a tap away (your Learned marks say which)
+  if (left.length) t += '<div class="tz-guide smk-left"><p class="tz-gl">Before Shabbos</p><p class="tz-gt">Not marked yet this week: '
+    + left.map(x => '<button type="button" class="smk-go" onclick="_readerGoDay(-' + x.back + ')">Aliya ' + x.aliyah + '</button>').join(' ') + '</p></div>';
+  let u = 0;
+  sections.forEach((sec, si) => {
+    const day = getChumashDay(new Date(_viewedISO() + 'T12:00:00'));
+    const m = sec.ref.match(/^(\w+) /);
+    const book = m ? (_TORAH_BOOKS[m[1]] || [''])[0] : '';
+    const aliyah = si === 1 ? 7 : day?.aliyah;
+    const parsha = day ? (Array.isArray(_PARSHA_KEY[day.parsha]) ? _PARSHA_KEY[day.parsha] : [_PARSHA_KEY[day.parsha]]).map(k => _PARSHA_HE[k]).filter(Boolean).join('–') : '';
+    t += '<div class="tz-head"' + (si ? ' style="margin-top:34px"' : '') + '>'
+      + '<p class="tz-part" lang="he">שנים מקרא ואחד תרגום' + (parsha ? ' · פרשת ' + parsha : '') + '</p>'
+      + (aliyah ? '<p class="tz-ch" lang="he">' + _ALIYAH_HE[aliyah] + '</p>' : '')
+      + '<p class="tz-en-label">' + escapeHtml((si === 1 ? 'Shabbos\'s aliyah, to read before Shabbos · ' : '') + _torahRefLabel(sec.ref)) + '</p></div>';
+    if (!si) t += '<p class="smk-how">Each pasuk twice, then Onkelos.</p>';
+    sec.segs.forEach(x => {
+      if (!x.he) return;
+      // As the printed Shnayim Mikra sets it: the pasuk, the pasuk again, then its targum in smaller
+      // letters, all in one run, the verse's number in brackets (יד)
+      t += '<p class="rf-body smk-v" lang="he" data-u="s' + (u++) + '"><span class="smk-n">(' + he(x.v) + ')</span> '
+        + '<span class="smk-he">' + x.he + '</span> <span class="smk-he">' + x.he + '</span>'
+        + (x.en ? ' <span class="smk-onk" lang="arc">' + x.en + '</span>' : '') + '</p>';
+    });
+  });
+  contEl.innerHTML = t + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:24px;padding-bottom:8px;">— End of today\'s Shnayim Mikra —</p>'
+    + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
 }
 
 // ── Likkutei Torah: the week's maamarim ──────────────────────────────────────

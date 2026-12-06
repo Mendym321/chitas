@@ -78,18 +78,28 @@ await page.evaluate(() => { window.__ticked = id => !!document.querySelector('#m
 await check('with nothing added yet, Today has one row that says what you can add', () => {
   const box = document.getElementById('more-learning');
   return [box.style.display, box.textContent.trim(), box.querySelectorAll('.ml-r').length, !document.getElementById('extra-tracks-list')];
-}, ['block', 'More learningBetaAdd Daf Yomi, Nach, Halacha or Likkutei Torah', 1, true]);
+}, ['block', 'More learningBetaAdd Shnayim Mikra, Daf Yomi, Nach, Halacha or Likkutei Torah', 1, true]);
 
-await check('the More learning sheet offers the four tracks, what each is, and today\'s piece, each with a switch', async () => {
+await check('the More learning sheet offers the five tracks, what each is, and today\'s piece, each with a switch', async () => {
   document.querySelector('#more-learning .ml-r').click();
   await new Promise(r => setTimeout(r, 300));
   return [...document.querySelectorAll('#extra-tracks-modal .ml-r')].map(r => r.querySelector('.ml-n').textContent + ' | ' + r.querySelector('.ml-p').textContent + ' | ' + r.querySelector('[role=switch]').getAttribute('aria-checked'));
 }, [
+  'Shnayim Mikra | The parsha twice and Onkelos, an aliyah a day. Today: Lech Lecha · Aliya 6 and Shabbos | false',
   'Daf Yomi | A page of Gemara a day. Today: Bechoros 35 | false',
   'Nach Yomi | A chapter of Nach a day. Today: Yirmiyahu 41 | false',
   "Halacha Yomis | Kitzur Shulchan Aruch, a few se'ifim a day. Today: Siman 10:20–26 | false",
   "Likkutei Torah | The parsha's maamarim, once a week. Today: Parshas Lech Lecha · Torah Ohr | false",
 ]);
+
+await check('Shnayim Mikra: the day\'s aliyah as in Chitas; Friday adds Shabbos\'s and lists the week\'s unmarked days', () => {
+  const d = iso => _shnayimMikraPiece(iso);
+  const sun = d('2026-12-06'), fri = d('2026-12-11');
+  const keep = user.pastDone; user.pastDone = { '2026-12-07': { shnayimMikra: true }, '2026-12-09': { shnayimMikra: true } };
+  const left = _shnayimMikraLeft('2026-12-11').map(x => x.aliyah + '/' + x.back);
+  user.pastDone = keep;
+  return [sun.label, sun.refs, fri.label, fri.refs, fri.friday, left];
+}, ['Miketz · Aliya 1', ['Genesis 41:1-41:14'], 'Miketz · Aliya 6 and Shabbos', ['Genesis 43:16-43:29', 'Genesis 43:30-44:17'], true, ['1/5', '3/3', '5/1']]);
 
 await check('a switch turns a track on (and off)', () => {
   ['dafYomi', 'nachYomi', 'kitzur', 'likkuteiTorah', 'nachYomi', 'nachYomi'].forEach(id => document.getElementById('ml-add-' + id).click());
