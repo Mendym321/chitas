@@ -395,7 +395,23 @@ await check('the Guide: one chip for all of it; its parts each switch off in the
   K.forEach(k => localStorage.removeItem(k));
   [_rv.sid, window._rambamData, _guides.rambam] = keep; el.innerHTML = '';
   return r;
-}, [[2, true, true], 'summary,notes', ['Show the guide', 'Chapter summary and takeaways', 'Notes and examples'], [0, true, false], [0, false, false], 2]);
+}, [[2, true, true], 'summary,notes', ['Split long halachosIn numbered parts', 'Show the guide', 'Chapter summary and takeaways', 'Notes and examples'], [0, true, false], [0, false, false], 2]);
+
+await check('Rambam: long halachos split into numbered parts, or (in the gear) each halacha one paragraph', () => {
+  const keep = [_rv.sid, window._rambamData];
+  localStorage.setItem('chitas_lang_rambam', 'he'); localStorage.removeItem('chitas_rambam_parts');
+  const long = 'מלה '.repeat(20);
+  window._rambamData = { chapters: [{ title: 'Sales 9', chapter: 9, en: ['word '.repeat(20) + '\uE00A' + 'word '.repeat(20)], he: [long + long], notes: [], paras: { 0: { he: [long, long], en: [1, 1] } } }] };
+  _rv.sid = 'rambam'; _renderRambamContent();
+  const el = document.getElementById('native-reader-content');
+  const look = () => [el.querySelectorAll('.rb-hn sub').length, el.querySelectorAll('[data-u^="r"]').length];
+  const r = [look()];
+  _toggleReaderOpt('rambam', 'parts');
+  r.push(look());
+  localStorage.removeItem('chitas_rambam_parts'); localStorage.setItem('chitas_lang_rambam', 'en');
+  [_rv.sid, window._rambamData] = keep; el.innerHTML = '';
+  return r;
+}, [[2, 2], [0, 1]]);
 
 await check('Rambam: the translation\'s own paragraph breaks (<br> on Sefaria) show as paragraphs, not run together', () => {
   localStorage.setItem('chitas_lang_rambam', 'en');

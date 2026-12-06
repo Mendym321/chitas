@@ -5003,7 +5003,7 @@ function _sendPlaces() {
 // with your account when the app opens or comes back (loadUser).
 const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_tanya', 'chitas_lang_rambam', 'hayomYomLang',
   'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
-  'chitas_rambam_summary', 'chitas_rambam_heads', 'chitas_rambam_notes', 'chitas_tanya_summary', 'chitas_tanya_heads', 'chitas_tip_guide', 'chitas_smk_friday',
+  'chitas_rambam_summary', 'chitas_rambam_parts', 'chitas_rambam_heads', 'chitas_rambam_notes', 'chitas_tanya_summary', 'chitas_tanya_heads', 'chitas_tip_guide', 'chitas_smk_friday',
   'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates'];
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
 var _prefsOut = {}, _prefsTimer = null;
@@ -6348,10 +6348,12 @@ function _renderRambamContent() {
       // The translation's paragraphs, each styled on its own (so a paragraph break
       // never cuts through the styling), and joined by a small gap
       const styled = _rbEnParas(enRaw).map(p => _rambamNoteMarkers(styleBrackets(p, marked), chIdx));
-      const PARA = '<span class="rb-para"></span>';
+      // Split off in the gear: each halacha one paragraph, as most printed Rambams set it
+      const partsOn = _readerOpt('rambam', 'parts');
+      const PARA = partsOn ? '<span class="rb-para"></span>' : ' ';
       const en = styled.join(PARA);
       // The Hebrew split to match (see _rambamParas): pieces, and how many English paragraphs go with each
-      const pg = chapter.paras?.[i];
+      const pg = partsOn ? chapter.paras?.[i] : null;
       // The mitzvos keep the Rambam's own numbers (mitzvah 84, 85…); the
       // introduction's paragraphs and the contents' lines aren't halachos: no numbers
       const num    = op ? (op.numbered ? op.from + i : null) : i + 1;
@@ -6397,6 +6399,8 @@ function _renderRambamContent() {
       if (notesOn && g.why?.[num]) v += '<p class="rb-why"><b>The difference</b> ' + escapeHtml(g.why[num]) + '</p>';
       // A note on the whole halacha (or its one part), from the written guide or the AI's
       v += noteBox(notes[num] || (!many ? notes[num + '.1'] : null));
+      // One paragraph: the notes on its parts come after it, in order
+      if (!pg && chapter.paras?.[i]) for (let j = notes[num] ? 1 : 2; notes[num + '.' + j]; j++) v += noteBox(notes[num + '.' + j]);
       // Where the Rambam counts things out (dividing among creditors…), a small worked table
       const ex = notesOn && num && chapter._written?.examples?.[num];
       // A table of sums ends in a bold total row; a list (ex.list: an order, a sequence) has none and reads left to right
@@ -7403,6 +7407,9 @@ function _buildSettingsSectionOpts(sectionId) {
     const lang  = localStorage.getItem('chitas_lang_rambam') || 'both';
     const track = RAMBAM_TRACKS[user.rambamTrack]?.label || '';
     html += _rsLangToggle('rambam', lang);
+    html += _rsDivider();
+    html += '<div><p class="lbl">Layout</p><div class="rs-sws"><div class="rs-sw"><span>Split long halachos<small>' + (_readerOpt('rambam', 'parts') ? 'In numbered parts' : 'Each halacha is one paragraph') + '</small></span>'
+      + '<button type="button" role="switch" class="ml-sw" aria-checked="' + _readerOpt('rambam', 'parts') + '" aria-label="Split long halachos" onclick="haptic(\'select\');_toggleReaderOpt(\'rambam\',\'parts\');_buildSettingsSectionOpts(\'rambam\')"></button></div></div></div>';
     html += _rsDivider();
     html += '<div>'
       + '<p class="lbl">Study track</p>'
