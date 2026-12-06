@@ -78,17 +78,77 @@ await page.evaluate(() => { window.__ticked = id => !!document.querySelector('#m
 await check('with nothing added yet, Today has one row that says what you can add', () => {
   const box = document.getElementById('more-learning');
   return [box.style.display, box.textContent.trim(), box.querySelectorAll('.ml-r').length, !document.getElementById('extra-tracks-list')];
-}, ['block', 'More learningBetaAdd Daf Yomi, Nach, Halacha or Likkutei Torah', 1, true]);
+}, ['block', 'More learningBetaAdd Shnayim Mikra, Daf Yomi, Nach, Halacha or Likkutei Torah', 1, true]);
 
-await check('the More learning sheet offers the four tracks, what each is, and today\'s piece, each with a switch', async () => {
+await check('the More learning sheet offers the five tracks, what each is, and today\'s piece, each with a switch', async () => {
   document.querySelector('#more-learning .ml-r').click();
   await new Promise(r => setTimeout(r, 300));
   return [...document.querySelectorAll('#extra-tracks-modal .ml-r')].map(r => r.querySelector('.ml-n').textContent + ' | ' + r.querySelector('.ml-p').textContent + ' | ' + r.querySelector('[role=switch]').getAttribute('aria-checked'));
 }, [
+  'Shnayim Mikra | The weekly parsha. Today: Parshas Lech Lecha | false',
   'Daf Yomi | A page of Gemara a day. Today: Bechoros 35 | false',
   'Nach Yomi | A chapter of Nach a day. Today: Yirmiyahu 41 | false',
   "Halacha Yomis | Kitzur Shulchan Aruch, a few se'ifim a day. Today: Siman 10:20–26 | false",
   "Likkutei Torah | The parsha's maamarim, once a week. Today: Parshas Lech Lecha · Torah Ohr | false",
+]);
+
+await check('Shnayim Mikra: the week\'s whole parsha, its seven aliyos; learned for the week; on Today on Friday only', () => {
+  const p = _shnayimMikraPiece('2026-12-08');
+  const r = [p.label, p.aliyot.length, p.aliyot[0].ref, p.aliyot[6].ref, _torahRange('Genesis 43:30-44:17'), WEEKLY_TRACKS.includes('shnayimMikra'), _scrollKey('extra_shnayimMikra', '2026-12-07') === _scrollKey('extra_shnayimMikra', '2026-12-11')];
+  return r;
+}, ['Parshas Miketz', 7, 'Genesis 41:1-41:14', 'Genesis 43:30-44:17', { book: 'Genesis', from: [43, 30], to: [44, 17] }, true, true]);
+
+await check('Shnayim Mikra on Today: on a Friday (until it\'s learned that week), not on other days', () => {
+  const keep = [user.extraTracks, user.pastDone, user.done];
+  user.extraTracks = ['shnayimMikra']; localStorage.setItem('chitas_smk_friday', 'on');
+  const fri = dateISO(appNow()), thu = (() => { const d = appNow(); d.setDate(d.getDate() - 1); return dateISO(d); })();
+  const show = () => { _renderShnayimCard(); return document.getElementById('smk-card').style.display; };
+  const r = [new Date(fri + 'T12:00:00').getDay(), show()];
+  user.pastDone = { ...(user.pastDone || {}), [thu]: { shnayimMikra: true } };   // learned earlier in the week: no card
+  r.push(show());
+  user.extraTracks = []; r.push(show());                                         // not added: no card
+  user.extraTracks = ['shnayimMikra']; user.pastDone = keep[1]; localStorage.setItem('chitas_smk_friday', 'off'); r.push(show());   // said no to Fridays: no card
+  localStorage.removeItem('chitas_smk_friday');
+  [user.extraTracks, user.pastDone, user.done] = keep;
+  return r;
+}, [5, 'block', 'none', 'none', 'none']);
+
+await check('turning on Shnayim Mikra asks about Fridays on Today, then keeps it as a switch', async () => {
+  const keep = user.extraTracks; user.extraTracks = []; localStorage.removeItem('chitas_smk_friday');
+  _openExtraTracksMenu(); await new Promise(r => setTimeout(r, 100));
+  const before = document.getElementById('ml-smk-fri').textContent;
+  _toggleExtraTrack('shnayimMikra');
+  const ask = document.querySelector('#ml-smk-fri .ml-ask .ml-n')?.textContent;
+  document.querySelector('#ml-smk-fri .ml-ask-b .tz-opt').click();
+  const after = [localStorage.getItem('chitas_smk_friday'), document.querySelector('#ml-smk-fri [role=switch]')?.getAttribute('aria-checked')];
+  user.extraTracks = keep; localStorage.removeItem('chitas_smk_friday');
+  _openExtraTracksMenu(); await new Promise(r => setTimeout(r, 100));   // (the sheet stays open for the next check)
+  return [before, ask, after];
+}, ['', 'Show on Fridays?', ['on', 'true']]);
+
+await check('Shnayim Mikra haftoros: the parsha\'s own, then a special Shabbos\'s; Rosh Chodesh on Shabbos and Sunday adds Machar Chodesh', async () => {
+  const realFetch = window.fetch;
+  const ley = { };
+  window.fetch = async (u) => {
+    u = String(u);
+    if (u.includes('hebcal.com/leyning')) return { ok: true, json: async () => ({ items: [ley.item] }) };
+    if (u.includes('/data/haftaros.json')) return { ok: true, json: async () => ({ Miketz: ['I Kings 3:15-4:1'], Noach: ['Isaiah 54:1-54:10'] }) };
+    if (u.includes('sefaria.org/api/texts/')) { const ref = decodeURIComponent(u.split('/api/texts/')[1].split('?')[0]); return { ok: true, json: async () => ({ heRef: 'he:' + ref, he: ['א', 'ב'] }) }; }
+    return realFetch(u);
+  };
+  _haftData = null;
+  const run = async item => { ley.item = { date: '2026-12-12', type: 'shabbat', ...item }; return (await _shnayimHaftoros('2026-12-08')).map(h => h.label + ' | ' + h.note); };
+  const r = [
+    await run({ name: { en: 'Miketz' }, hdate: '2 Tevet 5787', haft: { k: 'I Kings', b: '7:40', e: '7:50' }, reason: { haftara: 'Chanukah Day 8 (on Shabbat)' } }),
+    await run({ name: { en: 'Noach' }, hdate: '30 Cheshvan 5787', haft: { k: 'Isaiah', b: '66:1', e: '66:24' }, reason: { haftara: 'Shabbat Rosh Chodesh' } }),
+    await run({ name: { en: 'Noach' }, hdate: '3 Cheshvan 5787', haft: { k: 'Isaiah', b: '54:1', e: '55:5' }, seph: { k: 'Isaiah', b: '54:1', e: '54:10' } }),
+  ];
+  window.fetch = realFetch; _haftData = null;
+  return r;
+}, [
+  ['he:I Kings 3:15-4:1 | ', 'he:I Kings 7:40-7:50 | Shabbos Chanukah'],
+  ['he:Isaiah 54:1-54:10 | ', 'he:Isaiah 66:1-66:24 | Shabbos Rosh Chodesh', 'he:I Samuel 20:18-20:42 | Machar Chodesh'],
+  ['he:Isaiah 54:1-54:10 | '],
 ]);
 
 await check('a switch turns a track on (and off)', () => {

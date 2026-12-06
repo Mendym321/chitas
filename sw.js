@@ -12,7 +12,7 @@
  * - Offline resilience (cached API responses shown if network fails)
  */
 
-const VERSION     = 'v139';
+const VERSION     = 'v140';
 const SHELL_CACHE = `chitas-shell-${VERSION}`;
 const DATA_CACHE  = `chitas-data-${VERSION}`;
 
@@ -52,6 +52,7 @@ const SHELL_URLS = [
   '/js/account-merge.js',
   '/data/hayom-yom.json',
   '/data/guides/chumash.json',
+  '/data/haftaros.json',
   '/data/guides/rambam.json',
   '/data/guides/rambam-heads.json',
   '/data/guides/rambam-ai.json',
