@@ -955,7 +955,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #chabad-mark-btn[data-state="past"] { background: none !important; color: var(--t2) !important; font-weight: 700 !important; padding: 8px !important; }
 #chabad-mark-btn[data-state="past"] #chabad-mark-label { display:flex; align-items:center; gap:6px; font-size: var(--fs-1) !important; }
 #chabad-mark-btn .mk-k { display:block; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; opacity:.75; margin-bottom:1px; }
-/* Quiz yourself: a real feature, so in the section's colour (a tint), not grey */
+/* Review: a real feature, so in the section's colour (a tint), not grey */
 #chabad-quiz-btn { background: color-mix(in srgb, var(--rc) 14%, var(--card)) !important; color: color-mix(in srgb, var(--rc) 62%, var(--t1)) !important; border: 1.5px solid color-mix(in srgb, var(--rc) 38%, transparent) !important; font-weight: 800 !important; border-radius: 999px !important; }
 #chabad-quiz-btn[data-state="done"] { background: var(--card2) !important; color: var(--t2) !important; border-color: transparent !important; font-weight: 700 !important; }
 #chabad-quiz-btn .qz { display:flex; align-items:center; gap:6px; font-size:var(--fs-2); white-space:nowrap; }
@@ -1709,7 +1709,7 @@ window._fsGetDoc = getDoc;
       <!-- API error -->
       <div id="api-error" style="display:none;background:color-mix(in srgb, var(--red) 8%, transparent);border:1px solid color-mix(in srgb, var(--red) 25%, transparent);border-radius:var(--r-m);padding:12px 16px;margin-bottom:16px;gap:10px;align-items:flex-start;color:var(--red);">
         <svg width="18" height="18" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
-        <div><p style="font-size:var(--fs-2);font-weight:700;margin-bottom:2px;">Could not reach Hebcal</p><p style="font-size:var(--fs-1);color:var(--t3);">Check your connection. Buttons still open Chabad.org.</p></div>
+        <div><p style="font-size:var(--fs-2);font-weight:700;margin-bottom:2px;">Couldn't reach Hebcal</p><p style="font-size:var(--fs-1);color:var(--t3);">Check your connection. Buttons still open Chabad.org.</p></div>
       </div>
 
       <!-- Shown only when viewing a past day -->
@@ -1900,7 +1900,7 @@ window._fsGetDoc = getDoc;
       <div id="native-reader-error" style="display:none;background:color-mix(in srgb, var(--red) 8%, transparent);border:1px solid color-mix(in srgb, var(--red) 25%, transparent);border-radius:var(--r-m);padding:16px;text-align:center;">
         <p style="font-size:var(--fs-2);font-weight:700;color:var(--red);margin-bottom:6px;">Couldn't load text</p>
         <p style="font-size:var(--fs-1);color:var(--t3);margin-bottom:14px;">Opening Chabad.org directly instead</p>
-        <a id="reader-fallback-link" href="#" target="_blank" style="font-size:var(--fs-2);font-weight:700;color:var(--blue);">Open in Browser ↗</a>
+        <a id="reader-fallback-link" href="#" target="_blank" style="font-size:var(--fs-2);font-weight:700;color:var(--blue);">Open in browser ↗</a>
       </div>
     </div>
   </div>
@@ -1921,7 +1921,7 @@ window._fsGetDoc = getDoc;
       </button>
       <!-- Quiz — right half, equal size -->
       <button id="chabad-quiz-btn" style="display:none;flex:1;padding:12px;cursor:pointer;font-family:inherit;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;">
-        <span class="qz"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/></svg><span id="chabad-quiz-label">Quiz yourself</span></span>
+        <span class="qz"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.4M12 17h.01"/></svg><span id="chabad-quiz-label">Review</span></span>
       </button>
     </div>
   </div>
@@ -2171,7 +2171,7 @@ const appleSignIn = () => APPLE_SIGNIN_WEB || !!window._fb?.appleAvailable?.();
 const SIGNIN_REASONS = {
   returning:   ['Welcome back', 'Sign in to pick up right where you left off.'],
   streak:      ['Keep your streak safe', 'Sign in so your progress is saved and syncs to all your devices. Everything you\'ve done so far comes with you.'],
-  quiz:        ['Sign in to take quizzes', 'Quizzes are written fresh for each portion, so they need an account.'],
+  quiz:        ['Sign in to review', 'The review questions are written fresh for each portion, so they need an account.'],
   save:        ['Save your progress', 'Sign in so your learning is backed up and syncs to all your devices.'],
 };
 
@@ -2904,7 +2904,7 @@ async function _reminderText(p) {
   // In a list, each with what it is; alone, just what it is
   const what = (sec, alone) => ({
     chumash: () => _remChumash(d),
-    tehillim: () => (alone ? '' : 'Tehillim ') + String(_tehillimSubtitle(d) || '').replace(/^Psalms?\s*/, alone ? 'Kapitlach ' : ''),
+    tehillim: () => (alone ? '' : 'Tehillim ') + String(_tehillimSubtitle(d) || '').replace(/^(Psalms?|Chapters?)\s*/, alone ? 'Kapitlach ' : ''),
     tanya: () => today && _remSub('tanya') ? (alone ? '' : 'Tanya: ') + _remSub('tanya') : (alone ? 'Today\'s portion' : 'Tanya'),
     rambam: () => sm ? (alone ? '' : 'Sefer HaMitzvos: ') + shmSubtitle(d)
       : today && _remSub('rambam') ? (alone ? '' : 'Rambam: ') + _remSub('rambam') : (alone ? 'Today\'s chapters' : 'Rambam'),
@@ -3118,13 +3118,12 @@ function _renderSideList() {
     + daily.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso), "_paneOpen('" + id + "')")).join('')
     + (extras.length ? '<p class="lbl side-l">More learning</p>'
       + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso), "_paneOpen('" + id + "')")).join('') : '');
-  // Each extra's piece (and Torah Ohr's name), from the schedules on the phone
+  // Each extra's piece, from the schedules on the phone
   extras.forEach(id => {
     if (!OFFERED_TRACKS.includes(id)) return;
     _trackPiece(id, iso).then(piece => {
       const p = document.getElementById('side-p-' + id);
       if (p && piece) p.textContent = _trackLine(id, piece).replace(/^Parshas /, '').replace(/ · (Torah Ohr|Likkutei Torah)$/, '');
-      if (id === 'likkuteiTorah' && piece && piece.books === 'Torah Ohr') { const nm = document.getElementById('side-n-likkuteiTorah'); if (nm) nm.textContent = 'Torah Ohr'; }
     }).catch(() => {});
   });
   const un = document.getElementById('side-unfold');
@@ -4078,7 +4077,7 @@ async function _startQuiz(level) {
     + '</div>';
 
   const token = await window._fb?.getIdToken?.().catch(() => null);
-  if (!token) return _quizMessage('quiz', 'Sign in to take quizzes', 'Quizzes are made fresh for each portion, so they need an account.', true);
+  if (!token) return _quizMessage('quiz', 'Sign in to review', 'The review questions are written fresh for each portion, so they need an account.', true);
   const passage = await _quizPassage(sid).catch(() => null);
   if (!passage) return _quizMessage('ext', 'Couldn\'t load today\'s text', 'Check your connection and try again.', true);
 
@@ -4258,15 +4257,15 @@ document.getElementById('moment-modal')?.addEventListener('click', e => {
 // ── 1. MILESTONES ────────────────────────────────────────────────────────────
 // Streak milestones (MILESTONES in js/progress.js) — celebrated once
 const MILESTONE_LINES = {
-  3:    'A habit starts at 3. Keep showing up!',
-  7:    "A full week of Chitas. You're building something real.",
+  3:    'A good start.',
+  7:    'A full week of Chitas.',
   18:   'Chai: 18 days of Chitas in a row.',
-  30:   'A full month. This is the real thing.',
-  50:   'Fifty days. Chitas is part of your day now.',
-  100:  "One hundred days. That's extraordinary.",
+  30:   'A full month of Chitas.',
+  50:   'Fifty days of Chitas.',
+  100:  'One hundred days of Chitas.',
   180:  'Half a year of daily Chitas.',
   365:  'A full year of Chitas, every day. Mazel tov!',
-  500:  'Five hundred days.',
+  500:  'Five hundred days of Chitas.',
   1000: 'One thousand days of Chitas.',
 };
 function celebrateStreakMilestone(streak) {
@@ -4352,7 +4351,7 @@ function celebrateAllDone(milestone, learn) {
   const tm = new Date(today); tm.setDate(tm.getDate() + 1);
   const next = isRestDay(tm) ? '' : '<div class="done-next"><p>Tomorrow</p><div>'
     + '<span style="--c:var(--c-chumash)"><b>Chumash</b> ' + escapeHtml(_remChumash(tm).replace(/^[^,]+, /, _remChumash(today).split(',')[0] === _remChumash(tm).split(',')[0] ? '' : '$&')) + '</span>'
-    + '<span style="--c:var(--c-tehillim)"><b>Tehillim</b> ' + escapeHtml(String(_tehillimSubtitle(tm) || '').replace(/^Psalms?\s*/, '')) + '</span>'
+    + '<span style="--c:var(--c-tehillim)"><b>Tehillim</b> ' + escapeHtml(String(_tehillimSubtitle(tm) || '').replace(/^(Psalms?|Chapters?)\s*/, '')) + '</span>'
     + '<span style="--c:var(--c-tanya)"><b>Tanya</b> <i>next portion</i></span>'
     + '<span style="--c:var(--c-rambam)"><b>' + (user.rambamTrack === 'm' ? 'Mitzvos' : 'Rambam') + '</b> <i>next ' + (user.rambamTrack === '3' ? 'chapters' : user.rambamTrack === 'm' ? 'mitzvos' : 'chapter') + '</i></span>'
     + '</div></div>';
@@ -5323,7 +5322,7 @@ function _textArrived(sid, iso, data, silent) {
   if (!silent && _readerShows(sid, iso) && !_rv.drawn) _drawText(sid, data);   // (once: a second copy doesn't redraw it)
 }
 // The header's line under the title says what this text is ("Gifts 6–8",
-// "Psalms 108–112"): set whenever a text is drawn, also when it was fetched
+// "Chapters 108–112"): set whenever a text is drawn, also when it was fetched
 // ahead of time, so a placeholder ("Daily Rambam") never stays
 function _textSubtitle(sid, data) {
   if (!data) return '';
@@ -5332,7 +5331,7 @@ function _textSubtitle(sid, data) {
 }
 function _drawText(sid, data, place) {
   const sub = _textSubtitle(sid, data);
-  if (sub && !(sid === 'rambam' && user.rambamTrack === 'm')) document.getElementById('chabad-panel-sub').textContent = sub;
+  if (sub && !(sid === 'rambam' && user.rambamTrack === 'm')) document.getElementById('chabad-panel-sub').textContent = sid === 'chumash' ? _torahRefLabel(sub) : sub;
   _tileFromText(sid, _rv.iso, data);   // the tile and the menu say it too
   window[_TEXT_SLOT[sid]] = data;          // what the section's drawing (and its notes) read
   _rv.drawn = true;
@@ -5882,7 +5881,7 @@ async function _loadChumashNative(sectionId, silent) {
       const bank = _vowelBank([...torah.chunks.flatMap(c => flat(c.he || [])), ...rashi.chunks.flatMap(c => flat(c.vowelled || []))]);
       Object.values(rashiMap).forEach(list => list.forEach(c => { c.he = _fillBare(c.he, bank); }));
     } catch (e) {}
-    if (!silent && _readerShows('chumash', iso)) document.getElementById('chabad-panel-sub').textContent = aliyahRef;
+    if (!silent && _readerShows('chumash', iso)) document.getElementById('chabad-panel-sub').textContent = _torahRefLabel(aliyahRef);
     _textArrived('chumash', iso, { torahChunks: torah.chunks, rashiMap, ref: aliyahRef, versionTitle: torah.versionTitle, missing }, silent);
     return true;
 
@@ -6570,7 +6569,7 @@ function _thBuildChapters(ref, d) {
   }));
 }
 
-// "Psalms 1–9", and in Elul "Psalms 1–9 + Elul 4–6"
+// "Chapters 1–9", and in Elul "Chapters 1–9 + Elul 4–6"
 function _tehillimSubtitle(d) {
   const e = elulTehillim(d);
   return getTehillimForDate(d).label + (e ? ' + ' + e.label : '');
@@ -7233,10 +7232,10 @@ function openChabadPanel(sectionId) {
   if (_quizzable(sectionId) && (dayOffset || 0) === 0) { // quizzes are on today's portion
     quizBtn.style.display = 'flex';
     quizBtn.onclick = () => { closeChabadPanel(); openQuiz(sectionId); };
-    // "Quiz yourself · 4"; after, how it went ("Quizzed · 8/10"), still there for a deep dive
+    // "Review"; after, how it went ("Reviewed 8/10", as on Today), still there for a deep dive
     const r = _reviewOf(sectionId);
     quizBtn.dataset.state = r ? 'done' : 'todo';
-    document.getElementById('chabad-quiz-label').textContent = r ? 'Quizzed · ' + r.r + '/' + r.n : 'Quiz yourself';
+    document.getElementById('chabad-quiz-label').textContent = r ? 'Reviewed ' + r.r + '/' + r.n : 'Review';
   } else {
     quizBtn.style.display = 'none';
   }
@@ -7341,7 +7340,8 @@ function _buildSettingsSectionOpts(sectionId) {
       html += '<button onclick="_setChumashTranslationInline(\'' + t.id + '\')"'
         + ' style="width:100%;padding:10px 13px;background:' + (active ? 'color-mix(in srgb, var(--rc) 10%, transparent)' : 'transparent') + ';border:none;' + border
         + 'display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-family:inherit;">'
-        + '<p style="font-size:var(--fs-2);font-weight:' + (active ? '700' : '600') + ';color:var(--t1);text-align:left;">' + t.label + '</p>'
+        + '<span style="text-align:left;"><span style="display:block;font-size:var(--fs-2);font-weight:' + (active ? '700' : '600') + ';color:var(--t1);">' + t.label + '</span>'
+        + '<span style="display:block;font-size:var(--fs-1);color:var(--t3);">' + t.sub + '</span></span>'
         + (active ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--rc)" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>' : '')
         + '</button>';
     });
@@ -7692,12 +7692,11 @@ function openReaderMenu(stay) {
   if (stay === 'drag') _rmSet(m, 0);   // pulled out by the finger (_rmPull): starts shut
   else if (stay) m.classList.add('open', 'stay'); else requestAnimationFrame(() => m.classList.add('open'));
   if (stay !== 'drag') _focusIfKeys(m.querySelector(stay ? '.rm-when' : '.rm-x'));
-  // Each extra's piece (and Torah Ohr's name), from the schedules on the phone
+  // Each extra's piece, from the schedules on the phone
   extras.filter(id => OFFERED_TRACKS.includes(id)).forEach(id => _trackPiece(id, iso).then(piece => {
     const el = document.getElementById('rm-sub-' + id);
     if (!el || !piece) return;
     el.textContent = _trackLine(id, piece).replace(/^Parshas /, '').replace(/ · (Torah Ohr|Likkutei Torah)$/, '');
-    if (id === 'likkuteiTorah' && piece.books === 'Torah Ohr') { const nm = document.getElementById('rm-name-' + id); if (nm) nm.textContent = 'Torah Ohr'; }
   }).catch(() => {}));
 }
 // Another day from the reader (the menu's ‹ › and Today, or the calendar):
@@ -8265,7 +8264,7 @@ async function deleteAccount() {
       if (!r.ok) throw new Error('HTTP ' + r.status);
     } catch (e) {
       if (btn) { btn.disabled = false; btn.textContent = 'Delete my account'; }
-      fire('Could not delete the account. Check your connection and try again.');
+      fire('Couldn\'t delete the account. Check your connection and try again.');
       return;
     }
     await window._fb.signOut().catch(() => {});
@@ -8348,7 +8347,7 @@ async function resetProgress() {
     if (keepAdmin.isAdmin) account.isAdmin = keepAdmin.isAdmin;
     if (keepAdmin.role) account.role = keepAdmin.role;
     try { await window._fb.replaceUser(user.uid, { ..._userPayload(), ...account }); }
-    catch (e) { fire('Could not reset online — check your connection', 'xp'); return; }
+    catch (e) { fire('Couldn\'t reset online. Check your connection.', 'xp'); return; }
   }
   fire('Progress reset', 'xp');
   updateStats();
@@ -8675,8 +8674,6 @@ async function _loadExtraSubtitle(id) {
       const piece = await _trackPiece(id, dateISO(d));
       // under the sefer's name, just the piece: "Lech Lecha", not "Parshas Lech Lecha · Torah Ohr"
       el.textContent = _trackLine(id, piece).replace(/^Parshas /, '').replace(/ · (Torah Ohr|Likkutei Torah)$/, '');
-      if (id === 'likkuteiTorah' && piece.books === 'Torah Ohr')   // Torah Ohr on Bereishis and Shemos
-        { const n = document.getElementById('ml-name-' + id); if (n) n.textContent = 'Torah Ohr'; }
     } else if (id === 'hayomYom') {
       // Hayom Yom goes by the Hebrew date: that's its subtitle
       el.textContent = hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d));
@@ -9340,7 +9337,7 @@ async function _loadHayomYomNative(silent) {
     const heb = await (await fetch(url)).json();
     hm = heb.hm; hd = heb.hd;
   } catch(e) {
-    if (!silent) _hayomYomError('Could not determine Hebrew date.');
+    if (!silent) _hayomYomError('Couldn\'t work out the Hebrew date.');
     return;
   }
 
@@ -9355,7 +9352,7 @@ async function _loadHayomYomNative(silent) {
     for (const key of keys) if (all[key]) docs.push({ key, hebrew: all[key].he, english: all[key].en, day: all[key].day });
   } catch(e) {
     console.error('Hayom Yom:', e);
-    if (!silent) _hayomYomError('Could not load Hayom Yom.');
+    if (!silent) _hayomYomError('Couldn\'t load Hayom Yom.');
     return;
   }
   if (!_readerShows('extra_hayomYom', iso) && !silent) return;   // you've moved on
@@ -9486,8 +9483,16 @@ async function _loadDailyText(id) {
   if (!segs.some(s => s.he || s.en)) throw new Error('No text for ' + piece.ref);
   const many = new Set(segs.map(s => s.ch)).size > 1;
   const num = s => '<span class="seg-n">' + (many ? s.ch + ':' : '') + s.v + '</span> ';
-  _renderBilingualReader(id, piece.label, segs.map(s => s.he && num(s) + s.he), segs.map(s => s.en && num(s) + s.en), def.color,
-    id === 'nachYomi' ? 'Nach Yomi' : 'Kitzur Shulchan Aruch');
+  // The opening, like every reader's: the sefer in Hebrew, the chapter or siman large, and its English name
+  const n1 = (res.sections || [])[0], n2 = (res.toSections || [])[0];
+  const big = id === 'nachYomi'
+    ? (n2 && n2 !== n1 ? 'פרקים ' + _toHebrewNumeral(n1) + '–' + _toHebrewNumeral(n2) : 'פרק ' + _toHebrewNumeral(n1))
+    : 'סימן ' + _toHebrewNumeral(n1);
+  const head = '<div class="tz-head" style="--rc:' + def.color + '">'
+    + (res.heTitle ? '<p class="tz-part" lang="he">' + escapeHtml(res.heTitle) + '</p>' : '')
+    + (n1 ? '<p class="tz-ch" lang="he">' + big + '</p>' : '')
+    + '<p class="tz-en-label">' + escapeHtml(id === 'nachYomi' ? piece.label : 'Kitzur Shulchan Aruch · ' + piece.label) + '</p></div>';
+  _renderBilingualReader(id, segs.map(s => s.he && num(s) + s.he), segs.map(s => s.en && num(s) + s.en), head);
   _restoreExtraScroll(id);
 }
 
@@ -9660,7 +9665,7 @@ async function _loadLikkuteiTorah() {
   if (!piece.parsha) { _readerNote('There\'s no parsha this week, so there are no maamarim for it.'); return; }
   if (!piece.list.length) { _readerNote('Likkutei Torah has no maamarim on Parshas ' + parshaSpelling(piece.parsha) + '.'); return; }
   window._ltWeek = piece;
-  document.getElementById('chabad-panel-title').textContent = piece.books === 'Torah Ohr' ? 'Torah Ohr' : 'Likkutei Torah';
+  document.getElementById('chabad-panel-title').textContent = 'Likkutei Torah';
   _ltShowList();
 }
 
@@ -9959,7 +9964,7 @@ async function _loadSotah() {
     const d = appNow(); d.setDate(d.getDate() + (dayOffset || 0));
     let info = (dayOffset === 0) ? window._sotahDaf : null;
     if (!info) info = await getSotahDafForDate(d).catch(() => null);
-    if (!info) throw new Error('Not currently in the Omer period');
+    if (!info) throw new Error('Sotah is learned during the Omer. This day isn\'t in it.');
 
     const { daf, omerDay } = info;
     const subtitle = 'Daf ' + daf + ' · Day ' + omerDay + ' of the Omer';
@@ -10042,7 +10047,7 @@ async function _loadSotah() {
     console.error('Sotah loader error:', e);
     if (contEl) {
       contEl.innerHTML = '<p style="padding:20px;color:var(--t3);text-align:center;">'
-        + (e.message || 'Could not load Sotah') + '</p>';
+        + (e.message || 'Couldn\'t load Sotah') + '</p>';
       contEl.style.display = 'block';
     }
     if (loadEl) loadEl.style.display = 'none';
@@ -10050,7 +10055,7 @@ async function _loadSotah() {
 }
 
 
-function _renderBilingualReader(id, title, heSegs, enSegs, color, sectionLabel) {
+function _renderBilingualReader(id, heSegs, enSegs, heading) {
   const loadEl = document.getElementById('native-reader-loading');
   const contEl = document.getElementById('native-reader-content');
   if (loadEl) loadEl.style.display = 'none';
@@ -10070,11 +10075,6 @@ function _renderBilingualReader(id, title, heSegs, enSegs, color, sectionLabel) 
     t = _langSeg(lang, "localStorage.setItem('chitas_lang_extra_" + id + "','LANG');openExtraReader('" + id + "')");
   }
 
-  // Heading
-  const heading = '<div style="margin-bottom:18px;padding:10px 14px;background:' + color + '14;border-left:4px solid ' + color + ';border-radius:0 8px 8px 0;">'
-    + '<p style="font-size:var(--fs-1);font-weight:700;color:' + color + '80;margin-bottom:3px;">' + sectionLabel + '</p>'
-    + '<p style="font-size:var(--fs-4);font-weight:800;color:' + color + ';line-height:1.3;">' + title + '</p>'
-    + '</div>';
 
   let v = '';
   const maxLen = Math.max(heSegs.length, enSegs.length);
@@ -10127,8 +10127,8 @@ function _removeExtraTrack(id) {
 
 // ── Chumash translation picker ────────────────────────────────────────────────
 const CHUMASH_TRANSLATIONS = [
-  { id: 'metsudah',  label: 'Metsudah',         sub: 'Metsudah Publications, 2009',               keyword: 'Metsudah Chumash'         },
-  { id: 'silverstein', label: 'Rabbi Silverstein', sub: 'The Torah — Rabbi Shraga Silverstein',   keyword: 'Silverstein'               },
+  { id: 'metsudah',  label: 'Metsudah',         sub: 'The Metsudah Chumash',                  keyword: 'Metsudah Chumash'         },
+  { id: 'silverstein', label: 'Rabbi Silverstein', sub: 'Explained with Rashi',                  keyword: 'Silverstein'               },
   { id: 'koren',     label: 'Koren',             sub: 'The Koren Jerusalem Bible',                 keyword: 'Koren Jerusalem'           },
 ];
 // The saved choice, or Metsudah if it isn't one we offer (the Kehot Chumash was
@@ -10357,8 +10357,8 @@ function showLoader() {
 function _obFillTiles() {
   try {
     const d = appNow(), c = document.getElementById('ob-t-chumash'), t = document.getElementById('ob-t-tehillim');
-    if (c) c.textContent = _remChumash(d);
-    if (t) t.textContent = String(_tehillimSubtitle(d) || '').replace(/^Psalms?\s*/, 'Chapters ') || "Today's chapters";
+    if (c) c.textContent = getChumashDayLabel(d);
+    if (t) t.textContent = _tehillimSubtitle(d) || "Today's chapters";
   } catch (e) {}
 }
 window.addEventListener('load', () => _obFillTiles());

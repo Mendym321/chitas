@@ -163,7 +163,7 @@ await check('Today: a small tile for each, in its colour, with its name and toda
   const box = document.getElementById('more-learning');
   return [[...box.querySelectorAll('.ml-tile')].map(r => r.querySelector('.ml-n').textContent + ' | ' + r.querySelector('.ml-p').textContent),
     getComputedStyle(box.querySelector('.ml-tile[data-id=kitzur] .ml-tile-bar')).backgroundColor, box.querySelector('.ml-label button').textContent];
-}, [['Daf Yomi | Bechoros 35', 'Nach Yomi | Yirmiyahu 41', 'Halacha Yomis | Siman 10:20–26', 'Torah Ohr | Lech Lecha'], 'rgb(47, 127, 134)', 'Edit']);
+}, [['Daf Yomi | Bechoros 35', 'Nach Yomi | Yirmiyahu 41', 'Halacha Yomis | Siman 10:20–26', 'Likkutei Torah | Lech Lecha'], 'rgb(47, 127, 134)', 'Edit']);
 
 await check('a tile opens its reader', async () => {
   document.querySelector('#more-learning .ml-tile[data-id=nachYomi]').click();
@@ -197,7 +197,7 @@ await check('the reader\'s menu: Hayom Yom (it\'s on Today for everyone), then t
   const m = document.getElementById('reader-menu');
   return [!!m, [...m.querySelectorAll('.rm-row')].map(r => r.querySelector('.rm-n').textContent + ' | ' + r.querySelector('.rm-p').textContent + (r.classList.contains('rm-cur') ? ' | now' : '')),
     m.querySelector('[role=dialog]').getAttribute('aria-modal')];
-}, [true, ['Hayom Yom | 12 Cheshvan', 'Daf Yomi | Bechoros 35', 'Nach Yomi | Yirmiyahu 41 | now', 'Halacha Yomis | Siman 10:20–26', 'Torah Ohr | Lech Lecha'], 'true']);
+}, [true, ['Hayom Yom | 12 Cheshvan', 'Daf Yomi | Bechoros 35', 'Nach Yomi | Yirmiyahu 41 | now', 'Halacha Yomis | Siman 10:20–26', 'Likkutei Torah | Lech Lecha'], 'true']);
 
 await check('in the menu, Hayom Yom comes right after the four, before the More learning heading', () => {
   const items = [...document.querySelectorAll('#reader-menu .rm-list > *')].map(e => e.classList.contains('rm-label') ? '[' + e.textContent.replace(/ ·.*/, '') + ']' : e.querySelector('.rm-n').textContent);
@@ -370,7 +370,7 @@ await check('the list shows how far you got in every maamar, says which one you 
     ['Last read: 40% · 9 min left', 'Learned', '10 min', '50% · 8 min left', '5 min', '5 min'],
     ['going last', 'done', '', 'going', '', ''], 0, '6 maamarim · learn one or more this week']);
 
-await check('the header names the sefer: Torah Ohr on Bereishis and Shemos', () => document.getElementById('chabad-panel-title').textContent, 'Torah Ohr');
+await check('the header is the track\'s one name, Likkutei Torah, also on Bereishis and Shemos', () => document.getElementById('chabad-panel-title').textContent, 'Likkutei Torah');
 
 await check('X in a maamar goes back to the week\'s maamarim; X there closes the reader', async () => {
   await _ltOpen(2);

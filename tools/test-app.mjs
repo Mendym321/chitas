@@ -509,7 +509,7 @@ await check('Review on Today: a learned tile is ready to review, then says how i
   return [chip('chumash'), chip('tanya'), chip('tehillim'), chip('rambam'), ready.style.display, [...ready.querySelectorAll('.rr-t p:first-child')].map(p => p.textContent)];
 }, ['Reviewed 3/4', 'Review · 4', null, null, 'block', ['Tanya is ready to review']]);
 
-await check('the reader\'s quiz button: "Quiz yourself", then how it went', async () => {
+await check('the reader\'s Review button: "Review", then how it went', async () => {
   user.done = {}; user.quizDone = {};
   openChabadPanel('tanya'); await new Promise(r => setTimeout(r, 100));
   const label = () => document.getElementById('chabad-quiz-label').textContent + ' | ' + document.getElementById('chabad-quiz-btn').dataset.state;
@@ -519,7 +519,7 @@ await check('the reader\'s quiz button: "Quiz yourself", then how it went', asyn
   openChabadPanel('tanya'); await new Promise(r => setTimeout(r, 100));
   r.push(label()); _closeReaderNow();
   return r;
-}, ['Quiz yourself | todo', 'Quizzed · 8/10 | done']);
+}, ['Review | todo', 'Reviewed 8/10 | done']);
 
 await check('a quick review and a deep dive both count on the tile (3/4 + 5/6 = 8/10, not 3/4)', () => {
   user.done = { chumash: true }; user.quizDone = { chumash: { quick: { r: 3, n: 4 }, deep: { r: 5, n: 6 } } };
@@ -658,7 +658,7 @@ await check2('quiz while signed out → asks to sign in (not an error)', () => {
   const r = [getComputedStyle(document.getElementById('signin-sheet')).display, document.getElementById('signin-title').textContent];
   closeSignIn();
   return r;
-}, ['flex', 'Sign in to take quizzes']);
+}, ['flex', 'Sign in to review']);
 
 await check2('after the first section, offers (once) to save progress', async () => {
   schedule.tehillim = schedule.tehillim || { id: 'tehillim', label: 'Tehillim', color: '#4A9EFF', subtitle: '' };

@@ -20,14 +20,15 @@ function _hebrewDayOfMonth(d) {
   return parseInt(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric' }).format(d), 10);
 }
 
-// → { day, ref, label }  e.g. { day: 1, ref: 'Psalms.1-9', label: 'Psalms 1–9' }
+// → { day, ref, label }  e.g. { day: 1, ref: 'Psalms.1-9', label: 'Chapters 1–9' }
 function getTehillimForDate(d) {
   const day = _hebrewDayOfMonth(d);
   const tomorrow = new Date(d); tomorrow.setDate(d.getDate() + 1);
   // A 29-day month: on the 29th, also say day 30's chapters to finish Tehillim
   const shortMonthEnd = day === 29 && _hebrewDayOfMonth(tomorrow) === 1;
   const ref = shortMonthEnd ? 'Psalms.140-150' : TEHILLIM_DAYS[Math.min(day, 30)];
-  const label = ref.replace('Psalms.', 'Psalms ').replace('-', '–');
+  // Under the title Tehillim: "Chapters 1–9", or "Chapter 119:1–96" for half of 119
+  const label = ref.replace('Psalms.', ref.includes(':') ? 'Chapter ' : 'Chapters ').replace('-', '–');
   return { day, ref, label };
 }
 
