@@ -277,41 +277,6 @@ if (cmd === 'plan') {
     if (done < multi) warn(`${t}: splits for ${done} of ${multi} halachos with English paragraphs`);
     if (!bad) console.log(`  ✓ ${t}: ${n} halachos, ${done} split, ${Object.keys(g.notes || {}).length} notes`);
   }
-  // Rashi's questions (data/guides/chumash-rashi.json): each one finds its Rashi in the app's own
-  // edition (Metsudah, Hebrew), by the opening words in "d", and its source opens on Sefaria
-  console.log("Rashi's questions");
-  const rq = (() => { try { return JSON.parse(read('data/guides/chumash-rashi.json')); } catch { return {}; } })();
-  const plainHe = h => [h].flat(9).join(' ').replace(/<[^>]+>/g, '').replace(/[\u0591-\u05C7]/g, '').replace(/\s+/g, ' ').trim();
-  const rashiHe = {};
-  for (const [verse, list] of Object.entries(rq)) {
-    if (verse.startsWith('_')) continue;
-    const [, book] = verse.match(/^(\w+) (\d+):(\d+)$/) || [];
-    if (!book) { err(`Rashi's questions: "${verse}" isn't a verse ("Genesis 41:1")`); continue; }
-    const ref = 'Rashi on ' + verse;
-    if (!rashiHe[book]) {   // the Metsudah edition's title, once per book
-      const vers = await fetch('https://www.sefaria.org/api/texts/versions/' + encodeURIComponent(ref)).then(r => r.json()).catch(() => []);
-      rashiHe[book] = (Array.isArray(vers) ? vers : []).find(x => x.language === 'en' && /metsudah/i.test(x.versionTitle))?.versionTitle || '';
-    }
-    let comments = [];
-    for (const wait of [400, 3000, 8000]) {   // a moment apart, with slower retries: Sefaria refuses a burst
-      await new Promise(res => setTimeout(res, wait));
-      const d = await fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(ref) + '?context=0&commentary=0&vhe=' + encodeURIComponent(rashiHe[book])).then(r => r.json()).catch(() => null);
-      comments = [d?.he || []].flat(9).map(plainHe).filter(Boolean);
-      if (comments.length) break;
-    }
-    for (const x of list) {
-      if (!comments.some(c => c.slice(0, 60).includes(x.d))) err(`Rashi's questions ${verse}: no Rashi there opens with "${x.d}" (in our edition, Metsudah: ${comments.map(c => c.slice(0, 20)).join(' | ') || 'none'})`);
-      if (words(x.q) > 16) warn(`Rashi's questions ${verse}: a question of ${words(x.q)} words (16 or fewer: what you notice, then the question)`);
-      if (!x.src || !x.ref) { err(`Rashi's questions ${verse}: a question needs its source ("src" and "ref")`); continue; }
-      // Sefaria now and then drops one of a quick run of calls: a second try before calling it broken
-      const get = () => fetch('https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(x.ref)).then(r => r.json()).catch(() => null);
-      let r = await get();
-      if (!r || r.error || !r.versions?.length) { await new Promise(res => setTimeout(res, 1500)); r = await get(); }
-      if (!r || r.error || !r.versions?.length) err(`Rashi's questions ${verse}: the source "${x.ref}" doesn't open on Sefaria`);
-      else tooWide(r, `Rashi's questions ${verse}: the source "${x.ref}"`);
-    }
-  }
-  console.log(`  ${Object.keys(rq).filter(k => !k.startsWith('_')).length} verses`);
   // Chumash: a line for every day
   console.log('Chumash');
   for (const iso of dates) for (const k of chumashKeys(iso)) if (!chumash?.[k]) warn(`${iso} ${k}: no line`);

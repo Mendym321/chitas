@@ -998,7 +998,6 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rs-sw.dim { opacity:.45; }
 .tz-tip { display:flex; align-items:center; gap:10px; font:500 var(--fs-1)/1.4 var(--ui-font); color:var(--t2); background:var(--card); border-radius:12px; padding:9px 12px; margin:-10px 0 22px; }
 .tz-tip button { flex-shrink:0; border:none; background:none; font:700 var(--fs-1) var(--ui-font); color:var(--rc, var(--purple)); cursor:pointer; padding:4px 2px; }
-.rd-q { font-family:var(--ui-font); font-size:var(--fs-2); font-weight:650; line-height:1.45; color:color-mix(in srgb, var(--rc, var(--t1)) 72%, var(--t1)); margin:2px 0 8px; }
 #chabad-panel-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .tz-gt { font-family:var(--read-font); font-size:calc(13.5px * var(--rf-scale, 1)); line-height:1.5; color:var(--t1); }
 .tz-gt + .tz-gl { margin-top:12px; }
@@ -4978,7 +4977,7 @@ function _sendPlaces() {
 // out a moment after you make it (or when you leave the app) and comes in
 // with your account when the app opens or comes back (loadUser).
 const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_tanya', 'chitas_lang_rambam', 'hayomYomLang',
-  'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_chumash_why', 'chitas_chumash_summary', 'chitas_rambam_guide',
+  'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_chumash_summary', 'chitas_rambam_guide',
   'chitas_rambam_summary', 'chitas_rambam_heads', 'chitas_rambam_notes', 'chitas_tanya_summary', 'chitas_tanya_heads', 'chitas_tip_guide',
   'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates'];
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
@@ -5645,7 +5644,7 @@ function _toggleReaderOpt(section, name) {
 // is on and the part is on. Each reader lists, as it draws the day, the parts it has
 // (_guideHas), so the gear never offers a switch for something that isn't there
 const _GUIDE_PARTS = {
-  chumash: [['summary', 'Today in the parsha'], ['why', 'Rashi\'s questions']],
+  chumash: [['summary', 'Today in the parsha']],
   rambam: [['summary', 'Chapter summary and takeaways'], ['heads', 'Headings'], ['notes', 'Notes and examples']],
   tanya: [['summary', 'Introduction and summary'], ['heads', 'Headings along the way']],
 };
@@ -5668,9 +5667,8 @@ function _rsGuideGroup(section) {
   const sw = (name, label, sub, child) => '<div class="rs-sw' + (child ? ' sub' + (on ? '' : ' dim') : '') + '"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span>'
     + '<button type="button" role="switch" class="ml-sw" aria-checked="' + _readerOpt(section, name) + '" aria-label="' + label + '"' + (child && !on ? ' disabled' : '')
     + ' onclick="_toggleGuideOpt(\'' + section + '\',\'' + name + '\')"></button></div>';
-  const sub = k => section === 'chumash' && k === 'why' && !_readerOpt('chumash', 'rashi') ? 'Shown with Rashi' : '';
   return _rsDivider() + '<div><p class="lbl">Guide</p><div class="rs-sws">' + sw('guide', 'Show the guide')
-    + _GUIDE_PARTS[section].filter(([k]) => has.includes(k)).map(([k, l]) => sw(k, l, sub(k), true)).join('') + '</div></div>';
+    + _GUIDE_PARTS[section].filter(([k]) => has.includes(k)).map(([k, l]) => sw(k, l, '', true)).join('') + '</div></div>';
 }
 function _toggleGuideOpt(section, name) {
   haptic('select');
@@ -5704,18 +5702,9 @@ function _renderChumashContent() {
   const lines = _guideLines('chumash', _renderChumashContent);
   const guide = day && lines ? day.parsha.split('-').map(p => lines[p + ' ' + day.aliyah]).filter(Boolean).join(' ') : '';
   const rashiOn = _readerOpt('chumash', 'rashi'), guideOn = _readerOpt('chumash', 'guide');
-  // Rashi's question: before some Rashis, the question in the verse that Rashi answers (written ahead,
-  // from Sifsei Chachamim; data/guides/chumash-rashi.json). A part of the Guide, with Rashi
-  const rq = _guideLines('chumash-rashi', _renderChumashContent) || {};
   const bookOf = chunk => chunk.ref.split(' ')[0];
-  const qKey = (chunk, vn) => bookOf(chunk) + ' ' + chunk.chapter + ':' + vn;
-  const anyQ = torahChunks.some(c => c.en.some((_, i) => rq[qKey(c, c.startVerse + i)]));
-  const qOn = rashiOn && anyQ && _guidePart('chumash', 'why');
-  _guideHas.chumash = [guide && 'summary', anyQ && 'why'].filter(Boolean);
-  const shown = (guide && _guidePart('chumash', 'summary')) || qOn;
-  const plainHe = h => String(h || '').replace(/<[^>]+>/g, '').replace(/[\u0591-\u05C7]/g, '').replace(/\s+/g, ' ').trim();
-  const qFor = (list, rc) => (list || []).find(x => plainHe(rc.he).slice(0, 60).includes(x.d));
-  const qLine = x => x ? '<p class="rd-q">' + _guideTextWithSource(x.q + ' {{src:' + x.src + '|' + x.ref + '}}') + '</p>' : '';
+  _guideHas.chumash = guide ? ['summary'] : [];
+  const shown = guide && _guidePart('chumash', 'summary');
 
   // Language, then the options (the translation is chosen in the gear)
   let t = _langSeg(lang, "_setChumashLang('LANG')")
@@ -5766,8 +5755,7 @@ function _renderChumashContent() {
 
       // rashiComments is an array of {en, he} — one per distinct Rashi comment.
       const rashiComments = rashiOn ? ((rashiMap && rashiMap[rashiKey]) || []) : [];
-      const qs = qOn ? rq[qKey(chunk, vn)] : null;
-
+    
       // Bold the dibbur hamatchil (opening quote) of each Hebrew Rashi comment.
       function boldRashiHe(text) {
         if (!text) return '';
@@ -5783,7 +5771,7 @@ function _renderChumashContent() {
         v += '</div>';
         // One Rashi block per comment — each aligned in two columns
         rashiComments.forEach(rc => {
-          v += '<div class="rd-comm">' + qLine(qFor(qs, rc)) + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">';
+          v += '<div class="rd-comm"><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">';
           v += '<p class="rf-body" style="--rf-sz:13px;--rf-lh:1.72;color:var(--t1);font-weight:400;">' + rc.en + '</p>';
           v += '<p class="rf-body" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:18px;--rf-lh:1.92;color:var(--t1);">' + boldRashiHe(rc.he) + '</p>';
           v += '</div></div>';
@@ -5794,7 +5782,7 @@ function _renderChumashContent() {
         v += '</div>';
         rashiComments.forEach(rc => {
           if (rc.he) {
-            v += '<div class="rd-comm">' + qLine(qFor(qs, rc));
+            v += '<div class="rd-comm">';
             v += '<p class="rf-body" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:18px;--rf-lh:1.92;color:var(--t1);">' + boldRashiHe(rc.he) + '</p>';
             v += '</div>';
           }
@@ -5805,7 +5793,7 @@ function _renderChumashContent() {
         v += '</div>';
         rashiComments.forEach(rc => {
           if (rc.en) {
-            v += '<div class="rd-comm">' + qLine(qFor(qs, rc));
+            v += '<div class="rd-comm">';
             v += '<p class="rf-body" style="--rf-sz:13px;--rf-lh:1.72;color:var(--t1);font-weight:400;">' + rc.en + '</p>';
             v += '</div>';
           }
