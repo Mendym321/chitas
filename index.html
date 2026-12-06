@@ -874,6 +874,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .ded-n { margin:0; font:italic 500 21px/1.3 var(--read-font); color:var(--t1); }
 .ded-by { margin:6px 0 0; font:500 13px var(--ui-font); color:var(--t3); }
 .rd-ded { margin:0 0 18px; padding:0 2px 12px; border-bottom:1px solid var(--border); font:italic 500 16px/1.45 var(--read-font); color:var(--t2); text-align:center; }
+.ml-ask { flex-wrap:wrap; }
+.ml-ask .ml-p { display:block; }
+.ml-ask-b { display:flex; gap:8px; margin-top:8px; width:100%; }
+.ml-sub .ml-n { font-weight:600; padding-left:14px; }
 #smk-card { display:block; width:100%; text-align:left; margin:12px 0 0; padding:16px 18px; border:none; border-left:4px solid #9C6B30; border-radius:var(--r-m); background:var(--card2); color:inherit; cursor:pointer; font:inherit; }
 .smk-card-t { font-family:var(--read-font); font-size:17px; line-height:1.45; color:var(--t2); }
 #thought { display:block; width:100%; text-align:left; margin:16px 0 0; padding:16px 18px; border:none; border-radius:var(--r-m); background:var(--card2); color:inherit; cursor:pointer; font:inherit; }
@@ -996,7 +1000,13 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .smk-run { direction:rtl; text-align:justify; font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; --rf-sz:21px; --rf-lh:1.95; color:var(--t1); margin:0 0 6px; }
 .smk-al { font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; font-weight:700; font-size:19px; text-align:center; color:var(--rc); margin:22px 0 8px; }
 .smk-n { font-size:.62em; color:var(--rc); font-weight:600; }
-.smk-onk { font-size:.74em; color:var(--t2); }
+.smk-he2 { font-size:.88em; }
+.smk-onk { font-size:.72em; color:var(--t2); }
+.smk-jump { position:sticky; top:0; z-index:2; display:flex; gap:6px; overflow-x:auto; direction:rtl; padding:8px 0 10px; margin:0 0 6px; background:var(--bg); scrollbar-width:none; }
+.smk-jump::-webkit-scrollbar { display:none; }
+.smk-jump button { flex-shrink:0; border:1px solid var(--border); background:var(--card); color:var(--t2); border-radius:20px; padding:4px 12px; font:600 15px 'Vilna','Shlomo','Noto Serif Hebrew',serif; cursor:pointer; }
+.smk-jump button.on { border-color:color-mix(in srgb, var(--rc) 50%, transparent); color:var(--rc); background:color-mix(in srgb, var(--rc) 10%, transparent); }
+.smk-haft-l { font:500 var(--fs-1) var(--ui-font); color:var(--t3); text-align:center; margin:-4px 0 10px; }
 .rs-sws { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-s); overflow:hidden; }
 .rs-sw { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px 8px 13px; font-size:var(--fs-2); font-weight:600; color:var(--t1); }
 .rs-sw + .rs-sw { border-top:1px solid var(--border); }
@@ -4900,6 +4910,7 @@ document.addEventListener('click', e => {
 
 function onReaderScroll() {
   _readerProgress();
+  if (_rv.sid === 'extra_shnayimMikra') _smkJumpMark();   // which aliyah you're in, on its jump bar
   const _r = document.getElementById('native-reader');
   if (_r) _readerBarsOnScroll(_r);
   const reader = document.getElementById('native-reader');
@@ -4989,7 +5000,7 @@ function _sendPlaces() {
 // with your account when the app opens or comes back (loadUser).
 const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_tanya', 'chitas_lang_rambam', 'hayomYomLang',
   'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
-  'chitas_rambam_summary', 'chitas_rambam_heads', 'chitas_rambam_notes', 'chitas_tanya_summary', 'chitas_tanya_heads', 'chitas_tip_guide',
+  'chitas_rambam_summary', 'chitas_rambam_heads', 'chitas_rambam_notes', 'chitas_tanya_summary', 'chitas_tanya_heads', 'chitas_tip_guide', 'chitas_smk_friday',
   'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates'];
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
 var _prefsOut = {}, _prefsTimer = null;
@@ -8880,7 +8891,7 @@ function _openExtraTracksMenu() {
       + '<span class="ml-bar" style="background:' + def.color + '"></span>'
       + '<span class="ml-x"><span class="ml-n">' + def.label + '</span><span class="ml-p" id="ml-line-' + id + '">' + escapeHtml(def.desc) + '</span></span>'
       + '<button type="button" role="switch" aria-checked="' + on + '" aria-label="' + def.label + '" id="ml-add-' + id + '" class="ml-sw"' + (on ? ' style="background:' + def.color + '"' : '') + ' onclick="_toggleExtraTrack(\'' + id + '\')"></button>'
-      + '</div>';
+      + '</div>' + (id === 'shnayimMikra' ? '<div id="ml-smk-fri">' + _smkFridayRow() + '</div>' : '');
   }).join('');
 
   modal.innerHTML = '<div class="ps-modal-sheet" style="max-height:85vh;">'
@@ -8915,6 +8926,22 @@ function _toggleExtraTrack(id) {
   _renderExtraTrackCards(_viewedISO(), dayOffset === 0);
   _syncMoreLearning();
   if (typeof _renderPsExtraTracks === 'function') _renderPsExtraTracks();
+  if (id === 'shnayimMikra') { const f = document.getElementById('ml-smk-fri'); if (f) f.innerHTML = _smkFridayRow(); _renderShnayimCard(); }
+}
+// Shnayim Mikra on Today on Fridays: asked when it's turned on, then a switch (chitas_smk_friday)
+const _smkFriday = () => { try { return localStorage.getItem('chitas_smk_friday'); } catch (e) { return null; } };
+function _smkFridayRow() {
+  if (!(user.extraTracks || []).includes('shnayimMikra')) return '';
+  const v = _smkFriday();
+  if (!v) return '<div class="ml-r ml-ask" style="--rc:' + EXTRA_TRACK_DEFS.shnayimMikra.color + '"><span class="ml-x"><span class="ml-n">Show it on Today on Fridays?</span><span class="ml-p">Most read Shnayim Mikra on Friday. It comes up under Hayom Yom until you mark it learned.</span></span>'
+    + '<span class="ml-ask-b"><button type="button" class="tz-opt on" onclick="_setSmkFriday(\'on\')">Yes</button><button type="button" class="tz-opt" onclick="_setSmkFriday(\'off\')">No thanks</button></span></div>';
+  return '<div class="ml-r ml-sub" style="cursor:default"><span class="ml-x"><span class="ml-n">On Today on Fridays</span></span>'
+    + '<button type="button" role="switch" class="ml-sw" aria-label="Shnayim Mikra on Today on Fridays" aria-checked="' + (v === 'on') + '"' + (v === 'on' ? ' style="background:' + EXTRA_TRACK_DEFS.shnayimMikra.color + '"' : '') + ' onclick="_setSmkFriday(\'' + (v === 'on' ? 'off' : 'on') + '\')"></button></div>';
+}
+function _setSmkFriday(v) {
+  try { localStorage.setItem('chitas_smk_friday', v); } catch (e) {}
+  const f = document.getElementById('ml-smk-fri'); if (f) f.innerHTML = _smkFridayRow();
+  _renderShnayimCard();
 }
 
 // ── Extra track reader ─────────────────────────────────────────────────────────
@@ -9522,10 +9549,46 @@ async function _loadShnayimMikra() {
   const clean = h => String(h || '').replace(/\{[פס]\}/g, '').replace(/<\/?b>/g, '').trim();
   groups = groups.map(g => g.map(x => ({ ...x, he: clean(x.he), en: clean(x.en) })));
   if (!groups.some(g => g.some(x => x.he))) throw new Error('No text for ' + piece.label);
-  _renderShnayimMikra(piece, groups, rs);
+  // The haftorah, as Chabad reads it: Hebcal's Chabad haftorah where it gives one, else the
+  // Sephardi (Hebcal lists Chabad's only where it differs from the Sephardi: "same as Ashkenazi"
+  // for Vayera and others), else the one haftorah; a special Shabbos's (Chanukah…) comes first
+  const haft = await _shnayimHaftorah(iso).catch(() => null);
+  if (!_readerShows(sid, iso)) return;
+  _renderShnayimMikra(piece, groups, rs, haft);
   _restoreExtraScroll('shnayimMikra');
 }
-function _renderShnayimMikra(piece, groups, rs) {
+async function _shnayimHaftorah(iso) {
+  const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + (6 - d.getDay()));
+  const sat = dateISO(d);
+  const ley = await fetch('https://www.hebcal.com/leyning?cfg=json&start=' + sat + '&end=' + sat).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
+  const it = (ley.items || []).find(x => x.date === sat && x.type === 'shabbat');
+  const parts = it && [].concat(it.chabad || it.seph || it.haft || []);
+  if (!parts || !parts.length) return null;
+  const refs = parts.map(x => x.k + ' ' + x.b + '-' + x.e);
+  const texts = await Promise.all(refs.map(r => fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(r) + '?context=0&commentary=0').then(x => x.ok ? x.json() : Promise.reject(new Error('HTTP ' + x.status)))));
+  return {
+    label: texts.map(t => t.heRef).filter(Boolean).join('; ') || refs.join('; '),
+    reason: (it.reason && it.reason.haftara) || '',
+    segs: texts.flatMap((t, i) => _numberedSegments(t.he, [], refs[i])).map(x => ({ ...x, he: String(x.he || '').replace(/\{[פס]\}/g, '').trim() })).filter(x => x.he),
+  };
+}
+// The jump bar: to an aliyah (or the haftorah), and which one you're in as you read
+function _smkJump(i) {
+  const el = document.getElementById('smk-a' + i), reader = document.getElementById('native-reader'), bar = document.querySelector('.smk-jump');
+  if (!el || !reader) return;
+  reader.scrollTop += el.getBoundingClientRect().top - reader.getBoundingClientRect().top - (bar ? bar.offsetHeight : 0) - 6;
+}
+function _smkJumpMark() {
+  const bar = document.querySelector('#native-reader-content .smk-jump'), reader = document.getElementById('native-reader');
+  if (!bar || !reader) return;
+  const top = reader.getBoundingClientRect().top + bar.offsetHeight + 20;
+  let cur = 0;
+  document.querySelectorAll('#native-reader-content .smk-al').forEach(h => { if (h.getBoundingClientRect().top <= top) cur = +h.id.slice(5); });
+  if (bar.dataset.cur === String(cur)) return;
+  bar.dataset.cur = cur;
+  bar.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === cur; b.classList.toggle('on', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+}
+function _renderShnayimMikra(piece, groups, rs, haft) {
   const loadEl = document.getElementById('native-reader-loading'), contEl = document.getElementById('native-reader-content');
   if (loadEl) loadEl.style.display = 'none';
   if (!contEl) return;
@@ -9538,24 +9601,38 @@ function _renderShnayimMikra(piece, groups, rs) {
   let t = '<div class="tz-head"><p class="tz-part" lang="he">שנים מקרא ואחד תרגום</p>'
     + (heParsha ? '<p class="tz-ch" lang="he">פרשת ' + heParsha + '</p>' : '')
     + '<p class="tz-en-label">' + escapeHtml(piece.label + (range ? ' · ' + range : '')) + '</p></div>'
-    + '<p class="smk-how">Each pasuk twice, then Onkelos.</p>';
+    + '<p class="smk-how">Each pasuk twice, then Onkelos.</p>'
+    + '<div class="smk-jump" role="navigation" aria-label="Jump to an aliyah">' + groups.map((g, i) => g.length ? '<button type="button" data-i="' + i + '" onclick="_smkJump(' + i + ')">' + _ALIYAH_HE[piece.aliyot[i].n] + '</button>' : '').join('')
+    + (haft ? '<button type="button" data-i="' + groups.length + '" onclick="_smkJump(' + groups.length + ')">הפטרה</button>' : '') + '</div>';
   // As the printed Shnayim Mikra sets it: the aliyah's name, then its pesukim in one run, each
   // the pasuk, the pasuk again, then its targum in smaller letters, the number in brackets (יד)
+  const lastI = groups.map((g, i) => g.some(x => x.he) ? i : -1).reduce((a, b) => Math.max(a, b), -1);
   groups.forEach((g, i) => {
+    g = g.filter(x => x.he);
     if (!g.length) return;
-    t += '<p class="smk-al" lang="he">' + _ALIYAH_HE[piece.aliyot[i].n] + '</p><p class="rf-body smk-run" lang="he" data-u="a' + i + '">'
-      + g.filter(x => x.he).map(x => '<span class="smk-n">(' + _toHebrewNumeral(x.v) + ')</span> <span class="smk-he">' + x.he + '</span> <span class="smk-he">' + x.he + '</span>'
-        + (x.en ? ' <span class="smk-onk" lang="arc">' + x.en + '</span>' : '')).join(' ') + '</p>';
+    t += '<p class="smk-al" id="smk-a' + i + '" lang="he">' + _ALIYAH_HE[piece.aliyot[i].n] + '</p><p class="rf-body smk-run" lang="he" data-u="a' + i + '">'
+      + g.map(x => '<span class="smk-n">(' + _toHebrewNumeral(x.v) + ')</span> <span class="smk-he">' + x.he + '</span> <span class="smk-he smk-he2">' + x.he + '</span>'
+        + (x.en ? ' <span class="smk-onk" lang="arc">' + x.en + '</span>' : '')).join(' ')
+      // The custom: the parsha ends with its last pasuk once more, after its targum
+      + (i === lastI ? ' <span class="smk-he">' + g.at(-1).he + '</span>' : '') + '</p>';
   });
+  if (haft && haft.segs.length) {
+    const REASON = { 'Chanukah': 'Shabbos Chanukah', 'Rosh Chodesh': 'Shabbos Rosh Chodesh', 'Machar Chodesh': 'Machar Chodesh', 'Shekalim': 'Shabbos Shekalim', 'Zachor': 'Shabbos Zachor', 'Parah': 'Shabbos Parah', 'HaChodesh': 'Shabbos HaChodesh', 'HaGadol': 'Shabbos HaGadol', 'Shuva': 'Shabbos Shuva' };
+    const why = Object.keys(REASON).find(k => haft.reason.includes(k));
+    t += '<p class="smk-al" id="smk-a' + groups.length + '" lang="he">הפטרה</p>'
+      + '<p class="smk-haft-l"><span lang="he">' + escapeHtml(haft.label) + '</span>' + (why ? ' · ' + REASON[why] : '') + '</p>'
+      + '<p class="rf-body smk-run" lang="he" data-u="h">' + haft.segs.map(x => '<span class="smk-n">(' + _toHebrewNumeral(x.v) + ')</span> <span class="smk-he">' + x.he + '</span>').join(' ') + '</p>';
+  }
   contEl.innerHTML = t + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:24px;padding-bottom:8px;">— End of Parshas ' + escapeHtml(parshaSpelling(piece.parsha)) + ' —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
+  _smkJumpMark();
 }
 // Friday on Today: the week's Shnayim Mikra, for those who added it, until it's learned
 function _renderShnayimCard() {
   const el = document.getElementById('smk-card');
   if (!el) return;
   const iso = _viewedISO(), d = new Date(iso + 'T12:00:00');
-  const piece = d.getDay() === 5 && (user.extraTracks || []).includes('shnayimMikra') && !_trackDoneOn('shnayimMikra', iso) && _shnayimMikraPiece(iso);
+  const piece = d.getDay() === 5 && (user.extraTracks || []).includes('shnayimMikra') && _smkFriday() === 'on' && !_trackDoneOn('shnayimMikra', iso) && _shnayimMikraPiece(iso);
   if (!piece) { el.style.display = 'none'; return; }
   const p = _savedPlace('extra_shnayimMikra', iso);
   const started = p && p.y > 0;

@@ -100,16 +100,31 @@ await check('Shnayim Mikra: the week\'s whole parsha, its seven aliyos; learned 
 
 await check('Shnayim Mikra on Today: on a Friday (until it\'s learned that week), not on other days', () => {
   const keep = [user.extraTracks, user.pastDone, user.done];
-  user.extraTracks = ['shnayimMikra'];
+  user.extraTracks = ['shnayimMikra']; localStorage.setItem('chitas_smk_friday', 'on');
   const fri = dateISO(appNow()), thu = (() => { const d = appNow(); d.setDate(d.getDate() - 1); return dateISO(d); })();
   const show = () => { _renderShnayimCard(); return document.getElementById('smk-card').style.display; };
   const r = [new Date(fri + 'T12:00:00').getDay(), show()];
   user.pastDone = { ...(user.pastDone || {}), [thu]: { shnayimMikra: true } };   // learned earlier in the week: no card
   r.push(show());
   user.extraTracks = []; r.push(show());                                         // not added: no card
+  user.extraTracks = ['shnayimMikra']; user.pastDone = keep[1]; localStorage.setItem('chitas_smk_friday', 'off'); r.push(show());   // said no to Fridays: no card
+  localStorage.removeItem('chitas_smk_friday');
   [user.extraTracks, user.pastDone, user.done] = keep;
   return r;
-}, [5, 'block', 'none', 'none']);
+}, [5, 'block', 'none', 'none', 'none']);
+
+await check('turning on Shnayim Mikra asks about Fridays on Today, then keeps it as a switch', async () => {
+  const keep = user.extraTracks; user.extraTracks = []; localStorage.removeItem('chitas_smk_friday');
+  _openExtraTracksMenu(); await new Promise(r => setTimeout(r, 100));
+  const before = document.getElementById('ml-smk-fri').textContent;
+  _toggleExtraTrack('shnayimMikra');
+  const ask = document.querySelector('#ml-smk-fri .ml-ask .ml-n')?.textContent;
+  document.querySelector('#ml-smk-fri .ml-ask-b .tz-opt').click();
+  const after = [localStorage.getItem('chitas_smk_friday'), document.querySelector('#ml-smk-fri [role=switch]')?.getAttribute('aria-checked')];
+  user.extraTracks = keep; localStorage.removeItem('chitas_smk_friday');
+  _openExtraTracksMenu(); await new Promise(r => setTimeout(r, 100));   // (the sheet stays open for the next check)
+  return [before, ask, after];
+}, ['', 'Show it on Today on Fridays?', ['on', 'true']]);
 
 await check('a switch turns a track on (and off)', () => {
   ['dafYomi', 'nachYomi', 'kitzur', 'likkuteiTorah', 'nachYomi', 'nachYomi'].forEach(id => document.getElementById('ml-add-' + id).click());
