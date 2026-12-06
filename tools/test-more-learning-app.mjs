@@ -126,6 +126,31 @@ await check('turning on Shnayim Mikra asks about Fridays on Today, then keeps it
   return [before, ask, after];
 }, ['', 'Show it on Today on Fridays?', ['on', 'true']]);
 
+await check('Shnayim Mikra haftoros: the parsha\'s own, then a special Shabbos\'s; Rosh Chodesh on Shabbos and Sunday adds Machar Chodesh', async () => {
+  const realFetch = window.fetch;
+  const ley = { };
+  window.fetch = async (u) => {
+    u = String(u);
+    if (u.includes('hebcal.com/leyning')) return { ok: true, json: async () => ({ items: [ley.item] }) };
+    if (u.includes('/data/haftaros.json')) return { ok: true, json: async () => ({ Miketz: ['I Kings 3:15-4:1'], Noach: ['Isaiah 54:1-54:10'] }) };
+    if (u.includes('sefaria.org/api/texts/')) { const ref = decodeURIComponent(u.split('/api/texts/')[1].split('?')[0]); return { ok: true, json: async () => ({ heRef: 'he:' + ref, he: ['א', 'ב'] }) }; }
+    return realFetch(u);
+  };
+  _haftData = null;
+  const run = async item => { ley.item = { date: '2026-12-12', type: 'shabbat', ...item }; return (await _shnayimHaftoros('2026-12-08')).map(h => h.label + ' | ' + h.note); };
+  const r = [
+    await run({ name: { en: 'Miketz' }, hdate: '2 Tevet 5787', haft: { k: 'I Kings', b: '7:40', e: '7:50' }, reason: { haftara: 'Chanukah Day 8 (on Shabbat)' } }),
+    await run({ name: { en: 'Noach' }, hdate: '30 Cheshvan 5787', haft: { k: 'Isaiah', b: '66:1', e: '66:24' }, reason: { haftara: 'Shabbat Rosh Chodesh' } }),
+    await run({ name: { en: 'Noach' }, hdate: '3 Cheshvan 5787', haft: { k: 'Isaiah', b: '54:1', e: '55:5' }, seph: { k: 'Isaiah', b: '54:1', e: '54:10' } }),
+  ];
+  window.fetch = realFetch; _haftData = null;
+  return r;
+}, [
+  ['he:I Kings 3:15-4:1 | The parsha\'s haftorah', 'he:I Kings 7:40-7:50 | Shabbos Chanukah · read in shul'],
+  ['he:Isaiah 54:1-54:10 | The parsha\'s haftorah', 'he:Isaiah 66:1-66:24 | Shabbos Rosh Chodesh · read in shul', 'he:I Samuel 20:18-20:42 | Machar Chodesh · Rosh Chodesh is Sunday too'],
+  ['he:Isaiah 54:1-54:10 | '],
+]);
+
 await check('a switch turns a track on (and off)', () => {
   ['dafYomi', 'nachYomi', 'kitzur', 'likkuteiTorah', 'nachYomi', 'nachYomi'].forEach(id => document.getElementById('ml-add-' + id).click());
   return [user.extraTracks, document.getElementById('ml-add-dafYomi').getAttribute('aria-checked')];

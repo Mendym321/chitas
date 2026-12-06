@@ -52,6 +52,7 @@ const SHELL_URLS = [
   '/js/account-merge.js',
   '/data/hayom-yom.json',
   '/data/guides/chumash.json',
+  '/data/haftaros.json',
   '/data/guides/rambam.json',
   '/data/guides/rambam-heads.json',
   '/data/guides/rambam-ai.json',

@@ -1007,6 +1007,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .smk-jump button { flex-shrink:0; border:1px solid var(--border); background:var(--card); color:var(--t2); border-radius:20px; padding:4px 12px; font:600 15px 'Vilna','Shlomo','Noto Serif Hebrew',serif; cursor:pointer; }
 .smk-jump button.on { border-color:color-mix(in srgb, var(--rc) 50%, transparent); color:var(--rc); background:color-mix(in srgb, var(--rc) 10%, transparent); }
 .smk-haft-l { font:500 var(--fs-1) var(--ui-font); color:var(--t3); text-align:center; margin:-4px 0 10px; }
+.smk-haft-l span { display:block; }
+.smk-haft-he { font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; font-size:16px; }
 .rs-sws { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-s); overflow:hidden; }
 .rs-sw { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px 8px 13px; font-size:var(--fs-2); font-weight:600; color:var(--t1); }
 .rs-sw + .rs-sw { border-top:1px solid var(--border); }
@@ -9552,25 +9554,46 @@ async function _loadShnayimMikra() {
   // The haftorah, as Chabad reads it: Hebcal's Chabad haftorah where it gives one, else the
   // Sephardi (Hebcal lists Chabad's only where it differs from the Sephardi: "same as Ashkenazi"
   // for Vayera and others), else the one haftorah; a special Shabbos's (Chanukah…) comes first
-  const haft = await _shnayimHaftorah(iso).catch(() => null);
+  const haft = await _shnayimHaftoros(iso).catch(() => []);
   if (!_readerShows(sid, iso)) return;
   _renderShnayimMikra(piece, groups, rs, haft);
   _restoreExtraScroll('shnayimMikra');
 }
-async function _shnayimHaftorah(iso) {
+// The haftoros to read with it, in order. The custom (laws of Shnayim Mikra): the parsha's own haftorah; on a Shabbos with a haftorah of its own (the four
+// parshiyos, Rosh Chodesh, Machar Chodesh, Chanukah) that one too, after it; and when Rosh Chodesh is
+// Shabbos and Sunday, Machar Chodesh as well. Each as Chabad reads it: Hebcal's Chabad haftorah,
+// else the Sephardi, else the one haftorah (data/haftaros.json has each parsha's own, made from
+// Hebcal's data by tools/make-haftaros.mjs; Hebcal's live service gives the day's).
+let _haftData = null;
+async function _shnayimHaftoros(iso) {
   const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + (6 - d.getDay()));
   const sat = dateISO(d);
-  const ley = await fetch('https://www.hebcal.com/leyning?cfg=json&start=' + sat + '&end=' + sat).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
+  const [ley, table] = await Promise.all([
+    fetch('https://www.hebcal.com/leyning?cfg=json&start=' + sat + '&end=' + sat).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))),
+    _haftData || (_haftData = fetch('/data/haftaros.json').then(r => r.ok ? r.json() : {}).catch(() => { _haftData = null; return {}; })),
+  ]);
   const it = (ley.items || []).find(x => x.date === sat && x.type === 'shabbat');
-  const parts = it && [].concat(it.chabad || it.seph || it.haft || []);
-  if (!parts || !parts.length) return null;
-  const refs = parts.map(x => x.k + ' ' + x.b + '-' + x.e);
-  const texts = await Promise.all(refs.map(r => fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(r) + '?context=0&commentary=0').then(x => x.ok ? x.json() : Promise.reject(new Error('HTTP ' + x.status)))));
-  return {
-    label: texts.map(t => t.heRef).filter(Boolean).join('; ') || refs.join('; '),
-    reason: (it.reason && it.reason.haftara) || '',
-    segs: texts.flatMap((t, i) => _numberedSegments(t.he, [], refs[i])).map(x => ({ ...x, he: String(x.he || '').replace(/\{[פס]\}/g, '').trim() })).filter(x => x.he),
-  };
+  if (!it) return [];
+  const day = [].concat(it.chabad || it.seph || it.haft || []).map(x => x.k + ' ' + x.b + '-' + x.e);
+  const reason = (it.reason && it.reason.haftara) || '';
+  const own = table[it.name && it.name.en];
+  const REASON = [['Chanukah', 'Shabbos Chanukah'], ['Rosh Chodesh', 'Shabbos Rosh Chodesh'], ['Machar Chodesh', 'Machar Chodesh'], ['Shekalim', 'Shabbos Shekalim'],
+    ['Zachor', 'Shabbos Zachor'], ['Parah', 'Shabbos Parah'], ['HaChodesh', 'Shabbos HaChodesh'], ['HaGadol', 'Shabbos HaGadol'], ['Shuva', 'Shabbos Shuva']];
+  const why = (REASON.find(([k]) => reason.includes(k)) || [])[1] || '';
+  let list;
+  if (!reason || !own || own.join() === day.join()) list = [{ refs: day, note: why }];
+  else {
+    list = [{ refs: own, note: 'The parsha\'s haftorah' }, { refs: day, note: (why || 'This Shabbos') + ' · read in shul' }];
+    // Rosh Chodesh on Shabbos and Sunday (Shabbos is the 30th): Machar Chodesh too
+    if (reason.includes('Rosh Chodesh') && /^30 /.test(it.hdate || '')) list.push({ refs: ['I Samuel 20:18-20:42'], note: 'Machar Chodesh · Rosh Chodesh is Sunday too' });
+  }
+  return Promise.all(list.map(async h => {
+    const texts = await Promise.all(h.refs.map(r => fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(r) + '?context=0&commentary=0').then(x => x.ok ? x.json() : Promise.reject(new Error('HTTP ' + x.status)))));
+    return {
+      label: texts.map(t => t.heRef).filter(Boolean).join('; ') || h.refs.join('; '), note: h.note,
+      segs: texts.flatMap((t, i) => _numberedSegments(t.he, [], h.refs[i])).map(x => ({ ...x, he: String(x.he || '').replace(/\{[פס]\}/g, '').trim() })).filter(x => x.he),
+    };
+  }));
 }
 // The jump bar: to an aliyah (or the haftorah), and which one you're in as you read
 function _smkJump(i) {
@@ -9603,7 +9626,7 @@ function _renderShnayimMikra(piece, groups, rs, haft) {
     + '<p class="tz-en-label">' + escapeHtml(piece.label + (range ? ' · ' + range : '')) + '</p></div>'
     + '<p class="smk-how">Each pasuk twice, then Onkelos.</p>'
     + '<div class="smk-jump" role="navigation" aria-label="Jump to an aliyah">' + groups.map((g, i) => g.length ? '<button type="button" data-i="' + i + '" onclick="_smkJump(' + i + ')">' + _ALIYAH_HE[piece.aliyot[i].n] + '</button>' : '').join('')
-    + (haft ? '<button type="button" data-i="' + groups.length + '" onclick="_smkJump(' + groups.length + ')">הפטרה</button>' : '') + '</div>';
+    + (haft.length ? '<button type="button" data-i="' + groups.length + '" onclick="_smkJump(' + groups.length + ')">הפטרה</button>' : '') + '</div>';
   // As the printed Shnayim Mikra sets it: the aliyah's name, then its pesukim in one run, each
   // the pasuk, the pasuk again, then its targum in smaller letters, the number in brackets (יד)
   const lastI = groups.map((g, i) => g.some(x => x.he) ? i : -1).reduce((a, b) => Math.max(a, b), -1);
@@ -9616,13 +9639,11 @@ function _renderShnayimMikra(piece, groups, rs, haft) {
       // The custom: the parsha ends with its last pasuk once more, after its targum
       + (i === lastI ? ' <span class="smk-he">' + g.at(-1).he + '</span>' : '') + '</p>';
   });
-  if (haft && haft.segs.length) {
-    const REASON = { 'Chanukah': 'Shabbos Chanukah', 'Rosh Chodesh': 'Shabbos Rosh Chodesh', 'Machar Chodesh': 'Machar Chodesh', 'Shekalim': 'Shabbos Shekalim', 'Zachor': 'Shabbos Zachor', 'Parah': 'Shabbos Parah', 'HaChodesh': 'Shabbos HaChodesh', 'HaGadol': 'Shabbos HaGadol', 'Shuva': 'Shabbos Shuva' };
-    const why = Object.keys(REASON).find(k => haft.reason.includes(k));
-    t += '<p class="smk-al" id="smk-a' + groups.length + '" lang="he">הפטרה</p>'
-      + '<p class="smk-haft-l"><span lang="he">' + escapeHtml(haft.label) + '</span>' + (why ? ' · ' + REASON[why] : '') + '</p>'
-      + '<p class="rf-body smk-run" lang="he" data-u="h">' + haft.segs.map(x => '<span class="smk-n">(' + _toHebrewNumeral(x.v) + ')</span> <span class="smk-he">' + x.he + '</span>').join(' ') + '</p>';
-  }
+  haft.filter(h => h.segs.length).forEach((h, j) => {
+    t += '<p class="smk-al"' + (j ? '' : ' id="smk-a' + groups.length + '"') + ' lang="he">הפטרה</p>'
+      + '<p class="smk-haft-l"><span class="smk-haft-he" lang="he" dir="rtl">' + escapeHtml(h.label) + '</span>' + (h.note ? '<span>' + escapeHtml(h.note) + '</span>' : '') + '</p>'
+      + '<p class="rf-body smk-run" lang="he" data-u="h' + j + '">' + h.segs.map(x => '<span class="smk-n">(' + _toHebrewNumeral(x.v) + ')</span> <span class="smk-he">' + x.he + '</span>').join(' ') + '</p>';
+  });
   contEl.innerHTML = t + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:24px;padding-bottom:8px;">— End of Parshas ' + escapeHtml(parshaSpelling(piece.parsha)) + ' —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
   _smkJumpMark();
