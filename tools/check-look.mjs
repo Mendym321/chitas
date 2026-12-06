@@ -96,7 +96,7 @@ for (const scheme of ['light', 'dark']) {
     ok(`${id}: no home-made switch`, !(await page.evaluate(HOMEMADE, '#chabad-panel')).length, await page.evaluate(HOMEMADE, '#chabad-panel'));
     // Appearance (how the page looks, the same everywhere) right under text size, then Language
     const rows = await page.evaluate(() => [...document.querySelectorAll('#reader-settings-popover .tz-seg')].map(s => s.getAttribute('aria-label')));
-    ok(`${id}: gear has Appearance then Language`, JSON.stringify(rows) === '["Appearance","Language"]', rows);
+    ok(`${id}: gear has Appearance then Language`, JSON.stringify(rows.slice(0, 2)) === '["Appearance","Language"]', rows);
     // Choosing a language keeps the gear open and moves the switch
     const moved = await page.evaluate(async () => {
       const seg = document.querySelector('#reader-settings-popover .tz-seg[aria-label="Language"]');

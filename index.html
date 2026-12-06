@@ -5654,6 +5654,16 @@ function _guideLines(section, onReady) {
   }
   return null;
 }
+// The Rambam's halachos: Classic (one paragraph each) unless "In parts" is chosen
+const _rbPartsOn = () => localStorage.getItem('chitas_rambam_parts') === 'on';
+function _setRbLayout(v) {
+  haptic('select');
+  localStorage.setItem('chitas_rambam_parts', v === 'parts' ? 'on' : 'off');
+  const pos = _readerPlace();
+  _renderRambamContent();
+  _putReaderAt('rambam', pos);
+  _buildSettingsSectionOpts('rambam');
+}
 // A reader's on/off option (Guide, Rashi): on unless turned off
 const _readerOpt = (section, name) => localStorage.getItem('chitas_' + section + '_' + name) !== 'off';
 function _toggleReaderOpt(section, name) {
@@ -6348,8 +6358,8 @@ function _renderRambamContent() {
       // The translation's paragraphs, each styled on its own (so a paragraph break
       // never cuts through the styling), and joined by a small gap
       const styled = _rbEnParas(enRaw).map(p => _rambamNoteMarkers(styleBrackets(p, marked), chIdx));
-      // Split off in the gear: each halacha one paragraph, as most printed Rambams set it
-      const partsOn = _readerOpt('rambam', 'parts');
+      // Classic (the default): each halacha one paragraph, as printed. "In parts" in the gear splits the long ones
+      const partsOn = _rbPartsOn();
       const PARA = partsOn ? '<span class="rb-para"></span>' : ' ';
       const en = styled.join(PARA);
       // The Hebrew split to match (see _rambamParas): pieces, and how many English paragraphs go with each
@@ -7408,8 +7418,8 @@ function _buildSettingsSectionOpts(sectionId) {
     const track = RAMBAM_TRACKS[user.rambamTrack]?.label || '';
     html += _rsLangToggle('rambam', lang);
     html += _rsDivider();
-    html += '<div><p class="lbl">Layout</p><div class="rs-sws"><div class="rs-sw"><span>Split long halachos<small>' + (_readerOpt('rambam', 'parts') ? 'In numbered parts' : 'Each halacha is one paragraph') + '</small></span>'
-      + '<button type="button" role="switch" class="ml-sw" aria-checked="' + _readerOpt('rambam', 'parts') + '" aria-label="Split long halachos" onclick="haptic(\'select\');_toggleReaderOpt(\'rambam\',\'parts\');_buildSettingsSectionOpts(\'rambam\')"></button></div></div></div>';
+    // How the halachos are set: Classic (each one paragraph, as printed) or split into its parts
+    html += '<div><p class="lbl">Halachos</p>' + _langSegLike([['classic', 'Classic'], ['parts', 'In parts']], _rbPartsOn() ? 'parts' : 'classic', '_setRbLayout') + '</div>';
     html += _rsDivider();
     html += '<div>'
       + '<p class="lbl">Study track</p>'
