@@ -1010,12 +1010,6 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .smk-haft-l { font:500 var(--fs-1) var(--ui-font); color:var(--t3); text-align:center; margin:-4px 0 10px; }
 .smk-haft-l span { display:block; }
 .smk-haft-he { font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; font-size:16px; }
-.rs-sws { background:var(--surface); border:1px solid var(--border); border-radius:var(--r-s); overflow:hidden; }
-.rs-sw { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 10px 8px 13px; font-size:var(--fs-2); font-weight:600; color:var(--t1); }
-.rs-sw + .rs-sw { border-top:1px solid var(--border); }
-.rs-sw.sub { padding-left:24px; font-weight:500; }
-.rs-sw small { display:block; font-size:var(--fs-1); font-weight:500; color:var(--t3); }
-.rs-sw.dim { opacity:.45; }
 .tz-tip { display:flex; align-items:center; gap:10px; font:500 var(--fs-1)/1.4 var(--ui-font); color:var(--t2); background:var(--card); border-radius:12px; padding:9px 12px; margin:-10px 0 22px; }
 .tz-tip button { flex-shrink:0; border:none; background:none; font:700 var(--fs-1) var(--ui-font); color:var(--rc, var(--purple)); cursor:pointer; padding:4px 2px; }
 #chabad-panel-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -5003,7 +4997,7 @@ function _sendPlaces() {
 // with your account when the app opens or comes back (loadUser).
 const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_tanya', 'chitas_lang_rambam', 'hayomYomLang',
   'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
-  'chitas_rambam_summary', 'chitas_rambam_parts', 'chitas_rambam_heads', 'chitas_rambam_notes', 'chitas_tanya_summary', 'chitas_tanya_heads', 'chitas_tip_guide', 'chitas_smk_friday',
+  'chitas_rambam_parts', 'chitas_tip_guide', 'chitas_smk_friday',
   'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates'];
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
 var _prefsOut = {}, _prefsTimer = null;
@@ -5674,42 +5668,18 @@ function _toggleReaderOpt(section, name) {
   ({ chumash: _renderChumashContent, rambam: _renderRambamContent, tanya: _renderTanyaContent })[section]();
   _putReaderAt(section, pos);
 }
-// The Guide: one switch per reader for everything added to help (the chip at the top, last in
-// its row), and in the gear its parts, each with its own switch. A part shows when the Guide
-// is on and the part is on. Each reader lists, as it draws the day, the parts it has
-// (_guideHas), so the gear never offers a switch for something that isn't there
-const _GUIDE_PARTS = {
-  rambam: [['summary', 'Chapter summary and takeaways'], ['heads', 'Headings'], ['notes', 'Notes and examples']],
-  tanya: [['summary', 'Introduction and summary'], ['heads', 'Headings along the way']],
-};
+// The Guide: everything added to help, on or off with one chip at the top of each reader.
+// Each reader lists, as it draws the day, the guide parts it has (_guideHas): no chip without them
 var _guideHas = {};
-// (a reader whose guide is one thing, Chumash's line on the day, has just the chip: no parts, no gear section)
-const _guidePart = (section, part) => _readerOpt(section, 'guide') && (!(_GUIDE_PARTS[section] || []).some(([k]) => k === part) || _readerOpt(section, part));
-// The first time a reader shows its guide: a line on what it is and where to change it, once
-function _guideTip(parts = true) {
+const _guidePart = section => _readerOpt(section, 'guide');
+// The first time a reader shows its guide: a line on what it is, once
+function _guideTip() {
   try { if (localStorage.getItem('chitas_tip_guide')) return ''; } catch (e) { return ''; }
-  return '<p class="tz-tip" id="tz-tip"><span>Added to help you learn. Tap <b>Guide</b> to hide it' + (parts ? ', or the gear ⚙ to choose what you see' : '') + '.</span><button type="button" onclick="_guideTipSeen()">Got it</button></p>';
+  return '<p class="tz-tip" id="tz-tip"><span>Added to help you learn. Tap <b>Guide</b> to hide it.</span><button type="button" onclick="_guideTipSeen()">Got it</button></p>';
 }
 function _guideTipSeen() {
   try { localStorage.setItem('chitas_tip_guide', '1'); } catch (e) {}
   document.getElementById('tz-tip')?.remove();
-}
-// The Guide's switches in the gear
-function _rsGuideGroup(section) {
-  const has = _guideHas[section] || [];
-  if (!has.length || !_GUIDE_PARTS[section]) return '';
-  const on = _readerOpt(section, 'guide');
-  const sw = (name, label, sub, child) => '<div class="rs-sw' + (child ? ' sub' + (on ? '' : ' dim') : '') + '"><span>' + label + (sub ? '<small>' + sub + '</small>' : '') + '</span>'
-    + '<button type="button" role="switch" class="ml-sw" aria-checked="' + _readerOpt(section, name) + '" aria-label="' + label + '"' + (child && !on ? ' disabled' : '')
-    + ' onclick="_toggleGuideOpt(\'' + section + '\',\'' + name + '\')"></button></div>';
-  return _rsDivider() + '<div><p class="lbl">Guide</p><div class="rs-sws">' + sw('guide', 'Show the guide')
-    + _GUIDE_PARTS[section].filter(([k]) => has.includes(k)).map(([k, l]) => sw(k, l, '', true)).join('') + '</div></div>';
-}
-function _toggleGuideOpt(section, name) {
-  haptic('select');
-  _guideTipSeen();
-  _toggleReaderOpt(section, name);
-  _buildSettingsSectionOpts(section);
 }
 const _optChip = (section, name, label) => '<button type="button" class="tz-opt' + (_readerOpt(section, name) ? ' on' : '') + '" aria-pressed="' + _readerOpt(section, name) + '" onclick="_toggleReaderOpt(\'' + section + '\',\'' + name + '\')">' + label + '</button>';
 
@@ -5744,7 +5714,7 @@ function _renderChumashContent() {
   // Language, then the options (the translation is chosen in the gear)
   let t = _langSeg(lang, "_setChumashLang('LANG')")
     + '<div class="tz-opts">' + _optChip('chumash', 'rashi', 'Rashi') + (_guideHas.chumash.length ? _optChip('chumash', 'guide', 'Guide') : '') + '</div>'
-    + (shown ? _guideTip(false) : '');
+    + (shown ? _guideTip() : '');
 
   // Heading like the top of a printed Chumash: book and parsha, then the aliyah
   if (day) {
@@ -7461,7 +7431,6 @@ function _buildSettingsSectionOpts(sectionId) {
     }
   }
 
-  html += _rsGuideGroup(sectionId);   // the Guide and its parts (chumash, rambam, tanya)
   el.innerHTML = html;
   el.style.display = html ? 'flex' : 'none';
   el.style.flexDirection = 'column';

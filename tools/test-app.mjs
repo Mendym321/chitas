@@ -374,28 +374,25 @@ await check('the new guides: Tanya\'s guiding notes (older guides keep headings)
   return r;
 }, [[1, 0], [0, 1], 1, ['This chapter', 'In two parts', 'Takeaways'], 2, 'The difference Because.', 2]);
 
-await check('the Guide: one chip for all of it; its parts each switch off in the gear; the tip shows once', () => {
+await check('the Guide: one chip turns all of it on and off; nothing about it in the gear; the tip shows once', () => {
   const keep = [_rv.sid, window._rambamData, _guides.rambam];
-  const K = ['guide', 'summary', 'heads', 'notes'].map(k => 'chitas_rambam_' + k).concat('chitas_tip_guide');
-  K.forEach(k => localStorage.removeItem(k));
+  ['chitas_rambam_guide', 'chitas_tip_guide'].forEach(k => localStorage.removeItem(k));
   _guides.rambam = { 'Sales 9': { about: 'What it decides.', why: { 2: 'Because.' }, takeaways: ['One'] } };
   window._rambamData = { chapters: [{ title: 'Sales 9', chapter: 9, en: ['a', 'b'], he: ['א', 'ב'], notes: [] }] };
   _rv.sid = 'rambam'; _renderRambamContent();
   const el = document.getElementById('native-reader-content');
   const look = () => [el.querySelectorAll('.tz-guide').length, !!el.querySelector('.rb-why'), !!el.querySelector('#tz-tip')];
-  const r = [look(), _guideHas.rambam.join(',')];
-  // The gear lists the Guide and only the parts this day has
+  const r = [look()];
   _buildSettingsSectionOpts('rambam');
-  r.push([...document.querySelectorAll('#rs-section-opts .rs-sw')].map(x => x.textContent));
-  _toggleGuideOpt('rambam', 'summary');            // the summary off: the note stays, and the tip is gone for good
+  r.push(/Guide|summary/i.test(document.getElementById('rs-section-opts').textContent));
+  _toggleReaderOpt('rambam', 'guide');            // the chip: everything off, and the tip gone for good
   r.push(look());
-  _toggleReaderOpt('rambam', 'guide');            // the chip: everything off, the parts' switches dimmed
-  _buildSettingsSectionOpts('rambam');
-  r.push(look(), document.querySelectorAll('#rs-section-opts .rs-sw.dim').length);
-  K.forEach(k => localStorage.removeItem(k));
+  _toggleReaderOpt('rambam', 'guide');
+  r.push(look());
+  ['chitas_rambam_guide', 'chitas_tip_guide'].forEach(k => localStorage.removeItem(k));
   [_rv.sid, window._rambamData, _guides.rambam] = keep; el.innerHTML = '';
   return r;
-}, [[2, true, true], 'summary,notes', ['Show the guide', 'Chapter summary and takeaways', 'Notes and examples'], [0, true, false], [0, false, false], 2]);
+}, [[2, true, true], false, [0, false, false], [2, true, false]]);
 
 await check('Rambam: Classic, each halacha one paragraph; or (in the gear) In parts, the long ones numbered', () => {
   const keep = [_rv.sid, window._rambamData];
