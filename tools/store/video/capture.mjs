@@ -68,6 +68,7 @@ const seed = (today) => {                                          // today: wha
   localStorage.setItem('chitas_lang_chumash', 'both'); localStorage.setItem('chitas_chumash_rashi', '1');
   localStorage.setItem('chitas_lang_tanya', 'both'); localStorage.setItem('chitas_tanya_guide', '1');
   localStorage.setItem('chitas_lang_tehillim', 'both');
+  localStorage.setItem('chitas_tip_guide', '1');   // the Guide's first-time tip already seen
 };
 
 // The day the video shows: the same as the screenshots (store/shoot.mjs), so the Review

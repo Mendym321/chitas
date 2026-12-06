@@ -20,7 +20,7 @@ Upload them in number order. The first three are the ones people see in search r
 | 1 | Chitas and Rambam, ready every day | Today's portions, worked out for you | Today |
 | 2 | Chumash with Rashi | Hebrew and English, side by side | Chumash |
 | 3 | Stop anywhere. Pick up right there. | Your place is kept, even on your other devices | Tehillim halfway, "Continue from your other device" (Apple only) |
-| 4 | A reminder for each, at your time | Says what's waiting, and opens right to it | The phone's lock screen that morning (7:45) with two of the app's real reminders: Tehillim, Psalms 1–9, and Chumash, Toldos · Aliya 4 |
+| 4 | A reminder for each, at your time | Says what's waiting, and opens right to it | The phone's lock screen that morning (7:45) with two of the app's real reminders: Tehillim, Kapitlach 1–9, and Chumash, Toldos, Revi'i |
 | 5 | Understand the Tanya | A plain-English guide walks you through | Tanya with its guide |
 | 6 | Check what stayed with you | A few questions, written from today's text | A Review question, answered |
 | 7 | Your Tehillim, and your family's | Each person's chapter, from their Hebrew birthday | Personal Tehillim |
@@ -48,7 +48,7 @@ Use the same name in both stores, because people search for it. On the phone, un
 > Daily Chumash with Rashi, Tehillim, Tanya and Rambam, in Hebrew and English.
 
 **Promotional text** (Apple only, 170; can be changed any time without a new review)
-> Chitas, reimagined. A beautiful, easy way to learn Chumash, Tehillim, Tanya and Rambam every day, with guides, quizzes and your progress in one place.
+> Today's Chumash with Rashi, Tehillim, Tanya and Rambam, in Hebrew and English. A guide to help you follow, a short review, and your place kept for next time.
 
 **Keywords** (Apple only, 100; commas, no spaces after them; words already in the name and subtitle don't need repeating)
 > chabad,lubavitch,torah,rashi,hayom,yom,psalms,jewish,parsha,chassidus,maimonides,tehilim,rebbe,quiz
@@ -57,36 +57,35 @@ Use the same name in both stores, because people search for it. On the phone, un
 
 ## 2. Description (Apple 4000, Google 4000)
 
-> Chitas, reimagined.
+> Today's Chitas, ready when you are.
 >
-> A beautiful, easy way to learn Chumash, Tehillim, Tanya and Rambam every day. Open the app and today's learning is waiting, in Hebrew and English.
+> Chumash with Rashi, Tehillim, Tanya and Rambam for each day, in Hebrew and English side by side. Open the app and today's portions are there, worked out for you.
 >
-> Helpful guides
-> Plain-English guides walk you through the Tanya. In the Rambam, a line on each chapter, headings that say what comes next, and short notes on the harder halachos, drawn from the commentaries. There when you want them, out of the way when you don't.
+> A guide to help you follow
+> In Tanya, short notes where the argument takes a step. In Rambam, a line on each chapter, headings, and notes on the harder halachos, from the commentaries, with their sources. Tap Guide to turn it off.
 >
-> Quizzes
-> A few quick questions after you learn, each with the answer explained. See what stayed with you, and send it to a friend to try.
+> Review
+> A few questions after you learn, each with the line it comes from. See what stayed with you, and send it to a friend.
 >
-> Track your learning
-> Your streak, a calendar of your month, and everything you've learned adding up. Shabbos and Yom Tov never break a streak.
->
-> Your place, saved
-> Stop mid-chapter and it opens on the same line next time, on your phone, tablet or computer.
+> Your place, kept
+> Stop in the middle and it opens on the same line next time, on your phone, tablet or computer.
 >
 > Personal Tehillim
-> Your own chapter of Tehillim, and your family's, worked out from each person's Hebrew birthday, with the Rebbe's chapter if you like. Add the people you say Tehillim for, and their chapters are there every day.
+> Your own chapter of Tehillim and your family's, from each person's Hebrew birthday, with the Rebbe's chapter if you like.
 >
-> Helpful reminders
-> A gentle reminder for each part, at the time you usually learn it. It tells you what's waiting, and one tap opens it.
+> Reminders
+> A reminder for each part, at the time you choose. It says what's waiting, and one tap opens it.
 >
-> Simple from the first tap
-> No setup and no account needed. Light and dark, with comfortable reading fonts.
+> Your progress
+> Your streak, a calendar of your month, and everything you've learned adding up. Shabbos and Yom Tov never break a streak.
 >
-> Also inside: Chumash with Rashi, Hayom Yom in Hebrew and English, Rambam as three chapters, one chapter or Sefer HaMitzvos, Sefiras HaOmer in its season, and Daf Yomi, Nach Yomi and more (beta).
+> No setup and no account needed. Light and dark, and comfortable reading fonts.
 >
-> No ads.
+> Also inside: Hayom Yom in Hebrew and English; Rambam as three chapters, one chapter or Sefer HaMitzvos; Sefiras HaOmer in its season; and, if you add them, Shnayim Mikra, Daf Yomi, Nach Yomi, Halacha Yomis (Kitzur Shulchan Aruch) and Likkutei Torah.
 >
-> Texts from Sefaria. The guides and quizzes are written with AI from the day's text, and labelled in the app; the guides written ahead are checked against the commentaries.
+> Free, with no ads.
+>
+> Texts from Sefaria. The guides and review questions are written with AI from the day's text and labelled in the app; the guides written ahead are checked against the commentaries.
 
 What's deliberately not promised: the short note on the Chumash ("Today in the parsha") is written ahead in batches, so it appears on most days but not all. The Rambam's line and notes are there every day (written ahead where possible, otherwise made by the AI once per chapter and saved), so the description can promise them.
 
@@ -222,7 +221,7 @@ The store versions end on the name only: Apple and Google don't allow a web addr
 |---|---|---|
 | 0–3.5 | Today: Tanya and Rambam ticked, then "All four done" fills in: the rings close, the three numbers, tomorrow | All of Chitas and Rambam, every day |
 | 3.5–9.6 | Chumash with Rashi, Hebrew and English: the line marked "You stopped here"; closed, back to Today ("Good morning"); "Later that day", the greeting turns to "Good afternoon"; Chumash tapped, and it opens on that same line, "Right where you stopped". All real app footage | Close it. It opens right where you stopped. |
-| 9.6–12.25 | The phone's lock screen at 7:45: with a soft chime, the reminder "Tehillim · Psalms 1–9" rises into place; tapped, the lock screen slides away to Tehillim, as the app's reminder does | A reminder for each, at your time |
+| 9.6–12.25 | The phone's lock screen at 7:45: with a soft chime, the reminder "Tehillim · Kapitlach 1–9" rises into place; tapped, the lock screen slides away to Tehillim, as the app's reminder does | A reminder for each, at your time |
 | 12.25–17.5 | The guides, one after another, each box softly outlined: Chumash ("Today in the parsha"), Tanya ("So far in this chapter"), Rambam ("This chapter") | A guide in Chumash, Tanya and Rambam |
 | 17.5–20.1 | A Review question on the day's Chumash, with Rashi's reason | Then see what stayed with you |
 | 20.1–22.75 | Personal Tehillim and the people sheet | Each person's own Tehillim chapter |
