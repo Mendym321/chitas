@@ -12,6 +12,7 @@ the owner over many rounds (November 2026); don't drift from them.
 | Tanya | `api/_lib/tanya-written-data.js` | intro or recap, summary, small pieces, a few **bridges** and short **titles** |
 | Rambam | `data/guides/rambam-ai.json` | a line on the chapter, headings, a few **notes** (reasons, hidden steps, words), the Hebrew **splits**, rare worked **examples** |
 | Chumash | `data/guides/chumash.json` | one line a day |
+| Reminders | `data/guides/reminders.json` | a short **teaser** for each Chumash aliyah, Rambam chapter and Tanya portion written |
 
 Anything not written in time is covered by the server's AI (the same style, a
 few cents), so a missed batch never breaks a day.
@@ -189,6 +190,20 @@ Add a line to `data/guides/chumash.json` for each key `plan` lists
 words, telling what happens in that day's aliyah, plainly, with the Hebrew
 names the app uses (Yosef, Yaakov, Binyamin). Look at the neighbouring lines
 and match them.
+
+## 4½. Reminder teasers
+
+The phone's reminder for one section shows where you are on top ("Chumash · Vayechi, Rishon") and
+a teaser below. Add one to `data/guides/reminders.json` for everything written this batch:
+`chumash` by "Parsha N", `rambam` by chapter (as `plan` shows it; the reminder uses the day's first
+chapter), `tanya` by the same key as `WRITTEN`.
+
+- **4 to 9 words**, one short sentence: the hook of the day, so the reminder makes you want to open it.
+- Chumash: what happens ("Yaakov's dream of the ladder."). Rambam: the rule or question, in everyday
+  words ("When can a court punish without witnesses?"). Tanya: the idea in plain words ("Your soul has
+  ten powers, like the sefiros above.").
+- Understood in one read: no Hebrew term without its meaning, no jargon. Never repeats the top line.
+- Calm: no "!", no emojis, no "Don't miss", no guilt. Strictly from the text, like everything else.
 
 ## 5. Check, test, and put it live
 

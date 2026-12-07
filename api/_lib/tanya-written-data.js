@@ -511,4 +511,35 @@ export const WRITTEN = {
     ['', [['למרות עיני כבודו', 'to rebel against His glory'], ['כל תועבת', 'namely, any of the abominable'], ['הם הקליפות', 'which are the kelipot'], ['אשר יניקתם מהאדם', 'which draw their nurture']]],
   ],
 },
+'Likkutei Amarim 4|5|8': {
+  flow: 'bridges',
+  recap: 'Yesterday: the mind is clothed in understanding Torah, and love and fear in keeping its mitzvos. Today: why these garments are higher than the soul itself.',
+  summary: 'Torah is Hashem\'s own wisdom and will, one with Him. He is beyond all thought, yet He narrowed it into the mitzvos, so every soul can grasp and keep it.',
+  segs: [
+    ['', [['אף שנקראים לבושים', 'although they are called'], ['עם כל זה גבהה', 'their quality, nevertheless, is'], ['כמו שכתוב בזהר', 'as explained in the Zohar'], ['פירוש דאורייתא', 'The meaning of this is'], ['והקדוש־ברוך־הוא בכבודו ובעצמו', 'and His glorious Essence'], ['כי הוא היודע', 'since He is both']], 'The garments are higher than the soul'],
+    ['In chapter 2 he quoted the Rambam: Hashem\'s knowledge isn\'t apart from Him; He is the Knower and the Knowledge. {{src:Tanya, chapter 2|Tanya, Part I; Likkutei Amarim 2:4}}', [['ולגדולתו אין חקר', 'and “His greatness can'], ['ולית מחשבה תפיסא', 'and “no thought can'], ['כדכתיב אין חקר', 'as it is written, “There'], ['וכתיב כי לא', 'and again, “For My']], 'But Hashem is beyond all thought'],
+    ['', [['במקום שאתה מוצא', '“Where you find the'], ['וצמצם הקדוש־ברוך־הוא רצונו', 'For the Holy One'], ['בתרי״ג מצות התורה', 'within the 613 commandments'], ['ובצרופי אותיות', 'as well as within the'], ['ודרשותיהן שבאגדות', 'and in the exposition']], 'He made His wisdom graspable'],
+    ['So the garments join the soul to Hashem: on its own it stays apart from Him, but through Torah and mitzvos it becomes one with Him. {{src:Translator\'s note|}}', [['תוכל להשיגן בדעתה', 'should be able to'], ['ולקיימן כל מה', 'and to fulfill them'], ['ועל ידי זה', 'thereby clothing itself']]],
+  ],
+},
+'Likkutei Amarim 4|9|11': {
+  flow: 'bridges',
+  recap: 'Yesterday: Hashem, beyond all thought, narrowed His wisdom into the Torah and its mitzvos so every soul can grasp them. Today: how far down the Torah came.',
+  summary: 'Like water flowing down, the Torah came all the way down into physical mitzvos and books written in ink. Wrapped in them, the soul is wrapped in Hashem\'s own light.',
+  segs: [
+    ['', [['מה מים יורדים', 'for just as water'], ['כך התורה ירדה', 'so has the Torah'], ['ואורייתא וקודשא־בריך־הוא', 'the Torah and the Holy']], 'The Torah came down like water'],
+    ['', [['עד שנתלבשה בדברים', 'until it clothed itself'], ['שהן רוב מצות', 'comprising almost all of'], ['ובצרופי אותיות גשמיות', 'and in the combinations of'], ['עשרים וארבעה ספרים', 'namely, the 24 volumes'], ['כדי שתהא כל', 'all this in order', '', 'So even action can hold it'], ['ואפילו בחינת דבור', 'and even the faculties'], ['תפיסא בהן ומתלבשת', 'should be able to apprehend them and']], 'Into physical things and written letters'],
+    ['', [['וכל תרי״ג אבריה', 'with all its 613'], ['הרי כולה צרורה', 'it [the soul] is'], ['ואור ה׳ ממש', 'and the very light of', 'The bundle of life comes from Avigail\'s words to Dovid: a soul bound up with Hashem, kept safe with Him. {{src:I Samuel 25:29|I Samuel 25:29}}'], ['כמו שכתוב צורי', 'as it is written, “G–d'], ['וכתיב כצנה רצון', 'and it is also written'], ['שהוא רצונו וחכמתו', 'that is to say, with']], 'Wrapped in Hashem\'s light, head to foot'],
+  ],
+},
+'Likkutei Amarim 4|12|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: the Torah came down into physical things, so even speech and action can hold it. Today: why that makes an hour here worth more than the World to Come.',
+  summary: 'In the World to Come a soul enjoys only a glow of Hashem. Torah and mitzvos hold Hashem Himself, even dressed in physical things, like hugging a king in his robes.',
+  segs: [
+    ['', [['יפה שעה אחת', '“Better is one hour'], ['כי עולם הבא', 'For, the World to'], ['שהוא תענוג ההשגה', 'which is the pleasure'], ['ואי אפשר לשום', 'yet no created being'], ['ולכן נקרא בשם', 'that is why the'], ['אבל הקדוש־ברוך־הוא בכבודו', 'But as for the essence', '', 'Only Torah grasps Hashem Himself'], ['כי אם כאשר', 'except when it apprehends'], ['אזי היא תפיסא', 'only then does it'], ['דאורייתא וקודשא־בריך־הוא', 'inasmuch as the Torah']], 'An hour here is worth more'],
+    ['', [['הרי זה כמחבק', 'it is by way'], ['שאין הפרש במעלת', 'There is no difference'], ['בין מחבקו כשהוא', 'whether while embracing the'], ['מאחר שגוף המלך', 'so long as the']], 'Like hugging a king in his robes'],
+    ['', [['כמו שכתוב וימינו', 'as it is written'], ['שהיא התורה שנתנה', 'which refers to the'], ['שהיא בחינת חסד', 'which is the quality']]],
+  ],
+},
 };
