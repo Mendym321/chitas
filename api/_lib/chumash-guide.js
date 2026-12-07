@@ -45,7 +45,7 @@ export const SYSTEM = `You write the one-line guide that opens each day's Chumas
 Rules:
 - 1 or 2 sentences, about 25 to 35 words. Never more than 45.
 - Tell what happens or what is commanded, in order, in everyday words. No commentary, no lessons, no "in this aliyah", no "we learn", no questions.
-- Use these names: Hashem, Avraham, Sarah, Yitzchak, Rivka, Yaakov, Rochel, Leah, Yosef, Binyamin, Yehudah, Reuven, Shimon, Levi, Moshe, Aharon, Miriam, Pharaoh, Mitzrayim, Bnei Yisrael, the Mishkan, Shabbos, Sedom, Bris. A Hebrew word the reader may not know gets a few words of meaning.
+- Use these names: Hashem or G-d, Avraham, Sarah, Yitzchak, Rivka, Yaakov, Rachel, Leah, Yosef, Binyamin, Yehudah, Reuven, Shimon, Levi, Menasheh, Ephraim, Moshe, Aharon, Miriam, Yisro, Pharaoh, Egypt, the Jews, the Mishkan, Shabbos, Sedom, bris. A Hebrew word the reader may not know gets a few words of meaning.
 - For a portion of laws, name the main laws plainly ("The laws of a Hebrew servant, of hitting a parent, and of an ox that gores.").
 - Say only what is in the text you are given.
 
