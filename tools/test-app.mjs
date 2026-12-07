@@ -802,6 +802,17 @@ await check('a reminder for one section: where you are on top, the day\'s short 
   _teasers = keep; schedule.rambam.sefariaRef = savedRef; user.rambamTrack = savedTrack; user.done = savedDone;
   return [ch.title, ch.body, none.title, none.body, rb.body];
 }, ['Chumash · Vayishlach, Sheni', 'Yaakov wrestles with an angel until dawn.', 'Chumash', 'Vayishlach, Sheni', 'Overcharging, and when it doesn\'t count.']);
+await check('a reminder for several: the list, then one short line from the first section that has one; none written → just the list', async () => {
+  const savedRef = schedule.rambam.sefariaRef, savedTrack = user.rambamTrack, savedDone = user.done, keep = _teasers;
+  user.done = {}; user.rambamTrack = '3';
+  schedule.rambam.sefariaRef = 'Mishneh Torah, Sales 13-15';
+  _teasers = Promise.resolve({ chumash: {}, tanya: {}, rambam: { 'Sales 13': 'Overcharging, and when it doesn\'t count.' } });
+  const two = await _reminderText({ at: new Date(), sections: ['tanya', 'rambam'] });
+  _teasers = Promise.resolve({ chumash: {}, rambam: {}, tanya: {} });
+  const bare = await _reminderText({ at: new Date(), sections: ['tanya', 'rambam'] });
+  _teasers = keep; schedule.rambam.sefariaRef = savedRef; user.rambamTrack = savedTrack; user.done = savedDone;
+  return [two.body.split('\n').length, two.body.split('\n')[1], bare.body.includes('\n')];
+}, [2, 'Overcharging, and when it doesn\'t count.', false]);
 await check('nothing changed: the phone is left alone', async () => { window.__calls = []; _refreshUI(); await new Promise(r => setTimeout(r, 80)); return window.__calls.length; }, 0);
 await check('Tanya learned today: today\'s reminder is only Tehillim now', async () => {
   await setReminderTime('tanya', '23:58'); await setReminderTime('tehillim', '23:58');
