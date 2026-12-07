@@ -923,13 +923,11 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .th-chapter.he .th-day { font-family:'OTSiddur','Shlomo',serif; font-size:calc(12px * var(--rf-scale, 1)); text-align:right; }
 .th-dn { font-size:1.25em; }   /* "יום כה": a small line, the number a little larger than the word, as in a printed Tehillim */
 .th-day.th-who { font-size:calc(11px * var(--rf-scale, 1)); color:var(--t2); }   /* a personal chapter's names: quieter than the day's line */
-.th-chapter.he .th-day.th-who { font-size:calc(11px * var(--rf-scale, 1)); }
+.th-chapter.he .th-day.th-who { font-size:calc(12px * var(--rf-scale, 1)); }
 .th-text { text-align:justify; text-indent:1.1em; color:var(--t1); --rf-sz:16px; --rf-lh:1.65; font-size:var(--rf-sz); line-height:var(--rf-lh); }
 .th-chapter.he .th-text { font-family:'OTSiddur','Shlomo','Noto Serif Hebrew',serif; --rf-sz:21px; --rf-lh:1.62; text-align-last:right; }
 .th-v { font-size:.6em; color:var(--t1); margin-inline-end:.3em; vertical-align:.25em; text-indent:0; }
 .th-chapter.he .th-text .th-v { vertical-align:baseline; }   /* on the line, as a printed Tehillim */
-.th-chapter.he .th-text:not(.th-row .th-text) { text-indent:0; }
-.th-chapter.he .th-text:not(.th-row .th-text) > .th-v:first-child { margin-inline-end:1.1em; }   /* the first passuk: its letter at the edge, then a wider gap, as in print */
 .th-row { display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start; direction:ltr; padding:4px 0; }
 .th-row .th-text { direction:rtl; text-indent:0; text-align:right; text-align-last:auto; }
 .th-sv { font-weight:700; }
