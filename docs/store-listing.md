@@ -48,7 +48,7 @@ Use the same name in both stores, because people search for it. On the phone, un
 > Daily Chumash with Rashi, Tehillim, Tanya and Rambam, in Hebrew and English.
 
 **Promotional text** (Apple only, 170; can be changed any time without a new review)
-> Today's Chumash with Rashi, Tehillim, Tanya and Rambam, in Hebrew and English. A guide to help you follow, a short review, and your place kept for next time.
+> Chitas, reimagined. A beautiful, easy way to learn Chumash, Tehillim, Tanya and Rambam every day, with guides, quizzes and your progress in one place.
 
 **Keywords** (Apple only, 100; commas, no spaces after them; words already in the name and subtitle don't need repeating)
 > chabad,lubavitch,torah,rashi,hayom,yom,psalms,jewish,parsha,chassidus,maimonides,tehilim,rebbe,quiz
@@ -57,35 +57,36 @@ Use the same name in both stores, because people search for it. On the phone, un
 
 ## 2. Description (Apple 4000, Google 4000)
 
-> Today's Chitas, ready when you are.
+> Chitas, reimagined.
 >
-> Chumash with Rashi, Tehillim, Tanya and Rambam for each day, in Hebrew and English side by side. Open the app and today's portions are there, worked out for you.
+> A beautiful, easy way to learn Chumash, Tehillim, Tanya and Rambam every day. Open the app and today's learning is waiting, in Hebrew and English.
 >
-> A guide to help you follow
-> In Tanya, short notes where the argument takes a step. In Rambam, a line on each chapter, headings, and notes on the harder halachos, from the commentaries, with their sources. Tap Guide to turn it off.
+> Helpful guides
+> Plain-English guides walk you through the Tanya. In the Rambam, a line on each chapter, headings that say what comes next, and short notes on the harder halachos, drawn from the commentaries. There when you want them, out of the way when you don't.
 >
-> Review
-> A few questions after you learn, each with the line it comes from. See what stayed with you, and send it to a friend.
+> Quizzes
+> A few quick questions after you learn, each with the answer explained. See what stayed with you, and send it to a friend to try.
 >
-> Your place, kept
-> Stop in the middle and it opens on the same line next time, on your phone, tablet or computer.
->
-> Personal Tehillim
-> Your own chapter of Tehillim and your family's, from each person's Hebrew birthday, with the Rebbe's chapter if you like.
->
-> Reminders
-> A reminder for each part, at the time you choose. It says what's waiting, and one tap opens it.
->
-> Your progress
+> Track your learning
 > Your streak, a calendar of your month, and everything you've learned adding up. Shabbos and Yom Tov never break a streak.
 >
-> No setup and no account needed. Light and dark, and comfortable reading fonts.
+> Your place, saved
+> Stop mid-chapter and it opens on the same line next time, on your phone, tablet or computer.
 >
-> Also inside: Hayom Yom in Hebrew and English; Rambam as three chapters, one chapter or Sefer HaMitzvos; Sefiras HaOmer in its season; and, if you add them, Shnayim Mikra, Daf Yomi, Nach Yomi, Halacha Yomis (Kitzur Shulchan Aruch) and Likkutei Torah.
+> Personal Tehillim
+> Your own chapter of Tehillim, and your family's, worked out from each person's Hebrew birthday, with the Rebbe's chapter if you like. Add the people you say Tehillim for, and their chapters are there every day.
 >
-> Free, with no ads.
+> Helpful reminders
+> A gentle reminder for each part, at the time you usually learn it. It tells you what's waiting, and one tap opens it.
 >
-> Texts from Sefaria. The guides and review questions are written with AI from the day's text and labelled in the app; the guides written ahead are checked against the commentaries.
+> Simple from the first tap
+> No setup and no account needed. Light and dark, with comfortable reading fonts.
+>
+> Also inside: Chumash with Rashi, Hayom Yom in Hebrew and English, Rambam as three chapters, one chapter or Sefer HaMitzvos, Sefiras HaOmer in its season, and Daf Yomi, Nach Yomi and more (beta).
+>
+> No ads.
+>
+> Texts from Sefaria. The guides and quizzes are written with AI from the day's text, and labelled in the app; the guides written ahead are checked against the commentaries.
 
 What's deliberately not promised: the short note on the Chumash ("Today in the parsha") is written ahead in batches, so it appears on most days but not all. The Rambam's line and notes are there every day (written ahead where possible, otherwise made by the AI once per chapter and saved), so the description can promise them.
 
