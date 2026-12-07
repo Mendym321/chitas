@@ -439,6 +439,25 @@ await check('Rambam "Both": the Hebrew split to match the English paragraphs, ea
   return r;
 }, [['0'], ['כְּלָל.', 'כֵּיצַד? מַעֲשֶׂה. וְעוֹד.', 'אחת. שתים.'], 2, 'AI line', 'AI heading', 'Plain words.A term: its meaning.', true]);
 
+await check('Chumash: a day with no line written ahead → the line made on the spot (/api/chumash-guide), kept on the phone, asked for once', async () => {
+  const iso = '2026-12-28', day = getChumashDay(new Date(iso + 'T12:00:00'));
+  localStorage.removeItem('chitas_chguide_' + day.ref);
+  const realFetch = window.fetch, asked = [];
+  window.fetch = u => { if (String(u).includes('chumash-guide')) asked.push(String(u)); return Promise.resolve(new Response(JSON.stringify({ ref: day.ref, line: 'A line made on the spot.' }))); };
+  const keepGuides = _guides.chumash;
+  _guides.chumash = {};   // nothing written for this day
+  window._chumashData = { torahChunks: [{ ref: day.ref, chapter: 1, startVerse: 1, en: ['In the beginning.'], he: ['בראשית'] }], rashiMap: {} };
+  _rv.sid = 'chumash'; _rv.iso = iso; _renderChumashContent();
+  const el = document.getElementById('native-reader-content');
+  const before = el.querySelector('.tz-gt')?.textContent || '';
+  await new Promise(r => setTimeout(r, 50));
+  const after = el.querySelector('.tz-gt')?.textContent;
+  _renderChumashContent();
+  const r = [before, after, asked.length, asked[0]?.includes(encodeURIComponent(day.ref)) && asked[0]?.includes('parsha=' + encodeURIComponent(day.parsha)), localStorage.getItem('chitas_chguide_' + day.ref)];
+  window.fetch = realFetch; _guides.chumash = keepGuides; el.innerHTML = '';
+  return r;
+}, ['', 'A line made on the spot.', 1, true, 'A line made on the spot.']);
+
 await check('Rambam guides written ahead (data/guides/rambam-ai.json): the Hebrew cut at the written starts (vowels ignored), the line, headings and notes used', () => {
   const ch = { title: 'Test Laws 1', chapter: 1, notes: [],
     en: [_cleanHtml(_keepParas('A rule.<br>What is implied? A case.<br>And more.'), [])],

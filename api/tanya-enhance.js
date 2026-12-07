@@ -26,6 +26,7 @@ import { readGuide, startPreparing } from './_lib/tanya-guide.js';
 import { tanyaPortion } from './_lib/tanya-portion.js';
 import { writtenGuide } from './_lib/tanya-written.js';
 import { rambamParasHandler } from './_lib/rambam-paras-route.js';
+import { chumashGuideHandler } from './_lib/chumash-guide.js';
 
 export const config = { maxDuration: 300 };
 
@@ -38,6 +39,8 @@ const send = (res, status, body) => res.status(status).json(body);
 export default async function handler(req, res) {
   // /api/rambam-paras comes here too (vercel.json): the Rambam's Hebrew split to match its English
   if (req.query?.kind === 'rambam-paras') return rambamParasHandler(req, res);
+  // …and /api/chumash-guide: the Chumash reader's line, on a day with none written ahead
+  if (req.query?.kind === 'chumash-guide') return chumashGuideHandler(req, res);
   if (req.method !== 'GET') return send(res, 405, { error: 'GET only' });
   const date = String(req.query.date || '');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || isNaN(Date.parse(date))) return send(res, 400, { error: 'date needed (YYYY-MM-DD)' });
