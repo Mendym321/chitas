@@ -2959,6 +2959,13 @@ async function _reminderText(p) {
     if (teaser) return { title, body: teaser };
   }
   const body = secs.length === 1 ? what(secs[0], true) : secs.map(s => what(s, false)).filter(Boolean).join(' · ');
+  // Several together: the list, then one short line, from the first that has one written
+  if (core.length > 1) {
+    for (const s of core) {
+      const teaser = await _remTeaser(s, d, today);
+      if (teaser) return { title, body: body + '\n' + teaser };
+    }
+  }
   return { title, body };
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) _syncReminders(); });
