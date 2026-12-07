@@ -921,6 +921,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .th-chapter.he .th-ch-num { font-family:'OTSiddur','Shlomo',serif; font-size:calc(25px * var(--rf-scale, 1)); }
 .th-day { font-size:calc(13px * var(--rf-scale, 1)); color:var(--t1); margin-bottom:6px; }
 .th-chapter.he .th-day { font-family:'OTSiddur','Shlomo',serif; font-size:calc(16px * var(--rf-scale, 1)); text-align:right; }
+.th-dn { font-size:1.35em; }   /* "יום כה": the day's number larger than the word, as in a printed Tehillim */
 .th-day.th-who { font-size:calc(11px * var(--rf-scale, 1)); color:var(--t2); }   /* a personal chapter's names: quieter than the day's line */
 .th-chapter.he .th-day.th-who { font-size:calc(12px * var(--rf-scale, 1)); }
 .th-text { text-align:justify; text-indent:1.1em; color:var(--t1); --rf-sz:16px; --rf-lh:1.65; font-size:var(--rf-sz); line-height:var(--rf-lh); }
@@ -6635,7 +6636,7 @@ function _renderTehillimContent() {
 
   let v = '';
   chapters.forEach((ch, chIdx) => {
-    v += _thChapterHTML(ch, lang, chIdx === 0 && dayNum ? (isHe ? 'יום ' + _toHebrewNumeral(dayNum) : 'Day ' + dayNum) : '');
+    v += _thChapterHTML(ch, lang, chIdx === 0 && dayNum ? (isHe ? 'יום <span class="th-dn">' + _toHebrewNumeral(dayNum) + '</span>' : 'Day ' + dayNum) : '');
   });
 
   el.innerHTML = t + top + _thHintHTML() + v + _elulTehillimHTML(window._tehillimData.elul, lang)
