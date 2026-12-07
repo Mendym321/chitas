@@ -2708,7 +2708,7 @@ async function init() {
                   sefariaRef: tehRef },
 
       tanya:    { id:'tanya',    label:'Tanya',    icon:'flame', quizzable:true,
-                  subtitle: tanyaCalItem?.displayValue?.en || 'Tanya Yomi',
+                  subtitle: _tanyaRefLabel(tanyaRef) || 'Tanya Yomi',   // its chapter from the start (the calendar's own label is the date)
                   chabadUrl: `${base}/tanya.asp?tdate=${encodeURIComponent(tdate)}`,
                   sefariaRef: tanyaRef }, // today's ref e.g. "Tanya, Part I; Likkutei Amarim 37:9" 
 
@@ -6854,6 +6854,15 @@ function _tanyaHeadingOnly(he, en) {
   return /^\s*<small>/i.test(he || '') && /^\s*<b>[^<]*<\/b>\s*<i>/i.test(en || '');
 }
 
+// "Tanya, Part I; Likkutei Amarim 37:9" → "Likkutei Amarim · Chapter 37" (Iggeret HaKodesh is
+// made of epistles, Kuntres Acharon of essays); '' for a ref without a chapter
+function _tanyaRefLabel(ref) {
+  const m = String(ref || '').match(/^(.*?)(\d+):\d+$/);
+  if (!m) return '';
+  const partName = m[1].trim().replace(/^Tanya,?\s*/i, '').replace(/Part\s+[IVX]+;\s*/i, '');
+  const unit = /Iggeret HaKodesh/i.test(partName) ? 'Epistle' : /Kuntres Acharon/i.test(partName) ? 'Essay' : 'Chapter';
+  return partName + ' \u00b7 ' + unit + ' ' + m[2];
+}
 async function _loadTanyaNative(sectionId, silent) {
   const iso = _textLoading('tanya', silent);
   try {
@@ -6882,10 +6891,7 @@ async function _loadTanyaNative(sectionId, silent) {
     if (!tp) return false;
 
     const chapterRef = tp.base + ' ' + tp.chapter;
-    const partName = tp.base.replace(/^Tanya,?\s*/i, '').replace(/Part\s+[IVX]+;\s*/i, '');
-    // Iggeret HaKodesh is made of epistles, Kuntres Acharon of essays
-    const unit = /Iggeret HaKodesh/i.test(partName) ? 'Epistle' : /Kuntres Acharon/i.test(partName) ? 'Essay' : 'Chapter';
-    const chapterLabel = partName + ' \u00b7 ' + unit + ' ' + tp.chapter;
+    const chapterLabel = _tanyaRefLabel(todayRef);
     const enc = encodeURIComponent(chapterRef);
 
     if (!silent && _readerShows('tanya', iso)) document.getElementById('chabad-panel-sub').textContent = chapterLabel;

@@ -68,6 +68,7 @@ const seed = () => {
   localStorage.setItem('chitas_lang_tanya', 'both');
   localStorage.setItem('chitas_tanya_guide', '1');
   localStorage.setItem('chitas_lang_tehillim', 'both');
+  localStorage.setItem('chitas_tip_guide', '1');   // the Guide's first-time tip already seen
   localStorage.setItem('chitas_reminders', JSON.stringify({ chumash: '07:30', tehillim: '07:45', tanya: '21:00', rambam: '21:30' }));
 };
 
@@ -100,7 +101,8 @@ const scrollReaderTo = (p, sel, off = 0) => p.evaluate(([sel, off]) => {
 // Rambam (three chapters, Hilchos Nachalos 3-5) with its headings, notes and a share table
 const SHIFT = { hayomyom: -1, tanya: 28, rambam: 28 };
 const SHOTS = {
-  today: async p => {},
+  // (Tanya's card names its chapter once the day's portion is known: wait for it)
+  today: async p => { await p.waitForFunction(() => /Likkutei|Chapter|Igger|Shaar|Kuntres/.test((document.getElementById('main-app')?.innerText.split('Tanya')[1] || '').slice(0, 40)), null, { timeout: 20000 }).catch(() => console.log('  Tanya label not ready')); await settle(p, 500); },
   chumash: async p => { await p.evaluate(() => { user.done = { tehillim: true }; openChabadPanel('chumash'); }); await settle(p, 6000); await scrollReaderTo(p, '.rd-comm', 470); await settle(p, 800); },
   tanya: async p => { await p.evaluate(() => openChabadPanel('tanya')); await settle(p, 8000); await scrollReaderTo(p, '.tz-bridge', 520); await settle(p, 800); },
   tehillim: async p => { await p.evaluate(() => openChabadPanel('tehillim')); await settle(p, 6000); await scrollReaderTo(p, '.th-personal', 10); await p.evaluate(() => _openTehillimPeopleManager()); await settle(p, 1200); },

@@ -17,7 +17,7 @@ export const SET = [   // Apple shows up to 10; Google 8 (the ones without googl
   // The phone's lock screen that morning, with the app's reminders exactly as it sends them that day
   // (_reminderText in index.html): the part, and what's waiting. The wallpaper is Today, blurred.
   { n: 4,  raw: 'today-light',     name: 'reminders', bg: 'ink',    head: 'A reminder for each,<br>at your time',       sub: 'Says what’s waiting, and opens right to it',
-    lock: { time: '7:45', date: 'Wednesday, November 11', notes: [['now', 'Tehillim', 'Psalms 1–9'], ['15m ago', 'Chumash', 'Toldos · Aliya 4']] } },
+    lock: { time: '7:45', date: 'Wednesday, November 11', notes: [['now', 'Tehillim', 'Kapitlach 1–9'], ['15m ago', 'Chumash', 'Toldos, Revi\'i']] } },
   { n: 5,  raw: 'tanya-light',     bg: 'purple', head: 'Understand<br>the Tanya',                     sub: 'A plain-English guide walks you through' },
   { n: 6,  raw: 'review-light',    bg: 'ink',    head: 'Check what<br>stayed with you',               sub: 'A few questions, written from today’s text' },
   { n: 7,  raw: 'tehillim-light',  bg: 'green',  head: 'Your Tehillim,<br>and your family’s',         sub: 'Each person’s chapter, from their Hebrew birthday' },
