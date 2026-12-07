@@ -61,7 +61,9 @@ async function rambamDays() {
     for (const part of it.title.split(/(?<=\d), /)) {
       const m = part.match(/^(.+?) (\d+)(?::\d+)?(?:-(\d+)(?::\d+)?)?$/);
       if (!m || OPENING.test(m[1])) continue;   // the opening pieces have their own reader
-      for (let c = +m[2]; c <= +(m[3] || m[2]); c++) chapters.push(m[1] + ' ' + c);
+      // Hebcal spells one book differently from Sefaria, whose names the app shows and files guides under
+      const book = m[1].replace(/ within their Jurisdiction$/, ' within Their Jurisdiction');
+      for (let c = +m[2]; c <= +(m[3] || m[2]); c++) chapters.push(book + ' ' + c);
     }
     (out[it.date] ||= {})[track] = chapters;
   }
