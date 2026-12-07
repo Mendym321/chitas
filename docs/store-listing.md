@@ -20,7 +20,7 @@ Upload them in number order. The first three are the ones people see in search r
 | 1 | Chitas and Rambam, ready every day | Today's portions, worked out for you | Today |
 | 2 | Chumash with Rashi | Hebrew and English, side by side | Chumash |
 | 3 | Stop anywhere. Pick up right there. | Your place is kept, even on your other devices | Tehillim halfway, "Continue from your other device" (Apple only) |
-| 4 | A reminder for each, at your time | Says what's waiting, and opens right to it | The phone's lock screen that morning (7:45) with two of the app's real reminders: Tehillim, Kapitlach 1–9, and Chumash, Toldos, Revi'i |
+| 4 | A reminder for each, at your time | Says what's waiting, and opens right to it | The phone's lock screen that morning (7:45) with two of the app's real reminders: Tehillim, Kapitlach 1–9, and Chumash · Toldos, Revi'i, with that day's line: "Hashem appears to Yitzchak in Be'er Sheva." |
 | 5 | Understand the Tanya | A plain-English guide walks you through | Tanya with its guide |
 | 6 | Check what stayed with you | A few questions, written from today's text | A Review question, answered |
 | 7 | Your Tehillim, and your family's | Each person's chapter, from their Hebrew birthday | Personal Tehillim |
@@ -77,7 +77,7 @@ Use the same name in both stores, because people search for it. On the phone, un
 > Your own chapter of Tehillim, and your family's, worked out from each person's Hebrew birthday, with the Rebbe's chapter if you like. Add the people you say Tehillim for, and their chapters are there every day.
 >
 > Helpful reminders
-> A gentle reminder for each part, at the time you usually learn it. It tells you what's waiting, and one tap opens it.
+> A gentle reminder for each part, at the time you usually learn it. It tells you what's waiting, for Chumash with a line on what happens that day, and one tap opens it.
 >
 > Simple from the first tap
 > No setup and no account needed. Light and dark, with comfortable reading fonts.
