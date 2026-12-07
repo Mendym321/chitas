@@ -20,7 +20,7 @@ Upload them in number order. The first three are the ones people see in search r
 | 1 | Chitas and Rambam, ready every day | Today's portions, worked out for you | Today |
 | 2 | Chumash with Rashi | Hebrew and English, side by side | Chumash |
 | 3 | Stop anywhere. Pick up right there. | Your place is kept, even on your other devices | Tehillim halfway, "Continue from your other device" (Apple only) |
-| 4 | A reminder for each, at your time | Says what's waiting, and opens right to it | The phone's lock screen that morning (7:45) with two of the app's real reminders: Tehillim, Psalms 1–9, and Chumash, Toldos · Aliya 4 |
+| 4 | A reminder for each, at your time | Says what's waiting, and opens right to it | The phone's lock screen that morning (7:45) with two of the app's real reminders: Tehillim, Kapitlach 1–9, and Chumash, Toldos, Revi'i |
 | 5 | Understand the Tanya | A plain-English guide walks you through | Tanya with its guide |
 | 6 | Check what stayed with you | A few questions, written from today's text | A Review question, answered |
 | 7 | Your Tehillim, and your family's | Each person's chapter, from their Hebrew birthday | Personal Tehillim |
@@ -222,7 +222,7 @@ The store versions end on the name only: Apple and Google don't allow a web addr
 |---|---|---|
 | 0–3.5 | Today: Tanya and Rambam ticked, then "All four done" fills in: the rings close, the three numbers, tomorrow | All of Chitas and Rambam, every day |
 | 3.5–9.6 | Chumash with Rashi, Hebrew and English: the line marked "You stopped here"; closed, back to Today ("Good morning"); "Later that day", the greeting turns to "Good afternoon"; Chumash tapped, and it opens on that same line, "Right where you stopped". All real app footage | Close it. It opens right where you stopped. |
-| 9.6–12.25 | The phone's lock screen at 7:45: with a soft chime, the reminder "Tehillim · Psalms 1–9" rises into place; tapped, the lock screen slides away to Tehillim, as the app's reminder does | A reminder for each, at your time |
+| 9.6–12.25 | The phone's lock screen at 7:45: with a soft chime, the reminder "Tehillim · Kapitlach 1–9" rises into place; tapped, the lock screen slides away to Tehillim, as the app's reminder does | A reminder for each, at your time |
 | 12.25–17.5 | The guides, one after another, each box softly outlined: Chumash ("Today in the parsha"), Tanya ("So far in this chapter"), Rambam ("This chapter") | A guide in Chumash, Tanya and Rambam |
 | 17.5–20.1 | A Review question on the day's Chumash, with Rashi's reason | Then see what stayed with you |
 | 20.1–22.75 | Personal Tehillim and the people sheet | Each person's own Tehillim chapter |

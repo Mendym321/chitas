@@ -280,7 +280,9 @@ written[writtenKey(P.chapterSlug, P.startVerse, P.endVerse)] = { chapterIntro: '
   { index: 1, heading: 'Two souls', splits: [{ he: 'נפש אחת היא', en: 'One soul comes', heading: 'The first soul' }, { he: 'ונפש השנית', en: 'The second soul', heading: '' }] },
   { index: 2, heading: '', splits: [] }] };
 const callsW = claudeCalls;
-await tanya({ ...T, bust: '1' }, 'token-admin'); await finishBackground();
+// The AI guide saved before this one was written isn't served any more: it's made again from the written one
+const w0 = await tanya(T, null); await finishBackground();
+check('an AI guide saved before the written one → not served; made again from the written one', [w0.status, w0.json.source], [202, undefined]);
 const w1 = await tanya(T, null);
 check('a written guide → used as is, no AI call, costs nothing', [claudeCalls - callsW, w1.json.recap, w1.json.blocks.length, store.get('tanya_enhanced/' + guideDocId(P.chapterSlug, P.startVerse, P.endVerse)).usage.costUSD],
   [0, 'Written recap.', 4, 0]);

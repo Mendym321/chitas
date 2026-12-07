@@ -108,7 +108,10 @@ export async function readGuide(db, p) {
     const hit = await guideDoc(db, p).get();
     const saved = hit.exists ? hit.data() : null;
     const w = writtenGuide(p.chapterSlug, p.startVerse, p.endVerse);
-    if (saved?.model === 'written' && saved.writtenRev !== writtenRev(w)) return null;
+    // A saved guide counts only if it was made from the written guide as it is now (or by the
+    // AI because that written guide didn't fit the text): an AI guide from before a guide was
+    // written, or from an earlier version of it, is made again, from the written one, free
+    if (saved && (saved.writtenRev || '') !== writtenRev(w)) return null;
     if (saved?.blocks?.length) return saved;
   } catch (e) { console.warn('tanya cache read:', e.message); }
   return null;
@@ -253,7 +256,7 @@ async function generate(db, cacheDoc, chapterSlug, startVerse, endVerse) {
     intro: startVerse === 1 ? String(ai.chapterIntro || '').trim() : '',
     recap: startVerse > 1 ? String(ai.recap || '').trim() : '',
     summary: String(ai.summary || '').trim(),
-    notes, blocks, flow: 'bridges', model: MODEL, generatedAt: new Date().toISOString(),
+    notes, blocks, flow: 'bridges', model: MODEL, writtenRev: writtenRev(w), generatedAt: new Date().toISOString(),
     // Kept so the real cost can be checked in Firebase (collection tanya_enhanced)
     usage: { inputTokens: ai.usage?.input_tokens ?? null, outputTokens: ai.usage?.output_tokens ?? null, costUSD: costOf(ai.usage) },
   };
