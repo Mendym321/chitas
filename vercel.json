@@ -5,6 +5,10 @@
       "destination": "/api/tanya-enhance?kind=rambam-paras"
     },
     {
+      "source": "/api/chumash-guide",
+      "destination": "/api/tanya-enhance?kind=chumash-guide"
+    },
+    {
       "source": "/api/error-report",
       "destination": "/api/feedback?kind=error"
     },

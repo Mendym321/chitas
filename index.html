@@ -5692,6 +5692,28 @@ function _torahRefLabel(ref) {
   return book + ' ' + m[2] + ':' + m[3] + '–' + (m[2] === m[4] ? m[5] : m[4] + ':' + m[5]);
 }
 
+// The Chumash line for a day not written ahead: asked for once (/api/chumash-guide),
+// kept on the phone, then the reader is drawn again
+const _chAiLines = {};
+function _chumashAiLine(day) {
+  const key = 'chitas_chguide_' + day.ref;
+  if (_chAiLines[day.ref] === undefined) {
+    let kept = null;
+    try { kept = localStorage.getItem(key); } catch (e) {}
+    if (kept) return (_chAiLines[day.ref] = kept);
+    _chAiLines[day.ref] = '';   // asking
+    fetch('/api/chumash-guide?ref=' + encodeURIComponent(day.ref) + '&parsha=' + encodeURIComponent(day.parsha))
+      .then(r => r.ok ? r.json() : null).catch(() => null)
+      .then(d => {
+        if (!d?.line) { setTimeout(() => { delete _chAiLines[day.ref]; }, 60000); return; }   // ask again later
+        _chAiLines[day.ref] = d.line;
+        try { localStorage.setItem(key, d.line); } catch (e) {}
+        if (_rv.sid === 'chumash') { const pos = _readerPlace(); _renderChumashContent(); _putReaderAt('chumash', pos); }
+      });
+  }
+  return _chAiLines[day.ref];
+}
+
 function _renderChumashContent() {
   if (_rv.sid !== 'chumash') return;   // another section is on screen
   const { torahChunks, rashiMap } = window._chumashData || {};
@@ -5704,7 +5726,9 @@ function _renderChumashContent() {
   const HE = "'Vilna','Shlomo','Noto Serif Hebrew',serif";
   const day = getChumashDay(new Date((_rv.iso || _viewedISO()) + 'T12:00:00'));
   const lines = _guideLines('chumash', _renderChumashContent);
-  const guide = day && lines ? day.parsha.split('-').map(p => lines[p + ' ' + day.aliyah]).filter(Boolean).join(' ') : '';
+  const written = day && lines ? day.parsha.split('-').map(p => lines[p + ' ' + day.aliyah]).filter(Boolean).join(' ') : '';
+  // No line written ahead for this day: one made on the spot (saved for everyone)
+  const guide = written || (day && lines ? _chumashAiLine(day) : '');
   const rashiOn = _readerOpt('chumash', 'rashi'), guideOn = _readerOpt('chumash', 'guide');
   const bookOf = chunk => chunk.ref.split(' ')[0];
   _guideHas.chumash = guide ? ['summary'] : [];

@@ -60,6 +60,7 @@ const finishBackground = () => Promise.allSettled(background.splice(0));
 
 // ── Pretend Claude: answers with 5 questions, one with a made-up quote ──────
 let claudeCalls = 0;
+let fakeChLine = { line: 'Yaakov, now 147, asks Yosef to bury him in Canaan, and Yosef swears. Then Yaakov falls ill, and Yosef brings his two sons to him.' };
 const fakeQuiz = { questions: [
   { question: 'What did G-d plant?', options: ['A garden in Eden', 'A vineyard', 'A forest', 'Wheat'], correctIndex: 0, explanation: 'The verse says He planted a garden.', quote: 'planted a garden in Eden' },
   { question: 'Where did the river go out from?', options: ['Eden', 'Egypt', 'Sinai', 'Canaan'], correctIndex: 0, explanation: 'It went out of Eden.', quote: 'a river went out of Eden' },
@@ -72,7 +73,7 @@ const claude = createServer((req, res) => {
     claudeCalls++;
     claude.lastRequest = JSON.parse(body);
     const sys = claude.lastRequest.system;
-    const answer = JSON.stringify(sys.includes('PIECES') ? (tanyaAnswers.shift() || fakeSplits) : sys.includes('LINING UP') ? fakeParas : fakeQuiz);
+    const answer = JSON.stringify(sys.includes('one-line guide that opens') ? fakeChLine : sys.includes('PIECES') ? (tanyaAnswers.shift() || fakeSplits) : sys.includes('LINING UP') ? fakeParas : fakeQuiz);
     res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({
       id: 'msg_test', type: 'message', role: 'assistant', model: 'claude-opus-5-5',
       content: [{ type: 'text', text: answer }],
@@ -323,6 +324,26 @@ check('a written guide with a cut that isn\'t in the text → the AI prepares it
   store.delete('rambam_paras_usage/all');
   const { cutHalacha } = await import('../api/_lib/rambam-paras.js');
   check('no start found → no cut at all', cutHalacha('אבג דהו', 3, ['', 'לא כאן']), null);
+
+  console.log('\nChumash line made on the spot (api/_lib/chumash-guide.js):');
+  const runCh = async (ref, parsha = 'Vayechi') => { const res = fakeRes(); await tanyaHandler({ method: 'GET', query: { kind: 'chumash-guide', ref, parsha }, headers: {} }, res); return { status: res.code, json: res.body }; };
+  check('/api/chumash-guide is rewritten to the tanya-enhance function', vj.rewrites.some(r => r.source === '/api/chumash-guide' && r.destination === '/api/tanya-enhance?kind=chumash-guide'), true);
+  const k0 = claudeCalls;
+  check('not one aliyah, or no parsha → 400, no AI call', [(await runCh('hello')).status, (await runCh('Genesis 47:28')).status, (await runCh('Genesis 47:28-48:9', '<b>')).status, claudeCalls - k0], [400, 400, 400, 0]);
+  const ch1 = await runCh('Genesis 47:28-48:9');
+  check('first ask → one AI call, the line, the verses sent', [ch1.status, claudeCalls - k0, ch1.json.line, /planted a garden/.test(claude.lastRequest.messages[0].content), /Parsha Vayechi/.test(claude.lastRequest.messages[0].content)], [200, 1, fakeChLine.line, true, true]);
+  const ch2 = await runCh('Genesis 47:28-48:9');
+  check('asked again → saved, no AI call', [ch2.status, ch2.json.line, claudeCalls - k0], [200, fakeChLine.line, 1]);
+  const { guideDocId: chDocId } = await import('../api/_lib/chumash-guide.js');
+  store.set('chumash_guides_locks/' + chDocId('Genesis 48:10-48:16'), { at: Date.now() });
+  check('while someone else makes it → 202, no AI call', [(await runCh('Genesis 48:10-48:16')).status, claudeCalls - k0], [202, 1]);
+  store.delete('chumash_guides_locks/' + chDocId('Genesis 48:10-48:16'));
+  store.set('chumash_guides_usage/all', { date: new Date().toISOString().slice(0, 10), count: 60 });
+  check("today's limit reached → 429, no AI call; a saved line still comes", [(await runCh('Genesis 48:17-48:22')).status, claudeCalls - k0, (await runCh('Genesis 47:28-48:9')).status], [429, 1, 200]);
+  store.delete('chumash_guides_usage/all');
+  fakeChLine = { line: 'Too short.' };
+  const bad = await runCh('Genesis 48:17-48:22');
+  check('an answer that is not a real line → not saved, 502', [bad.status, store.has('chumash_guides/' + chDocId('Genesis 48:17-48:22'))], [502, false]);
 }
 
 claude.close();
