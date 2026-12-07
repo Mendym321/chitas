@@ -2896,6 +2896,33 @@ async function _remHayomYom(d) {
     return text.length > 110 ? text.slice(0, 110).replace(/\s+\S*$/, '') + '…' : text;
   } catch (e) { return ''; }
 }
+// The reminder's short teaser for the day (data/guides/reminders.json, written
+// ahead with the guides): Chumash by "Parsha N"; Rambam by chapter and Tanya by
+// portion, known only for today (the app learns them from the day's schedule)
+let _teasers = null;
+function _teaserData() {
+  return _teasers || (_teasers = fetch('/data/guides/reminders.json').then(r => r.ok ? r.json() : {}).catch(() => { _teasers = null; return {}; }));
+}
+async function _remTeaser(sec, d, today) {
+  const t = await _teaserData();
+  if (sec === 'chumash') {
+    const day = getChumashDay(d);
+    return day ? day.parsha.split('-').map(p => t.chumash?.[p + ' ' + day.aliyah]).find(Boolean) || '' : '';
+  }
+  if (!today) return '';
+  if (sec === 'rambam' && user.rambamTrack !== 'm') {
+    const m = String(schedule?.rambam?.sefariaRef || '').split('|')[0].replace(/^Mishneh Torah,\s*/, '').match(/^(.+?) (\d+)/);
+    return (m && t.rambam?.[m[1] + ' ' + m[2]]) || '';
+  }
+  if (sec === 'tanya') {
+    const m = String(schedule?.tanya?.sefariaRef || '').replace(/^Tanya,?\s*/i, '').replace(/Part\s+[IVX]+;\s*/i, '').match(/^(.*?) (\d+):(\d+)/);
+    if (!m) return '';
+    const start = m[1] + ' ' + m[2] + '|' + m[3] + '|';
+    const key = Object.keys(t.tanya || {}).find(k => k.startsWith(start));
+    return key ? t.tanya[key] : '';
+  }
+  return '';
+}
 async function _reminderText(p) {
   if (p.omer) { const c = omerCount(p.omer); return { title: 'Sefiras HaOmer · night ' + p.omer, body: 'Tonight\'s count: ' + c.sefirah.en }; }
   const d = p.at, today = dateISO(d) === dateISO(appNow());
@@ -2923,6 +2950,13 @@ async function _reminderText(p) {
   else if (someDone && core.length > 1) title = _andList(core.map(name)) + ' left today';
   else if (core.length === 4) title = 'Chitas · ' + _remDayName(d);
   else title = _andList(secs.map(name));
+  // One section alone, with a teaser written for the day: where you are on top, the teaser below
+  if (secs.length === 1 && core.length === 1) {
+    const teaser = await _remTeaser(secs[0], d, today);
+    const where = what(secs[0], true);
+    if (teaser && where && !/^Today's/.test(where)) return { title: title + ' · ' + where, body: teaser };
+    if (teaser) return { title, body: teaser };
+  }
   const body = secs.length === 1 ? what(secs[0], true) : secs.map(s => what(s, false)).filter(Boolean).join(' · ');
   return { title, body };
 }

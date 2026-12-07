@@ -789,6 +789,19 @@ await check('reminder words: the Hebrew date for all four, the named day, what\'
   const hy = await _reminderText({ at: d, sections: ['hayomYom'] });
   return [all.title, plain.title, plain.body.startsWith('Vayishlach, Sheni · Tehillim'), last.title, two.title, hy.title, hy.body.length > 20 && hy.body !== 'Today\'s thought'];
 }, ['Chitas · Yud-Tes Kislev', 'Chitas · 13 Kislev', true, 'Last one today: Rambam', 'Tanya and Rambam left today', 'Hayom Yom · Yud-Tes Kislev', true]);
+await check('a reminder for one section: where you are on top, the day\'s short teaser below (data/guides/reminders.json); none written → as before', async () => {
+  const ch = await _reminderText({ at: new Date(2026, 10, 23, 8, 30), sections: ['chumash'] });
+  const keep = _teasers;
+  _teasers = Promise.resolve({ chumash: {}, rambam: {}, tanya: {} });
+  const none = await _reminderText({ at: new Date(2026, 10, 23, 8, 30), sections: ['chumash'] });
+  const savedRef = schedule.rambam.sefariaRef, savedTrack = user.rambamTrack, savedDone = user.done;
+  user.done = {}; user.rambamTrack = '3';
+  schedule.rambam.sefariaRef = 'Mishneh Torah, Sales 13-15';
+  _teasers = Promise.resolve({ rambam: { 'Sales 13': 'Overcharging, and when it doesn\'t count.' } });
+  const rb = await _reminderText({ at: new Date(), sections: ['rambam'] });
+  _teasers = keep; schedule.rambam.sefariaRef = savedRef; user.rambamTrack = savedTrack; user.done = savedDone;
+  return [ch.title, ch.body, none.title, none.body, rb.body];
+}, ['Chumash · Vayishlach, Sheni', 'Yaakov wrestles with an angel until dawn.', 'Chumash', 'Vayishlach, Sheni', 'Overcharging, and when it doesn\'t count.']);
 await check('nothing changed: the phone is left alone', async () => { window.__calls = []; _refreshUI(); await new Promise(r => setTimeout(r, 80)); return window.__calls.length; }, 0);
 await check('Tanya learned today: today\'s reminder is only Tehillim now', async () => {
   await setReminderTime('tanya', '23:58'); await setReminderTime('tehillim', '23:58');
