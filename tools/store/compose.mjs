@@ -13,7 +13,7 @@ const C = { cream: ['#F3EBDB', '#1F1B16', '#6B6152'], gold: ['#E0A030', '#2E1E00
 export const SET = [   // Apple shows up to 10; Google 8 (the ones without google: false)
   { n: 1,  raw: 'today-light',     bg: 'cream',  head: 'Chitas and Rambam,<br>ready every day',      sub: 'Today’s portions, worked out for you' },
   { n: 2,  raw: 'chumash-light',   bg: 'gold',   head: 'Chumash with Rashi',                         sub: 'Hebrew and English, side by side' },
-  { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Never lose<br>your place',          sub: '',
+  { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Right where<br>you left off',          sub: '',
     pair: [['placeopen-light', '1', 'Close the app, come back later', 'It opens on the same line, not at the top', 'top'], ['place-light', '2', 'Switch to another device', 'It offers to go on from where you were', 'bottom']], google: false },   // Google: the video shows it; the Rambam guide takes its place
   // The phone's lock screen that morning, with the app's reminders exactly as it sends them that day
   // (_reminderText in index.html): the part, and what's waiting; Chumash with its teaser for the day. The wallpaper is Today, blurred.
