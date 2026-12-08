@@ -13,7 +13,7 @@ const C = { cream: ['#F3EBDB', '#1F1B16', '#6B6152'], gold: ['#E0A030', '#2E1E00
 export const SET = [   // Apple shows up to 10; Google 8 (the ones without google: false)
   { n: 1,  raw: 'today-light',     bg: 'cream',  head: 'Chitas and Rambam,<br>ready every day',      sub: 'Today’s portions, worked out for you' },
   { n: 2,  raw: 'chumash-light',   bg: 'gold',   head: 'Chumash with Rashi',                         sub: 'Hebrew and English, side by side' },
-  { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Stop anywhere.<br>Pick up right there.',     sub: 'Your place is kept, even on your other devices', google: false },   // Google: the video shows it; the Rambam guide takes its place
+  { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Close it.<br>Come back.<br>Same line.', sub: 'Your place syncs across your devices, so you can carry on from any of them', tall: true, google: false },   // Google: the video shows it; the Rambam guide takes its place
   // The phone's lock screen that morning, with the app's reminders exactly as it sends them that day
   // (_reminderText in index.html): the part, and what's waiting; Chumash with its teaser for the day. The wallpaper is Today, blurred.
   { n: 4,  raw: 'today-light',     name: 'reminders', bg: 'ink',    head: 'A reminder for each,<br>at your time',       sub: 'Says what’s waiting, and opens right to it',
@@ -79,7 +79,7 @@ h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1}p{m
     await p.setContent(`<html><head>${FONTS}<style>
       body{margin:0;width:${S.w}px;height:${S.h}px;overflow:hidden;background:${bg};font-family:'Bricolage Grotesque';display:flex;flex-direction:column;align-items:center}
       .cap,.notes,.dev{flex:none}   /* never squeezed: a tall picture runs off the bottom instead */
-      .cap{height:${it.notes ? Math.round(S.top * 0.8) : S.top}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 60px;box-sizing:border-box}
+      .cap{height:${it.notes ? Math.round(S.top * 0.8) : it.tall ? Math.round(S.top * 1.3) : S.top}px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 60px;box-sizing:border-box}
       h1{margin:0;color:${fg};font-size:${S.head}px;font-weight:800;letter-spacing:-.02em;line-height:1.04}
       p{margin:${Math.round(S.sub * .55)}px 0 0;color:${sub};font-size:${S.sub}px;font-weight:600;line-height:1.25}
       .dev{position:relative;width:${S.screenW}px;height:${sh}px;padding:${S.bezel}px;border-radius:${S.radius + S.bezel}px;background:#111;box-shadow:0 40px 90px rgba(0,0,0,.28),0 0 0 2px rgba(255,255,255,.06) inset}

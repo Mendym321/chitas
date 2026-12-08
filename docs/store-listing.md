@@ -19,7 +19,7 @@ Upload them in number order. The first three are the ones people see in search r
 |---|---|---|---|
 | 1 | Chitas and Rambam, ready every day | Today's portions, worked out for you | Today |
 | 2 | Chumash with Rashi | Hebrew and English, side by side | Chumash |
-| 3 | Stop anywhere. Pick up right there. | Your place is kept, even on your other devices | Tehillim halfway, "Continue from your other device" (Apple only) |
+| 3 | Close it. Come back. Same line. | Your place syncs across your devices, so you can carry on from any of them | Tehillim reopened at kapitel 5, "Continue from your other device" (Apple only) |
 | 4 | A reminder for each, at your time | Says what's waiting, and opens right to it | The phone's lock screen that morning (7:45) with two of the app's real reminders: Tehillim, Kapitlach 1–9, and Chumash · Toldos, Revi'i, with that day's line: "Hashem appears to Yitzchak in Be'er Sheva." |
 | 5 | Understand the Tanya | A plain-English guide walks you through | Tanya with its guide |
 | 6 | Check what stayed with you | A few questions, written from today's text | A Review question, answered |
