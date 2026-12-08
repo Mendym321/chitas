@@ -2959,11 +2959,13 @@ async function _reminderText(p) {
     if (teaser) return { title, body: teaser };
   }
   const body = secs.length === 1 ? what(secs[0], true) : secs.map(s => what(s, false)).filter(Boolean).join(' · ');
-  // Several together: the list, then one short line, from the first that has one written
+  // Several together, with lines written for the day: a line for each section ("Miketz · Yosef rules
+  // over Egypt.", "Tehillim 135–139"), in place of the one-line list
   if (core.length > 1) {
-    for (const s of core) {
-      const teaser = await _remTeaser(s, d, today);
-      if (teaser) return { title, body: body + '\n' + teaser };
+    const teasers = await Promise.all(secs.map(s => _REM_CORE.includes(s) ? _remTeaser(s, d, today) : ''));
+    if (teasers.some(Boolean)) {
+      const label = s => s === 'chumash' ? String(_remChumash(d) || 'Chumash').split(',')[0] : name(s);
+      return { title, body: secs.map((s, i) => teasers[i] ? label(s) + ' · ' + teasers[i] : what(s, false)).filter(Boolean).join('\n') };
     }
   }
   return { title, body };
