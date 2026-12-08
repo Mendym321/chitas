@@ -194,7 +194,8 @@ and match them.
 ## 4½. Reminder teasers
 
 The phone's reminder for one section shows where you are on top ("Chumash · Vayechi, Rishon") and
-a teaser below. Add one to `data/guides/reminders.json` for everything written this batch:
+a teaser below. A reminder for several sections shows a line for each ("Miketz · Yosef rules over
+Egypt.", "Tanya · …", "Rambam · …"). Add one to `data/guides/reminders.json` for everything written this batch:
 `chumash` by "Parsha N", `rambam` by chapter (as `plan` shows it; the reminder uses the day's first
 chapter), `tanya` by the same key as `WRITTEN`.
 
@@ -202,6 +203,10 @@ chapter), `tanya` by the same key as `WRITTEN`.
 - Chumash: what happens ("Yaakov's dream of the ladder."). Rambam: the rule or question, in everyday
   words ("When can a court punish without witnesses?"). Tanya: the idea in plain words ("Your soul has
   ten powers, like the sefiros above.").
+- About the day's whole portion, not one halacha or one moment pulled out of it.
+- Rambam: when a new Hilchos starts that day, say so first ("Hilchos Nachalos begins: who inherits
+  first."), by its Hebrew name, as the app shows it.
+- Plain, the way a person says it: no teasing questions, no "from X to Y", no copywriter tricks.
 - Understood in one read: no Hebrew term without its meaning, no jargon. Never repeats the top line.
 - Calm: no "!", no emojis, no "Don't miss", no guilt. Strictly from the text, like everything else.
 

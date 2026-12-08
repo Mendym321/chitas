@@ -77,7 +77,7 @@ Use the same name in both stores, because people search for it. On the phone, un
 > Your own chapter of Tehillim, and your family's, worked out from each person's Hebrew birthday, with the Rebbe's chapter if you like. Add the people you say Tehillim for, and their chapters are there every day.
 >
 > Helpful reminders
-> A gentle reminder for each part, at the time you usually learn it. It tells you what's waiting, for Chumash with a line on what happens that day, and one tap opens it.
+> A gentle reminder for each part, at the time you usually learn it. It tells you what's waiting, with a short line on what each part is about that day, and one tap opens it.
 >
 > Simple from the first tap
 > No setup and no account needed. Light and dark, with comfortable reading fonts.
