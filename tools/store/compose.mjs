@@ -13,7 +13,8 @@ const C = { cream: ['#F3EBDB', '#1F1B16', '#6B6152'], gold: ['#E0A030', '#2E1E00
 export const SET = [   // Apple shows up to 10; Google 8 (the ones without google: false)
   { n: 1,  raw: 'today-light',     bg: 'cream',  head: 'Chitas and Rambam,<br>ready every day',      sub: 'Today’s portions, worked out for you' },
   { n: 2,  raw: 'chumash-light',   bg: 'gold',   head: 'Chumash with Rashi',                         sub: 'Hebrew and English, side by side' },
-  { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Stop anywhere.<br>Pick up right there.',     sub: 'Your place is kept, even on your other devices', google: false },   // Google: the video shows it; the Rambam guide takes its place
+  { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Right where<br>you left off',          sub: '',
+    pair: [['placeopen-light', '1', 'Close the app, come back later', 'It opens on the same line, not at the top', 'top'], ['place-light', '2', 'Switch to another device', 'It offers to go on from where you were', 'bottom']], google: false },   // Google: the video shows it; the Rambam guide takes its place
   // The phone's lock screen that morning, with the app's reminders exactly as it sends them that day
   // (_reminderText in index.html): the part, and what's waiting; Chumash with its teaser for the day. The wallpaper is Today, blurred.
   { n: 4,  raw: 'today-light',     name: 'reminders', bg: 'ink',    head: 'A reminder for each,<br>at your time',       sub: 'Says what’s waiting, and opens right to it',
@@ -75,6 +76,13 @@ h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1}p{m
           <img src="${ICON}" style="width:${Math.round(38 * lu)}px;height:${Math.round(38 * lu)}px;border-radius:${Math.round(9 * lu)}px;flex:none">
           <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:${Math.round(15 * lu)}px;color:#1F1B16;font-weight:800">${title}</b><span style="font-size:${Math.round(13 * lu)}px;color:#6E6A64;font-weight:600">${when}</span></div>
           <div style="font-size:${Math.round(15 * lu)}px;color:#3A3631;font-weight:500;margin-top:${Math.round(1 * lu)}px">${body}</div></div></div>`).join('')}</div></div>` : '';
+    // Two features, one row each: the words on one side, the real screen on the other
+    const gap = Math.round(S.w * .055), rh = Math.round((S.h - S.top * .8 - gap) / 2), dh = rh - gap - 2 * S.bezel, dw = Math.round(dh / ratio), tw = S.w - dw - 2 * S.bezel - 3 * gap;   // the whole device, at its real shape
+    const pair = it.pair ? '<div class="pair">' + (await Promise.all(it.pair.map(async ([raw, n, t, d, crop], i) => {
+      const src = 'data:image/png;base64,' + (await readFile(`${RAW}${S.dev}-${raw}.png`)).toString('base64');
+      return `<div class="row" style="flex-direction:${i % 2 ? 'row-reverse' : 'row'}"><div class="lab" style="width:${tw}px"><i>${n}</i><b>${t}</b><span>${d}</span></div>
+        <div class="crop" style="width:${dw}px;height:${dh}px"><img src="${src}" style="object-position:${crop}"></div></div>`;
+    }))).join('') + '</div>' : '';
     const notes = it.notes ? '<div class="notes">' + it.notes.map(([time, title, body]) => `<div class="note"><img src="${ICON}"><div class="t"><div class="r"><span style="color:inherit;font-size:inherit;font-weight:inherit">Chitas</span><span style="color:inherit;font-size:inherit;font-weight:inherit">${time}</span></div><b>${title}</b><span>${body}</span></div></div>`).join('') + '</div>' : '';
     await p.setContent(`<html><head>${FONTS}<style>
       body{margin:0;width:${S.w}px;height:${S.h}px;overflow:hidden;background:${bg};font-family:'Bricolage Grotesque';display:flex;flex-direction:column;align-items:center}
@@ -89,8 +97,13 @@ h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1}p{m
       .note img{width:${Math.round(84 * u)}px;height:${Math.round(84 * u)}px;border-radius:${Math.round(19 * u)}px;flex:none}
       .note .t{flex:1;min-width:0}.note .r{display:flex;justify-content:space-between;color:#6E6A64;font-size:${Math.round(27 * u)}px;font-weight:600}
       .note b{display:block;color:#1F1B16;font-size:${Math.round(33 * u)}px;font-weight:800;margin-top:${Math.round(2 * u)}px}
+      .pair{display:flex;flex-direction:column;gap:${gap}px;margin-top:${-Math.round(S.top * .2)}px}.row{display:flex;align-items:center;gap:${gap}px;height:${rh - gap}px}
+      .lab{color:${fg}}.lab i{display:block;width:${Math.round(S.head * .9)}px;height:${Math.round(S.head * .9)}px;border-radius:50%;background:${fg};color:${bg};font:800 ${Math.round(S.head * .55)}px/${Math.round(S.head * .9)}px 'Bricolage Grotesque';text-align:center;font-style:normal;margin-bottom:${Math.round(S.sub * .7)}px}
+      .lab b{display:block;font-size:${Math.round(S.head * .72)}px;font-weight:800;line-height:1.05;letter-spacing:-.01em}.lab span{display:block;margin-top:${Math.round(S.sub * .45)}px;font-size:${Math.round(S.sub * 1.05)}px;font-weight:600;color:${sub};line-height:1.25}
+      .crop{flex:none;border:${S.bezel}px solid #111;border-radius:${S.radius + S.bezel}px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.28);background:#111}
+      .crop img{display:block;width:100%;height:100%;object-fit:cover;border-radius:${S.radius}px}
       .note span{display:block;color:#3A3631;font-size:${Math.round(31 * u)}px;font-weight:500}
-    </style></head><body><div class="cap"><h1>${it.head}</h1><p>${it.sub}</p></div>${notes}<div class="dev">${it.lock ? lockScreen : `<img src="${img}">`}</div></body></html>`);
+    </style></head><body><div class="cap"><h1>${it.head}</h1>${it.sub ? `<p>${it.sub}</p>` : ''}</div>${notes}${pair || `<div class="dev">${it.lock ? lockScreen : `<img src="${img}">`}</div>`}</body></html>`);
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
     const file = `${OUTROOT}${target}/${it.n}-${it.name || it.raw.replace(/-(light|dark)$/, '')}.png`;
     await p.screenshot({ path: file });

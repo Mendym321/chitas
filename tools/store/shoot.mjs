@@ -113,10 +113,12 @@ const SHOTS = {
   reminders: async p => { await p.evaluate(() => { switchTab('profile'); openReminders(); }); await settle(p, 1200); },
   // Three chapters that day (Hilchos Nachalos 3-5): the share table in chapter 4, with the halacha above it
   rambam: async p => { await p.evaluate(() => { user.rambamTrack = '3'; openChabadPanel('rambam'); }); await settle(p, 6000); await scrollReaderTo(p, '.rb-ex', 430); await settle(p, 800); },
-  // Your place: halfway through the day's Tehillim, and the offer to go on from your other device
-  place: async p => { await p.evaluate(() => { user.done = { chumash: true }; openChabadPanel('tehillim'); }); await settle(p, 6000);
-    await p.evaluate(() => { const r = document.getElementById('native-reader'); r.scrollTop = (r.scrollHeight - r.clientHeight) * .42; onReaderScroll(); });
-    await settle(p, 800); await p.evaluate(() => { document.getElementById('other-place').hidden = false; }); await settle(p, 400); },
+  // Your place, two ways: the day's Tehillim reopened at kapitel 5 (placeopen), and the same with
+  // the offer to go on from your other device (place)
+  placeopen: async p => { await p.evaluate(() => { user.done = { chumash: true }; openChabadPanel('tehillim'); }); await settle(p, 6000);
+    await p.evaluate(() => { const el = document.querySelectorAll('.th-chapter')[4], r = document.getElementById('native-reader');
+      if (el) r.scrollTop += el.getBoundingClientRect().top - r.getBoundingClientRect().top - 14; onReaderScroll(); }); await settle(p, 800); },
+  place: async p => { await SHOTS.placeopen(p); await p.evaluate(() => { document.getElementById('other-place').hidden = false; }); await settle(p, 400); },
   // A Review question on today's Chumash, answered, with why and the line it comes from
   review: async p => { await p.evaluate(async () => { window._fb = { ...(window._fb || {}), getIdToken: async () => 't', saveUser: async () => {} }; openQuiz('chumash'); });
     await settle(p, 600); await p.evaluate(async () => { await _startQuiz('quick'); selectAnswer(1); }); await settle(p, 1200); },
