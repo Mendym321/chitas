@@ -1,6 +1,6 @@
 // Frames the raw screenshots for the stores: a headline and one line over the
 // screen, in a device outline, on the app's colours.
-// Usage: node compose.mjs <apple|google|ipad|feature>
+// Usage: node compose.mjs <apple|iphone-6.3|google|ipad|feature>
 import { chromium } from 'playwright';
 import { readFile, mkdir } from 'node:fs/promises';
 
@@ -28,6 +28,7 @@ export const SET = [   // Apple shows up to 10; Google 8 (the ones without googl
 ];
 const SIZES = {
   apple:  { w: 1290, h: 2796, dev: 'phone', screenW: 980,  top: 560, head: 92,  sub: 44, radius: 92, bezel: 22 },
+  'iphone-6.3': { w: 1206, h: 2622, dev: 'phone', screenW: 916, top: 524, head: 86, sub: 41, radius: 86, bezel: 21 },   // the apple set at 0.935 scale, for the 6.3-inch box
   google: { w: 1080, h: 2160, dev: 'phone', screenW: 740,  top: 450, head: 74,  sub: 36, radius: 70, bezel: 17 },
   ipad:   { w: 2064, h: 2752, dev: 'ipad',  screenW: 1620, top: 520, head: 104, sub: 50, radius: 56, bezel: 26 },
 };

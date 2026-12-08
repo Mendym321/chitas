@@ -7,6 +7,7 @@ Screenshots and graphics are in `docs/store/` (made from the real app with real 
 | Files | For | Size |
 |---|---|---|
 | `apple/1-…10-*.png` | App Store, "iPhone 6.9-inch" slot (Apple scales them for smaller iPhones) | 1290 × 2796 |
+| `iphone-6.3/1-…10-*.png` | App Store, "iPhone 6.3-inch" box (the one App Store Connect asks for); made with `node compose.mjs iphone-6.3` | 1206 × 2622 |
 | `ipad/1-…10-*.png` | App Store, "iPad 13-inch" slot (needed because the app also runs on iPad) | 2064 × 2752 |
 | `google/*.png` | Google Play, phone screenshots (Google takes 8: the same set without 3, your place, which its video shows, and 9, Hayom Yom) | 1080 × 2160 |
 | `feature-graphic.png` | Google Play, feature graphic | 1024 × 500 |
