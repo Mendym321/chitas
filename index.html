@@ -2899,7 +2899,33 @@ async function _remHayomYom(d) {
 }
 // The reminder's short teaser for the day (data/guides/reminders.json, written
 // ahead with the guides): Chumash by "Parsha N"; Rambam by chapter and Tanya by
-// portion, known only for today (the app learns them from the day's schedule)
+// portion, from today's schedule, or for a later day from that day's calendar (_dayRefs)
+// Another day's Tanya and Rambam refs, from Sefaria's calendar: reminders are set
+// two weeks ahead, and the app's schedule knows only today. Kept on the phone, so
+// each day is looked up once. → { tanya, r3: [...], r1: [...] }, or null offline
+const _dayRefsMem = {};
+function _dayRefs(d) {
+  const iso = dateISO(d);
+  if (_dayRefsMem[iso]) return _dayRefsMem[iso];
+  let kept = {};
+  try { kept = JSON.parse(localStorage.getItem('chitas_dayrefs') || '{}'); } catch (e) {}
+  if (kept[iso]) return (_dayRefsMem[iso] = Promise.resolve(kept[iso]));
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  if (ctl) setTimeout(() => ctl.abort(), 4000);   // a slow line doesn't hold up the reminders
+  return (_dayRefsMem[iso] = fetch('https://www.sefaria.org/api/calendars?year=' + d.getFullYear() + '&month=' + (d.getMonth() + 1) + '&day=' + d.getDate(), ctl ? { signal: ctl.signal } : undefined)
+    .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+    .then(j => {
+      const refs = t => (j.calendar_items || []).filter(i => i.title?.en === t).map(i => i.ref);
+      const x = { tanya: refs('Tanya Yomi')[0] || '', r3: refs('Daily Rambam (3 Chapters)'), r1: refs('Daily Rambam') };
+      try {
+        const all = JSON.parse(localStorage.getItem('chitas_dayrefs') || '{}'); all[iso] = x;
+        localStorage.setItem('chitas_dayrefs', JSON.stringify(Object.fromEntries(Object.entries(all).sort().slice(-30))));
+      } catch (e) {}
+      return x;
+    })
+    .catch(() => { setTimeout(() => { delete _dayRefsMem[iso]; }, 5 * 60 * 1000); return null; }));   // offline: tried again in a while
+}
+const _dayRambam = x => (user.rambamTrack === '1' ? x?.r1 : x?.r3) || [];
 let _teasers = null;
 function _teaserData() {
   return _teasers || (_teasers = fetch('/data/guides/reminders.json').then(r => r.ok ? r.json() : {}).catch(() => { _teasers = null; return {}; }));
@@ -2910,13 +2936,16 @@ async function _remTeaser(sec, d, today) {
     const day = getChumashDay(d);
     return day ? day.parsha.split('-').map(p => t.chumash?.[p + ' ' + day.aliyah]).find(Boolean) || '' : '';
   }
-  if (!today) return '';
+  const known = sec === 'tanya' ? schedule?.tanya?.sefariaRef : schedule?.rambam?.sefariaRef;
+  const other = today && known ? null : await _dayRefs(d);
+  if (!(today && known) && !other) return '';
   if (sec === 'rambam' && user.rambamTrack !== 'm') {
-    const m = String(schedule?.rambam?.sefariaRef || '').split('|')[0].replace(/^Mishneh Torah,\s*/, '').match(/^(.+?) (\d+)/);
+    const ref = other ? _dayRambam(other)[0] || '' : String(known || '').split('|')[0];
+    const m = ref.replace(/^Mishneh Torah,\s*/, '').match(/^(.+?) (\d+)/);
     return (m && t.rambam?.[m[1] + ' ' + m[2]]) || '';
   }
   if (sec === 'tanya') {
-    const m = String(schedule?.tanya?.sefariaRef || '').replace(/^Tanya,?\s*/i, '').replace(/Part\s+[IVX]+;\s*/i, '').match(/^(.*?) (\d+):(\d+)/);
+    const m = String((other ? other.tanya : known) || '').replace(/^Tanya,?\s*/i, '').replace(/Part\s+[IVX]+;\s*/i, '').match(/^(.*?) (\d+):(\d+)/);
     if (!m) return '';
     const start = m[1] + ' ' + m[2] + '|' + m[3] + '|';
     const key = Object.keys(t.tanya || {}).find(k => k.startsWith(start));
@@ -2928,14 +2957,20 @@ async function _reminderText(p) {
   if (p.omer) { const c = omerCount(p.omer); return { title: 'Sefiras HaOmer · night ' + p.omer, body: 'Tonight\'s count: ' + c.sefirah.en }; }
   const d = p.at, today = dateISO(d) === dateISO(appNow());
   const sm = user.rambamTrack === 'm';
+  // Written ahead (the phone holds two weeks of reminders), or before today's schedule has loaded:
+  // the day's Tanya by its Hebrew date, as the app names it, and its Rambam from that day's calendar
+  const ahead = !today || !_remSub('tanya') || !_remSub('rambam');
+  const other = ahead ? await _dayRefs(d) : null;
+  const tanyaDay = (h => h.n + ' ' + _hebMonth(h.m))(_hebDay(d));
+  const rambamDay = other ? rambamBookNames(_dayRambam(other).map(r => r.replace(/^Mishneh Torah,\s*/, '')).join(', ')) : '';
   const name = sec => sec === 'rambam' && sm ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec];
   // In a list, each with what it is; alone, just what it is
   const what = (sec, alone) => ({
     chumash: () => _remChumash(d),
     tehillim: () => (alone ? '' : 'Tehillim ') + String(_tehillimSubtitle(d) || '').replace(/^(Psalms?|Chapters?)\s*/, alone ? 'Kapitlach ' : ''),
-    tanya: () => today && _remSub('tanya') ? (alone ? '' : 'Tanya: ') + _remSub('tanya') : (alone ? 'Today\'s portion' : 'Tanya'),
-    rambam: () => sm ? (alone ? '' : 'Sefer HaMitzvos: ') + shmSubtitle(d)
-      : today && _remSub('rambam') ? (alone ? '' : 'Rambam: ') + _remSub('rambam') : (alone ? 'Today\'s chapters' : 'Rambam'),
+    tanya: () => { const t = (today && _remSub('tanya')) || tanyaDay; return t ? (alone ? '' : 'Tanya: ') + t : (alone ? 'Today\'s portion' : 'Tanya'); },
+    rambam: () => { if (sm) return (alone ? '' : 'Sefer HaMitzvos: ') + shmSubtitle(d);
+      const t = (today && _remSub('rambam')) || rambamDay; return t ? (alone ? '' : 'Rambam: ') + t : (alone ? 'Today\'s chapters' : 'Rambam'); },
     hayomYom: () => 'Hayom Yom',
   }[sec]?.() || '');
   const secs = p.sections;

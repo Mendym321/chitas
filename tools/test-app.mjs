@@ -750,6 +750,8 @@ await page.evaluate(() => {
 await check('in the app, Profile shows Reminders (off) and touch feedback', () => { localStorage.removeItem('chitas_reminders'); localStorage.removeItem('chitas_reminder'); renderProfile(); return [document.getElementById('ps-phone').style.display, document.getElementById('ps-rem-sub').textContent, document.getElementById('ps-hap-sw').getAttribute('aria-checked')]; }, ['', 'Off', 'true']);
 await check('in the app, no Sponsor row (Apple\'s and Google\'s payment rules)', () => { renderProfile(); return getComputedStyle(document.getElementById('ps-sponsor-row')).display; }, 'none');
 await check('an old single reminder becomes all four at its time', () => { localStorage.setItem('chitas_reminder', JSON.stringify({ on: true, time: '20:00' })); const t = _reminderTimes(); localStorage.removeItem('chitas_reminder'); return t; }, { chumash: '20:00', tehillim: '20:00', tanya: '20:00', rambam: '20:00' });
+// Offline, as the rest of the test: another day's calendar isn't there (the route above doesn't reach the service worker)
+await page.evaluate(() => { const f = window.fetch; window.fetch = (u, o) => /sefaria\.org\/api\/calendars/.test(String(u)) ? Promise.reject(new Error('offline')) : f(u, o); });
 await page.evaluate(() => { window.__sched = () => window.__calls.filter(c => c[0] === 'schedule').at(-1)?.[1].notifications || []; });
 await check('turning Tanya on asks first, then puts its reminders on the phone, none on Shabbos', async () => {
   user.done = {}; window.__calls = [];
@@ -774,7 +776,7 @@ await check('turning the time wheel keeps it open (no redraw), and the reminder 
 }, [true, '21:20', '21:20']);
 await check('two sections at one time come as one, saying what\'s waiting', async () => {
   await setReminderTime('tehillim', '08:30'); await new Promise(r => setTimeout(r, 80));
-  const x = window.__sched().at(-1); return [x.title, /^Tehillim \d/.test(x.body), x.body.endsWith(' · Tanya'), x.threadIdentifier];
+  const x = window.__sched().at(-1); return [x.title, /^Tehillim \d/.test(x.body), / · Tanya(: \d+ \w+)?$/.test(x.body), x.threadIdentifier];
 }, ['Tehillim and Tanya', true, true, 'chitas']);
 await check('reminder words: the Hebrew date for all four, the named day, what\'s left, and Hayom Yom\'s own words', async () => {
   const d = new Date(2026, 10, 29, 8, 30), saved = user.done;
@@ -787,7 +789,7 @@ await check('reminder words: the Hebrew date for all four, the named day, what\'
   const two = await _reminderText({ at: now, sections: ['tanya', 'rambam'] });
   user.done = saved;
   const hy = await _reminderText({ at: d, sections: ['hayomYom'] });
-  return [all.title, plain.title, plain.body.startsWith('Vayishlach · Yaakov wrestles with an angel until dawn.\nTehillim '), last.title, two.title, hy.title, hy.body.length > 20 && hy.body !== 'Today\'s thought'];
+  return [all.title, plain.title, plain.body.startsWith('Vayishlach · Yaakov wrestles with an angel until dawn.\nTehillim '), last.title.split(' · ')[0], two.title, hy.title, hy.body.length > 20 && hy.body !== 'Today\'s thought'];
 }, ['Chitas · Yud-Tes Kislev', 'Chitas · 13 Kislev', true, 'Last one today: Rambam', 'Tanya and Rambam left today', 'Hayom Yom · Yud-Tes Kislev', true]);
 await check('a reminder for one section: where you are on top, the day\'s short teaser below (data/guides/reminders.json); none written → as before', async () => {
   const ch = await _reminderText({ at: new Date(2026, 10, 23, 8, 30), sections: ['chumash'] });
@@ -814,6 +816,19 @@ await check('a reminder for several: a line for each section, label · its line;
   const lines = two.body.split('\n');
   return [lines.length, /^Tanya/.test(lines[0]), lines[1], bare.body.includes('\n')];
 }, [2, true, 'Rambam · Overcharging, and when it doesn\'t count.', false]);
+await check('a reminder for a later day: that day\'s Tanya (Hebrew date) and Rambam (Hebrew names), with their lines, not just "Tanya · Rambam"', async () => {
+  const savedTrack = user.rambamTrack, keep = _teasers;
+  user.rambamTrack = '3';
+  const d = new Date(); d.setDate(d.getDate() + 3); d.setHours(9, 0, 0, 0);
+  _dayRefsMem[dateISO(d)] = Promise.resolve({ tanya: 'Tanya, Part I; Likkutei Amarim 4:5', r3: ['Mishneh Torah, Inheritances 9-11'], r1: ['Mishneh Torah, Ritual Slaughter 14'] });
+  _teasers = Promise.resolve({ chumash: {}, tanya: { 'Likkutei Amarim 4|5|8': 'Why Torah and mitzvos are higher than the soul.' }, rambam: {} });
+  const withLine = await _reminderText({ at: d, sections: ['tanya', 'rambam'] });
+  _teasers = Promise.resolve({ chumash: {}, tanya: {}, rambam: {} });
+  const noLine = await _reminderText({ at: d, sections: ['tanya', 'rambam'] });
+  const h = _hebDay(d);
+  delete _dayRefsMem[dateISO(d)]; _teasers = keep; user.rambamTrack = savedTrack;
+  return [withLine.body, noLine.body === 'Tanya: ' + h.n + ' ' + _hebMonth(h.m) + ' · Rambam: Hilchos Nachalos 9-11'];
+}, ['Tanya · Why Torah and mitzvos are higher than the soul.\nRambam: Hilchos Nachalos 9-11', true]);
 await check('nothing changed: the phone is left alone', async () => { window.__calls = []; _refreshUI(); await new Promise(r => setTimeout(r, 80)); return window.__calls.length; }, 0);
 await check('Tanya learned today: today\'s reminder is only Tehillim now', async () => {
   await setReminderTime('tanya', '23:58'); await setReminderTime('tehillim', '23:58');
