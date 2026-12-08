@@ -76,12 +76,12 @@ h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1}p{m
           <img src="${ICON}" style="width:${Math.round(38 * lu)}px;height:${Math.round(38 * lu)}px;border-radius:${Math.round(9 * lu)}px;flex:none">
           <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:${Math.round(15 * lu)}px;color:#1F1B16;font-weight:800">${title}</b><span style="font-size:${Math.round(13 * lu)}px;color:#6E6A64;font-weight:600">${when}</span></div>
           <div style="font-size:${Math.round(15 * lu)}px;color:#3A3631;font-weight:500;margin-top:${Math.round(1 * lu)}px">${body}</div></div></div>`).join('')}</div></div>` : '';
-    // Two features, one row each: the words on one side, that part of the real screen on the other
-    const gap = Math.round(S.w * .055), rh = Math.round((S.h - S.top * .8 - gap) / 2), dw = Math.round(S.w * (S.dev === 'ipad' ? .5 : .5)), tw = S.w - dw - 3 * gap;
+    // Two features, one row each: the words on one side, the real screen on the other
+    const gap = Math.round(S.w * .055), rh = Math.round((S.h - S.top * .8 - gap) / 2), dh = rh - gap - 2 * S.bezel, dw = Math.round(dh / ratio), tw = S.w - dw - 2 * S.bezel - 3 * gap;   // the whole device, at its real shape
     const pair = it.pair ? '<div class="pair">' + (await Promise.all(it.pair.map(async ([raw, n, t, d, crop], i) => {
       const src = 'data:image/png;base64,' + (await readFile(`${RAW}${S.dev}-${raw}.png`)).toString('base64');
       return `<div class="row" style="flex-direction:${i % 2 ? 'row-reverse' : 'row'}"><div class="lab" style="width:${tw}px"><i>${n}</i><b>${t}</b><span>${d}</span></div>
-        <div class="crop" style="width:${dw}px;height:${rh - gap}px"><img src="${src}" style="object-position:${crop}"></div></div>`;
+        <div class="crop" style="width:${dw}px;height:${dh}px"><img src="${src}" style="object-position:${crop}"></div></div>`;
     }))).join('') + '</div>' : '';
     const notes = it.notes ? '<div class="notes">' + it.notes.map(([time, title, body]) => `<div class="note"><img src="${ICON}"><div class="t"><div class="r"><span style="color:inherit;font-size:inherit;font-weight:inherit">Chitas</span><span style="color:inherit;font-size:inherit;font-weight:inherit">${time}</span></div><b>${title}</b><span>${body}</span></div></div>`).join('') + '</div>' : '';
     await p.setContent(`<html><head>${FONTS}<style>
