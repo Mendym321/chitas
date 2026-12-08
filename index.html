@@ -1226,8 +1226,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
   .side-logo circle { fill:none; stroke-width:9; }
   /* The reader sits beside the pane: a solid banner (no rounded corners), no ☰, no day bar
      (the pane has both); "Hide" folds the pane away while reading */
-  #chabad-panel { left:280px !important; }
-  #reader-head { border-radius:0 !important; }
+  #chabad-panel, #quiz-panel { left:280px !important; }   /* the Review, too: beside the pane, not under it */
+  #reader-head, #quiz-head { border-radius:0 !important; }
   #reader-menu-btn, #reader-daybar { display:none !important; }
   .tabbar .side-logo { cursor:pointer; }   /* the logo goes home, as on most sites */
   /* The pane's first link is Home (the day heading below already says Today) */
@@ -1238,7 +1238,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
   html.reader-open .tabbar .side-fold:hover { background:var(--card2); color:var(--t1); }
   #side-unfold { display:none; }
   html.reader-open.pane-folded .tabbar { display:none; }
-  html.reader-open.pane-folded #chabad-panel { left:0 !important; }
+  html.reader-open.pane-folded #chabad-panel, html.reader-open.pane-folded #quiz-panel { left:0 !important; }
   html.reader-open.pane-folded #side-unfold { display:flex; position:fixed; left:20px; top:96px; z-index:1004; align-items:center; gap:8px; height:38px; padding:0 16px 0 12px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--t1); font:700 13px var(--ui-font); box-shadow:0 2px 8px rgba(0,0,0,.08); cursor:pointer; }   /* the list icon and the day, on a card: plainly a button */
   html.reader-open.pane-folded #side-unfold:hover { background:var(--card2); }
   /* Today on a computer: the pane has the day, so no date chip */
