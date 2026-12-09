@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/api/shiur",
+      "destination": "/api/sefaria-calendar?kind=shiur"
+    },
+    {
       "source": "/api/rambam-paras",
       "destination": "/api/tanya-enhance?kind=rambam-paras"
     },

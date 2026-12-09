@@ -6,9 +6,12 @@
 // Sefaria reads the date as year/month/day (the same names /api/tanya-boundary
 // uses); the app sends gy/gm/gd. Only whole numbers in range are passed on.
 
+import shiur from './_lib/shiur.js';
+
 const num = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
 
 export default async function handler(req, res) {
+  if (req.query.kind === 'shiur') return shiur(req, res);   // /api/shiur (prototype audio)
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
 

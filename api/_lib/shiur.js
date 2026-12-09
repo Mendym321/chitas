@@ -1,6 +1,8 @@
-// api/shiur.js
+// api/_lib/shiur.js
 // PROTOTYPE: finds one day's audio shiur in Chabad.org's public podcast feed.
 // Usage: /api/shiur?section=tanya&date=2026-12-09
+//   (vercel.json sends /api/shiur to /api/sefaria-calendar?kind=shiur, which
+//   runs this: the free plan allows 12 functions and the project has them all)
 //   → { title, speaker, duration, url }   (url = the mp3 on Chabad.org's own server)
 //
 // Why this exists: Chabad.org's feed has no CORS header, so a web page may not
@@ -25,7 +27,7 @@ const pick = (xml, tag) => {
 };
 const unescape = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
-export default async function handler(req, res) {
+export default async function shiur(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
 
