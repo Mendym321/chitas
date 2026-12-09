@@ -1970,6 +1970,7 @@ window._fsGetDoc = getDoc;
 <script src="/js/learning-stats.js"></script>
 <script src="/js/day-note.js"></script>
 <script src="/js/more-learning.js"></script>
+<script src="/js/shiur-player.js"></script>
 <script>
 // ╔══════════════════════════════════════════════════════════════════╗
 // ║                    CHITAS DAILY — chitas.html                    ║
@@ -4882,6 +4883,7 @@ function _readerBegin(sid) {
   _flushReaderScroll();
   _hideOtherPlace();
   Object.assign(_rv, { sid, iso: _viewedISO(), drawn: false, place: null, placing: true, touched: false, holdUntil: 0, gen: _rv.gen + 1 });
+  try { window.ShiurPlayer?.show(sid, _rv.iso); } catch (e) {}   // prototype audio (js/shiur-player.js)
   const reader = document.getElementById('native-reader');
   if (reader) reader.scrollTop = 0;
   _readerProgress(true);
@@ -4898,6 +4900,7 @@ function _readerBegin(sid) {
 function _readerEnd() {
   _flushReaderScroll();
   Object.assign(_rv, { sid: null, iso: null, drawn: false, place: null, placing: false, touched: false, holdUntil: 0, gen: _rv.gen + 1 });
+  try { window.ShiurPlayer?.hide(); } catch (e) {}
   document.documentElement.classList.remove('reader-open');
   try { _renderSideList(); } catch (e) {}
 }
