@@ -503,7 +503,7 @@ await check('quiz: pick a level, answer 4, see explanations and a review of miss
   user = { ...user, xp: 0, quizDone: {}, quizTotal: 0, quizCorrect: 0 };
   dayOffset = 0;
   openQuiz('chumash');
-  const levels = document.querySelectorAll('#quiz-body .quiz-level').length;
+  const levels = document.querySelectorAll('#quiz-body .qz-row').length;
   await _startQuiz('quick');
   selectAnswer(2);                                    // right
   const explained = document.getElementById('quiz-feedback').textContent.includes('Because of c.');
@@ -511,13 +511,13 @@ await check('quiz: pick a level, answer 4, see explanations and a review of miss
   nextQuestion(); selectAnswer(1);                    // right
   nextQuestion(); selectAnswer(3);                    // right
   nextQuestion();
-  // Results: the score, every answer with its line, "Read it again" only on the missed one
+  // Results: the score, every answer as a row (ticked when right), "Read it again" only on the missed one
   const ring = document.querySelector('.rv-ring b')?.textContent;
-  const learned = [...document.querySelectorAll('.rv-item')].map(e => [e.querySelector('.rv-dot').classList.contains('ok'), e.querySelector('.rv-quote')?.textContent, !!e.querySelector('.rv-again')]);
+  const learned = [...document.querySelectorAll('#quiz-body .qz-rows .qz-row')].map(e => [!e.classList.contains('miss'), e.querySelector('.qz-t').firstChild.textContent, !!e.querySelector('.qz-open')]);
   const first = [user.quizTotal, user.quizCorrect];
   await _startQuiz('quick'); [2, 0, 1, 3].forEach((a, i) => { selectAnswer(a); nextQuestion(); }); // a retry is for learning; not counted again
   return [levels, explained, ring, learned, first, [user.quizTotal, user.quizCorrect], user.quizDone.chumash, !!window.__hacked];
-}, [2, true, '3/4', [[true, '“the line about c”', false], [false, '“q2”', true], [true, '“q3”', false], [true, '“q4”', false]], [4, 3], [4, 3], { quick: { r: 3, n: 4 } }, false]);
+}, [2, true, '3/4', [[true, 'c', false], [false, 'a', true], [true, 'b', false], [true, 'd', false]], [4, 3], [4, 3], { quick: { r: 3, n: 4 } }, false]);
 
 await check('Review on Today: a learned tile is ready to review, then says how it went', () => {
   closeQuiz(); dayOffset = 0;
@@ -1035,7 +1035,7 @@ console.log('Sharing a Review:');
   const Q = [0, 1, 2, 3].map(i => ({ q: 'Question ' + (i + 1) + ' on the text?', options: ['Right', 'Wrong one', 'Wrong two', 'Wrong three'], answer: 0, explanation: 'Because.', quote: 'a line' }));
   await page.evaluate(Q => { document.getElementById('quiz-panel').style.display = 'none'; openQuiz('chumash');
     Object.assign(quizState, { level: 'quick', questions: Q, passage: { refs: ['Genesis 32:31-33:5'] }, score: 3, current: 4, answers: Q.map((q, i) => ({ ...q, picked: i === 2 ? 1 : 0, right: i !== 2 })) }); showQuizResults(); }, Q);
-  const res = await page.evaluate(() => [!!document.querySelector('.rv-share-btn'), document.querySelectorAll('#quiz-body button').length, !!document.getElementById('share-sheet')]);
+  const res = await page.evaluate(() => [!!document.querySelector('.rv-share-btn'), document.querySelectorAll('#quiz-body button, #quiz-bar button').length, !!document.getElementById('share-sheet')]);
   if (JSON.stringify(res) === JSON.stringify([true, 4, false])) console.log('  ✓ the results offer sharing quietly: one small button, no pop-up');
   else { failed++; console.log('  ✗ results share button', res); }
   const made = [];

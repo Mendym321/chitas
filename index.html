@@ -725,6 +725,46 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .dp-d span { position:relative; width:30px; height:30px; display:grid; place-items:center; border-radius:50%; }
 .dp-d.ahead { color:var(--t2); }
 /* Sharing a Review: one quiet button on the results, the sheet, the friend's page */
+/* Review, made of the app's own pieces: the ☰ menu's rows (a tint and a tick in
+   the section's colour), the small-caps label, the reader's text for the line it
+   comes from, and the reader's bottom bar for the button */
+#quiz-body.qz { padding:20px 16px 24px !important; max-width:560px !important; }
+.qz-k { font:800 12px/1.3 var(--ui-font); letter-spacing:.6px; text-transform:uppercase; color:var(--t3); margin:0 12px 10px; }
+.qz-q { font:800 22px/1.3 var(--ui-font); letter-spacing:-.2px; color:var(--t1); margin:0 12px 18px; }
+.qz-rows { display:flex; flex-direction:column; gap:2px; }
+.qz-row { display:flex; align-items:center; gap:12px; width:100%; min-height:52px; padding:12px; border:none; border-radius:14px; background:none; font:700 16px/1.35 var(--ui-font); text-align:left; color:var(--t1); cursor:pointer; transition:background .15s, opacity .2s; }
+.qz-row:active { background:var(--card2); }
+.qz-row .qz-t { flex:1; min-width:0; }
+.qz-row .qz-p { display:block; margin-top:1px; font:600 13px/1.35 var(--ui-font); color:var(--t3); }
+.qz-row .qz-end { display:flex; flex-shrink:0; color:var(--t3); }
+#options-list { gap:8px; }
+#options-list .qz-row { background:var(--card); }
+#options-list .qz-row:disabled { background:none; }
+#options-list .qz-row.right { background:color-mix(in srgb, var(--rc) 12%, var(--card)); }
+.qz-row.right { background:color-mix(in srgb, var(--rc) 12%, var(--card)); font-weight:800; }
+.qz-row.right .qz-end { color:var(--rc); }
+.qz-row.wrong .qz-t { text-decoration:line-through; color:var(--t3); }
+.qz-row.quiet { opacity:.38; }
+.qz-dots { display:flex; gap:6px; margin:2px 12px 18px; }
+.qz-dots i { width:7px; height:7px; border-radius:50%; background:color-mix(in srgb, var(--t3) 35%, transparent); }
+.qz-dots i.on { background:var(--rc); width:20px; border-radius:4px; }
+.qz-dots i.done { background:var(--rc); }
+.qz-src { margin:18px 4px 0; padding:16px; border-radius:22px; background:var(--card); animation:fadeUp .2s ease both; }
+.qz-src .qz-k { margin:0 0 10px; }
+.qz-src .tz-p { margin:0; }
+.qz-src .tz-p b, .qz-src .qz-quote b { color:var(--rc); font-weight:700; }
+.qz-src .qz-quote { font:17px/1.5 var(--read-font); color:var(--t1); }
+.qz-why { margin:12px 2px 0; font:500 15px/1.5 var(--ui-font); color:var(--t2); }
+.qz-open { display:inline-block; margin:12px 2px 0; padding:0; border:none; background:none; font:800 13px var(--ui-font); color:var(--t1); text-decoration:underline; cursor:pointer; }
+#quiz-bar { position:sticky; bottom:0; margin-top:auto; display:flex; gap:8px; padding:8px 14px max(12px, env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--border); background:var(--surface); }
+#quiz-bar:empty { display:none; }
+#quiz-bar button { flex:1; height:50px; border:none; border-radius:999px; font:800 var(--fs-2) var(--ui-font); cursor:pointer; }
+#quiz-bar .go { background:var(--rc); color:var(--rc-on); }
+#quiz-bar .quiet { background:var(--card2); color:var(--t1); font-weight:700; }
+.qz-score { text-align:center; margin:6px 0 22px; }
+.qz-score .rv-ring { margin:0 auto 12px; }
+.qz-score h3 { font:800 26px/1.1 var(--ui-font); color:var(--t1); }
+.qz-score p { margin-top:5px; font-size:14px; color:var(--t3); }
 .rv-share-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:48px; margin-top:10px; border:1.5px solid var(--border); border-radius:999px; background:none; color:var(--t1); font:700 var(--fs-2) var(--ui-font); cursor:pointer; }   /* a real button, the quietest of the three */
 #share-sheet { position:fixed; inset:0; z-index:2000; background:rgba(31,27,22,.45); display:flex; align-items:flex-end; justify-content:center; animation:fadeIn .2s ease; }
 .sh-cards { display:grid; grid-template-columns:1fr; gap:10px; }
@@ -1828,6 +1868,7 @@ window._fsGetDoc = getDoc;
     </div>
   </div>
   <div id="quiz-body" style="flex:1;padding:24px 20px;max-width:430px;margin:0 auto;width:100%;"></div>
+  <div id="quiz-bar"></div>
 </div>
 
 <!-- Reader panel — native text for Chumash/Tanya/Rambam, iframe for Tehillim -->
@@ -4053,8 +4094,8 @@ function _addLifetimeCounts(id, iso) {
 // an explanation and the line from the text that answers it.
 const QUIZZES_ENABLED = true;
 const QUIZ_LEVELS = {
-  quick: { label: 'Quick review', count: 4, desc: 'The main points — a few minutes' },
-  deep:  { label: 'Deep dive',    count: 6, desc: 'Why it says what it says — Rashi, reasoning, the fine points' },
+  quick: { label: 'Quick review', count: 4, desc: 'the main points' },
+  deep:  { label: 'Deep dive',    count: 6, desc: 'the reasons and fine points' },
 };
 
 let quizState = { sectionId: null, level: null, questions: [], current: 0, score: 0, answered: false, missed: [] };
@@ -4084,7 +4125,7 @@ function _quizLevelDone(sectionId, level) {
 const _qc = () => 'var(--c-' + quizState.sectionId + ')';
 const _qon = () => 'var(--on-' + quizState.sectionId + ')';
 
-function openQuiz(sectionId) {
+function openQuiz(sectionId, fromReader) {
   const s = schedule[sectionId];
   if (!s) return;
   if (isGuest()) { openSignIn('quiz'); return; }
@@ -4098,24 +4139,23 @@ function openQuiz(sectionId) {
   qp.style.setProperty('--rc-on', 'var(--on-' + sectionId + ')');
   qp.style.display = 'flex';
 
-  const card = (level) => {
+  quizState.fromReader = !!fromReader;
+  const chev = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const row = (level) => {
     const L = QUIZ_LEVELS[level], done = _quizLevelDone(sectionId, level);
     const res = done ? reviewResult(user.quizDone[sectionId][level], level) : null;
-    return '<button onclick="_startQuiz(\'' + level + '\')" class="quiz-level" style="width:100%;text-align:left;padding:16px;border-radius:var(--r-m);background:var(--card);border:none;cursor:pointer;font-family:inherit;margin-bottom:10px;display:flex;align-items:center;gap:14px;">'
-      + '<div style="width:44px;height:44px;border-radius:14px;background:' + _qc() + ';display:flex;align-items:center;justify-content:center;flex-shrink:0;color:' + _qon() + ';">' + icon(level === 'quick' ? 'bolt' : 'search', 20) + '</div>'
-      + '<div style="flex:1;min-width:0;">'
-      +   '<p style="font-size:var(--fs-3);font-weight:800;color:var(--t1);">' + L.label + ' <span style="font-size:var(--fs-1);font-weight:600;color:var(--t3);">· ' + L.count + ' questions</span></p>'
-      +   '<p style="font-size:var(--fs-1);color:var(--t3);margin-top:2px;line-height:1.4;">' + L.desc + '</p>'
-      +   '<p style="font-size:var(--fs-1);font-weight:700;margin-top:6px;color:' + (done ? 'var(--t1)' : 'var(--t3)') + ';">'
-      +     (done ? 'Done today · ' + res.r + '/' + res.n : 'Not taken yet today') + '</p>'
-      + '</div></button>';
+    return '<button class="qz-row" onclick="_startQuiz(\'' + level + '\')"><span class="qz-t">' + L.label
+      + '<span class="qz-p">' + (done ? 'Done today · ' + res.r + ' of ' + res.n : L.count + ' questions · ' + L.desc) + '</span></span>'
+      + '<span class="qz-end">' + chev + '</span></button>';
   };
-  document.getElementById('quiz-body').innerHTML =
-    '<div style="animation:fadeUp .3s ease both;">'
-    + '<p style="font-size:var(--fs-4);font-weight:900;color:var(--t1);margin-bottom:6px;">How deep today?</p>'
-    + '<p style="font-size:var(--fs-2);color:var(--t3);margin-bottom:22px;line-height:1.5;">Questions come straight from today\'s ' + escapeHtml(s.label) + ', and each answer shows you the line it\'s from.</p>'
-    + card('quick') + card('deep')
+  const body = document.getElementById('quiz-body');
+  body.classList.add('qz');
+  body.innerHTML = '<div style="animation:fadeUp .25s ease both;">'
+    + '<p class="qz-k">Review today\'s ' + escapeHtml(s.label) + '</p>'
+    + '<div class="qz-rows">' + row('quick') + row('deep') + '</div>'
+    + '<p class="qz-why" style="margin:14px 12px 0;font-size:14px;color:var(--t3);">Every question comes from the text, and each answer shows the line it\'s from.</p>'
     + '</div>';
+  document.getElementById('quiz-bar').innerHTML = '';
 }
 
 // Which passage the quiz is about — the same one the reader shows today
@@ -4149,6 +4189,7 @@ function _quizMessage(iconName, title, text, retry) {
 async function _startQuiz(level) {
   const sid = quizState.sectionId, s = schedule[sid];
   quizState = { ...quizState, level, questions: [], current: 0, score: 0, answered: false, missed: [], answers: [] };
+  document.getElementById('quiz-bar').innerHTML = '';
   document.getElementById('quiz-body').innerHTML =
     '<div style="text-align:center;padding-top:60px;">'
     + '<div class="spinner" style="margin:0 auto;color:' + _qc() + ';"></div>'
@@ -4472,79 +4513,86 @@ function _hebDateHeb(iso) {
 
 function closeQuiz() {
   document.getElementById('quiz-panel').style.display = 'none';
+  document.getElementById('quiz-bar').innerHTML = '';
   quizState = { sectionId: null, level: null, questions: [], current: 0, score: 0, answered: false, missed: [] };
   _checkNewDay();
 }
 
 function renderQuestion() {
-  const { questions, current, sectionId } = quizState;
+  const { questions, current } = quizState;
   const q = questions[current];
   if (!q) return;
   const total = questions.length;
+  const dots = Array.from({ length: total }, (_, i) => '<i class="' + (i < current ? 'done' : i === current ? 'on' : '') + '"></i>').join('');
+  document.getElementById('quiz-bar').innerHTML = '';
+  document.getElementById('quiz-body').innerHTML =
+    '<div style="animation:fadeUp .25s ease both;">'
+    + '<div class="qz-dots" role="img" aria-label="Question ' + (current + 1) + ' of ' + total + '">' + dots + '</div>'
+    + '<p class="qz-k">' + QUIZ_LEVELS[quizState.level].label + ' · ' + (current + 1) + ' of ' + total + '</p>'
+    + '<p class="qz-q">' + escapeHtml(q.q) + '</p>'
+    + '<div class="qz-rows" id="options-list">'
+    + q.options.map((opt, i) => '<button class="qz-row" id="opt-' + i + '" onclick="selectAnswer(' + i + ')"><span class="qz-t">' + escapeHtml(opt) + '</span><span class="qz-end"></span></button>').join('')
+    + '</div></div>';
+  document.getElementById('quiz-panel').scrollTop = 0;
+}
 
-  document.getElementById('quiz-body').innerHTML = `
-    <div style="animation:fadeUp .3s ease both;">
-      <div style="display:flex;align-items:center;gap:6px;margin-bottom:24px;">
-        ${Array.from({length:total},(_,i) => `
-          <div style="flex:1;height:4px;border-radius:2px;background:${i<current?_qc():i===current?'color-mix(in srgb, '+_qc()+' 45%, transparent)':'var(--border)'};" ></div>
-        `).join('')}
-      </div>
-      <p style="font-size:var(--fs-1);font-weight:700;color:var(--t3);margin-bottom:12px;">${QUIZ_LEVELS[quizState.level].label} · Question ${current+1} of ${total}</p>
-      <p style="font-size:var(--fs-4);font-weight:700;color:var(--t1);line-height:1.5;margin-bottom:24px;">${escapeHtml(q.q)}</p>
-      <div id="options-list">
-        ${q.options.map((opt, i) => `
-          <button onclick="selectAnswer(${i})" id="opt-${i}"
-            style="width:100%;text-align:left;padding:14px 16px;border-radius:var(--r-m);background:var(--card);border:1.5px solid var(--border);color:var(--t1);font-size:var(--fs-2);font-weight:600;cursor:pointer;font-family:inherit;margin-bottom:10px;display:flex;align-items:center;gap:12px;transition:all .15s;">
-            <span style="width:26px;height:26px;border-radius:var(--r-s);background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:var(--fs-1);font-weight:800;color:var(--t3);flex-shrink:0;">${['A','B','C','D'][i]}</span>
-            ${escapeHtml(opt)}
-          </button>
-        `).join('')}
-      </div>
-    </div>`;
+// The line an answer comes from, as the reader shows it (Hebrew beside English
+// when the reader is open on this text), the quoted words in the section's colour
+function _quizSource(quote) {
+  if (!quote) return '';
+  const want = _placeText(quote).toLowerCase();
+  const mark = html => {   // the quote's words, wherever they are in this paragraph's English
+    const words = quote.replace(/[“”"]/g, '').trim();
+    const at = html.toLowerCase().indexOf(words.toLowerCase().slice(0, 40));
+    return at < 0 ? html : html.slice(0, at) + '<b>' + html.slice(at, at + words.length) + '</b>' + html.slice(at + words.length);
+  };
+  if (quizState.fromReader && want) {
+    const el = _placeEls().find(e => _placeText(e.textContent).toLowerCase().includes(want.slice(0, 40)));
+    const para = el?.closest('[data-u]');
+    if (para) {
+      const c = para.cloneNode(true);
+      c.querySelectorAll('button').forEach(b => b.remove());
+      c.classList.remove('sp-cur', 'found');
+      c.removeAttribute('data-u');
+      const en = c.querySelector('.tz-en, [class*="-en"]');
+      if (en) en.innerHTML = mark(en.innerHTML);
+      return c.outerHTML;
+    }
+  }
+  return '<p class="qz-quote">“' + escapeHtml(quote) + '”</p>';
 }
 
 function selectAnswer(idx) {
   if (quizState.answered) return;
   quizState.answered = true;
-
-  const { questions, current, sectionId } = quizState;
+  const { questions, current } = quizState;
   const q = questions[current];
-  const correct = q.answer;
-  const isRight = idx === correct;
-
-  if (isRight) { quizState.score++; }
-  else { quizState.missed.push({ ...q, picked: idx }); }
+  const isRight = idx === q.answer;
+  if (isRight) quizState.score++;
+  else quizState.missed.push({ ...q, picked: idx });
   quizState.answers.push({ ...q, picked: idx, right: isRight });
 
+  // The right one lit like the menu's row you're on, with its tick; a wrong pick struck through
+  const tick = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   q.options.forEach((_, i) => {
-    const btn = document.getElementById(`opt-${i}`);
-    if (!btn) return;
-    btn.style.cursor = 'default';
-    if (i === correct) {
-      btn.style.background = _qc();
-      btn.style.borderColor = _qc();
-      btn.style.color = _qon();
-    } else if (i === idx) {
-      btn.style.textDecoration = 'line-through';
-      btn.style.color = 'var(--t2)';
-    } else {
-      btn.style.opacity = '0.4';
-    }
+    const b = document.getElementById('opt-' + i);
+    if (!b) return;
+    b.disabled = true; b.style.cursor = 'default';
+    if (i === q.answer) { b.classList.add('right'); b.querySelector('.qz-end').innerHTML = tick; }
+    else if (i === idx) b.classList.add('wrong');
+    else b.classList.add('quiet');
   });
 
-  // Teach, don't just grade: why it's right + the line from the text
-  const isLast = current === questions.length - 1;
+  const portion = { chumash: 'today\'s Chumash', tanya: 'today\'s Tanya', rambam: 'today\'s Rambam' }[quizState.sectionId] || 'the text';
   const fb = document.createElement('div');
   fb.id = 'quiz-feedback';
-  fb.style.cssText = 'margin-top:14px;animation:fadeUp .2s ease both;';
-  fb.innerHTML =
-    '<div style="background:var(--card);border-radius:var(--r-m);padding:14px 15px;margin-bottom:14px;">'
-    + '<p style="font-size:var(--fs-2);font-weight:800;color:var(--t1);margin-bottom:6px;">' + (isRight ? 'Right' : 'Not quite') + '</p>'
-    + '<p style="font-size:var(--fs-2);color:var(--t1);line-height:1.55;">' + escapeHtml(q.explanation || '') + '</p>'
-    + (q.quote ? '<p style="font-size:var(--fs-1);color:var(--t2);line-height:1.5;margin-top:9px;padding-left:10px;border-left:3px solid ' + _qc() + ';font-style:italic;">“' + escapeHtml(q.quote) + '”</p>' : '')
-    + '</div>'
-    + '<button onclick="nextQuestion()" style="width:100%;padding:15px;border-radius:999px;background:' + _qc() + ';border:none;color:' + _qon() + ';font-size:var(--fs-3);font-weight:800;cursor:pointer;font-family:inherit;">' + (isLast ? 'See results' : 'Next') + '</button>';
-  document.getElementById('quiz-body').querySelector('div').appendChild(fb);
+  fb.innerHTML = '<div class="qz-src"><p class="qz-k">' + (isRight ? 'Right · ' : '') + 'From ' + portion + '</p>'
+    + _quizSource(q.quote)
+    + (q.explanation ? '<p class="qz-why">' + escapeHtml(q.explanation) + '</p>' : '')
+    + '</div>';
+  document.querySelector('#quiz-body > div').appendChild(fb);
+  const isLast = current === questions.length - 1;
+  document.getElementById('quiz-bar').innerHTML = '<button class="go" onclick="nextQuestion()">' + (isLast ? 'See how it went' : 'Next') + '</button>';
   fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
@@ -4584,35 +4632,30 @@ function showQuizResults() {
   document.getElementById('quiz-subtitle').textContent = (s.subtitle || '') + ' · ' + QUIZ_LEVELS[level].label;
 
   const portion = { chumash: "today's aliyah", tanya: "today's Tanya", rambam: "today's Rambam" }[sectionId] || 'today';
-  const title = score / total >= 0.6 ? 'Nice!' : 'Worth another look';
+  const words = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+  const title = (words[score] || score) + ' of ' + (words[total] || total).toLowerCase();
   const line = !missed ? 'All of ' + portion + ' stayed with you.'
-    : score / total >= 0.6 ? 'You held on to most of ' + portion + '. ' + (missed === 1 ? 'One' : missed) + ' worth a second look.'
-    : 'Read the ones below again; they come straight from the text.';
+    : missed === 1 ? 'One worth a second look.' : missed + ' worth a second look.';
   const len = (2 * Math.PI * 50).toFixed(1);
-  const check = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const tick = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const items = answers.map((a, i) =>
-    '<div class="rv-item"><span class="rv-dot' + (a.right ? ' ok' : '') + '" aria-label="' + (a.right ? 'Right' : 'Missed') + '">' + check + '</span>'
-    + '<div style="flex:1;min-width:0;"><p class="rv-a">' + escapeHtml(a.options[a.answer]) + '</p>'
-    + '<p class="rv-q">' + escapeHtml(a.q) + '</p>'
-    + (a.quote ? '<p class="rv-quote">“' + escapeHtml(a.quote) + '”</p>' : '')
-    + (!a.right && a.quote ? '<button class="rv-again" onclick="_readAgain(' + i + ')">Read it again</button>' : '')
-    + '</div></div>').join('');
+    '<div class="qz-row' + (a.right ? '' : ' miss') + '" style="cursor:default;align-items:flex-start;"><span class="qz-t">' + escapeHtml(a.options[a.answer])
+    + '<span class="qz-p">' + escapeHtml(a.q) + '</span>'
+    + (!a.right && a.quote ? '<button class="qz-open" style="margin-top:6px;" onclick="_readAgain(' + i + ')">Read it again</button>' : '')
+    + '</span><span class="qz-end" style="color:' + (a.right ? 'var(--rc)' : 'transparent') + ';margin-top:1px;">' + tick + '</span></div>').join('');
 
   const other = level === 'quick' ? 'deep' : 'quick';
   document.getElementById('quiz-body').innerHTML =
-    '<div style="animation:fadeUp .35s ease both;">'
-    + '<div class="rv-top"><div class="rv-ring" role="img" aria-label="' + score + ' of ' + total + ' right">'
+    '<div style="animation:fadeUp .3s ease both;">'
+    + '<div class="qz-score"><div class="rv-ring" role="img" aria-label="' + score + ' of ' + total + ' right">'
     +   '<svg viewBox="0 0 112 112"><circle cx="56" cy="56" r="50"/><circle cx="56" cy="56" r="50" style="--len:' + (len * score / total).toFixed(1) + '"/></svg><b>' + score + '/' + total + '</b></div>'
-    +   '<div><h3>' + title + '</h3><p>' + line + '</p></div></div>'
-    + '<p class="rv-k" style="margin:12px 4px 0;">What you learned today</p>'
-    + '<div class="rv-list">' + items + '</div>'
-    + '<div style="display:flex;gap:8px;margin-top:16px;">'
-    +   '<button onclick="_startQuiz(\'' + other + '\')" style="flex:1;height:50px;border-radius:999px;background:var(--card2);border:none;color:var(--t1);font-size:var(--fs-2);font-weight:700;cursor:pointer;font-family:inherit;">' + QUIZ_LEVELS[other].label + ' · ' + QUIZ_LEVELS[other].count + '</button>'
-    +   '<button id="done-btn" style="flex:1;height:50px;border-radius:999px;background:' + _qc() + ';border:none;color:' + _qon() + ';font-size:var(--fs-2);font-weight:800;cursor:pointer;font-family:inherit;">Done</button>'
-    + '</div>'
-    // Sharing is there if you want it, quietly: one small button, never a prompt
-    + (quizState.passage ? '<button type="button" class="rv-share-btn" onclick="openReviewShare()">' + _shareIcon + 'Share your result</button>' : '')
-    + '<div style="height:20px;"></div></div>';
+    +   '<h3>' + title + '</h3><p>' + line + '</p></div>'
+    + '<p class="qz-k">What you learned</p>'
+    + '<div class="qz-rows">' + items + '</div>'
+    + (quizState.passage ? '<button type="button" class="rv-share-btn" style="margin-top:18px;" onclick="openReviewShare()">' + _shareIcon + 'Share your result</button>' : '')
+    + '</div>';
+  document.getElementById('quiz-bar').innerHTML = '<button class="quiet" onclick="_startQuiz(\'' + other + '\')">' + QUIZ_LEVELS[other].label + ' · ' + QUIZ_LEVELS[other].count + '</button>'
+    + '<button class="go" id="done-btn">Done</button>';
   document.getElementById('done-btn').onclick = () => { closeQuiz(); renderSectionsForOffset(_viewedISO()); };
   document.getElementById('quiz-panel').scrollTop = 0;
 }
@@ -7340,7 +7383,7 @@ function openChabadPanel(sectionId) {
   const quizBtn = document.getElementById('chabad-quiz-btn');
   if (_quizzable(sectionId) && (dayOffset || 0) === 0) { // quizzes are on today's portion
     quizBtn.style.display = 'flex';
-    quizBtn.onclick = () => { closeChabadPanel(); openQuiz(sectionId); };
+    quizBtn.onclick = () => { const fromReader = _rv.sid === sectionId; closeChabadPanel(); openQuiz(sectionId, fromReader); };   // the reader's text stays drawn: Review quotes from it
     // "Review"; after, how it went ("Reviewed 8/10", as on Today), still there for a deep dive
     const r = _reviewOf(sectionId);
     quizBtn.dataset.state = r ? 'done' : 'todo';
