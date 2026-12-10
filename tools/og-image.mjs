@@ -12,6 +12,8 @@ import { readFile, writeFile } from 'node:fs/promises';
 const W = 1200, H = 630;
 const BG = '#F3ECDD', INK = '#1F1B16';
 const HEADLINE = 'Chitas and Rambam, ready every day';
+// A small line above the headline while the app is new ('' for none)
+const KICKER = 'New on the App Store';
 const SCREENSHOT = 'docs/store/iphone-6.3/1-today.png';   // 1206 × 2622
 // Where the phone's screen sits in that screenshot (its left and top edge, its width)
 const SCREEN = { x: 146, y: 548, w: 918 };
@@ -52,6 +54,9 @@ const phone = h({ position: 'absolute', right: 90, bottom: 0, width: PHONE_W, he
 
 const card = h({ width: W, height: H, background: BG, padding: '0 0 0 80px', alignItems: 'center' },
   h({ flexDirection: 'column', width: 560 },
+    KICKER ? h({ alignItems: 'center', gap: 10, marginBottom: 18 },
+      h({ width: 12, height: 12, borderRadius: 6, background: '#E0A030' }),
+      t({ fontFamily: 'DM', fontSize: 24, color: '#9A6A10', letterSpacing: 2, textTransform: 'uppercase' }, KICKER)) : null,
     t({ fontFamily: 'B', fontSize: 68, color: INK, lineHeight: 1.02, letterSpacing: -2 }, HEADLINE),
     // The app: its icon and its name in the App Store
     h({ alignItems: 'center', gap: 18, marginTop: 40 },
