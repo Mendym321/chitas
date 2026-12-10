@@ -37,6 +37,11 @@ const icon = 'data:image/svg+xml;base64,' + Buffer.from(
 // Apple's "Download on the App Store" badge (developer.apple.com/app-store/marketing/guidelines)
 const badge = 'data:image/svg+xml;base64,' + (await file('icons/app-store-badge.svg')).toString('base64');
 
+// The two buttons' height, and a globe for the website's
+const BTN = 64;
+const globe = 'data:image/svg+xml;base64,' + Buffer.from(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="' + INK + '" stroke-width="1.6"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.6 3.9 5.8 3.9 9.5s-1.3 6.9-3.9 9.5c-2.6-2.6-3.9-5.8-3.9-9.5S9.4 5.1 12 2.5z"/></svg>').toString('base64');
+
 // The phone: a dark frame rising from the bottom edge, the screenshot's screen
 // inside it (the whole screenshot, moved so only its screen shows)
 const shot = 'data:image/png;base64,' + (await file(SCREENSHOT)).toString('base64');
@@ -48,13 +53,20 @@ const phone = h({ position: 'absolute', right: 90, bottom: 0, width: PHONE_W, he
 const card = h({ width: W, height: H, background: BG, padding: '0 0 0 80px', alignItems: 'center' },
   h({ flexDirection: 'column', width: 560 },
     t({ fontFamily: 'B', fontSize: 68, color: INK, lineHeight: 1.02, letterSpacing: -2 }, HEADLINE),
-    // The app as the App Store shows it: icon, name, where to get it
-    h({ alignItems: 'center', gap: 22, marginTop: 48 },
-      img(icon, 84, 84, { borderRadius: 19, boxShadow: '0 2px 10px rgba(0,0,0,.10)' }),
-      h({ flexDirection: 'column' },
-        t({ fontFamily: 'B', fontSize: 36, color: INK, lineHeight: 1.1 }, 'Chitas: Daily Learning'),
-        // Apple's own badge, as Apple supplies it (not to be redrawn or changed)
-        img(badge, 54 * 119.66407 / 40, 54, { marginTop: 12 })))),
+    // The app: its icon and its name in the App Store
+    h({ alignItems: 'center', gap: 18, marginTop: 40 },
+      img(icon, 64, 64, { borderRadius: 14, boxShadow: '0 2px 8px rgba(0,0,0,.10)' }),
+      t({ fontFamily: 'B', fontSize: 32, color: INK }, 'Chitas: Daily Learning')),
+    // Where to get it: Apple's own badge (as Apple supplies it, not redrawn or
+    // changed, with a quarter of its height clear around it), and beside it the
+    // website, for everyone else, drawn to the same size and shape
+    h({ gap: 18, marginTop: 26 },
+      img(badge, BTN * 119.66407 / 40, BTN),
+      h({ height: BTN, alignItems: 'center', gap: 12, padding: '0 22px 0 16px', borderRadius: BTN * .17, border: '2px solid ' + INK },
+        img(globe, 34, 34),
+        h({ flexDirection: 'column' },
+          t({ fontFamily: 'DM', fontSize: 15, color: INK, lineHeight: 1.1 }, 'Or open it on the'),
+          t({ fontFamily: 'DM', fontSize: 27, color: INK, lineHeight: 1.05 }, 'Web'))))),
   phone);
 
 const svg = await satori(card, { width: W, height: H, fonts });
