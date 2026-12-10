@@ -10,9 +10,25 @@ const addDays = (isoDate, n) => { const d = new Date(isoDate + 'T12:00:00Z'); d.
 const isChitas = day => SECTIONS.every(id => day && day[id]);
 
 // The days someone marked anything, as { iso: { chumash: true, … } }
+// The last day's date, as the app reads it (js/progress.js): "2026-10-26",
+// or in the oldest saves "Mon Oct 26 2026"; anything else, none
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+function lastISO(u) {
+  if (!u.lastDate) return null;
+  const s = String(u.lastDate);
+  if (ISO.test(s.slice(0, 10))) return s.slice(0, 10);
+  const d = new Date(s + ' 12:00 UTC');
+  return isNaN(d) ? null : iso(d);
+}
+// Only real dates: one odd key in one account must not stop the counting
 function daysOf(u) {
+  const all = daysOfAny(u), days = {};
+  for (const k in all) if (ISO.test(k) && !isNaN(new Date(k + 'T12:00:00Z'))) days[k] = all[k];
+  return days;
+}
+function daysOfAny(u) {
   const days = { ...(u.pastDone || {}) };
-  const last = u.lastDate ? String(u.lastDate).slice(0, 10) : null;
+  const last = lastISO(u);
   // Newer saves file the last day's marks under its date; then the loose list may be stale
   if (last && !(last in days) && u.done && Object.values(u.done).some(Boolean)) days[last] = { ...u.done };
   for (const iso in (u.days || {})) days[iso] = { ...(days[iso] || {}), ...u.days[iso] };   // marks by date (the app's record now)
