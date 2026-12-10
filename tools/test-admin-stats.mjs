@@ -79,9 +79,10 @@ check('nothing personal comes out: no names, emails, cities, ids or Tehillim nam
     { lastDate: 'soon', done: ALL },
   ];
   let t = null, err = null;
-  try { t = summarize(odd, { today: T, signups: [] }); } catch (e) { err = e.message; }
+  try { t = summarize(odd, { today: T, signups: ['2026-10-20T09:00:00Z', 'not a date', ''] }); } catch (e) { err = e.message; }
   check('old and odd dates don\'t stop the counting', err, null);
   check('…the old date counts as its day, the odd ones are left out', t && t.active, { today: 1, last7: 2, last30: 2 });
+  check('…an unreadable sign-up date is left out of the weeks', t && t.accounts.signedUpByWeek.reduce((n, w) => n + w.n, 0), 1);
 }
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll admin-stats tests passed');

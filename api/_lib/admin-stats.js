@@ -9,7 +9,6 @@ const iso = d => d.toISOString().slice(0, 10);
 const addDays = (isoDate, n) => { const d = new Date(isoDate + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return iso(d); };
 const isChitas = day => SECTIONS.every(id => day && day[id]);
 
-// The days someone marked anything, as { iso: { chumash: true, … } }
 // The last day's date, as the app reads it (js/progress.js): "2026-10-26",
 // or in the oldest saves "Mon Oct 26 2026"; anything else, none
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -26,6 +25,7 @@ function daysOf(u) {
   for (const k in all) if (ISO.test(k) && !isNaN(new Date(k + 'T12:00:00Z'))) days[k] = all[k];
   return days;
 }
+// The days someone marked anything, as { iso: { chumash: true, … } }
 function daysOfAny(u) {
   const days = { ...(u.pastDone || {}) };
   const last = lastISO(u);
@@ -38,7 +38,7 @@ function daysOfAny(u) {
 // Reviews taken: { iso: { section: { quick: {r, n} | number, deep: … } } }
 function reviewsOf(u) {
   const out = { ...(u.pastQuizDone || {}) };
-  const last = u.lastDate ? String(u.lastDate).slice(0, 10) : null;
+  const last = lastISO(u);
   if (last && !(last in out) && u.quizDone && Object.keys(u.quizDone).length) out[last] = { ...u.quizDone };
   for (const iso in (u.reviews || {})) out[iso] = { ...(out[iso] || {}), ...u.reviews[iso] };
   return out;
@@ -135,7 +135,8 @@ export function summarize(users, { today, signups = [], ai = {} }) {
   const thisWeek = weekOf(today);
   const weeks = Array.from({ length: 12 }, (_, i) => ({ week: addDays(thisWeek, -7 * (11 - i)), n: 0 }));
   const wIndex = Object.fromEntries(weeks.map((w, i) => [w.week, i]));
-  for (const s of signups) { const w = weekOf(s); if (w in wIndex) weeks[wIndex[w]].n++; }
+  // A sign-up date that can't be read is left out of the weeks, not a stop to the page
+  for (const s of signups) { if (!ISO.test(String(s).slice(0, 10))) continue; const w = weekOf(String(s)); if (w in wIndex) weeks[wIndex[w]].n++; }
 
   const signedIn = (from, to) => signups.filter(x => { const d = String(x).slice(0, 10); return d >= from && d <= to; }).length;
   return {
