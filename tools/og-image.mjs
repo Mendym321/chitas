@@ -10,7 +10,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { readFile, writeFile } from 'node:fs/promises';
 
 const W = 1200, H = 630;
-const BG = '#F3ECDD', INK = '#1F1B16', SOFT = '#5E564A';
+const BG = '#F3ECDD', INK = '#1F1B16';
 const HEADLINE = 'Chitas and Rambam, ready every day';
 const SCREENSHOT = 'docs/store/iphone-6.3/1-today.png';   // 1206 × 2622
 // Where the phone's screen sits in that screenshot (its left and top edge, its width)
@@ -34,6 +34,9 @@ const icon = 'data:image/svg+xml;base64,' + Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="230" fill="#FBF7EF"/><g fill="none" stroke-width="70" stroke-linecap="round" transform="translate(512 512)">' +
   RINGS.map((c, i) => `<circle r="${400 - i * 92}" stroke="${c}"/>`).join('') + '</g></svg>').toString('base64');
 
+// Apple's "Download on the App Store" badge (developer.apple.com/app-store/marketing/guidelines)
+const badge = 'data:image/svg+xml;base64,' + (await file('icons/app-store-badge.svg')).toString('base64');
+
 // The phone: a dark frame rising from the bottom edge, the screenshot's screen
 // inside it (the whole screenshot, moved so only its screen shows)
 const shot = 'data:image/png;base64,' + (await file(SCREENSHOT)).toString('base64');
@@ -50,7 +53,8 @@ const card = h({ width: W, height: H, background: BG, padding: '0 0 0 80px', ali
       img(icon, 84, 84, { borderRadius: 19, boxShadow: '0 2px 10px rgba(0,0,0,.10)' }),
       h({ flexDirection: 'column' },
         t({ fontFamily: 'B', fontSize: 36, color: INK, lineHeight: 1.1 }, 'Chitas: Daily Learning'),
-        t({ fontFamily: 'DM', fontSize: 26, color: SOFT, marginTop: 6 }, 'Now on the App Store')))),
+        // Apple's own badge, as Apple supplies it (not to be redrawn or changed)
+        img(badge, 54 * 119.66407 / 40, 54, { marginTop: 12 })))),
   phone);
 
 const svg = await satori(card, { width: W, height: H, fonts });
