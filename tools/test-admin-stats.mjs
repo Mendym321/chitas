@@ -67,5 +67,23 @@ check('nothing personal comes out: no names, emails, cities, ids or Tehillim nam
   check('AI cost this month and last, to the cent', [t.ai.costMonth, t.ai.costPrevMonth], [1.23, 0.5]);
 }
 
+// ── Old and odd saves: the page once stopped with "Invalid time value" ──
+{
+  const T = '2026-10-23';
+  const odd = [
+    // the oldest saves: lastDate as "Fri Oct 23 2026", today's marks in done
+    { lastDate: 'Fri Oct 23 2026', done: { tanya: true }, pastDone: {} },
+    // a key that isn't a date at all, beside a real day
+    { pastDone: { 'undefined': ALL, '2026-10-22': ALL } },
+    // a lastDate nothing can read
+    { lastDate: 'soon', done: ALL },
+  ];
+  let t = null, err = null;
+  try { t = summarize(odd, { today: T, signups: ['2026-10-20T09:00:00Z', 'not a date', ''] }); } catch (e) { err = e.message; }
+  check('old and odd dates don\'t stop the counting', err, null);
+  check('…the old date counts as its day, the odd ones are left out', t && t.active, { today: 1, last7: 2, last30: 2 });
+  check('…an unreadable sign-up date is left out of the weeks', t && t.accounts.signedUpByWeek.reduce((n, w) => n + w.n, 0), 1);
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nAll admin-stats tests passed');
 process.exit(failed ? 1 : 0);
