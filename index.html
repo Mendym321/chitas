@@ -1534,6 +1534,17 @@ window._fsGetDoc = getDoc;
   // Collect errors from the start, and show the rescue screen if the app
   // still isn't on screen after 15 seconds on screen. (Kept tiny and old-browser safe.)
   window.__bootErrors = [];
+  // The first screen is up before the app's code has loaded (a slow
+  // connection). A tap on its buttons then says "Loading…" rather than an
+  // error ("obStartGuest is not defined"); the real functions, further down,
+  // replace these, and the buttons come back once the app is ready (bootApp).
+  window.obStartGuest = window.openSignIn = function () {
+    var a = document.querySelector('.ob-actions');
+    if (!a) return;
+    a.querySelectorAll('button').forEach(function (b) { b.disabled = true; });
+    var s = a.querySelector('.ob-start');
+    if (s && !s.dataset.label) { s.dataset.label = s.textContent; s.textContent = 'Loading…'; }
+  };
   // Errors also go to us (the message, where, the version, the kind of phone;
   // nothing about the person), so a crash is fixed before anyone has to write
   // in. Each different error once per phone a day, at most 5 a visit; not from
@@ -10637,6 +10648,11 @@ function bootApp() {
 
 
 bootApp();
+// Tapped while the app was still loading: its buttons work again now
+document.querySelectorAll('.ob-actions button').forEach(b => {
+  b.disabled = false;
+  if (b.dataset.label) { b.textContent = b.dataset.label; delete b.dataset.label; }
+});
 </script>
 
 <script>

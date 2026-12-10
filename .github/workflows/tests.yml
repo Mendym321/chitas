@@ -41,7 +41,7 @@ jobs:
         run: npm run test:api && npm run test:sponsor
       - name: The app in a browser
         run: |
-          for t in test:app test:place test:look test:more test:midnight test:tehillim test:omer test:shm test:rashi test:markdays test:placesync test:prefsync test:rescue test:offline test:signin; do
+          for t in test:app test:place test:look test:more test:midnight test:tehillim test:omer test:shm test:rashi test:markdays test:placesync test:prefsync test:rescue test:offline test:signin test:earlytap; do
             echo "::group::$t"
             npm run -s "$t"
             echo "::endgroup::"
