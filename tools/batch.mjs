@@ -1,14 +1,17 @@
 /**
- * The weekly guide batch's helper (see docs/guides-batch.md, the playbook).
+ * The daily guide batch's helper (see docs/guides-batch.md, the playbook).
  *
- *   node batch.mjs plan  [--from YYYY-MM-DD] [--days 10]   what's coming, and what still needs a guide
+ *   node batch.mjs plan  [--from YYYY-MM-DD] [--days 14]   what's coming, and what still needs a guide
  *   node batch.mjs tanya "Likkutei Amarim 5|1|7" [--notes]  a Tanya portion's text, to write its guide; --notes adds
  *                                                           each segment's footnotes (the translator's, the Rebbe's) and linked sources
  *   node batch.mjs pieces "Likkutei Amarim 5|1|7"           a written portion's pieces, with word counts
  *   node batch.mjs rambam "Hiring 11" [--comm]              a Rambam chapter's text, to write its guide and splits;
  *                                                           --comm adds, under each halacha, what the commentaries say
  *                                                           (Steinsaltz, Maggid Mishneh, Kesef Mishneh, Lechem Mishneh, Raavad)
- *   node batch.mjs check [--from YYYY-MM-DD] [--days 10]    everything written for those days, against the real text
+ *   node batch.mjs quizzes [--from YYYY-MM-DD] [--days 14]  each day's quizzes (passage + level, as the app asks for them), ✓ written / ✗ to write
+ *   node batch.mjs quiz "<key>"                             a quiz's passage, exactly as the quiz server reads it, to write its questions
+ *   node batch.mjs quiz-save "<key>" draft.json             checks drafted questions against the passage and saves the quiz in data/quizzes/
+ *   node batch.mjs check [--from YYYY-MM-DD] [--days 14]    everything written for those days, against the real text
  *
  * Run from tools/ with: NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
  * `check` exits 1 if anything written doesn't fit the text: then nothing goes live.
@@ -24,7 +27,7 @@ const cmd = args[0];
 const opt = (name, def) => { const i = args.indexOf('--' + name); return i > 0 ? args[i + 1] : def; };
 const nyToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const FROM = opt('from', addDays(nyToday(), 1)), DAYS = +opt('days', 10);
+const FROM = opt('from', addDays(nyToday(), 1)), DAYS = +opt('days', 14);
 const dates = Array.from({ length: DAYS }, (_, i) => addDays(FROM, i));
 
 const { tanyaPortion, tanyaYomiItem } = await import('../api/_lib/tanya-portion.js');
@@ -87,6 +90,55 @@ async function fetchRambam(title) {
   ]);
   return { en: flat(en?.versions?.[0]?.text || []), he: flat(he?.he || []).map(cleanHe) };
 }
+// Quizzes: the passages the app asks /api/quiz about, worked out the way the app does (index.html,
+// _quizPassage), so a quiz written ahead has the very key the app's request will have
+const { validateQuizRequest, checkQuestions, LEVELS } = await import('../api/_lib/quiz-core.js');
+const { fetchPassage, MAX_CHARS } = await import('../api/_lib/quiz-passage.js');
+const { writtenQuiz, writtenQuizId, WRITTEN_QUIZ_DIR } = await import('../api/_lib/quiz-written.js');
+const chumashRefs = iso => (vm.runInContext(`getChumashAliyaRef(new Date('${iso}T12:00:00'))`, ctx) || '').split('|').filter(Boolean);
+// Rambam refs as the app's reader builds them from Hebcal (_loadRambamNative): note Hebcal's own
+// spelling ("within their Jurisdiction"), which the app keeps in the ref, so the key keeps it too
+async function rambamRefDays() {
+  const r = await fetch(`https://www.hebcal.com/hebcal?v=1&cfg=json&dps=on&dr3=on&dr1=on&d=on&start=${dates[0]}&end=${dates.at(-1)}&lg=s`).then(r => r.json());
+  const toRef = url => { const c = decodeURIComponent(url.split('sefaria.org/').pop().split('?')[0]).replace(/_/g, ' '); const m = c.match(/^(.*?)\.(\d[\d.\-]*)$/); return m ? m[1] + ' ' + m[2].replace(/\./g, ':') : c; };
+  const expand = ref => { const m = ref.match(/^(.+?)\s+(\d+)-(\d+)$/); return m ? Array.from({ length: +m[3] - +m[2] + 1 }, (_, i) => m[1] + ' ' + (+m[2] + i)) : [ref]; };
+  const out = {};
+  for (const it of r.items || []) {
+    const track = it.category === 'dailyRambam3' ? '3' : it.category === 'dailyRambam1' ? '1' : null;
+    if (!track) continue;
+    let refs = [];
+    if (it.refs?.length) refs = it.refs;
+    else if (it.memo?.includes('sefaria.org/')) refs = (it.memo.match(/https:\/\/www\.sefaria\.org\/[^\s]+/g) || []).map(toRef).flatMap(expand);
+    else if (it.link?.includes('sefaria.org/')) refs = expand(toRef(it.link));
+    else if (it.title) refs = expand('Mishneh Torah, ' + it.title);
+    refs = [...new Set(refs)];
+    // the opening pieces (introduction, mitzvos, contents) get no Review in the app
+    if (refs.some(x => OPENING.test(x.replace(/^Mishneh Torah, /, '').replace(/ [\d:\-]+$/, '')))) continue;
+    (out[it.date] ||= {})[track] = refs.slice(0, 3);
+  }
+  return out;
+}
+// Every quiz the app can ask for on these days: { iso, key, body }
+async function quizDays() {
+  const rr = await rambamRefDays(), out = [];
+  for (const iso of dates) {
+    const bodies = [];
+    const ch = chumashRefs(iso); if (ch.length) bodies.push({ section: 'chumash', refs: ch });
+    for (const t of ['3', '1']) if (rr[iso]?.[t]?.length) bodies.push({ section: 'rambam', refs: rr[iso][t] });
+    const p = builtIn(await tanyaPortion(iso));
+    if (p) bodies.push({ section: 'tanya', tanya: { chapterSlug: p.chapterSlug, startVerse: p.startVerse, endVerse: p.endVerse ?? null } });
+    for (const b of bodies) for (const level of ['quick', 'deep']) {
+      const q = validateQuizRequest({ ...b, level });
+      if (!q.error) out.push({ iso, key: q.key, body: { ...b, level } });
+    }
+  }
+  return out;
+}
+const bodyFromKey = key => {
+  const [section, ...rest] = key.split('|'), level = rest.pop();
+  if (section === 'tanya') { const [from, to] = rest[1].split('-'); return { section, level, tanya: { chapterSlug: rest[0], startVerse: +from, endVerse: to === 'end' ? null : +to } }; }
+  return { section, level, refs: rest };
+};
 const noVowels = s => String(s).replace(/[֑-ֽֿ-ׇ]/g, '').normalize('NFKD').replace(/[֑-ׇ]/g, '');
 const words = s => String(s || '').split(/\s+/).filter(Boolean).length;
 
@@ -170,6 +222,35 @@ if (cmd === 'plan') {
     paras.forEach((p, k) => console.log('EN ' + (k + 1) + ': ' + p));
     (comm[i + 1] || []).sort((a, b) => a[0] - b[0]).forEach(([, who, t, ref]) => console.log('  ' + who + ' [' + ref + ']: ' + t));
   });
+} else if (cmd === 'quizzes') {
+  const all = await quizDays();
+  let todo = 0;
+  for (const iso of dates) {
+    console.log(iso);
+    for (const x of all.filter(x => x.iso === iso)) { const ok = !!writtenQuiz(x.key); if (!ok) todo++; console.log('  ' + (ok ? '✓' : '✗') + ' ' + x.key); }
+  }
+  console.log(`\n${todo} quizzes to write`);
+} else if (cmd === 'quiz') {
+  const q = validateQuizRequest(bodyFromKey(args[1]));
+  if (q.error) { console.log(args[1] + ': ' + q.error); process.exit(1); }
+  const p = await fetchPassage(q), text = p.text.slice(0, MAX_CHARS);
+  console.log(`${q.key} · ${p.label} · ${LEVELS[q.level].label}: write ${LEVELS[q.level].count + 1} questions (${LEVELS[q.level].count} are kept)${p.text.length > MAX_CHARS ? ' · passage cut at ' + MAX_CHARS + ' characters, as the server cuts it' : ''}\n`);
+  console.log(text);
+} else if (cmd === 'quiz-save') {
+  const q = validateQuizRequest(bodyFromKey(args[1]));
+  if (q.error) { console.log(args[1] + ': ' + q.error); process.exit(1); }
+  const draft = JSON.parse(readFileSync(args[2], 'utf8'));
+  const raw = Array.isArray(draft) ? draft : draft.questions;
+  const p = await fetchPassage(q), text = p.text.slice(0, MAX_CHARS);
+  // The same checks the server runs on the AI's quizzes: four different options, the answer not given
+  // away by its length, and the quote really in the passage. Each dropped question is named.
+  for (const r of raw || []) if (!checkQuestions([r], text, q.level).length) console.log('  ✗ dropped: ' + r?.question + '  (check its quote is copied exactly, its 4 options differ, and the answer isn\'t the longest by far)');
+  const questions = checkQuestions(raw, text, q.level);
+  if (questions.length < LEVELS[q.level].count) { console.log(`${q.key}: only ${questions.length} of ${LEVELS[q.level].count} questions passed: fix and save again`); process.exit(1); }
+  const { writeFileSync, mkdirSync } = await import('node:fs');
+  mkdirSync(WRITTEN_QUIZ_DIR, { recursive: true });
+  writeFileSync(new URL(writtenQuizId(q.key) + '.json', WRITTEN_QUIZ_DIR), JSON.stringify({ key: q.key, questions, writtenAt: new Date().toISOString().slice(0, 10) }, null, 1) + '\n');
+  console.log(`✓ ${q.key}: ${questions.length} questions saved (data/quizzes/${writtenQuizId(q.key)}.json)`);
 } else if (cmd === 'check') {
   let errors = 0, warnings = 0;
   const err = m => { errors++; console.log('  ✗ ' + m); };
@@ -282,6 +363,16 @@ if (cmd === 'plan') {
   // Chumash: a line for every day
   console.log('Chumash');
   for (const iso of dates) for (const k of chumashKeys(iso)) if (!chumash?.[k]) warn(`${iso} ${k}: no line`);
+  // Quizzes: each saved file is valid, and still passes the checks against today's passage
+  console.log('Quizzes');
+  for (const x of await quizDays()) {
+    const w = writtenQuiz(x.key);
+    if (!w) { warn(`${x.iso} ${x.key}: no quiz written (the server's AI will write one)`); continue; }
+    const text = (await fetchPassage(validateQuizRequest(x.body))).text.slice(0, MAX_CHARS);
+    const again = checkQuestions(w.map(z => ({ question: z.q, options: z.options, correctIndex: z.answer, explanation: z.explanation, quote: z.quote })), text, x.body.level);
+    if (again.length < LEVELS[x.body.level].count || w.length !== LEVELS[x.body.level].count) err(`${x.iso} ${x.key}: ${again.length} of ${w.length} questions pass (need ${LEVELS[x.body.level].count})`);
+    else console.log(`  ✓ ${x.iso} ${x.key}`);
+  }
   console.log(`\n${errors} errors, ${warnings} warnings`);
   process.exit(errors ? 1 : 0);
 } else {

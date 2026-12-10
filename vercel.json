@@ -19,7 +19,7 @@
   ],
   "functions": {
     "api/quiz.js": {
-      "includeFiles": "fonts/*.ttf"
+      "includeFiles": "{fonts/*.ttf,data/quizzes/*.json}"
     }
   }
 }

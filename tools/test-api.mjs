@@ -173,6 +173,23 @@ const shared = await call({ ...BODY, shared: true }, null);
 check('a shared review, no account: the saved questions', [shared.status, shared.json.questions?.length, shared.json.shared], [200, 4, true]);
 const notSaved = await call({ ...BODY, refs: ['Genesis 4:1-4:26'], shared: true }, null);
 check('a shared review never makes a quiz: not saved → 404, no AI call', [notSaved.status, claudeCalls - callsBefore], [404, 0]);
+// A quiz written ahead by the guide batch (data/quizzes/): served first, with no AI call and no daily limit
+{
+  const { writeFileSync, rmSync } = await import('node:fs');
+  const { writtenQuizId, WRITTEN_QUIZ_DIR } = await import('../api/_lib/quiz-written.js');
+  const W = { ...BODY, refs: ['Genesis 5:1-5:32'] }, key = 'chumash|Genesis 5:1-5:32|quick';
+  const qs = [1, 2, 3, 4].map(i => ({ q: 'Written question ' + i, options: ['a', 'b', 'c', 'd'], answer: 1, explanation: 'x', quote: 'y' }));
+  const file = new URL(writtenQuizId(key) + '.json', WRITTEN_QUIZ_DIR);
+  writeFileSync(file, JSON.stringify({ key, questions: qs }));
+  try {
+    const before = claudeCalls;
+    const got = await call(W);   // u1 is past the day's limit by now
+    check('a quiz written ahead: served, even past the daily limit, no AI call', [got.status, got.json.questions?.[0]?.q, claudeCalls - before], [200, 'Written question 1', 0]);
+    const sh = await call({ ...W, shared: true }, null);
+    check('…and to a friend\'s shared review, with no account', [sh.status, sh.json.questions?.length], [200, 4]);
+    check('…but only for its own key', (await call({ ...W, level: 'deep', shared: true }, null)).status, 404);
+  } finally { rmSync(file, { force: true }); }
+}
 check('a shared review with a bad passage → 400', (await call({ ...BODY, refs: ['nope'], shared: true }, null)).status, 400);
 const mk = await call({ makeShare: { s: 'chumash', l: 'quick', p: { refs: ['Genesis 2:4-2:19'] }, r: 3, n: 4, d: '2026-11-24', t: 'Made-up words' } }, null);
 check('a short link: an 8-letter code, the same for the same result', [mk.status, /^[0-9A-Za-z]{8}$/.test(mk.json.id || ''),
