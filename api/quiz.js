@@ -38,8 +38,9 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { createHash } from 'node:crypto';
 import { getDb, verifyUser } from './_lib/firebase.js';
 import { takeDailyQuota } from './_lib/quota.js';
-import { englishSegments, tanyaSegments } from './_lib/sefaria.js';
 import { LEVELS, validateQuizRequest, checkQuestions } from './_lib/quiz-core.js';
+import { fetchPassage, MAX_CHARS } from './_lib/quiz-passage.js';
+import { writtenQuiz } from './_lib/quiz-written.js';
 // The preview-picture tools are loaded only when a picture is asked for, so the
 // quiz itself never depends on them
 const SHARE_CARD_SIZE = { width: 1200, height: 630 };
@@ -50,7 +51,6 @@ export const config = { maxDuration: 60 };
 const MODEL = 'claude-opus-5-5';
 const CACHE_VERSION = 'v2';   // v2: options alike in length (the longest was usually the answer)          // bump to regenerate every saved quiz
 const NEW_QUIZZES_PER_DAY = 20;      // per user; saved quizzes don't count
-const MAX_CHARS = 16000;             // keep the passage a sensible size
 
 const QuizSchema = z.object({
   questions: z.array(z.object({
@@ -77,26 +77,6 @@ const LEVEL_TEXT = {
   quick: `Level: Quick review. Write ${LEVELS.quick.count + 2} questions on the main points — what happened or was said, who did what, what the law is, the central idea. Keep the wording simple and direct.`,
   deep: `Level: Deep dive. Write ${LEVELS.deep.count + 2} questions that test understanding, not just recall — why something is so; for Chumash, what Rashi is bothered by and how he answers; for Tanya, the reasoning and the analogies; for Rambam, how similar cases differ and why. Make the wrong options close but wrong.`,
 };
-
-async function fetchPassage(req) {
-  if (req.section === 'tanya') {
-    const t = req.tanya;
-    return { label: 'Tanya', text: (await tanyaSegments(t.chapterSlug, t.startVerse, t.endVerse)).join('\n') };
-  }
-  if (req.section === 'rambam') {
-    const parts = await Promise.all(req.refs.map(async r => r + '\n' + (await englishSegments(r)).map((h, i) => `(${i + 1}) ${h}`).join('\n')));
-    return { label: 'Rambam (Mishneh Torah)', text: parts.join('\n\n') };
-  }
-  // Chumash: each verse followed by Rashi on it, when Sefaria has it
-  const parts = await Promise.all(req.refs.map(async ref => {
-    const [verses, rashi] = await Promise.all([
-      englishSegments(ref),
-      englishSegments('Rashi on ' + ref).catch(() => []),
-    ]);
-    return ref + '\n' + verses.join('\n') + (rashi.length ? '\n\nRashi on ' + ref + ':\n' + rashi.join('\n') : '');
-  }));
-  return { label: 'Chumash with Rashi', text: parts.join('\n\n') };
-}
 
 // The portion's name, from the passage itself: "Bereishis 32:31–33:5",
 // "Kuntres Acharon 6", "Creditor and Debtor 4–6"
@@ -232,6 +212,8 @@ export default async function handler(req, res) {
   if (req.body?.shared === true) {
     const q = validateQuizRequest(req.body);
     if (q.error) return res.status(400).json({ error: q.error });
+    const w = writtenQuiz(q.key);
+    if (w) return res.status(200).json({ questions: w, level: q.level, shared: true });
     try {
       const hit = await getDb().collection('quiz_cache').doc(createHash('sha256').update(q.key + '|' + CACHE_VERSION).digest('hex').slice(0, 40)).get();
       if (hit.exists) return res.status(200).json({ questions: hit.data().questions, level: q.level, shared: true });
@@ -244,6 +226,10 @@ export default async function handler(req, res) {
 
   const q = validateQuizRequest(req.body);
   if (q.error) return res.status(400).json({ error: q.error });
+
+  // Written ahead by the guide batch: no AI call, no daily limit
+  const w = writtenQuiz(q.key);
+  if (w) return res.status(200).json({ questions: w, level: q.level, cached: true });
 
   const db = getDb();
   const cacheDoc = db.collection('quiz_cache').doc(createHash('sha256').update(q.key + '|' + CACHE_VERSION).digest('hex').slice(0, 40));
