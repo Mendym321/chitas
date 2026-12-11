@@ -11,6 +11,8 @@
  *   node batch.mjs quizzes [--from YYYY-MM-DD] [--days 14]  each day's quizzes (passage + level, as the app asks for them), ✓ written / ✗ to write
  *   node batch.mjs quiz "<key>"                             a quiz's passage, exactly as the quiz server reads it, to write its questions
  *   node batch.mjs quiz-save "<key>" draft.json             checks drafted questions against the passage and saves the quiz in data/quizzes/
+ *   node batch.mjs digest [--from YYYY-MM-DD] [--days 14]   everything written for those days, as readable Markdown for the owner to
+ *                                                           review in the pull request (guides, reminder lines, quizzes with answers)
  *   node batch.mjs check [--from YYYY-MM-DD] [--days 14]    everything written for those days, against the real text
  *
  * Run from tools/ with: NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
@@ -251,6 +253,60 @@ if (cmd === 'plan') {
   mkdirSync(WRITTEN_QUIZ_DIR, { recursive: true });
   writeFileSync(new URL(writtenQuizId(q.key) + '.json', WRITTEN_QUIZ_DIR), JSON.stringify({ key: q.key, questions, writtenAt: new Date().toISOString().slice(0, 10) }, null, 1) + '\n');
   console.log(`✓ ${q.key}: ${questions.length} questions saved (data/quizzes/${writtenQuizId(q.key)}.json)`);
+} else if (cmd === 'digest') {
+  const rambamAi = json('data/guides/rambam-ai.json'), chumash = json('data/guides/chumash.json'), rem = json('data/guides/reminders.json');
+  const rd = await rambamDays(), qd = await quizDays();
+  const src = t => String(t || '').replace(/\s*\{\{src:([^|}]*)\|?[^}]*\}\}\s*$/, (_, l) => ' _(source: ' + l + ')_');
+  const out = [], seen = new Set();
+  const quiz = x => {
+    const w = writtenQuiz(x.key);
+    if (!w) return `- ${x.body.level === 'quick' ? 'Quick review' : 'Deep dive'}: _not written (the app's AI will write it)_`;
+    return `<details><summary>${x.body.level === 'quick' ? 'Quick review' : 'Deep dive'} · ${w.length} questions</summary>\n\n` + w.map((q, i) => `${i + 1}. **${q.q}**\n` + q.options.map((o, k) => `   - ${k === q.answer ? '✅ **' + o + '**' : o}`).join('\n') + `\n\n   _${q.explanation}_`).join('\n\n') + '\n\n</details>';
+  };
+  for (const iso of dates) {
+    out.push(`## ${new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'UTC' })}`);
+    const day = qd.filter(x => x.iso === iso);
+    // Chumash
+    for (const k of chumashKeys(iso)) out.push(`### Chumash · ${k}\n${chumash[k] || '_no line_'}\n\n🔔 ${rem.chumash?.[k] || '_no reminder line_'}`);
+    day.filter(x => x.body.section === 'chumash').forEach(x => out.push(quiz(x)));
+    // Tanya
+    const p = builtIn(await tanyaPortion(iso));
+    if (p) {
+      const key = writtenKey(p.chapterSlug, p.startVerse, p.endVerse), w = WRITTEN[key];
+      out.push(`### Tanya · ${key.replace(/\|/g, ' · ').replace(/ · (\d+) · /, ' · $1 to ')}`);
+      if (!w || w.flow !== 'bridges') out.push('_not written (the app\'s AI will write it)_');
+      else {
+        out.push(`**${w.intro ? 'Opening' : 'So far'}:** ${w.intro || w.recap}`);
+        const items = [];
+        for (const [bridge, cuts, title] of w.segs || []) {
+          if (bridge) items.push('- 💬 ' + src(bridge));
+          if (title) items.push('- **' + title + '**');
+          for (const c of cuts || []) { if (c[2]) items.push('- 💬 ' + src(c[2])); if (c[3]) items.push('- **' + c[3] + '**'); }
+        }
+        if (items.length) out.push('Titles (**bold**) and bridges (💬), in reading order:\n' + items.join('\n'));
+        out.push(`**Summary:** ${w.summary}`);
+      }
+      out.push(`🔔 ${rem.tanya?.[key] || '_no reminder line_'}`);
+      day.filter(x => x.body.section === 'tanya').forEach(x => out.push(quiz(x)));
+    }
+    // Rambam, each track
+    for (const [t, name] of [['3', '3 chapters'], ['1', '1 chapter']]) {
+      const chs = rd[iso]?.[t] || [];
+      if (!chs.length) continue;
+      out.push(`### Rambam (${name}) · ${chs.join(', ')}`);
+      for (const c of chs) {
+        const g = rambamAi[c];
+        if (seen.has(c)) { out.push(`**${c}**: _shown above_`); continue; }
+        seen.add(c);
+        if (!g) { out.push(`**${c}**: _not written (the app's AI will write it)_`); continue; }
+        const notes = Object.entries(g.notes || {}).map(([h, n]) => `- ${h}: ${[n.term, n.text].filter(Boolean).join(' · ')}${n.src ? ' _(source: ' + n.src + ')_' : ''}`);
+        out.push(`<details><summary><b>${c}</b>: ${g.about || ''}</summary>\n\n**Headings:** ${(g.heads || []).map(([h, x]) => h + '. ' + x).join(' · ')}\n\n${notes.length ? '**Notes:**\n' + notes.join('\n') + '\n\n' : ''}**Takeaways:** ${(g.takeaways || []).join(' · ')}${g.examples ? '\n\n_(includes a worked example table)_' : ''}\n\n</details>`);
+      }
+      out.push(`🔔 ${rem.rambam?.[chs[0]] || '_no reminder line_'}`);
+      day.filter(x => x.body.section === 'rambam' && x.body.refs.length === chs.length).forEach(x => out.push(quiz(x)));
+    }
+  }
+  console.log(out.join('\n\n'));
 } else if (cmd === 'check') {
   let errors = 0, warnings = 0;
   const err = m => { errors++; console.log('  ✗ ' + m); };

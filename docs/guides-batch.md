@@ -264,9 +264,16 @@ long, a bridge too long). If an error can't be fixed, drop that entry: the
 server's AI covers the day.
 
 Then, only if `check` shows 0 errors and the tests pass:
-1. Commit (data files only, including `data/quizzes/`) with a message like "Guide batch: Tanya 29 Nov to 8 Dec, Rambam …, 16 quizzes", ending with the session's attribution lines.
-2. Push the branch, open a pull request to `main` with a short summary (days, chapters, counts, check result), and squash-merge it (the owner has asked for the batch to go live on its own when every check passes).
-3. Wait for the site (https://chitas.vercel.app/data/guides/rambam-ai.json shows the new chapters), and report.
+1. Commit (data files only, including `data/quizzes/`) with a message like "Guide batch: 24 Dec, Tanya …, Rambam …, 8 quizzes", ending with the session's attribution lines.
+2. Push the branch and open a pull request to `main`. **The owner reviews every batch before it goes live (Dec 2026): never merge it yourself.** The pull request's description is the owner's review copy, so make it readable:
+   - first, a few plain lines: which days, what was written, the `check` result, anything worth a look;
+   - then the output of `node batch.mjs digest --from <first day written> --days <days written>`, which shows everything written in plain reading form (guides, titles and bridges, notes, reminder lines, and the quizzes with the right answers marked);
+   - if the description would pass about 60,000 characters (a big catch-up), put the digest in comments on the pull request instead, one day per comment.
+3. Add the owner (`Mendym321`) as the pull request's assignee, and report the link. On the pull request, Vercel posts a **Preview** link: the app with this batch in it, to see the guides as a reader will.
+
+If `check` or the tests can't be made to pass, still open the pull request, and say at the top exactly what failed.
+
+Never: change app code, settings or other files; skip the check; merge a batch; rewrite guides already written for past days.
 
 ## 6. The reminder check (every run)
 
