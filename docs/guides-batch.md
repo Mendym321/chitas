@@ -285,12 +285,6 @@ what they depend on instead:
 
 Report a problem plainly if either fails; otherwise say nothing about it.
 
-If `check` or the tests can't be made to pass, don't merge: leave the pull
-request open and say exactly what failed.
-
-Never: change app code, settings or other files; skip the check; merge with
-errors; rewrite guides already written for past days.
-
 ## Chumash: no Rashi's questions (tried and dropped, Dec 2026)
 
 A line before chosen Rashis, asking what in the verse Rashi answers (from Sifsei Chachamim), was tried for one
