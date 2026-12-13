@@ -583,4 +583,16 @@ export const WRITTEN = {
     ['If holiness rests only on what yields to Hashem, how does anything else exist at all? He answers now.', [['אינו מקבל חיות', 'does not receive its vitality'], ['אלא מבחינת אחוריים', 'but from “behind its back,”'], ['בהשתלשלות העולמות', 'with the lowering of the'], ['עד שנתמעט כל', 'until the light and life'], ['עד שיכול להתצמצם', 'that it can be compressed'], ['להחיותו ולקיימו', 'giving it vitality and'], ['שלא יחזור', 'so that it does not']], 'What stands apart gets life from behind'],
   ],
 },
+'Likkutei Amarim 6|8|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: whatever stands apart from Hashem gets its life only "from behind." Today: what that means for this world, and the two levels of kelipah.',
+  summary: 'This world is called the world of kelipot, though Hashem\'s light fills it through the four worlds. The kelipot have two levels; the lower one has no good in it at all.',
+  segs: [
+    ['', [['ולכן כל מעשה', 'Therefore all mundane affairs'], ['כמו שכתוב בעץ', 'as explained in Etz Chaim']], 'Why this world is so harsh'],
+    ['', [['וכמו שכתוב בעץ', 'as is written in Etz'], ['ובתוך עשר ספירות דעשיה אלו', 'and within these ten'], ['ובתוכן עשר ספירות דבריאה', 'and in them the ten sefirot of Beriah'], ['שבתוכן אור', 'in which abides the light'], ['ונמצא אור', 'Thus the light of the'], ['על ידי התלבשותו', 'through being clothed in'], ['כמו שכתוב בעץ', 'as explained in Etz Chaim']]],
+    ['', [], 'The kelipot have two levels'],
+    ['', [['ונקראו במרכבת', 'In the chariot of']], 'Three kelipot with no good at all'],
+    ['The verse in Ezekiel goes on: "and a flaring fire." Those are the three. {{src:Translator\'s note|}}', [['ונפשות כל בעלי חיים', 'and also the souls of all'], ['וקיום וחיות כל מאכלות', 'as well as the existence and'], ['כמו ערלה', 'such as orlah'], ['וכמו שכתוב בעץ', 'as explained in Etz Chaim', 'Orlah is the fruit of a tree in its first three years, which may not be eaten. {{src:Translator\'s note|}}'], ['וכן קיום וחיות כל המעשה', 'as also the existence and'], ['כמו שכתוב שם', 'as is explained, ibid']]],
+  ],
+},
 };
