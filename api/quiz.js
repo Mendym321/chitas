@@ -151,9 +151,14 @@ async function loadShare(id) {
   if (share.kind === 'day') return { share, questions: [], id, opens };
   const q = validateQuizRequest({ section: share.s, level: share.l, ...share.p });
   if (q.error) return { status: 404, error: 'This link isn\'t available any more' };
-  const hit = await db.collection('quiz_cache').doc(quizDocId(q.key)).get();
-  if (!hit.exists) return { status: 404, error: 'These questions aren\'t available any more' };
-  return { share: { ...share, t: passageLabel(share.s, share.p) }, questions: hit.data().questions, level: q.level, id, opens };
+  // A quiz written ahead comes first, as it did for the person who shared it
+  let questions = writtenQuiz(q.key);
+  if (!questions) {
+    const hit = await db.collection('quiz_cache').doc(quizDocId(q.key)).get();
+    if (!hit.exists) return { status: 404, error: 'These questions aren\'t available any more' };
+    questions = hit.data().questions;
+  }
+  return { share: { ...share, t: passageLabel(share.s, share.p) }, questions, level: q.level, id, opens };
 }
 async function readShare(req, res) {
   try {
