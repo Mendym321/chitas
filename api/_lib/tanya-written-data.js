@@ -688,4 +688,15 @@ export const WRITTEN = {
     ['A complete tzaddik is called "a righteous man who prospers": he has only good. {{src:Translator\'s note|}}', [['ולכן נקרא', 'and who is consequently called'], ['דהיינו למאוס מאד', 'That is to say, he utterly despises'], ['להתענג בם', 'finding no enjoyment'], ['מפני היותם נמשכים', 'inasmuch as they are derived'], ['וכל מה שהוא מהסטרא אחרא', 'for whatever is of the sitra achara'], ['מחמת גודל אהבתו', 'by reason of his great love'], ['כי הם זה לעומת זה', 'For they are antithetical'], ['כדכתיב', 'Thus it is written'], ['וכפי ערך גודל האהבה', 'Hence, according to the abundance', '', 'Love and hatred go together'], ['כך ערך גודל השנאה', 'so is the extent of the hatred'], ['כי המיאוס', 'for contempt is']], 'The complete tzaddik'],
   ],
 },
+'Likkutei Amarim 10|3|6': {
+  flow: 'bridges',
+  recap: 'Yesterday: the incomplete tzaddik has only pushed his evil aside, while the complete tzaddik has transformed it and hates evil as much as he loves Hashem.',
+  summary: 'The incomplete tzaddik\'s hatred of evil isn\'t total, so a trace of pleasure in it remains, and his love of Hashem isn\'t complete either. This level has countless grades. The complete tzaddikim are few: they turn darkness into light.',
+  segs: [
+    ['', [['ולכן אינו מואס', 'therefore he does not also']], 'Hatred that is not complete'],
+    ['', [['על כרחך נשאר', 'there must remain'], ['ולא הוסרו', 'and the fouled garments'], ['ולכן לא נהפך', 'therefore the evil has not'], ['אלא שהוא בטל', 'except that it is nullified'], ['ולכן נקרא צדיק ורע', 'Therefore such a person is called'], ['ועל כן גם אהבתו', 'Accordingly, his love of G–d']]],
+    ['', [['בענין בחינת מיעוט', 'in respect of the quality'], ['ובענין ביטולו', 'as well as in relation to', 'In halachah, a forbidden ingredient under one sixtieth of a mixture is considered nullified. {{src:Translator\'s note|}}'], ['או באלף', 'or in a thousand'], ['והן הם בחינות', 'Such are the gradations'], ['כדאיתא בגמרא', 'as mentioned in the Gemara']], 'Myriads of levels'],
+    ['', [['הוא שאמר רבי שמעון', 'that Rabbi Shimon bar Yochai said'], ['שלכן נקראים', 'The reason for their title', 'Benei aliyah literally means "people of ascent": they raise evil up to holiness. {{src:Translator\'s note|}}'], ['כדאיתא בזהר', 'as is written in the Zohar'], ['שכשרצה רבי חייא', 'that when Rabbi Chiya'], ['שמע קלא נפיק', 'he heard a voice'], ['מאן מנכון', 'Which of you']], 'The few who turn darkness to light'],
+  ],
+},
 };
