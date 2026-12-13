@@ -661,4 +661,12 @@ export const WRITTEN = {
     ['In the G-dly soul it works the other way around: the mind leads, and the heart follows. {{src:Translator\'s note|}}', [['מתלהבת בלב משכילים', 'flares up in the heart'], ['וכן שמחת לבב', 'also [of] the gladness'], ['כאשר עיני החכם', 'when the eyes of the wise'], ['מסתכלים ביקרא דמלכא', 'gaze at the glory'], ['וכן שאר מדות', 'as also the other holy']], 'Love of Hashem starts in the mind'],
   ],
 },
+'Likkutei Amarim 9|5|5': {
+  flow: 'bridges',
+  recap: 'Yesterday he placed the animal soul in the heart\'s left side and the G-dly soul in the mind and the heart\'s right side. Today: the war between them.',
+  summary: 'The two souls fight over the body like two kings over a small city. The G-dly soul wants to fill the whole body, so that its love of Hashem even transforms the animal soul\'s desires.',
+  segs: [
+    ['', [['כי הגוף נקרא', 'The body is called'], ['וכמו ששני מלכים', 'Just as two kings', 'Koheles tells of "a little city" besieged by a great king; the Gemara reads that city as the body. {{src:Nedarim 32b|Nedarim 32b:3}}'], ['דהיינו להנהיג יושביה', 'that is to say, to dominate'], ['כך שתי הנפשות', 'so do the two souls'], ['שהאלהית חפצה', 'It is the desire and will', '', 'What the G-dly soul wants'], ['וכל האברים יהיו', 'and that all his limbs'], ['ויהיו לבוש לעשר', 'as well as a robe'], ['ויהיה הגוף כולו', 'and the entire body', 'Its ten faculties are the soul\'s ten powers, and its three garments are thought, speech and action. {{src:Tanya, chapter 4|Tanya, Part I; Likkutei Amarim 4:1}}'], ['דהיינו תלת מוחין', 'That is to say that the three brains'], ['להתבונן בגדולתו', 'by pondering on His'], ['ולהוליד מהן', 'and from them shall be born'], ['ואהבת ה׳ כאש', 'as well as love of G–d'], ['להיות נכספה', 'so that his soul shall yearn'], ['בכל לב ונפש', 'with his whole heart'], ['שיהיה תוכו רצוף', 'The latter would be so', '', 'Love that overflows to the left'], ['לאכפיא לסטרא אחרא', 'to the extent of subduing'], ['לשנותה ולהפכה', 'changing it and transforming'], ['כמו שכתוב בכל לבבך', 'Thus it is written']], 'Two kings fighting over one city'],
+  ],
+},
 };
