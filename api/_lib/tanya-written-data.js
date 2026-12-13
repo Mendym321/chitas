@@ -679,4 +679,13 @@ export const WRITTEN = {
     ['', [['לטובת האדם', 'and it is for the good of man'], ['כמשל הזונה', 'as in the parable', 'In the Zohar\'s parable, a king has a woman try to tempt his son as a test, while she secretly hopes he refuses. {{src:Translator\'s note|}}']], 'The animal soul wants the opposite'],
   ],
 },
+'Likkutei Amarim 10|1|2': {
+  flow: 'bridges',
+  recap: 'Yesterday: the G-dly soul\'s calm love of delight can turn the animal soul\'s evil completely to good, while the animal soul wants the opposite.',
+  summary: 'One who drives the evil aside but has not transformed it is an incomplete tzaddik. A complete tzaddik has turned his evil to good, and hates worldly indulgence as much as he loves Hashem.',
+  segs: [
+    ['', [['ונלחם כל כך', 'and wages war'], ['כמו שכתוב', 'as is written'], ['ואין הרע נהפך', 'yet the evil is not actually converted'], ['נקרא', 'he is called'], ['דהיינו שיש בו', 'That is to say, there still lingers'], ['אלא שכפוף ובטל', 'except that it is subjugated'], ['ולכן נדמה לו', 'Hence he imagines'], ['אבל באמת', 'In truth, however,']], 'Evil pushed aside, not transformed'],
+    ['A complete tzaddik is called "a righteous man who prospers": he has only good. {{src:Translator\'s note|}}', [['ולכן נקרא', 'and who is consequently called'], ['דהיינו למאוס מאד', 'That is to say, he utterly despises'], ['להתענג בם', 'finding no enjoyment'], ['מפני היותם נמשכים', 'inasmuch as they are derived'], ['וכל מה שהוא מהסטרא אחרא', 'for whatever is of the sitra achara'], ['מחמת גודל אהבתו', 'by reason of his great love'], ['כי הם זה לעומת זה', 'For they are antithetical'], ['כדכתיב', 'Thus it is written'], ['וכפי ערך גודל האהבה', 'Hence, according to the abundance', '', 'Love and hatred go together'], ['כך ערך גודל השנאה', 'so is the extent of the hatred'], ['כי המיאוס', 'for contempt is']], 'The complete tzaddik'],
+  ],
+},
 };
