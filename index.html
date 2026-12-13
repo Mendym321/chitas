@@ -277,7 +277,7 @@
   align-items:center;justify-content:center;
 }
 #app-loader.visible { display:flex; }
-#app-loader.hiding  { animation:ldrOut .6s cubic-bezier(.4,0,.2,1) forwards; }
+#app-loader.hiding  { animation:ldrOut .35s cubic-bezier(.4,0,.2,1) forwards; }
 @keyframes ldrOut {
   0%   { opacity:1; transform:none; }
   100% { opacity:0; transform:translateY(-10px); }
@@ -2648,6 +2648,23 @@ async function fetchSefariaCalendar(date) {
   return result;
 }
 
+// Today's calendar (Hebcal's week, the Hebrew date, Sefaria's list) is the
+// same all day, so the phone keeps it: opening the app again the same day
+// shows Today without waiting for the internet. A new day fetches afresh.
+async function _todaysCalendar() {
+  const iso = dateISO(appNow());
+  try {
+    const c = JSON.parse(localStorage.getItem('chitas_day_cal') || 'null');
+    if (c && c.iso === iso && c.cal && c.hd && c.sef) {
+      if (!_sefariaCalCache) _sefariaCalCache = c.sef;
+      return [c.cal, c.hd, c.sef];
+    }
+  } catch (e) {}
+  const r = await Promise.all([fetchHebcal(), fetchHebDate(), fetchSefariaCalendar(null)]);
+  if (r[2]) { try { localStorage.setItem('chitas_day_cal', JSON.stringify({ iso, cal: r[0], hd: r[1], sef: r[2] })); } catch (e) {} }
+  return r;
+}
+
 // ════════════════════════════════════════════════════════════════════
 // ZONE 9 · INIT  (app startup — load user, fetch schedule, render)
 // ════════════════════════════════════════════════════════════════════
@@ -2665,11 +2682,7 @@ async function init() {
   renderStats();
 
   try {
-    const [cal, hd, sefariaCalRaw] = await Promise.all([
-      fetchHebcal(),
-      fetchHebDate(),
-      fetchSefariaCalendar(null),
-    ]);
+    const [cal, hd, sefariaCalRaw] = await _todaysCalendar();
     const p = parseHebcal(cal);
     const tdate = `${hd.hm} ${hd.hd}, ${hd.hy}`;
     const civDate = `${appNow().getMonth()+1}/${appNow().getDate()}/${appNow().getFullYear()}`;
@@ -10495,37 +10508,42 @@ function _obPlay() {
   els.forEach(el => { el.style.animation = ''; });
 }
 function hideLoader() {
+  clearTimeout(_loaderShowTimer);
   const el = document.getElementById('app-loader');
-  if (!el || !el.classList.contains('visible')) { document.getElementById('main-app')?.classList.add('ready'); _obPlay(); return; }
-  el.classList.add('hiding');
+  // Today fades in as the loading screen fades out (at the same time, not one after the other)
+  document.getElementById('main-app')?.classList.add('ready');
   _obPlay();
-  setTimeout(() => {
-    el.classList.remove('visible', 'hiding');
-    // Reveal main-app now that content is loaded
-    document.getElementById('main-app')?.classList.add('ready');
-  }, 580);
+  if (!el || !el.classList.contains('visible')) return;
+  el.classList.add('hiding');
+  setTimeout(() => el.classList.remove('visible', 'hiding'), 340);
 }
-// Safety: never stuck
-let _loaderSafetyTimer = null;
+// The loading screen only appears when Today takes more than a moment
+// (a slow connection, the first open of the day); usually Today is ready
+// first and it never shows. Safety: never stuck.
+let _loaderSafetyTimer = null, _loaderShowTimer = null;
 function showLoaderSafe() {
-  showLoader();
+  clearTimeout(_loaderShowTimer);
+  _loaderShowTimer = setTimeout(showLoader, 400);
   clearTimeout(_loaderSafetyTimer);
   _loaderSafetyTimer = setTimeout(hideLoader, 8000);
 }
 function bootApp() {
-  // Show app immediately from localStorage if we have a local user.
-  // This avoids a blank screen while Firebase auth resolves.
+  // Back again (a profile saved on this phone): Today starts at once from
+  // what's saved here, without waiting for the account. When the account
+  // answers (below) it's brought in and Today drawn again; marks made on
+  // another device come in the same way (the record of marks by date merges,
+  // js/progress.js), so nothing is lost by not waiting.
+  let guestInitDone = false;
   if ((user.uid && user.rambamTrack) || user.started) {
     _showMainApp();
     showLoaderSafe(); // never an invisible app while we wait
-    // Don't call init() yet — wait for Firestore sync below so we have
-    // fresh data before the day-rollover logic runs (FIX 1 + FIX 2)
+    guestInitDone = true;
+    init();
   }
 
   // FIX 1: ALWAYS load from Firestore when auth resolves — even if we already
   // have local data. This is the only way cross-device sync works reliably.
   // This is also the ONE place that handles signing in (from any button).
-  let guestInitDone = false;
   const authHandler = async (fbUser) => {
     if (!fbUser) {
       if (isGuest() && user.started) {

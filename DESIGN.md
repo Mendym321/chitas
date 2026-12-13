@@ -113,7 +113,7 @@ The reader shows one piece of learning at a time: one section on one day. Each p
 Texts are kept by section and day (`_textFor`), so yesterday's text can never be shown, counted or reviewed as today's. The page behind the reader doesn't scroll while it's open. Tests: `tools/test-reader-place.mjs` (`npm run test:place`) uses the reader the way a person does, with slow answers on purpose.
 
 ## Landing and loading
-- **Loading:** on dark, the four rings chase each other (`#app-loader`).
+- **Loading:** on dark, the four rings chase each other (`#app-loader`). Only when Today takes more than 0.4 s (a slow connection); back again the same day it never shows (today's calendar is kept on the phone).
 - **Landing (L2a):** on dark, the four rings close one by one and each section's name appears under "Chitas"; "Start today" and "I have an account". No tagline: the rings and names say it.
 
 ## Section glyphs (`SVG_ICONS`)

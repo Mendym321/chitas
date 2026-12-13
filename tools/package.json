@@ -26,7 +26,8 @@
     "test:signin": "node test-native-signin.mjs",
     "test:earlytap": "node test-early-tap.mjs",
     "test:sponsor": "node --experimental-test-module-mocks --no-warnings test-sponsor.mjs",
-    "test:year": "node test-year.mjs"
+    "test:year": "node test-year.mjs",
+    "test:quickstart": "node test-quick-start.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
