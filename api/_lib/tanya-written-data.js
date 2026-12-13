@@ -699,4 +699,13 @@ export const WRITTEN = {
     ['', [['הוא שאמר רבי שמעון', 'that Rabbi Shimon bar Yochai said'], ['שלכן נקראים', 'The reason for their title', 'Benei aliyah literally means "people of ascent": they raise evil up to holiness. {{src:Translator\'s note|}}'], ['כדאיתא בזהר', 'as is written in the Zohar'], ['שכשרצה רבי חייא', 'that when Rabbi Chiya'], ['שמע קלא נפיק', 'he heard a voice'], ['מאן מנכון', 'Which of you']], 'The few who turn darkness to light'],
   ],
 },
+'Likkutei Amarim 10|7|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: incomplete tzaddikim come in countless grades, while complete tzaddikim are few. They are called benei aliyah because they raise evil up to holiness.',
+  summary: 'Complete tzaddikim are also called benei aliyah because their mitzvos are not to quench their own thirst for G-d, but for Hashem\'s sake alone, like a son devoted to his parents. Both reasons are one: refining evil draws G-dliness down into this world.',
+  segs: [
+    ['', [['מפני שגם עבודתם', 'is that their service'], ['הוא לצורך גבוה', 'is for the sake of the Above'], ['ולא כדי לדבקה', 'and not merely in order to attach', 'Their service isn\'t to quench their own soul\'s thirst, but purely to please Hashem and reveal Him everywhere. {{src:Translator\'s note|}}'], ['אלא כדפירשו בתיקונים', 'Rather'], ['עם קן דיליה', 'toward His nest', 'A wordplay: chasid with chesed, and kono (his Creator) with kino (His nest). {{src:Translator\'s note|}}'], ['וכמו שכתוב ברעיא מהימנא', 'As also explained in Raaya Mehemna', '', 'Like a son for his parents'], ['דרחים לון', 'whom he loves'], ['למיפרק לון', 'to redeem them']], 'Serving for Hashem\'s sake alone'],
+    ['In Kabbalah, "feminine waters" rise from man to G-d; "masculine waters" flow down from G-d to man. {{src:Translator\'s note|}}', [['כי על ידי הבירורים', 'for through acts of refinement'], ['להוריד', 'to bring down'], ['שהם הם מימי החסדים', 'which are the flow'], ['שכולן הן בחינת', 'all of which are'], ['דהיינו המשכת', 'that is to say, the flow'], ['מלמעלה למטה', 'from above downward']], 'Both explanations are one'],
+  ],
+},
 };
