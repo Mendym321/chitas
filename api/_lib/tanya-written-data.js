@@ -632,4 +632,22 @@ export const WRITTEN = {
     ['', [['זה שבא על הערוה', 'Having incestuous intercourse'], ['שאז גם אם יעשה', 'For in such a case'], ['אי אפשר לו להעלות', 'he cannot cause'], ['מאחר שכבר ירדה', 'since it has already descended']], 'A fault that cannot be fixed'],
   ],
 },
+'Likkutei Amarim 8|1|end': {
+  flow: 'bridges',
+  intro: 'Chapter 7 showed how permitted things can rise to holiness. Now he explains why forbidden food cannot, and how the soul is cleansed of idle talk.',
+  summary: 'Forbidden food stays chained even when used for good. Idle talk, slander and wasted Torah time each need cleansing, and secular wisdom defiles the mind unless used to serve Hashem.',
+  segs: [
+    ['', [['שלכך נקראים בשם', 'The reason they are called'], ['לשם שמים לעבוד', 'intending it to give him'], ['וגם פעל ועשה כן', 'and he has, moreover'], ['אין החיות שבה עולה', 'nevertheless the vitality'], ['כמו ההיתר', 'as is the case with permitted'], ['מפני איסורה בידי', 'by reason of its being'], ['ואפילו הוא איסור דרבנן', 'This is so even when'], ['שחמורים דברי סופרים', 'for the words of the Scribes']], 'Why forbidden food is called "chained"'],
+    ['', [['שהוא יצר הרע של', 'which is the evil impulse of']], 'Two kinds of evil inclination'],
+    ['', [['הוא שד משדין יהודאין', 'is a demon of the Jewish'], ['לפי שיכול לחזור', 'for it can be reverted'], ['אך מכל מקום', 'Nevertheless, before it'], ['וגם אחר כך', 'and even afterward'], ['להיות כי מכל מאכל', 'since from each item']]],
+    ['', [['לנקותו ולטהרו', 'in order to cleanse it'], ['מטומאת קליפת נוגה', 'which are derived from'], ['אלא אם כן מי שלא', 'only one who had derived'], ['כרבינו הקדוש', 'as was the case with']], 'What cleanses the body and soul'],
+    ['', [['צריך לטהר נפשו', 'he must undergo a cleansing'], ['על ידי גלגולה', 'through its being rolled'], ['כמו שכתוב בזהר', 'as is stated in the Zohar', '"The hollow of a sling" comes from a verse: "the soul of your enemies He will sling out, as from the hollow of a sling." {{src:I Samuel 25:29|I Samuel 25:29}}']]],
+    ['', [['אין כף הקלע', 'the hollow of a sling'], ['רק צריכה לירד', 'but it must descend']]],
+    ['', [['אין כף הקלע לבדו', 'the hollow of a sling cannot'], ['רק עונשים חמורים', 'but severe penalties'], ['מלבד עונש הכללי', 'apart from the general retribution'], ['בגיהנם של שלג', 'namely, in the Purgatory']]],
+    ['Gehinnom cleanses measure for measure: sins of passion in a "stream of fire", sins of laziness and coldness in "snow". {{src:Translator\'s note|}}', [['בכלל דברים בטלים', 'is included among those'], ['כמו שכתוב בהלכות', 'as is explained in the Laws']], 'Secular wisdom counts as wasted time'],
+    ['', [['שאינו מלביש ומטמא', 'for the latter informs'], ['בטומאת קליפת נוגה', 'with contamination of the kelipat'], ['הבאים מיסוד הרוח', 'which is derived from the element'], ['ולא בחינות', 'yet he does not defile'], ['מאחר שהם דברי שטות', 'for they are but words']]],
+    ['', [['בטומאת קליפת נוגה שבחכמות', 'with the contamination of the kelipat'], ['שנפלו שמה', 'whither they have fallen'], ['מבחינת אחוריים', 'out of the so-called']]],
+    ['', [['דהיינו כדי להתפרנס', 'viz., as a means'], ['או שיודע להשתמש', 'or knows how to apply'], ['וזהו טעמו', 'This is the reason why']], 'When secular wisdom is allowed'],
+  ],
+},
 };
