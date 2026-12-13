@@ -572,4 +572,15 @@ export const WRITTEN = {
     ['', [['הרי מחשבתו שבמוחו', 'his thought—which is in'], ['נקראים לבושי מסאבו', 'all these are called'], ['שמתלבשות בהן', 'wherein the latter are']], 'Thought, speech and action as garments'],
   ],
 },
+'Likkutei Amarim 6|4|7': {
+  flow: 'bridges',
+  recap: 'Yesterday: the animal soul has ten impure powers, which wear a person\'s thought, speech and action. Today: what "the other side" really means.',
+  summary: 'Holiness rests only on what gives itself over to Hashem. Whatever stands apart as its own thing gets its life only "from behind," dimmed again and again until it can hide inside it.',
+  segs: [
+    ['', [['אשר הכל הבל', 'which are all “vanity'], ['וכמו שכתוב בזהר', 'as interpreted in the Zohar'], ['וכן כל הדבורים', 'So, too, are all utterances', 'The Zohar reads "striving after the wind" as "a breaking of the spirit." {{src:Translator\'s note|}}'], ['שזהו פירוש לשון', 'For this is the meaning', '', 'What "the other side" means']], 'Deeds, words and thoughts not for Hashem'],
+    ['', [['בין בפועל ממש', 'either actually, as in'], ['בין בכח', 'or potentially, as in'], ['שבכחו להיות בטל', 'having the capacity to']], 'Holiness rests on what yields to Hashem'],
+    ['', [['וכל בי עשרה', 'and “On every gathering']]],
+    ['If holiness rests only on what yields to Hashem, how does anything else exist at all? He answers now.', [['אינו מקבל חיות', 'does not receive its vitality'], ['אלא מבחינת אחוריים', 'but from “behind its back,”'], ['בהשתלשלות העולמות', 'with the lowering of the'], ['עד שנתמעט כל', 'until the light and life'], ['עד שיכול להתצמצם', 'that it can be compressed'], ['להחיותו ולקיימו', 'giving it vitality and'], ['שלא יחזור', 'so that it does not']], 'What stands apart gets life from behind'],
+  ],
+},
 };
