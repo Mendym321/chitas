@@ -650,4 +650,15 @@ export const WRITTEN = {
     ['', [['דהיינו כדי להתפרנס', 'viz., as a means'], ['או שיודע להשתמש', 'or knows how to apply'], ['וזהו טעמו', 'This is the reason why']], 'When secular wisdom is allowed'],
   ],
 },
+'Likkutei Amarim 9|1|4': {
+  flow: 'bridges',
+  intro: 'Chapter 8 finished describing the animal soul and kelipat nogah. Now he shows where each soul lives in the body: the animal soul in the heart, the G-dly soul in the mind.',
+  summary: 'The animal soul lives in the heart\'s left side, full of blood, and rises to the mind. The G-dly soul lives in the mind and spreads to the heart\'s right side, where love of Hashem flares up.',
+  segs: [
+    ['', [['הוא בלב בחלל שמאלי', 'is in the heart'], ['וכתיב כי הדם', 'It is written']], 'The animal soul lives in the heart'],
+    ['"Nefesh" here means life, and also desire. {{src:Translator\'s note|}}', [['ומהלב הן מתפשטות', 'and from the heart they spread'], ['וגם עולה למוח', 'rising also to the brain'], ['כמו שהדם מקורו', 'just as the blood']]],
+    ['', [['ומשם מתפשטת', 'and from there it extends'], ['וגם בלב בחלל הימני', 'and also in the heart'], ['וכמו שכתוב לב חכם', 'as is written']], 'The G-dly soul lives in the mind'],
+    ['In the G-dly soul it works the other way around: the mind leads, and the heart follows. {{src:Translator\'s note|}}', [['מתלהבת בלב משכילים', 'flares up in the heart'], ['וכן שמחת לבב', 'also [of] the gladness'], ['כאשר עיני החכם', 'when the eyes of the wise'], ['מסתכלים ביקרא דמלכא', 'gaze at the glory'], ['וכן שאר מדות', 'as also the other holy']], 'Love of Hashem starts in the mind'],
+  ],
+},
 };
