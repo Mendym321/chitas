@@ -19,6 +19,10 @@
  * guide is served for any date. A new AI guide is only prepared for the last
  * week (for catching up) through tomorrow, so at most about one a day; a guide
  * written ahead (no AI cost) is prepared for any date. &bust=1 (prepare again) is for admins (ADMIN_UIDS).
+ *
+ * Saving days ahead for offline (header x-chitas-ahead: 1, see _lib/ahead.js):
+ * only a guide already made, or one written ahead (made now, no AI); otherwise
+ * 404. Never the AI. The Chumash line and the Rambam split work the same way.
  */
 import { waitUntil } from '@vercel/functions';
 import { getDb, verifyUserToken, isAdmin } from './_lib/firebase.js';
@@ -27,6 +31,7 @@ import { tanyaPortion } from './_lib/tanya-portion.js';
 import { writtenGuide } from './_lib/tanya-written.js';
 import { rambamParasHandler } from './_lib/rambam-paras-route.js';
 import { chumashGuideHandler } from './_lib/chumash-guide.js';
+import { isAhead, notMadeYet } from './_lib/ahead.js';
 
 export const config = { maxDuration: 300 };
 
@@ -60,6 +65,14 @@ export default async function handler(req, res) {
     // an AI guide only for the last week through tomorrow
     const off = daysBetween(todayNY(), date);
     const written = writtenGuide(p.chapterSlug, p.startVerse, p.endVerse);
+
+    // Saving days ahead for offline: the written guide (made now, no AI), or nothing
+    if (isAhead(req)) {
+      if (!written) return notMadeYet(res, 'guide');
+      const run = await startPreparing(db, p, { writtenOnly: true });
+      const guide = run.state === 'started' ? await run.done.catch(() => null) : null;
+      return guide ? send(res, 200, reply(p, guide, 'cache')) : notMadeYet(res, 'guide');
+    }
     if (!bust && !written && (off < -7 || off > 1)) return send(res, 403, { error: 'no guide was made for this day' });
 
     const run = await startPreparing(db, p, { force: bust });

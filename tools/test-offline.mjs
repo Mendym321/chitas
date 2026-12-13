@@ -63,7 +63,7 @@ ok('fetched once → kept', fontKept, true);
 
 console.log('The store of fetched texts stays small');
 const dataCount = await page.evaluate(async () => {
-  for (let i = 0; i < 430; i++) await fetch('/api/test-' + i);
+  for (let i = 0; i < 830; i++) await fetch('/api/test-' + i);
   await new Promise(r => setTimeout(r, 500));
   await fetch('/api/test-last');                     // one more, after the others are kept
   await new Promise(r => setTimeout(r, 1500));
@@ -71,7 +71,7 @@ const dataCount = await page.evaluate(async () => {
   const keys = (await (await caches.open(data)).keys()).map(r => new URL(r.url).pathname);
   return { n: keys.length, newest: keys.includes('/api/test-last'), oldest: keys.includes('/api/test-0') };
 });
-ok('at most 400 kept', dataCount.n <= 400, true);
+ok('at most 800 kept', dataCount.n <= 800, true);
 ok('the newest kept, the oldest dropped', [dataCount.newest, dataCount.oldest], [true, false]);
 
 console.log('Opens with no internet');

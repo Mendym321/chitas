@@ -10,9 +10,11 @@
  * - Instant app loads after first visit (shell served from cache)
  * - Fresh content every day (API calls always try network first)
  * - Offline resilience (cached API responses shown if network fails)
+ * - The coming week readable offline: the page fetches it ahead
+ *   (index.html, _saveAhead) and the answers are kept here like any other
  */
 
-const VERSION     = 'v151';
+const VERSION     = 'v152';
 const SHELL_CACHE = `chitas-shell-${VERSION}`;
 const DATA_CACHE  = `chitas-data-${VERSION}`;
 
@@ -128,6 +130,13 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // Firebase's own scripts (sign-in, your progress): the address names the
+  // version, so a copy never goes stale. Kept so the app starts offline
+  if (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/')) {
+    event.respondWith(cacheFirstWithRefresh(request));
+    return;
+  }
+
   // Google Fonts — cache first
   if (url.hostname.includes('fonts.googleapis.com') ||
       url.hostname.includes('fonts.gstatic.com')) {
@@ -163,9 +172,10 @@ async function cacheFirstWithRefresh(request) {
   return cached || fetchPromise;
 }
 
-// The saved texts are only for reading offline, so keep the newest few hundred
-// (a cache lists its entries oldest first) instead of growing for ever.
-const DATA_MAX = 400;
+// The saved texts are only for reading offline, so keep the newest several hundred
+// (a cache lists its entries oldest first) instead of growing for ever. Room for
+// the coming week saved ahead (about 20 a day) and the days you've read.
+const DATA_MAX = 800;
 let _trimming = false;
 async function trimCache(cache, max) {
   if (_trimming) return;
