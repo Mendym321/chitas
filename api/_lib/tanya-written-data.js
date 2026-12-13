@@ -562,4 +562,14 @@ export const WRITTEN = {
     ['', [['ולכן אמרו רבותינו', 'Therefore our Rabbis, of'], ['לפי שהמצות הן', 'For the commandments are'], ['והתורה היא מזון', 'whereas the Torah is both'], ['וכל שכן כשמוציא', 'All the more so', 'Food is what is fully understood and digested; a garment is what is learned but stays outside, yet is still a mitzvah. {{src:Translator\'s note|}}'], ['שהבל הדבור', 'for the breath emitted'], ['כמו שכתוב בפרי', 'as is explained in Pri']], 'Food inside, garments around'],
   ],
 },
+'Likkutei Amarim 6|1|3': {
+  flow: 'bridges',
+  intro: 'Chapters 2 to 5 described the G-dly soul, its powers and its garments. Now he turns to the animal soul, which mirrors it.',
+  summary: 'The animal soul has ten impure powers, like the G-dly soul\'s ten holy ones. When a person thinks, speaks or acts with them, his thought, speech and action become their garments.',
+  segs: [
+    ['', [], 'Holiness has an opposite side'],
+    ['', [['ומתלבשת בשלשה', 'and is clothed in three'], ['כך הנפש דסטרא', 'so does the soul which'], ['כלולה מעשר כתרין', 'consist of ten'], ['שהן שבע מדות', 'These are the seven evil', 'Sitra achara means "the other side": the side opposite holiness. {{src:Translator\'s note|}}'], ['ושכל המולידן', 'and the intellect begetting'], ['כי המדות הן', 'For the middot are', '', 'Small minds, small feelings'], ['כי הקטן חושק', 'Hence a child desires'], ['לפי ששכלו קטן', 'for his intellect is'], ['וכן מתכעס', 'Likewise is he provoked']], 'The other soul has ten powers too'],
+    ['', [['הרי מחשבתו שבמוחו', 'his thought—which is in'], ['נקראים לבושי מסאבו', 'all these are called'], ['שמתלבשות בהן', 'wherein the latter are']], 'Thought, speech and action as garments'],
+  ],
+},
 };
