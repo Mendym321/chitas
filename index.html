@@ -17,6 +17,15 @@
     if (C.getPlatform && C.getPlatform() === 'ios') document.documentElement.classList.add('native-ios');
   })();
 </script>
+<script>
+  // Back again (a profile saved on this phone): the welcome isn't drawn at all
+  // while the app's code loads, so it doesn't flash up before Today. bootApp
+  // takes the class off once it has hidden the welcome itself.
+  try {
+    var u = JSON.parse(localStorage.getItem('chitas_v78') || 'null');
+    if (u && ((u.uid && u.rambamTrack) || u.started)) document.documentElement.classList.add('back');
+  } catch (e) {}
+</script>
 <meta name="theme-color" content="#1F1B16"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -1121,6 +1130,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {   }
 /* Landing: on dark, the four rings close one by one and each name appears */
 #onboarding.ob-dark { background:#FBF7EF; }   /* the welcome: light and warm */
+html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* back again: Today, not the welcome, until the app's code runs (see the top of the page and bootApp) */
 #ob-welcome { position:relative; z-index:1; min-height:calc(100vh - 48px - var(--sat) - env(safe-area-inset-bottom, 0px)); display:flex; flex-direction:column; text-align:left; max-width:430px; margin:0 auto; color:#2B2112; }
 #ob-welcome .ob-top { display:flex; align-items:center; gap:10px; padding-top:12px; }
 #ob-welcome .ob-top img { border-radius:8px; }
@@ -10540,6 +10550,7 @@ function bootApp() {
     guestInitDone = true;
     init();
   }
+  document.documentElement.classList.remove('back');   // from here on the welcome shows or hides as set (signing out shows it)
 
   // FIX 1: ALWAYS load from Firestore when auth resolves — even if we already
   // have local data. This is the only way cross-device sync works reliably.
