@@ -595,4 +595,16 @@ export const WRITTEN = {
     ['The verse in Ezekiel goes on: "and a flaring fire." Those are the three. {{src:Translator\'s note|}}', [['ונפשות כל בעלי חיים', 'and also the souls of all'], ['וקיום וחיות כל מאכלות', 'as well as the existence and'], ['כמו ערלה', 'such as orlah'], ['וכמו שכתוב בעץ', 'as explained in Etz Chaim', 'Orlah is the fruit of a tree in its first three years, which may not be eaten. {{src:Translator\'s note|}}'], ['וכן קיום וחיות כל המעשה', 'as also the existence and'], ['כמו שכתוב שם', 'as is explained, ibid']]],
   ],
 },
+'Likkutei Amarim 7|1|5': {
+  flow: 'bridges',
+  intro: 'Chapter 6 described the three kelipot with no good in them at all. Here he describes kelipat nogah, the in-between kelipah that can be raised to holiness.',
+  summary: 'Permitted things done just for the body come from kelipat nogah, mostly bad with a little good. Used for Hashem, like Shabbos food or a joke that gladdens, they rise to holiness.',
+  segs: [
+    ['', [['שמצד הקליפה', 'that which is derived from'], ['ונפשות בהמות וחיות', 'and the “souls” of the animals'], ['וקיום וחיות כל הדומם', 'as also the existence and vitality of the entire', '"Souls" here means the life force Hashem gives each thing, which keeps it in existence. {{src:Translator\'s note|}}'], ['וכן קיום וחיות כל המעשה', 'as well as the existence and vitality of every'], ['לא שרש ולא ענף', 'being neither root nor branch'], ['דאורייתא ודרבנן', 'either on the explicit'], ['רק שאינן לשם שמים', 'yet are not performed'], ['ואפילו הוא צורך', 'and even where it is'], ['אלא שכוונתו', 'but his intention is not'], ['לא עדיפי מעשה', 'all these acts, utterances'], ['והכל כאשר לכל', 'and everything in this totality', '', 'All of it comes from nogah'], ['שהיא קליפה רביעית', 'namely, a fourth kelipah'], ['שבעולם הזה', 'In this world, called'], ['רק מעט טוב', 'and only a little good'], ['שממנה באות', 'from which come the good']], 'Permitted things not done for Hashem'],
+    ['', []],
+    ['', [['כמו שכתוב בעץ', 'as is explained in Etz'], ['ופעמים שהיא נכללת ועולה', 'and sometimes it is absorbed', '', 'Nogah can rise to holiness'], ['דהיינו כשהטוב', 'as when the good'], ['וגובר ועולה', 'and prevails and ascends']]],
+    ['', [['להרחיב דעתו', 'in order to broaden'], ['כדאמר רבא', 'as Rava said'], ['או בשביל כדי', 'or in order to fulfill', 'Rava was one of the great sages of the Talmud.'], ['אזי נתברר', 'In such a case the vitality'], ['ועולה לה׳ כעולה', 'and ascends to']], 'Shabbos food rises like an offering'],
+    ['', [['לפקח דעתו', 'in order to sharpen'], ['שצריכים להיות בשמחה', 'which should be practiced joyfully'], ['וכמו שעשה רבא', 'as Rava was wont']]],
+  ],
+},
 };
