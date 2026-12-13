@@ -188,6 +188,9 @@ check('a shared review never makes a quiz: not saved → 404, no AI call', [notS
     const sh = await call({ ...W, shared: true }, null);
     check('…and to a friend\'s shared review, with no account', [sh.status, sh.json.questions?.length], [200, 4]);
     check('…but only for its own key', (await call({ ...W, level: 'deep', shared: true }, null)).status, 404);
+    const link = await call({ makeShare: { s: 'chumash', l: 'quick', p: { refs: W.refs }, r: 4, n: 4, d: '2026-12-11' } }, null);
+    const opened = await call({ shareId: link.json.id }, null);
+    check('…and to a short link made from it', [link.status, opened.status, opened.json.questions?.[0]?.q], [200, 200, 'Written question 1']);
   } finally { rmSync(file, { force: true }); }
 }
 check('a shared review with a bad passage → 400', (await call({ ...BODY, refs: ['nope'], shared: true }, null)).status, 400);
