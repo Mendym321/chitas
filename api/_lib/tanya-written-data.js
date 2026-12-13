@@ -620,4 +620,16 @@ export const WRITTEN = {
     ['', [['מכל מקום לא נעשו', 'nevertheless his sins'], ['ואין עולים מהקליפה', 'and they are not completely']], 'Other teshuvah: forgiven, not transformed'],
   ],
 },
+'Likkutei Amarim 7|12|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: kosher things used for lust can rise again, while forbidden ones stay bound. Today he applies this to wasted seed and to forbidden unions.',
+  summary: 'Wasted seed can be raised through true teshuvah and the bedtime Shema. Forbidden unions need teshuvah out of great love, and a life already born of them cannot be raised.',
+  segs: [
+    ['', [['אף שירדה ונכללה', 'even though it has been'], ['הרי זו עולה משם', 'nevertheless it can ascend'], ['כנודע מהאר״י', 'as is known from the Arizal', 'Kavanah means intention: concentration and devotion while davening, learning or doing a mitzvah. {{src:Translator\'s note|}}'], ['ומרומז בגמרא', 'and is implied in the'], ['להרוג גופות החיצונים', 'wherewith to slay the bodies'], ['ועולה החיות מהם', 'so that this vitality may']], 'Wasted seed can rise through teshuvah'],
+    ['', [['אף שחמור מהן', 'although it is even more'], ['וגדול עונו', 'and this sin is greater'], ['בהוצאת זרע לבטלה', 'through wasteful emission'], ['רק שבביאות אסורות', 'Except that in the case'], ['עד שאינו יכול', 'from which he is powerless']], 'Why it isn\'t listed with forbidden unions'],
+    ['', [['המקבלת וקולטת', 'which receives and absorbs'], ['מה שאין כן בזרע', 'Not so with wasteful'], ['רק שכחותיה', 'and only its powers']]],
+    ['', []],
+    ['', [['זה שבא על הערוה', 'Having incestuous intercourse'], ['שאז גם אם יעשה', 'For in such a case'], ['אי אפשר לו להעלות', 'he cannot cause'], ['מאחר שכבר ירדה', 'since it has already descended']], 'A fault that cannot be fixed'],
+  ],
+},
 };
