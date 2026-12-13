@@ -607,4 +607,17 @@ export const WRITTEN = {
     ['', [['לפקח דעתו', 'in order to sharpen'], ['שצריכים להיות בשמחה', 'which should be practiced joyfully'], ['וכמו שעשה רבא', 'as Rava was wont']]],
   ],
 },
+'Likkutei Amarim 7|6|11': {
+  flow: 'bridges',
+  recap: 'Yesterday he showed how permitted pleasures, used for Hashem, rise to holiness. Today: what happens when they are used only for lust.',
+  summary: 'Kosher things used for lust sink for a while but can rise again when he returns. Forbidden things stay bound, unless he does teshuvah out of great love.',
+  segs: [
+    ['', [['למלאת תאות גופו', 'in order to satisfy'], ['שהוא בחינת יסוד המים', 'derived from the so-called element'], ['הנה על ידי זה', 'in such case the energy'], ['ונכלל לפי שעה', 'and absorbed temporarily'], ['וגופו נעשה להן', 'and his body temporarily becomes'], ['עד אשר ישוב האדם', 'until the person repents'], ['כי לפי שהיה בשר', 'For, inasmuch as the meat', '', 'Kosher food can rise again'], ['לכך יכולים לחזור', 'they have the power'], ['שזהו לשון היתר', 'This is implied in the terms'], ['כלומר שאינו קשור', 'that is to say']], 'Eaten for lust, it sinks for now'],
+    ['', [['ועל כן צריך', 'Therefore the body']]],
+    ['', [['שלא קדש עצמו', 'by him who has not']]],
+    ['', [['הם אסורים וקשורים', 'These are tied and bound'], ['ואין עולים משם', 'and are not released until'], ['כמו שכתוב ואת רוח', 'as is written, “And I will'], ['או עד שיעשה תשובה', 'or until the sinner repents', '', 'Unless he returns out of love'], ['שהיא תשובה מאהבה', 'which is achieved through'], ['מעומקא דלבא', 'coming from the depths'], ['וצמאה נפשו לה׳', 'and thirsting for G–d'], ['להיות כי עד הנה', 'For inasmuch as his soul'], ['ורחוקה מאור', 'and infinitely removed'], ['ולזאת צמאה נפשו', 'his soul now thirsts'], ['כמאמרם זכרונם לברכה', 'as our Sages say']], 'Forbidden things stay bound'],
+    ['A tzaddik who never sinned never feels this longing of a returning soul, though in a deeper sense he too can return to his Source. {{src:Translator\'s note|}}', [['הואיל ועל ידי זה', 'since thereby he has']]],
+    ['', [['מכל מקום לא נעשו', 'nevertheless his sins'], ['ואין עולים מהקליפה', 'and they are not completely']], 'Other teshuvah: forgiven, not transformed'],
+  ],
+},
 };
