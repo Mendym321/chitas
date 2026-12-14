@@ -2813,9 +2813,12 @@ function setGreeting() {
   const heb = document.getElementById('heb-chip-t');
   if (heb) heb.textContent = hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d));
   const noteEl = document.getElementById('day-note');
-  if (noteEl) noteEl.textContent = dayNote(d, getParshaForDate(d)).map(t => t.replace(/^Parshas /, '')).join(' · ');
+  // (If the Chumash file didn't arrive, a bad connection, the line is just
+  // left without the parsha rather than stopping the whole screen.)
+  const parsha = typeof getParshaForDate === 'function' ? getParshaForDate(d) : null;
+  if (noteEl) noteEl.textContent = dayNote(d, parsha).map(t => t.replace(/^Parshas /, '')).join(' · ');
   const sub = document.getElementById('app-sub');
-  if (sub) sub.textContent = dayNote(d, getParshaForDate(d)).join(' · ');
+  if (sub) sub.textContent = dayNote(d, parsha).join(' · ');
 }
 
 // A few lines of the day's Hayom Yom on Today, for whichever day you're
@@ -10245,9 +10248,11 @@ async function _loadSeferHamitzvos(sectionId, silent) {
 }
 
 // Ibn Tibbon's Hebrew as Sefaria has it, one long paragraph → a few
-// paragraphs at sentence ends, without the source note at the end
+// paragraphs at sentence ends, without the source note at the end.
+// (No look-behind "(?<=" in the pattern: iPhones before iOS 16.4 can't read
+// it, and one such pattern stops the whole app from starting there.)
 function _shmSplit(he) {
-  const s = he.replace(/\s*\([^()]*\):?\s*$/, '').trim().split(/(?<=[.:])\s+/);
+  const s = he.replace(/\s*\([^()]*\):?\s*$/, '').trim().replace(/([.:])\s+/g, '$1\u0001').split('\u0001');
   const out = [];
   for (let i = 0; i < s.length; i += 3) out.push(s.slice(i, i + 3).join(' '));
   return out.filter(Boolean);
