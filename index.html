@@ -621,6 +621,15 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .stile .check { width:34px; height:34px; border:2.5px solid var(--on); color:transparent; opacity:.85; }
 .stile .check.on { background:var(--on); border-color:var(--on); color:var(--c); opacity:1; }
 .stile-t { position:relative; pointer-events:none; }
+.stile .check.part { border:none; opacity:1; color:var(--on); background:none; }
+/* Rambam chapter by chapter: the end of each chapter */
+.rb-chk { display:flex; flex-direction:column; align-items:center; gap:6px; margin:22px 0 6px; }
+.rb-chk:empty { display:none; }
+.rb-chk-b { display:flex; align-items:center; gap:10px; min-height:44px; padding:10px 20px; border-radius:999px; border:2px solid var(--c-rambam); background:var(--card); color:var(--t1); font:700 var(--fs-3) var(--ui-font); cursor:pointer; }
+.rb-chk-o { width:18px; height:18px; border-radius:50%; border:2px solid var(--c-rambam); box-sizing:border-box; }
+.rb-chk-b.on { background:color-mix(in srgb, var(--c-rambam) 14%, var(--card)); border-color:transparent; color:var(--t2); font-weight:600; }
+.rb-chk-b.on svg { color:var(--c-rambam); }
+.rb-chk-s { font-size:13px; color:var(--t3); display:flex; align-items:center; gap:6px; }
 .stile-t p:first-child { font:800 22px/1.15 var(--ui-font); letter-spacing:-.3px; }
 .stile-t p:last-child { font:500 13px/1.3 var(--ui-font); opacity:.92; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .stile-art.lift svg { animation:glyphLift .6s cubic-bezier(.2,.7,.2,1); }
@@ -2140,6 +2149,7 @@ function _userPayload() {
     // These used to live only on the phone, so they were lost on a new device
     lifetime: user.lifetime || {},
     tanyaLog: user.tanyaLog || {},
+    rambamLog: user.rambamLog || {},
     milestones: user.milestones || [],   // learning milestones already celebrated
     tanyaParts: user.tanyaParts || {},   // which part of Tanya each marked day was in
     // Three plain facts for the admin page's counts (never anything about who): which kind of
@@ -3526,6 +3536,7 @@ function renderSectionsForOffset(iso) {
 
   list.innerHTML = Object.values(schedule).map(s => {
     const done = !!dayDone[s.id];
+    const part = s.id === 'rambam' && !done ? rambamChaptersDone(dayDone) : 0;   // some of the day's chapters
     // Unmark is always allowed; marking goes through the confirm flow
     const tickAction = done
       ? (isToday ? 'unmarkDone(\'' + s.id + '\')' : 'unmarkDonePast(\'' + s.id + '\',\'' + iso + '\')')
@@ -3533,9 +3544,11 @@ function renderSectionsForOffset(iso) {
     return '<div class="stile' + (done ? ' done' : '') + '" id="card-' + s.id + '" style="--c:var(--c-' + s.id + ');--on:var(--on-' + s.id + ');" onclick="openChabadPanel(\'' + s.id + '\')">'
       + '<span class="stile-art" id="icon-' + s.id + '">' + icon(s.icon, 96) + '</span>'
       + _tileReview(s.id, isToday && done)
-      + '<div class="stile-top">' + (markable ? '<button class="check' + (done ? ' on' : '') + '" id="tick-' + s.id + '" aria-label="' + (done ? 'Unmark ' : 'Mark done: ') + s.label + '" onclick="event.stopPropagation();' + tickAction + '">' + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' + '</button>' : (done ? '<span class="check on" aria-label="Learned"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>' : ''))
+      + '<div class="stile-top">' + (markable && part ? '<button class="check part" id="tick-' + s.id + '" aria-label="' + s.label + ': ' + part + ' of 3 chapters learned. Mark the rest" onclick="event.stopPropagation();' + tickAction + '">' + _rambamPartBox(part) + '</button>'
+        : !markable && part ? '<span class="check part" aria-label="' + part + ' of 3 chapters learned">' + _rambamPartBox(part) + '</span>'
+        : markable ? '<button class="check' + (done ? ' on' : '') + '" id="tick-' + s.id + '" aria-label="' + (done ? 'Unmark ' : 'Mark done: ') + s.label + '" onclick="event.stopPropagation();' + tickAction + '">' + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' + '</button>' : (done ? '<span class="check on" aria-label="Learned"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>' : ''))
       + '</div>'
-      + '<div class="stile-t"><p>' + s.label + '</p><p>' + (s.id === 'chumash' ? _chumashLine(s.subtitle) : String(s.subtitle || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')) + '</p></div>'
+      + '<div class="stile-t"><p>' + s.label + '</p><p>' + (part ? escapeHtml(_rambamLeftLine(iso) || '') : s.id === 'chumash' ? _chumashLine(s.subtitle) : String(s.subtitle || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')) + '</p></div>'
       + '</div>';
   }).join('');
 
@@ -3627,7 +3640,11 @@ function updateProgressRing() {
   SECTION_IDS.forEach((id, i) => {
     const seg = document.getElementById('today-seg-' + i);
     if (seg) { seg.style.setProperty('--seg', SECTION_COLORS[id]); seg.classList.toggle('on', !!done[id]); }
-    document.getElementById('ring-' + i)?.classList.toggle('on', !!done[id]);
+    const ring = document.getElementById('ring-' + i);
+    ring?.classList.toggle('on', !!done[id]);
+    // Some of Rambam's chapters: the ring drawn that far
+    const part = id === 'rambam' && !done[id] ? rambamChaptersDone(done) : 0;
+    if (ring) ring.style.strokeDashoffset = part ? (parseFloat(ring.style.getPropertyValue('--len')) * (1 - part / 3)).toFixed(1) : '';
     const tseg = document.getElementById('tab-seg-' + i);    // the Today tab's little ring
     if (tseg) { tseg.setAttribute('stroke-opacity', done[id] ? '1' : '.3'); tseg.setAttribute('stroke', done[id] ? SECTION_COLORS[id] : 'currentColor'); }
   });
@@ -3636,7 +3653,10 @@ function updateProgressRing() {
   const allDone = n === 4;
   const title = document.getElementById('progress-title');
   const sub = document.getElementById('progress-sub');
-  const left = SECTION_IDS.filter(id => !done[id]).map(id => schedule?.[id]?.label || id);
+  const left = SECTION_IDS.filter(id => !done[id]).map(id => {
+    const k = id === 'rambam' ? rambamChaptersDone(done) : 0;   // part of Rambam: the chapters left
+    return k ? (3 - k) + ' Rambam chapter' + (k === 2 ? '' : 's') : schedule?.[id]?.label || id;
+  });
   const list = left.length <= 1 ? left.join('') : left.slice(0, -1).join(', ') + ' and ' + left[left.length - 1];
   title.textContent = allDone ? (dayOffset === 0 ? 'Chitas done' : 'Chitas day') : n + ' of 4 done';
   sub.textContent = allDone
@@ -3751,8 +3771,13 @@ function _renderDayPicker() {
 // A day as a small ring in four quarters, one per section, coloured when learned
 function _quarterRing(done, c, r, w) {
   const L = 2 * Math.PI * r, q = L / 4, gap = Math.min(2.2, q * .12);
-  return SECTION_IDS.map((id, i) => '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + (done[id] ? 'var(--c-' + id + ')' : 'var(--border)')
-    + '" stroke-width="' + w + '" stroke-dasharray="' + (q - gap).toFixed(2) + ' ' + (L - q + gap).toFixed(2) + '" stroke-dashoffset="' + (-i * q).toFixed(2) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>').join('');
+  const arc = (i, len, colour) => '<circle cx="' + c + '" cy="' + c + '" r="' + r + '" fill="none" stroke="' + colour
+    + '" stroke-width="' + w + '" stroke-dasharray="' + len.toFixed(2) + ' ' + (L - len).toFixed(2) + '" stroke-dashoffset="' + (-i * q).toFixed(2) + '" transform="rotate(-90 ' + c + ' ' + c + ')"/>';
+  return SECTION_IDS.map((id, i) => {
+    // Some of Rambam's chapters: its quarter drawn that far
+    const part = id === 'rambam' && !done[id] ? rambamChaptersDone(done) / 3 : 0;
+    return arc(i, q - gap, done[id] ? 'var(--c-' + id + ')' : 'var(--border)') + (part ? arc(i, (q - gap) * part, 'var(--c-rambam)') : '');
+  }).join('');
 }
 
 // "Today", "Yesterday", or the weekday ("Shabbos" for Saturday)
@@ -3975,18 +4000,127 @@ function _viewedISO() {
   return dateISO(d);
 }
 
+// ── Rambam chapter by chapter (being tried) ──────────────────────────────────
+// The day's three chapters can be marked one by one (js/progress.js: Rambam
+// chapter by chapter). The day only counts as learned once all three are.
+// For now only for admins, or on a device opened once with ?try=chapters
+// (?try=off ends it); the 3-chapter track only, and only a day whose text is
+// three pieces. Marks already made always show, whoever looks.
+function _byChapter() {
+  if (user?.rambamTrack !== '3') return false;
+  if (user.isAdmin) return true;
+  try { return localStorage.getItem('chitas_try_chapters') === '1'; } catch { return false; }
+}
+(function () {
+  try {
+    const t = new URLSearchParams(location.search).get('try');
+    if (t === 'chapters') localStorage.setItem('chitas_try_chapters', '1');
+    else if (t === 'off') localStorage.removeItem('chitas_try_chapters');
+  } catch (e) {}
+})();
+const _dayRecord = iso => iso === dateISO(appNow()) ? (user.done || {}) : ((user.pastDone || {})[iso] || {});
+const _rambam3 = iso => { const t = _textFor('rambam', iso); return t?.chapters?.length === 3 ? t.chapters : null; };
+// The day's three chapters by name ("Sanhedrin 4"…), from its text or as kept when one was marked
+function _rambamNames(iso) {
+  const chs = _rambam3(iso);
+  return chs ? chs.map(ch => _rambamSubtitle([ch])) : (user.rambamLog || {})[iso] || null;
+}
+// Keep the names with the day, so its log can say them later (like Tanya's chapter)
+function _logRambam(iso) {
+  const names = _rambam3(iso) && _rambamNames(iso);
+  if (!names) return;
+  if (!user.rambamLog) user.rambamLog = {};
+  user.rambamLog[iso] = names;
+}
+// "chapter 4" (an opening piece: "part 2"), or its place in the day when the text isn't here
+function _rbChName(iso, n) {
+  const ch = _rambam3(iso)?.[n - 1];
+  return !ch ? 'chapter ' + n + ' of 3' : ch.opening ? 'part ' + (ch.opening.part || n) : 'chapter ' + ch.chapter;
+}
+// What's left of a part-learned day, for its tile: "Sanhedrin 5–6 left"
+function _rambamLeftLine(iso) {
+  const done = _dayRecord(iso), k = rambamChaptersDone(done);
+  if (!k || k === 3) return null;
+  const chs = _rambam3(iso);
+  return chs ? _rambamSubtitle(chs.filter((ch, i) => !rambamChapterDone(done, i + 1))) + ' left' : (3 - k) + ' of 3 chapters left';
+}
+function markRambamChapter(n, iso, fromReader) {
+  if (!schedule || !_canMarkDay(_offsetOf(iso))) return;
+  const done = _dayRecord(iso);
+  if (rambamChapterDone(done, n)) return;
+  // The last one: the whole day, with its usual moment (the day finished, a milestone, the review)
+  if (rambamChaptersDone(done) === 2) {
+    if (fromReader) showConfirm('rambam', true);
+    else if (iso === dateISO(appNow())) { markDone('rambam'); renderSectionsForOffset(_viewedISO()); }
+    else showConfirmPast('rambam', iso);
+    _refreshRambamMarks();
+    return;
+  }
+  _logRambam(iso);
+  _changeDay(iso, day => setRambamChapter(day, n, true));
+  haptic('tap');
+  const left = 3 - rambamChaptersDone(_dayRecord(iso)), name = _rbChName(iso, n);
+  fire('Nice! ' + name[0].toUpperCase() + name.slice(1) + ' done. ' + left + ' left.', 'done');
+  renderSectionsForOffset(_viewedISO());
+  _refreshRambamMarks();
+}
+function unmarkRambamChapter(n, iso) {
+  if (!schedule || !_canMarkDay(_offsetOf(iso)) || !rambamChapterDone(_dayRecord(iso), n)) return;
+  _changeDay(iso, day => setRambamChapter(day, n, false));
+  fire('Unmarked ' + _rbChName(iso, n), 'xp');
+  renderSectionsForOffset(_viewedISO());
+  _refreshRambamMarks();
+}
+// The reader: the button at the end of each chapter, and the bottom button, for the day on screen
+function _refreshRambamMarks() {
+  if (_rv.sid !== 'rambam') return;
+  const iso = _rv.iso || _viewedISO(), done = _dayRecord(iso), k = rambamChaptersDone(done);
+  const can = _canMarkDay(_offsetOf(iso));
+  const tick = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+  document.querySelectorAll('#native-reader-content .rb-chk').forEach(el => {
+    const n = +el.dataset.ch, on = rambamChapterDone(done, n), name = escapeHtml(_rbChName(iso, n));
+    if (!can) { el.innerHTML = on ? '<p class="rb-chk-s">' + tick + ' Learned ' + name + '</p>' : ''; return; }
+    el.innerHTML = on
+      ? '<button type="button" class="rb-chk-b on" onclick="unmarkRambamChapter(' + n + ',\'' + iso + '\')" aria-label="Learned ' + name + '. Tap to unmark">' + tick + 'Learned ' + name + '</button>'
+      : '<button type="button" class="rb-chk-b" onclick="markRambamChapter(' + n + ',\'' + iso + '\',true)"><span class="rb-chk-o"></span>Mark ' + name + ' as learned</button>'
+        + '<p class="rb-chk-s">' + k + ' of 3 learned' + (_offsetOf(iso) === 0 ? ' today' : '') + '</p>';
+  });
+  const markBtn = document.getElementById('chabad-mark-btn');
+  if (markBtn?.dataset.sectionId === 'rambam' && document.getElementById('reader-actions')?.style.display !== 'none') {
+    _setMarkBtn(markBtn, !!done.rambam, () => showConfirm('rambam', true));
+    _rambamMarkLabel(iso);
+  }
+}
+// The bottom button on a part-learned day: what's left of it
+function _rambamMarkLabel(iso) {
+  const k = rambamChaptersDone(_dayRecord(iso));
+  if (!k || k === 3 || !_canMarkDay(_offsetOf(iso))) return;
+  const label = document.getElementById('chabad-mark-label');
+  const what = 'Mark the rest as learned';
+  if (label) label.innerHTML = _offsetOf(iso) === 0 ? what : '<span class="mk-k">Catch up</span>' + what;
+}
+// The tile's box on a part-learned day: a ring in three, the learned ones drawn
+function _rambamPartBox(k) {
+  const r = 15, L = 2 * Math.PI * r, third = L / 3, gap = 5;
+  let arcs = '';
+  for (let i = 0; i < 3; i++) arcs += '<circle cx="17" cy="17" r="' + r + '" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"'
+    + (i < k ? '' : ' opacity=".4"') + ' stroke-dasharray="' + (third - gap).toFixed(2) + ' ' + (L - third + gap).toFixed(2) + '" stroke-dashoffset="' + (-i * third).toFixed(2) + '" transform="rotate(-84 17 17)"/>';
+  return '<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">' + arcs
+    + '<text x="17" y="21" text-anchor="middle" font-size="11.5" font-weight="800" fill="currentColor" style="font-family:var(--ui-font)">' + k + '/3</text></svg>';
+}
+
 
 
 function unmarkDonePast(id, iso) {
   if (!schedule || !user.pastDone?.[iso]?.[id]) return;
-  const r = _changeDay(iso, day => { day[id] = false; });
+  const r = _changeDay(iso, day => { day[id] = false; if (id === 'rambam') clearRambamChapters(day); });
   renderSectionsForOffset(_viewedISO());
   fire('Unmarked ' + schedule[id].label, 'xp');
 }
 
 function unmarkDone(id) {
   if (!schedule || !user.done[id]) return;
-  const r = _changeDay(dateISO(appNow()), day => { day[id] = false; });
+  const r = _changeDay(dateISO(appNow()), day => { day[id] = false; if (id === 'rambam') clearRambamChapters(day); });
   renderSectionsForOffset(_viewedISO());
   fire('Unmarked ' + schedule[id].label, 'xp');
 }
@@ -6521,12 +6655,15 @@ function _renderRambamContent() {
     }
     if (sumOn && g.takeaways?.length) v += '<div class="tz-guide" style="margin-top:18px"><p class="tz-gl">Takeaways</p><ul class="tz-gt rb-take">'
       + g.takeaways.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul></div>';
+    // Chapter by chapter (being tried): mark this one at its end (_refreshRambamMarks fills it)
+    if (_byChapter() && chapters.length === 3) v += '<div class="rb-chk" data-ch="' + (chIdx + 1) + '"></div>';
   });
 
   el.innerHTML = t + v
     + (anyPlain ? '<p class="rb-pw-ai">The guide is AI-written from the Rambam\'s commentaries, cited where used. The text is the Rambam\'s.</p>' : '')
     + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:24px;padding-bottom:8px;">— End of today\'s Rambam —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
+  _refreshRambamMarks();
 }
 
 // A guide's sentence may end with its source: "… {{src:Lessons in Tanya|https://…}}" or
@@ -7364,6 +7501,7 @@ function openChabadPanel(sectionId) {
   // you can still mark, or one you can only read
   const dayMap = dayOffset === 0 ? (user.done || {}) : ((user.pastDone || {})[_viewedISO()] || {});
   _setMarkBtn(markBtn, !!dayMap[sectionId], () => showConfirm(sectionId, true));
+  if (sectionId === 'rambam') _rambamMarkLabel(_viewedISO());   // part learned: what's left
 
   // ── Quiz button — show for quizzable sections always ──
   const quizBtn = document.getElementById('chabad-quiz-btn');
@@ -8068,10 +8206,20 @@ function _calTap(iso) {
   const names = done.map(id => schedule?.[id]?.label || id[0].toUpperCase() + id.slice(1));
   const list = names.length <= 1 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
   const heb = hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d));
-  const what = off > 0 ? 'Still ahead.' : done.length === 4 ? 'All four learned. Nice!' : done.length ? list + ' learned.' : isRestDay(d) ? 'Shabbos / Yom Tov.' : 'Nothing marked.';
+  // Part of the day's Rambam: which chapters (their names, when the day's text is here)
+  const dd = dayDone(user, d, today), rk = dd.rambam ? 0 : rambamChaptersDone(dd);
+  const nm = rk && _rambamNames(iso);
+  // "Hilchos Sanhedrin 4 and 6": a book named once for its chapters
+  const join = xs => { const out = []; xs.forEach(x => { const m = x.match(/^(.*?)\s+(\d+)$/), last = out[out.length - 1];
+    if (m && last && last.book === m[1]) last.ch.push(m[2]); else out.push(m ? { book: m[1], ch: [m[2]] } : { book: x, ch: [] }); });
+    return out.map(o => o.book + (o.ch.length ? ' ' + o.ch.join(' and ') : '')).join(' and '); };
+  const partLine = !rk ? '' : 'Rambam: ' + rk + ' of 3 chapters' + (nm
+    ? ', ' + join(nm.filter((c, i) => rambamChapterDone(dd, i + 1))) + ' (' + join(nm.filter((c, i) => !rambamChapterDone(dd, i + 1))) + ' not yet).'
+    : '.');
+  const what = off > 0 ? 'Still ahead.' : done.length === 4 ? 'All four learned. Nice!' : done.length ? list + ' learned.' + (partLine ? ' ' + partLine : '') : partLine ? partLine : isRestDay(d) ? 'Shabbos / Yom Tov.' : 'Nothing marked.';
   const el = document.getElementById('cal-detail');
   if (el) el.innerHTML = '<p class="cal-dd">' + d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) + ' · ' + heb + '</p><p class="t-caption">' + what + '</p>'
-    + (_canReadDay(off) ? '<button class="btn-quiet" style="margin-top:10px;width:100%;" onclick="switchTab(\'learn\');goToDay(' + off + ')">Open this day</button>' : '');
+    + (_canReadDay(off) ? '<button class="btn-quiet" style="margin-top:10px;width:100%;" onclick="switchTab(\'learn\');goToDay(' + off + ')">' + (rk && _canMarkDay(off) ? 'Catch up this day' : 'Open this day') + '</button>' : '');
 }
 
 // Progress: your Reviews, as one quiet row; the details in a sheet

@@ -27,6 +27,7 @@ function mergeGuestIntoAccount(guest, remote, today) {
     tehillimPeople: people,
     extraTracks: [...new Set([...(remote.extraTracks || []), ...(guest.extraTracks || [])])],
     tanyaLog: { ...(remote.tanyaLog || {}), ...(guest.tanyaLog || {}) },
+    rambamLog: { ...(remote.rambamLog || {}), ...(guest.rambamLog || {}) },
     milestones: [...new Set([...(remote.milestones || []), ...(guest.milestones || [])])],
     tanyaParts: { ...(remote.tanyaParts || {}), ...(guest.tanyaParts || {}) },
   };

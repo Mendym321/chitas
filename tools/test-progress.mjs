@@ -10,7 +10,7 @@ const ctx = {};
 vm.createContext(ctx);
 for (const f of ['../js/holidays-data.js', '../js/progress.js'])
   vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), ctx);
-const P = vm.runInContext('({ computeStreak, countChitasDays, isRestDay, milestoneReached, nextMilestone, welcomeBack })', ctx);
+const P = vm.runInContext('({ computeStreak, countChitasDays, isRestDay, milestoneReached, nextMilestone, welcomeBack, rambamChaptersDone, rambamChapterDone, setRambamChapter, clearRambamChapters })', ctx);
 
 let failed = 0;
 function check(name, actual, expected) {
@@ -69,6 +69,33 @@ check('already started today: no card', P.welcomeBack({ done: { chumash: true },
 check('away for weeks: welcome back; yesterday can still be caught up',
   P.welcomeBack({ done: {}, pastDone: { '2026-09-01': ALL } }, TODAY), { missedOff: -1 });
 check('yesterday half-done still counts as missed', P.welcomeBack({ done: {}, pastDone: { '2026-10-12': ALL, '2026-10-13': { chumash: true } } }, TODAY), { missedOff: -1 });
+
+
+console.log('Rambam chapter by chapter:');
+{
+  const d = { chumash: true };
+  P.setRambamChapter(d, 1, true);
+  check('one chapter: 1 of 3, Rambam not done', [P.rambamChaptersDone(d), d.rambam], [1, false]);
+  check('only the chapter marked is written', Object.keys(d).sort(), ['chumash', 'rambam', 'rambam_c1']);
+  P.setRambamChapter(d, 3, true);
+  check('two chapters: 2 of 3, chapter 2 not yet', [P.rambamChaptersDone(d), P.rambamChapterDone(d, 2), d.rambam], [2, false, false]);
+  P.setRambamChapter(d, 2, true);
+  check('third chapter: the day\'s Rambam is done', [P.rambamChaptersDone(d), d.rambam], [3, true]);
+  P.setRambamChapter(d, 2, false);
+  check('unmark one of a full day: back to 2 of 3', [P.rambamChaptersDone(d), d.rambam, P.rambamChapterDone(d, 2)], [2, false, false]);
+  const w = { rambam: true };
+  check('a whole-day mark counts all three', [P.rambamChaptersDone(w), P.rambamChapterDone(w, 3)], [3, true]);
+  P.setRambamChapter(w, 1, false);
+  check('unmark a chapter of a whole-day mark', [P.rambamChaptersDone(w), w.rambam, w.rambam_c2, w.rambam_c3], [2, false, true, true]);
+  P.clearRambamChapters(w); w.rambam = false;
+  check('the whole day unmarked: no chapters', P.rambamChaptersDone(w), 0);
+  check('older app unmarked a full day (all three chapters, rambam false): none',
+    P.rambamChaptersDone({ rambam: false, rambam_c1: true, rambam_c2: true, rambam_c3: true }), 0);
+  // The streak needs the whole day
+  const part = { chumash: true, tehillim: true, tanya: true, rambam_c1: true, rambam_c2: true };
+  const u = { done: {}, pastDone: { '2026-10-13': part, '2026-10-12': { ...ALL } } };
+  check('a day with 2 of 3 chapters doesn\'t count for the streak', P.computeStreak(u, TODAY).current, 0);
+}
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll progress tests passed');
 process.exit(failed ? 1 : 0);

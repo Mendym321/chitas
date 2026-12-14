@@ -80,7 +80,9 @@ function learningStats(user, today, rambamTrack) {
 
   // Rambam: chapters per day depends on your track
   const perDay = rambamTrack === '1' ? 1 : rambamTrack === 'm' ? 0 : 3;
-  const rambamChapters = sections.rambam.total * perDay;
+  let rambamChapters = sections.rambam.total * perDay;
+  // On the 3-chapter track, the chapters of a day learned only in part count too
+  if (perDay === 3 && typeof rambamChaptersDone === 'function') for (const d of days) if (!did(d, 'rambam')) rambamChapters += rambamChaptersDone(dayDone(user, d, today));
 
   // The section you miss most in the last 30 days (only when it's clearly behind)
   const ranked = SECTION_IDS.slice().sort((a, b) => sections[a].last30 - sections[b].last30);
