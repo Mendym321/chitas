@@ -632,10 +632,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .stile-t { position:relative; pointer-events:none; }
 .stile .check.part { border:none; opacity:1; color:var(--on); background:none; }
 /* Rambam chapter by chapter: the end of each chapter */
-.rb-chk { display:flex; flex-direction:column; align-items:center; gap:6px; margin:22px 0 6px; }
+.rb-chk { display:flex; flex-direction:column; align-items:center; gap:6px; margin:18px 0 4px; }
 .rb-chk:empty { display:none; }
-.rb-chk-b { display:flex; align-items:center; gap:10px; min-height:44px; padding:10px 20px; border-radius:999px; border:2px solid var(--c-rambam); background:var(--card); color:var(--t1); font:700 var(--fs-3) var(--ui-font); cursor:pointer; }
-.rb-chk-o { width:18px; height:18px; border-radius:50%; border:2px solid var(--c-rambam); box-sizing:border-box; }
+.rb-chk-b { display:flex; align-items:center; gap:7px; min-height:36px; padding:6px 14px; border-radius:999px; border:1.5px solid color-mix(in srgb, var(--c-rambam) 45%, transparent); background:none; color:var(--t2); font:600 var(--fs-2) var(--ui-font); cursor:pointer; }
+.rb-chk-o { width:14px; height:14px; border-radius:50%; border:1.5px solid var(--c-rambam); box-sizing:border-box; }
 .rb-chk-b.on { background:color-mix(in srgb, var(--c-rambam) 14%, var(--card)); border-color:transparent; color:var(--t2); font-weight:600; }
 .rb-chk-b.on svg { color:var(--c-rambam); }
 .rb-chk-s { font-size:13px; color:var(--t3); display:flex; align-items:center; gap:6px; }
@@ -4013,24 +4013,12 @@ function _viewedISO() {
   return dateISO(d);
 }
 
-// ── Rambam chapter by chapter (being tried) ──────────────────────────────────
+// ── Rambam chapter by chapter ──────────────────────────────────
 // The day's three chapters can be marked one by one (js/progress.js: Rambam
 // chapter by chapter). The day only counts as learned once all three are.
-// For now only for admins, or on a device opened once with ?try=chapters
-// (?try=off ends it); the 3-chapter track only, and only a day whose text is
-// three pieces. Marks already made always show, whoever looks.
-function _byChapter() {
-  if (user?.rambamTrack !== '3') return false;
-  if (user.isAdmin) return true;
-  try { return localStorage.getItem('chitas_try_chapters') === '1'; } catch { return false; }
-}
-(function () {
-  try {
-    const t = new URLSearchParams(location.search).get('try');
-    if (t === 'chapters') localStorage.setItem('chitas_try_chapters', '1');
-    else if (t === 'off') localStorage.removeItem('chitas_try_chapters');
-  } catch (e) {}
-})();
+// The 3-chapter track only, and only a day whose text is three pieces
+// (tried by admins first, on for everyone 14 Dec 2026).
+const _byChapter = () => user?.rambamTrack === '3';
 const _dayRecord = iso => iso === dateISO(appNow()) ? (user.done || {}) : ((user.pastDone || {})[iso] || {});
 const _rambam3 = iso => { const t = _textFor('rambam', iso); return t?.chapters?.length === 3 ? t.chapters : null; };
 // The day's three chapters by name ("Sanhedrin 4"…), from its text or as kept when one was marked
@@ -4095,8 +4083,7 @@ function _refreshRambamMarks() {
     if (!can) { el.innerHTML = on ? '<p class="rb-chk-s">' + tick + ' Learned ' + name + '</p>' : ''; return; }
     el.innerHTML = on
       ? '<button type="button" class="rb-chk-b on" onclick="unmarkRambamChapter(' + n + ',\'' + iso + '\')" aria-label="Learned ' + name + '. Tap to unmark">' + tick + 'Learned ' + name + '</button>'
-      : '<button type="button" class="rb-chk-b" onclick="markRambamChapter(' + n + ',\'' + iso + '\',true)"><span class="rb-chk-o"></span>Mark ' + name + ' as learned</button>'
-        + '<p class="rb-chk-s">' + k + ' of 3 learned' + (_offsetOf(iso) === 0 ? ' today' : '') + '</p>';
+      : '<button type="button" class="rb-chk-b" onclick="markRambamChapter(' + n + ',\'' + iso + '\',true)"><span class="rb-chk-o"></span>Mark ' + name + ' as learned</button>';
   });
   const markBtn = document.getElementById('chabad-mark-btn');
   if (markBtn?.dataset.sectionId === 'rambam' && document.getElementById('reader-actions')?.style.display !== 'none') {
@@ -6668,7 +6655,7 @@ function _renderRambamContent() {
     }
     if (sumOn && g.takeaways?.length) v += '<div class="tz-guide" style="margin-top:18px"><p class="tz-gl">Takeaways</p><ul class="tz-gt rb-take">'
       + g.takeaways.map(x => '<li>' + escapeHtml(x) + '</li>').join('') + '</ul></div>';
-    // Chapter by chapter (being tried): mark this one at its end (_refreshRambamMarks fills it)
+    // Chapter by chapter: mark this one at its end (_refreshRambamMarks fills it)
     if (_byChapter() && chapters.length === 3) v += '<div class="rb-chk" data-ch="' + (chIdx + 1) + '"></div>';
   });
 
