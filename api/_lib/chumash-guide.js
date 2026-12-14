@@ -12,12 +12,15 @@
  *   202  being made right now by someone else: try again later
  *   429  today's limit of new lines is reached (the reader shows without it)
  *   400/502 with { error }
+ *
+ * Saving days ahead for offline (header x-chitas-ahead: 1): only a saved line, else 404; never the AI.
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { getDb } from './firebase.js';
 import { takeDailyQuota } from './quota.js';
+import { isAhead, notMadeYet } from './ahead.js';
 import { MODEL, withoutFootnotes } from './rambam-paras.js';
 
 const VERSION = 'v1';
@@ -79,6 +82,8 @@ export async function chumashGuideHandler(req, res) {
     const doc = db.collection('chumash_guides').doc(guideDocId(ref));
     const saved = await doc.get();
     if (saved.exists) return send(res, 200, { ref, line: saved.data().line });
+    // Saving days ahead for offline: only a line already made, never the AI
+    if (isAhead(req)) return notMadeYet(res, 'line');
 
     // One at a time per aliyah
     const lock = db.collection('chumash_guides_locks').doc(guideDocId(ref));

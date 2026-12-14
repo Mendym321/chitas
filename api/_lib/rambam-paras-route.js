@@ -12,10 +12,13 @@
  *   202  being worked out right now by someone else: try again later
  *   429  today's limit of new chapters is reached (the text shows without splits)
  *   400/404/502 with { error }
+ *
+ * Saving days ahead for offline (header x-chitas-ahead: 1): only a saved one, else 404; never the AI.
  */
 import { getDb } from './firebase.js';
 import { prepareParas, parasDocId } from './rambam-paras.js';
 import { takeDailyQuota } from './quota.js';
+import { isAhead, notMadeYet } from './ahead.js';
 
 const REF = /^Mishneh Torah, [A-Za-z' ,\-]{2,60} \d{1,3}$/;   // one chapter
 const NEW_PER_DAY = 120;              // new chapters a day, for everyone (a few dollars at most)
@@ -35,6 +38,9 @@ export async function rambamParasHandler(req, res) {
     if (saved.exists) return send(res, 200, reply(saved.data()));
     // A split saved before the guide was added (v1): the fallback when a new one can't be made now
     const older = async () => { const d = await db.collection('rambam_paras').doc(Buffer.from(`${ref}|v1`).toString('base64url')).get().catch(() => null); return d?.exists ? d.data() : null; };
+
+    // Saving days ahead for offline: only what's already made, never the AI
+    if (isAhead(req)) { const o = await older(); return o ? send(res, 200, reply(o)) : notMadeYet(res, 'split'); }
 
     // One preparation at a time per chapter
     const lock = db.collection('rambam_paras_locks').doc(parasDocId(ref));

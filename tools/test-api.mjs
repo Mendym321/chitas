@@ -129,7 +129,9 @@ globalThis.fetch = async (url, opts) => {
 const { default: handler } = await import('../api/quiz.js');
 const { default: tanyaHandler } = await import('../api/tanya-enhance.js');
 const { tanyaPortion } = await import('../api/_lib/tanya-portion.js');
-const fakeRes = () => { const r = { status(s) { r.code = s; return r; }, json(j) { r.body = j; return r; } }; return r; };
+const fakeRes = () => { const r = { headers: {}, setHeader(k, v) { r.headers[k.toLowerCase()] = v; }, status(s) { r.code = s; return r; }, json(j) { r.body = j; return r; } }; return r; };
+// Saving days ahead for offline (index.html _saveAhead): the request carries this header
+const AHEAD = { 'x-chitas-ahead': '1' };
 async function call(body, token = 'token-u1', method = 'POST') {
   const res = fakeRes();
   await handler({ method, body, headers: token ? { authorization: 'Bearer ' + token } : {} }, res);
@@ -311,6 +313,34 @@ await tanya({ ...T, bust: '1' }, 'token-admin'); await finishBackground();
 const w2 = await tanya(T, null);
 check('a written guide with a cut that isn\'t in the text → the AI prepares it instead', [claudeCalls - callsW, w2.json.recap], [1, 'So far: every Jew has two souls.']);
 
+// ── Saving days ahead for offline: never the AI ──────────────────────────────
+{
+  console.log('\nSaving days ahead for offline (header x-chitas-ahead):');
+  const ahead = async date => { const res = fakeRes(); await tanyaHandler({ method: 'GET', query: { date }, headers: AHEAD }, res); return { status: res.code, json: res.body, headers: res.headers }; };
+  const a = '2031-03-01', b = '2031-03-02', pa = await tanyaPortion(a), pb = await tanyaPortion(b);
+  const c0 = claudeCalls, bg0 = background.length;
+  const n1 = await ahead(a);
+  check('Tanya, nothing made or written → 404, no AI call, nothing started, not kept', [n1.status, claudeCalls - c0, background.length - bg0, n1.headers['cache-control']], [404, 0, 0, 'no-store']);
+  const near = await ahead(tomorrowISO);
+  check('…even for tomorrow, when someone reading would start the AI', [near.status, claudeCalls - c0, background.length - bg0], [404, 0, 0]);
+  written[writtenKey(pa.chapterSlug, pa.startVerse, pa.endVerse)] = { chapterIntro: '', recap: 'Written ahead.', summary: 'S.', segments: [
+    { index: 1, heading: '', splits: [{ he: 'נפש אחת היא', en: 'One soul comes', heading: '' }] }] };
+  const w = await ahead(a);
+  check('Tanya written ahead → made now from the written guide and given (200), no AI call', [w.status, w.json.recap, w.json.blocks?.length, claudeCalls - c0, background.length - bg0], [200, 'Written ahead.', 2, 0, 0]);
+  check('…and saved, so reading that day costs nothing either', (await tanya({ date: a }, null)).json.source, 'cache');
+  written[writtenKey(pb.chapterSlug, pb.startVerse, pb.endVerse)] = { chapterIntro: '', recap: 'r', summary: 's', segments: [
+    { index: 1, heading: '', splits: [{ he: 'מילים שלא קיימות', en: 'not here', heading: '' }] }] };
+  const bad = await ahead(b);
+  check('Tanya written guide that doesn\'t fit the text → 404, no AI call, no failure kept', [bad.status, claudeCalls - c0, store.has('tanya_locks/' + guideDocId(pb.chapterSlug, pb.startVerse, pb.endVerse))], [404, 0, false]);
+  delete written[writtenKey(pa.chapterSlug, pa.startVerse, pa.endVerse)];
+  delete written[writtenKey(pb.chapterSlug, pb.startVerse, pb.endVerse)];
+
+  const run = async (kind, ref, headers = AHEAD) => { const res = fakeRes(); await tanyaHandler({ method: 'GET', query: { kind, ref, parsha: 'Vayechi' }, headers }, res); return { status: res.code, json: res.body }; };
+  check('Rambam split, never made → 404, no AI call', [(await run('rambam-paras', 'Mishneh Torah, Ahead Laws 1')).status, claudeCalls - c0], [404, 0]);
+  check('Chumash line, never made → 404, no AI call', [(await run('chumash-guide', 'Genesis 1:1-2:3')).status, claudeCalls - c0], [404, 0]);
+  check('…the limits of the day are not used up by it', [store.has('rambam_paras_usage/all'), store.has('chumash_guides_usage/all')], [false, false]);
+}
+
 // ── The Rambam's Hebrew split to match the English paragraphs ────────────────
 {
   console.log('\nRambam paragraphs (api/rambam-paras.js):');
@@ -342,6 +372,8 @@ check('a written guide with a cut that isn\'t in the text → the AI prepares it
   const c2 = claudeCalls, lim = await run('Mishneh Torah, Test Laws 4');
   check("…but when no new one can be made now (today's limit), the earlier split", [lim.status, claudeCalls - c2, Object.keys(lim.json.halachot)], [200, 0, ['1']]);
   store.delete('rambam_paras_usage/all');
+  const ah = await (async () => { const res = fakeRes(); await tanyaHandler({ method: 'GET', query: { kind: 'rambam-paras', ref: 'Mishneh Torah, Test Laws 1' }, headers: AHEAD }, res); return res; })();
+  check('saving days ahead: a split already made → given (200)', [ah.code, JSON.stringify(ah.body.halachot) === JSON.stringify(p1.json.halachot)], [200, true]);
   const { cutHalacha } = await import('../api/_lib/rambam-paras.js');
   check('no start found → no cut at all', cutHalacha('אבג דהו', 3, ['', 'לא כאן']), null);
 
@@ -354,6 +386,8 @@ check('a written guide with a cut that isn\'t in the text → the AI prepares it
   check('first ask → one AI call, the line, the verses sent', [ch1.status, claudeCalls - k0, ch1.json.line, /planted a garden/.test(claude.lastRequest.messages[0].content), /Parsha Vayechi/.test(claude.lastRequest.messages[0].content)], [200, 1, fakeChLine.line, true, true]);
   const ch2 = await runCh('Genesis 47:28-48:9');
   check('asked again → saved, no AI call', [ch2.status, ch2.json.line, claudeCalls - k0], [200, fakeChLine.line, 1]);
+  const chA = fakeRes(); await tanyaHandler({ method: 'GET', query: { kind: 'chumash-guide', ref: 'Genesis 47:28-48:9', parsha: 'Vayechi' }, headers: AHEAD }, chA);
+  check('saving days ahead: a line already made → given (200), no AI call', [chA.code, chA.body.line, claudeCalls - k0], [200, fakeChLine.line, 1]);
   const { guideDocId: chDocId } = await import('../api/_lib/chumash-guide.js');
   store.set('chumash_guides_locks/' + chDocId('Genesis 48:10-48:16'), { at: Date.now() });
   check('while someone else makes it → 202, no AI call', [(await runCh('Genesis 48:10-48:16')).status, claudeCalls - k0], [202, 1]);

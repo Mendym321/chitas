@@ -125,7 +125,9 @@ const WAIT_AFTER_FAILURE = 10 * 60 * 1000;
 //   { state: 'busy' }            someone else is preparing it right now
 //   { state: 'failed', error }   the last try failed a few minutes ago; not retried
 //                                yet, so a lasting problem can't keep costing money
-export async function startPreparing(db, p, { force = false } = {}) {
+//   writtenOnly: only from a guide written ahead; if it doesn't fit the text,
+//   nothing is made (no AI), and no failure is kept (someone reading still gets their try)
+export async function startPreparing(db, p, { force = false, writtenOnly = false } = {}) {
   const lock = db.collection('tanya_locks').doc(guideDocId(p.chapterSlug, p.startVerse, p.endVerse));
   try { await lock.create({ at: Date.now(), state: 'preparing' }); }
   catch {
@@ -135,9 +137,11 @@ export async function startPreparing(db, p, { force = false } = {}) {
     if (!force && held?.state === 'failed' && age < WAIT_AFTER_FAILURE) return { state: 'failed', error: held.error || 'failed' };
     await lock.set({ at: Date.now(), state: 'preparing' });
   }
-  const done = generate(db, guideDoc(db, p), p.chapterSlug, p.startVerse, p.endVerse).then(
+  const done = generate(db, guideDoc(db, p), p.chapterSlug, p.startVerse, p.endVerse, { writtenOnly }).then(
     async guide => { await lock.delete().catch(() => {}); return guide; },
-    async err => { console.error('tanya guide:', err.message); await lock.set({ at: Date.now(), state: 'failed', error: err.message }).catch(() => {}); throw err; });
+    async err => {
+      if (writtenOnly) { await lock.delete().catch(() => {}); throw err; }
+      console.error('tanya guide:', err.message); await lock.set({ at: Date.now(), state: 'failed', error: err.message }).catch(() => {}); throw err; });
   return { state: 'started', done };
 }
 
@@ -197,7 +201,7 @@ export const looksGood = blocks => {
 };
 const addUsage = (a = {}, b = {}) => ({ input_tokens: (a.input_tokens || 0) + (b.input_tokens || 0), output_tokens: (a.output_tokens || 0) + (b.output_tokens || 0) });
 
-async function generate(db, cacheDoc, chapterSlug, startVerse, endVerse) {
+async function generate(db, cacheDoc, chapterSlug, startVerse, endVerse, { writtenOnly = false } = {}) {
   const { allHe, allEn } = await fetchChapter(chapterSlug);
   const s = startVerse - 1, e = endVerse ?? Math.max(allHe.length, allEn.length);
   const rawHe = allHe.slice(s, e), rawEn = allEn.slice(s, e);
@@ -220,7 +224,7 @@ async function generate(db, cacheDoc, chapterSlug, startVerse, endVerse) {
   // Written ahead for this portion? Then no AI call at all
   const w = writtenGuide(chapterSlug, startVerse, endVerse);
   const wBlocks = writtenBlocks(w, heSegs, enSegs, hagahah, startVerse);
-  if (w && !wBlocks) console.warn('tanya guide: the written guide for', chapterSlug, startVerse, "doesn't fit the text; asking the AI");
+  if (w && !wBlocks) console.warn('tanya guide: the written guide for', chapterSlug, startVerse, "doesn't fit the text;", writtenOnly ? 'not made now (saving ahead)' : 'asking the AI');
   if (wBlocks) {
     const guide = {
       slug: chapterSlug, startVerse, endVerse: endVerse ?? 'end',
@@ -233,6 +237,9 @@ async function generate(db, cacheDoc, chapterSlug, startVerse, endVerse) {
     await cacheDoc.set(guide);
     return guide;
   }
+
+  // Only from what's written (saving days ahead): never the AI
+  if (writtenOnly) throw Object.assign(new Error('no written guide that fits the text'), { notAsked: true });
 
   const book = chapterSlug.replace(/\.\d+$/, '').replace(/_/g, ' ');  // e.g. "Tanya, Part IV; Iggeret HaKodesh"
   const ask = feedback => askAI({ book, chapterNum, startVerse, heSegs, enSegs: enSegs.map(withoutNotes), before, previous, feedback });

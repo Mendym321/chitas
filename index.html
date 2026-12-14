@@ -2637,9 +2637,10 @@ async function fetchSefariaCalendar(date) {
   if (isToday && _sefariaCalCache) return _sefariaCalCache;
   if (isToday && _sefariaCalFetching) return _sefariaCalFetching;
 
-  const url = date
-    ? '/api/sefaria-calendar?gy=' + date.getFullYear() + '&gm=' + (date.getMonth()+1) + '&gd=' + date.getDate()
-    : '/api/sefaria-calendar';
+  // Always by its date (today's too): each day has its own address, so a day
+  // saved ahead (_saveAhead) is found offline, and no day gets another day's list
+  const day = date || appNow();
+  const url = '/api/sefaria-calendar?gy=' + day.getFullYear() + '&gm=' + (day.getMonth()+1) + '&gd=' + day.getDate();
 
   const promise = fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
   if (isToday) _sefariaCalFetching = promise;
@@ -2754,6 +2755,8 @@ async function init() {
 
     // Load today's four ahead of time, quietly, so opening one is instant
     _prefetchAllReaders().catch(() => {});
+    // …and, a little later, save the coming week for reading offline
+    setTimeout(() => _saveAhead().catch(() => {}), 20000);
 
     hideLoader();
     // Check if we're in Omer period → auto-show Sotah
@@ -5382,10 +5385,10 @@ function _dropTexts(sid) { [..._dayTexts.keys()].filter(k => k.startsWith(sid + 
 
 const _TEXT_SLOT = { chumash: '_chumashData', tehillim: '_tehillimData', tanya: '_tanyaData', rambam: '_rambamData' };
 const _TEXT_DRAW = { chumash: () => _renderChumashContent(), tehillim: () => _renderTehillimContent(), tanya: () => _renderTanyaContent(), rambam: () => _renderRambamContent() };
-// A load starting: which day it's for (the day you're on now), with the
-// loading spinner if it's for the reader on screen
-function _textLoading(sid, silent) {
-  const iso = _viewedISO();
+// A load starting: which day it's for (the day you're on now, or a day being
+// saved ahead for offline), with the loading spinner if it's for the reader on screen
+function _textLoading(sid, silent, forISO) {
+  const iso = forISO || _viewedISO();
   if (!silent && _readerShows(sid, iso)) { _readerLoading(true); _rv.drawn = false; }
   return iso;
 }
@@ -5941,8 +5944,8 @@ function _renderChumashContent() {
     + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:24px;padding-bottom:8px;">— End of today\'s portion —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
 }
-async function _loadChumashNative(sectionId, silent) {
-  const iso = _textLoading('chumash', silent);
+async function _loadChumashNative(sectionId, silent, forISO) {
+  const iso = _textLoading('chumash', silent, forISO);
   try {
     // The day's aliyah, from the date itself (js/chumash.js, tested). Only if
     // that has no answer, the schedule's (from Hebcal): once it's been worked
@@ -6034,9 +6037,9 @@ function _setChumashLang(lang) {
 //   Chapter title from ref, halachot numbered, Hebrew + English two-col.
 // ════════════════════════════════════════════════════════════════════
 
-async function _loadRambamNative(sectionId, silent) {
-  if (user.rambamTrack === 'm') return _loadSeferHamitzvos(sectionId, silent);
-  const iso = _textLoading('rambam', silent);
+async function _loadRambamNative(sectionId, silent, forISO) {
+  if (user.rambamTrack === 'm') return forISO ? false : _loadSeferHamitzvos(sectionId, silent);   // (its texts are in the app)
+  const iso = _textLoading('rambam', silent, forISO);
   try {
     const dateStr = iso;
     const track = user.rambamTrack === '1' ? '1' : '3';
@@ -6081,7 +6084,7 @@ async function _loadRambamNative(sectionId, silent) {
     if (!refs.length) return false;
 
     // Fetch each chapter from Sefaria
-    const chapters = await Promise.all(refs.map(ref => _fetchRambamChapter(ref)));
+    const chapters = await Promise.all(refs.map(ref => _fetchRambamChapter(ref, !!forISO)));
     const valid = chapters.filter(ch => ch && (ch.en.length || ch.he.length));
     if (!valid.length) return false;
 
@@ -6252,7 +6255,7 @@ function _rambamWritten(chapter, entry) {
   chapter.paras = paras;
   chapter.aiGuide = { about: entry.about || chapter.aiGuide?.about || '', heads: entry.heads || chapter.aiGuide?.heads || [], notes: entry.notes || chapter.aiGuide?.notes || {}, takeaways: entry.takeaways || chapter.aiGuide?.takeaways || [] };
 }
-const _askRambamParas = ref => fetch('/api/rambam-paras?ref=' + encodeURIComponent(ref)).then(r => r.ok ? r.json() : null).catch(() => null);
+const _askRambamParas = (ref, ahead) => fetch('/api/rambam-paras?ref=' + encodeURIComponent(ref), _aheadOpts(ahead)).then(r => r.ok ? r.json() : null).catch(() => null);
 async function _rambamParas(asked, enSegs, heSegs) {
   if (!asked) return { paras: {}, guide: null };
   const got = await Promise.race([asked, new Promise(r => setTimeout(() => r(null), 2500))]);
@@ -6268,7 +6271,7 @@ async function _rambamParas(asked, enSegs, heSegs) {
   const guide = g && typeof g === 'object' ? { about: String(g.about || ''), heads: Array.isArray(g.heads) ? g.heads : [], notes: g.notes && typeof g.notes === 'object' ? g.notes : {} } : null;
   return { paras: out, guide };
 }
-async function _fetchRambamChapter(ref) {
+async function _fetchRambamChapter(ref, ahead) {
   const enc = encodeURIComponent(ref);
   // The translator's footnotes are kept (one list per chapter) and shown as
   // tappable numbers in the text
@@ -6276,7 +6279,7 @@ async function _fetchRambamChapter(ref) {
   // An opening piece (the introduction, the mitzvos, the contents): the day's
   // range of it, every paragraph (the contents' sections one after another)
   const op = _rambamOpening(ref);
-  const parasAsked = op ? null : _askRambamParas(ref);   // asked now, alongside the text
+  const parasAsked = op ? null : _askRambamParas(ref, ahead);   // asked now, alongside the text
   const deep = x => typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMap(deep) : [];
 
   // v3 API for English — ask for the Touger translation by name (it carries the
@@ -6658,8 +6661,8 @@ function _thChapters(raw) {
   return (Array.isArray(raw[0]) ? raw : [raw]).map(ch => ch.map(_thClean));
 }
 
-async function _loadTehillimNative(sectionId, silent) {
-  const iso = _textLoading('tehillim', silent);
+async function _loadTehillimNative(sectionId, silent, forISO) {
+  const iso = _textLoading('tehillim', silent, forISO);
   try {
     // Monthly cycle and Elul live in js/tehillim.js (shared with the home screen, tested)
     const viewedDay = new Date(iso + 'T12:00:00');
@@ -6992,8 +6995,8 @@ function _tanyaRefLabel(ref) {
   const unit = /Iggeret HaKodesh/i.test(partName) ? 'Epistle' : /Kuntres Acharon/i.test(partName) ? 'Essay' : 'Chapter';
   return partName + ' \u00b7 ' + unit + ' ' + m[2];
 }
-async function _loadTanyaNative(sectionId, silent) {
-  const iso = _textLoading('tanya', silent);
+async function _loadTanyaNative(sectionId, silent, forISO) {
+  const iso = _textLoading('tanya', silent, forISO);
   try {
     function parseTanyaRef(ref) {
       if (!ref) return null;
@@ -7128,7 +7131,7 @@ async function _loadTanyaNative(sectionId, silent) {
       const data = _keepText('tanya', iso, { ..._textFor('tanya', iso), ...changes });
       if (_readerShows('tanya', iso)) _drawText('tanya', data, _readerPlace());   // keeping your passage
     };
-    const _askGuide = tries => fetch(_enhUrl)
+    const _askGuide = tries => fetch(_enhUrl, _aheadOpts(!!forISO))
       .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }))
       .catch(() => ({ status: 0, body: { error: 'no connection' } }))
       .then(({ status, body }) => {
@@ -8525,6 +8528,77 @@ async function _prefetchAllReaders() {
     if (dayOffset !== 0) return;                  // you've gone to another day
     [_loadTehillimNative, _loadTanyaNative, _loadRambamNative].forEach(quietly);
   }, 1500);
+}
+
+// ── Saving the coming week for reading offline (the website) ────────────────
+// When you're online, the next 7 days' four texts are quietly fetched, one day
+// at a time with pauses (Sefaria limits how fast it can be asked), and the
+// service worker (sw.js) keeps every answer. On a plane, or with no signal,
+// those days then open as usual. Each day is fetched once, and again two days
+// later (so guides written in between are picked up); at most every 6 hours.
+//
+// It NEVER makes the AI write anything: its requests to our own server carry
+// the header x-chitas-ahead, and the server then only gives what's already
+// made (api/_lib/ahead.js). The phone apps don't do this yet (next store update).
+const AHEAD_DAYS = 7, AHEAD_EVERY = 6 * 3600e3, AHEAD_REFRESH = 2 * 864e5, AHEAD_KEY = 'chitas_ahead';
+const _aheadOpts = ahead => ahead ? { headers: { 'x-chitas-ahead': '1' } } : undefined;
+const _pause = ms => new Promise(r => setTimeout(r, ms));
+let _aheadRunning = false;
+async function _saveAhead() {
+  if (_aheadRunning || !navigator.onLine || !navigator.serviceWorker?.controller) return;   // nothing would keep it
+  if (window.Capacitor?.isNativePlatform?.() || navigator.connection?.saveData) return;
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(AHEAD_KEY) || '{}') || {}; } catch (e) {}
+  const now = Date.now();
+  if (now - (saved._ran || 0) < AHEAD_EVERY) return;
+  _aheadRunning = true;
+  const fetched = [];
+  try {
+    const days = [];
+    for (let k = 1; k <= AHEAD_DAYS; k++) { const d = appNow(); d.setDate(d.getDate() + k); days.push(d); }
+    const write = () => { try { localStorage.setItem(AHEAD_KEY, JSON.stringify(saved)); } catch (e) {} };
+    saved = Object.fromEntries(Object.entries(saved).filter(([iso]) => days.some(d => dateISO(d) === iso)));   // only the coming days
+    saved._ran = now; write();
+    const chumashLines = await fetch('/data/guides/chumash.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    for (const d of days) {
+      const iso = dateISO(d);
+      if (now - (saved[iso] || 0) < AHEAD_REFRESH) continue;
+      if (!navigator.onLine) break;
+      await _saveDayAhead(d, iso, chumashLines);
+      fetched.push(iso);
+      saved[iso] = Date.now(); write();
+      await _pause(3000);
+    }
+  } finally {
+    _aheadRunning = false;
+    // The texts were only for the service worker to keep: don't hold them in memory
+    // (the reader of the day you're on keeps its own)
+    setTimeout(() => fetched.forEach(iso => { if (iso !== _viewedISO()) ['chumash', 'tehillim', 'tanya', 'rambam'].forEach(sid => _dayTexts.delete(sid + '|' + iso)); }), 10000);
+  }
+}
+// One day: the calendar Today shows for it (the same addresses init and
+// rebuildScheduleForOffset ask), then its four texts, one after another
+async function _saveDayAhead(d, iso, chumashLines) {
+  const ymd = x => dateISO(x);
+  const sun = new Date(d); sun.setDate(d.getDate() - d.getDay());
+  const sat = new Date(d); sat.setDate(d.getDate() + (6 - d.getDay()));
+  const get = url => fetch(url).catch(() => null);
+  await get('https://www.hebcal.com/hebcal?v=1&cfg=json&s=on&leyning=on&dps=on&dr3=on&dr1=on&dsm=on&d=on&start=' + ymd(sun) + '&end=' + ymd(sat) + '&lg=s&i=off&tzid=America/New_York');
+  await get('https://www.hebcal.com/converter?cfg=json&gy=' + d.getFullYear() + '&gm=' + (d.getMonth()+1) + '&gd=' + d.getDate() + '&g2h=1');
+  await fetchSefariaCalendar(d).catch(() => null);
+  for (const load of [_loadChumashNative, _loadTehillimNative, _loadTanyaNative, _loadRambamNative]) {
+    await _pause(1500);
+    await load(null, true, iso).catch(() => false);
+  }
+  // The Chumash line, where none is written ahead: only one already made (kept on the phone)
+  const day = getChumashDay(d);
+  const written = day && day.parsha.split('-').some(p => chumashLines?.[p + ' ' + day.aliyah]);
+  let kept = null; try { kept = day && localStorage.getItem('chitas_chguide_' + day.ref); } catch (e) {}
+  if (day && !written && !kept) {
+    const got = await fetch('/api/chumash-guide?ref=' + encodeURIComponent(day.ref) + '&parsha=' + encodeURIComponent(day.parsha), _aheadOpts(true))
+      .then(r => r.ok ? r.json() : null).catch(() => null);
+    if (got?.line) try { localStorage.setItem('chitas_chguide_' + day.ref, got.line); } catch (e) {}
+  }
 }
 
 
