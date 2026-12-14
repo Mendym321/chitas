@@ -12008,5 +12008,59 @@
    "A sage can release a vow you regret.",
    "Releasing the first vow in a chain releases all."
   ]
+ },
+ "Rebels 1": {
+  "about": "Following the great Sanhedrin, and what to do without it.",
+  "heads": [[1, "The Sanhedrin's rulings bind everyone"], [3, "When sages disagree, the majority decides"], [4, "How a question reached the Sanhedrin"], [5, "No Sanhedrin? Strict on Torah law"]],
+  "notes": {
+   "1.1": { "text": "", "term": "Great Sanhedrin: the court of 71 judges that sat in the Chamber of Hewn Stone in the Temple.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 1:1:1" },
+   "2.2": { "text": "This prohibition is mainly the warning for the rebellious elder, who is executed. So it carries no lashes, even for others who disobey.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 1:2:1" },
+   "2.6": { "text": "", "term": "Gezeiros: rules the Sages added as a fence around Torah law. Takanos: rules for dealings between people and the good of society.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 1:2:6-7" },
+   "4.1": { "text": "Besides the great Sanhedrin, two courts of 23 judges sat on the Temple Mount: one at its entrance, one at the Courtyard's entrance.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 1:4:2" }
+  },
+  "splits": { "1": ["וכל המאמין במשה"], "2": ["ואין לוקין על לאו", "אחד דברים שלמדו", "", "ואחד דברים שלמדום", "ואחד דברים שעשאום", "כל אחד ואחד מאלו"], "3": ["ודברים שלמדין מן הדין"], "4": ["משבטל בית דין הגדול"] },
+  "takeaways": ["Following the Sanhedrin's rulings is a Torah mitzvah.", "A tradition from Moshe is never in dispute.", "When the sages disagree, the majority decides.", "In doubt: strict on Torah law, lenient on Rabbinic law."]
+ },
+ "Rebels 2": {
+  "about": "When a later court may undo an earlier court's rulings.",
+  "heads": [[1, "Each generation follows its own court"], [2, "Undoing a decree needs a greater court"], [4, "A court may act for the moment"], [5, "Only decrees most people can keep"], [9, "A fence doesn't add to the Torah"]],
+  "notes": {
+   "2.1": { "text": "This is only for decrees, enactments and customs. A law learned from the verses may be overturned by any later court, as halacha 1 says.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 2:2:1" },
+   "3": { "text": "", "term": "A fence (seyag): a decree made to keep people far from breaking a Torah law.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 2:3:1" },
+   "7": { "text": "Most commentators explain: only when it never truly spread. A decree that once spread through all Israel can't be undone this way.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 2:7:1" },
+   "8": { "text": "Otherwise people would call it \"the court that permits\", as they once named a sage who permitted three things.", "term": "", "src": "Kesef Mishneh", "ref": "Kessef Mishneh on Mishneh Torah, Rebels 2:8:1" },
+   "9.4": { "text": "Elsewhere in the Torah a gedi, a kid, is a young goat. So one could argue that only goat meat is forbidden.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 2:9:6" }
+  },
+  "splits": { "2": ["והיאך יהיו גדולים"], "4": ["כיצד בית דין שראו", "וכן אם ראו לפי שעה"], "9": ["שלא להוסיף על דברי תורה", "כיצד הרי כתוב בתורה", "אבל אם אמר בשר העוף", "אין זה מוסיף"] },
+  "takeaways": ["A later court may differ on laws learned from verses.", "Undoing a decree needs a greater court.", "Never make a decree most people can't keep.", "A fence around the Torah isn't adding to it."]
+ },
+ "Rebels 3": {
+  "about": "Who the rebellious elder is, and how he is judged.",
+  "heads": [[1, "Denying the Oral Torah is heresy"], [3, "Children raised in error are not blamed"], [4, "Who is the rebellious elder?"], [5, "Only a ruling put into practice"], [8, "How the rebellious elder is judged"]],
+  "notes": {
+   "1": { "text": "", "term": "Zaken mamre: the \"rebellious elder\", a sage who rules in practice against the great Sanhedrin." },
+   "4.1": { "text": "He confesses, like everyone executed by a court. Unlike the heretics above, he keeps his share in the World to Come.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 3:4:2" },
+   "5.1": { "text": "", "term": "Semichah: ordination by the court, giving authority to judge. Kares: being \"cut off\", a punishment from Heaven." },
+   "5.2": { "text": "Only a sage who is stumped by truly hard laws can be the rebellious elder, not a student who doesn't know even simple ones.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 3:5:6" },
+   "8.3": { "text": "Unlike others executed by a court, he needs no warning: he already knows that what he does is forbidden.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 3:8:4" }
+  },
+  "splits": { "3": ["אבל בני התועים"], "4": ["אף על פי שהוא דן"], "5": ["אבל אם היה תלמיד"], "7": ["וכל אלו וכיוצא"], "8": ["אומרים להן בית דין", "חזר זה החכם לעירו", "וארבעה צריכין הכרזה"] },
+  "takeaways": ["A sage who rules against the Sanhedrin is punished.", "Only a ruling put into practice is punished.", "Teaching his view without acting on it isn't punished.", "Those raised in error are drawn back with kindness."]
+ },
+ "Vows 5": {
+  "about": "Forbidding benefit to others, and what a food ban includes.",
+  "heads": [[1, "Who is bound: you or him?"], [4, "\"My loaf\" binds only while it's his"], [6, "A father who forbids his son"], [9, "When the forbidden food gets mixed"], [13, "Exchanges, new growth and juices"]],
+  "notes": {
+   "4": { "text": "Since he said \"my loaf\", it stays forbidden only while it is his or comes straight from him.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 5:4:3" },
+   "6": { "text": "The son still becomes the owner, so he can pass the property to his brothers or sons. He just may not benefit from it.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 5:6:2" },
+   "8": { "text": "Paying someone's debt gives him no direct benefit. It only removes the claim against him.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 5:8:2" },
+   "9": { "text": "A vow on a kind of food forbids that food itself, not its taste in other foods. A vow on \"these fruits\" makes them like forbidden food.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 5:9:1-2" },
+   "12": { "text": "Something that can still become permitted never loses itself in a mixture of its own kind, even among thousands.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 5:12:2" },
+   "13": { "text": "Calling it a sacrifice makes it like Temple property, whose exchanges are forbidden too.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 5:13:1" },
+   "14": { "text": "Wheat seed rots before it sprouts, so nothing of the forbidden grain is left in the crop. Onions and garlic leave their substance in what grows.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 5:14:1-3" },
+   "16": { "text": "One can't forbid what isn't his. The growths and exchanges don't exist yet, so it is unclear whether he can forbid them.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 5:16:1" }
+  },
+  "splits": { "2": ["אמר לו הריני עליך"], "15": ["ולמה לא יבטל"] },
+  "takeaways": ["Forbid your things to someone, and only he is bound.", "Saying \"my produce\" limits the ban to while you own it.", "A ban on meat doesn't forbid soup cooked with meat.", "A ban on \"this meat\" includes its sauce."]
  }
 }
