@@ -45,6 +45,38 @@ function sectionsDone(done) {
   return SECTION_IDS.filter(id => done && done[id]).length;
 }
 
+// ── Rambam chapter by chapter (3-chapter track) ──────────────────────────────
+// A day's three chapters can be marked one by one: rambam_c1, rambam_c2,
+// rambam_c3 sit beside the day's usual "rambam" mark. "rambam" is true only
+// once all three are learned, so the streak, the rings and older copies of the
+// app read the day exactly as before: a part-learned day is simply not a full
+// Rambam day yet. A whole-day mark ("rambam": true) means all three.
+// All three chapter marks with "rambam" false can only come from an older copy
+// of the app unmarking the day, so that reads as none learned.
+const RAMBAM_CHAPTER_KEYS = ['rambam_c1', 'rambam_c2', 'rambam_c3'];
+function rambamChaptersDone(done) {
+  if (!done) return 0;
+  if (done.rambam) return 3;
+  const n = RAMBAM_CHAPTER_KEYS.filter(k => done[k]).length;
+  return n === 3 ? 0 : n;
+}
+function rambamChapterDone(done, n) {
+  if (!done) return false;
+  if (done.rambam) return true;
+  return rambamChaptersDone(done) > 0 && !!done[RAMBAM_CHAPTER_KEYS[n - 1]];
+}
+// Mark (on) or unmark chapter n (1–3) of a day's record, in place
+function setRambamChapter(day, n, on) {
+  const had = [1, 2, 3].map(i => rambamChapterDone(day, i));
+  had[n - 1] = !!on;
+  RAMBAM_CHAPTER_KEYS.forEach((k, i) => { if (had[i] || k in day) day[k] = had[i]; });
+  day.rambam = had.every(Boolean);
+}
+// The whole day unmarked: its chapter marks go too
+function clearRambamChapters(day) {
+  RAMBAM_CHAPTER_KEYS.forEach(k => { if (k in day) day[k] = false; });
+}
+
 // Streak = Chitas days in a row, counting back from today.
 //  • Today only counts once it's done — but doesn't break the streak until it's over.
 //  • Shabbos / Yom Tov never break it: counted if done, skipped if not.
