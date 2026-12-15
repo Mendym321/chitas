@@ -1060,6 +1060,34 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rem-when .tz-opt { white-space:nowrap; padding:6px 11px; }
 #reminders-modal { --rc:var(--t1); }   /* the chosen time in ink, not a section colour */
 #rem-nudge { position:relative; margin:16px 0 0; padding:14px 16px; border-radius:var(--r-m); background:var(--card); }
+/* Getting reminders on: the bell on Today, the ask, and the way back when the phone has them off */
+#rem-bell { display:flex; align-items:center; justify-content:center; gap:6px; min-width:44px; height:44px; padding:0 12px; border-radius:22px; border:1.5px solid var(--border); background:var(--card); color:var(--t2); font:700 14px var(--ui-font); cursor:pointer; flex-shrink:0; }
+#rem-bell[hidden] { display:none; }
+#rem-bell.on { border-color:transparent; background:var(--ink); color:var(--on-ink); }
+#rem-bell svg { flex-shrink:0; }
+.rem-ask { padding:22px 22px 26px; }
+.rem-ask-k { display:flex; align-items:center; gap:6px; font:700 13px var(--ui-font); color:var(--gold); margin-bottom:8px; }
+.rem-ask-t { font:800 24px/1.15 var(--title-font); color:var(--t1); }
+.rem-ask-s { font-size:16px; color:var(--t2); margin:6px 0 18px; }
+.rem-ask-times { display:flex; flex-direction:column; gap:10px; }
+.rem-ask-time { display:flex; justify-content:space-between; align-items:center; min-height:54px; padding:0 18px; border-radius:16px; border:1.5px solid var(--border); background:var(--card); color:var(--t1); font:700 16px var(--ui-font); cursor:pointer; }
+.rem-ask-time span + span { font-weight:600; color:var(--t2); }
+.rem-ask-time.on { border-color:transparent; background:var(--ink); color:var(--on-ink); }
+.rem-ask-time.on span + span { color:inherit; opacity:.85; }
+.rem-ask-more { display:flex; justify-content:space-between; margin-top:6px; }
+.rem-ask-more button, .rem-ask-no { border:none; background:none; padding:12px 0; font:600 15px var(--ui-font); color:var(--t2); cursor:pointer; }
+.rem-ask-fine { margin-top:8px; font-size:13px; line-height:1.45; color:var(--t3); text-align:center; }
+#rem-ask { margin:14px 0 0; padding:16px; border-radius:var(--r-m); background:var(--card); border:1px solid var(--border); }
+#rem-ask + #tiles-wrap { margin-top:14px; }
+.rem-ask-chips { display:flex; gap:8px; margin-top:12px; }
+.rem-ask-chips button { flex:1; min-height:44px; padding:0 6px; border-radius:12px; border:1.5px solid var(--border); background:var(--card); color:var(--t1); font:700 14px var(--ui-font); cursor:pointer; }
+.rem-ask-chips button.on { border-color:transparent; background:var(--ink); color:var(--on-ink); }
+#rem-ask .rem-ask-no { font-size:14px; padding:10px 0 0; color:var(--t3); }
+.rem-each { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:50px; margin-top:12px; padding:0 14px; border-radius:var(--r-s); border:1px solid var(--border); background:var(--card); color:var(--t1); font:700 15px var(--ui-font); cursor:pointer; }
+.rem-blocked { margin:4px 0 14px; padding:16px; border-radius:var(--r-s); background:var(--card2); }
+.rem-blocked p { font-size:14px; line-height:1.45; color:var(--t2); margin-top:4px; }
+.rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
+.rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
 .rb-h::after { background:color-mix(in srgb, var(--rc) 25%, transparent); }
 .rb-para { display:block; height:0.7em; }
@@ -1692,6 +1720,7 @@ window._fsGetDoc = getDoc;
         <h1 id="greeting" class="t-title">Today</h1>
         <p id="app-sub"></p>   <!-- on a computer: what kind of day it is, under the title (the chips row is not there) -->
       </div>
+      <button type="button" id="rem-bell" hidden onclick="openReminders()" aria-label="Reminders"></button>   <!-- reminders: off, or their time (the app only) -->
       <svg id="today-rings" viewBox="0 0 92 92" role="img" aria-label="Today's four sections">
         <circle class="rt" cx="46" cy="46" r="40" style="--c:var(--c-chumash)"/><circle id="ring-0" class="rf" cx="46" cy="46" r="40" style="--c:var(--c-chumash);--len:251.3"/>
         <circle class="rt" cx="46" cy="46" r="30" style="--c:var(--c-tehillim)"/><circle id="ring-1" class="rf" cx="46" cy="46" r="30" style="--c:var(--c-tehillim);--len:188.5"/>
@@ -1761,6 +1790,7 @@ window._fsGetDoc = getDoc;
       </div>
 
       <!-- Actual sections -->
+      <div id="rem-ask" style="display:none;"></div>   <!-- the second, last ask for a reminder -->
       <div id="tiles-wrap"><div id="sections-list" class="tiles4" style="display:none;"></div></div>
       <!-- The day's dedication, when someone sponsored it (/sponsor/, api/dedication.js): a plaque under the four -->
       <div id="dedication" hidden></div>
@@ -2815,6 +2845,7 @@ function setGreeting() {
     : away <= 6 ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
     : dayOffset < 0 ? away + ' days ago' : 'In ' + away + ' days';
   document.getElementById('today-rings')?.classList.toggle('hide', !onToday);
+  _drawBell();
   // Chips: the Hebrew date, and what kind of day it is ("Erev Shabbos · Parshas Lech Lecha")
   // Away from today, "Back to today" takes the streak's place (one line of chips)
   const bt = document.getElementById('back-today');
@@ -2893,8 +2924,9 @@ let _reminderSig = null, _reminderRun = Promise.resolve(), _reminderTaps = false
 // One at a time: two refreshes at once would cancel each other's work
 function _syncReminders() { return (_reminderRun = _reminderRun.then(_syncRemindersNow)); }
 async function _syncRemindersNow() {
-  const LN = _nativePlugin('LocalNotifications');
+  const LN = _remLN();
   if (!LN || !user) return;
+  if (_remPerm === null) _remRefreshPerm();
   if (!_reminderTaps) {   // a tap opens what it was about
     _reminderTaps = true;
     LN.addListener?.('localNotificationActionPerformed', a => {
@@ -3057,7 +3089,7 @@ async function _reminderText(p) {
   }
   return { title, body };
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) _syncReminders(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { _syncReminders(); _remRefreshPerm(); } });
 
 // ── A new day while the app is open, and other devices ──────────────────────
 // A phone keeps the app open for days, so "today" can't only be worked out at
@@ -3128,16 +3160,16 @@ function _fmtTime(hhmm) {
   try { return new Date(2000, 0, 1, +m[1], +m[2]).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return hhmm; }
 }
 async function setReminderTime(sec, time, quiet) {
+  if (time && !_remAnyOn() && !await _remAllow()) { _drawReminders(); return; }   // the first one on: the phone asks
   const times = { ..._reminderTimes() };
-  const first = !Object.values(times).some(Boolean);
-  if (time && first) {   // the first one on: the phone asks
-    const LN = _nativePlugin('LocalNotifications');
-    const p = await Promise.resolve(LN?.requestPermissions?.()).catch(() => null);
-    if (p?.display !== 'granted') { fire('Notifications for Chitas are off in the phone\'s settings'); _drawReminders(); return; }
-  }
   if (time) times[sec] = time; else delete times[sec];
+  await _remSaveTimes(times, quiet);
+}
+// Keep the times, show them, and put the reminders on the phone
+async function _remSaveTimes(times, quiet) {
   try { localStorage.setItem('chitas_reminders', JSON.stringify(times)); localStorage.removeItem('chitas_reminder'); } catch {}
   _reminderSig = null;
+  _drawBell();
   if (quiet) {
     clearTimeout(_remSyncTimer);
     _remSyncTimer = setTimeout(() => { _showPhonePrefs(); _syncReminders(); }, 800);
@@ -3145,6 +3177,7 @@ async function setReminderTime(sec, time, quiet) {
   }
   _drawReminders();
   _showPhonePrefs();
+  _renderRemAsk();
   await _syncReminders();
 }
 // The sheet: each section with a switch, and when on, quick picks and a time
@@ -3156,12 +3189,16 @@ function openReminders() {
   m.onclick = e => { if (e.target === m) m.remove(); };
   m.innerHTML = '<div class="ps-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="rem-title" style="max-height:90vh;">'
     + '<div class="ps-modal-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
-    +   '<div><p class="ps-modal-title" id="rem-title">Reminders</p><p class="ps-modal-sub">Each at the time you learn it</p></div>'
+    +   '<div><p class="ps-modal-title" id="rem-title">Reminders</p><p class="ps-modal-sub">At the time you learn</p></div>'
     +   '<button type="button" onclick="document.getElementById(\'reminders-modal\').remove()" class="ps-modal-close" aria-label="Close">×</button>'
     + '</div><div id="rem-body" style="overflow-y:auto;flex:1;padding:4px 20px 24px;"></div></div>';
   document.body.appendChild(m);
   _drawReminders();
+  _remRefreshPerm();   // the phone may have them off: the sheet then says so
 }
+// Two views: one time for all (most people), or a time for each section
+var _remEach = null;   // null: whichever the times already are
+var _remSections = () => ['chumash', 'tehillim', 'tanya', 'rambam'].concat((user.extraTracks || []).includes('hayomYom') ? ['hayomYom'] : []);
 function _drawReminders() {
   const body = document.getElementById('rem-body');
   if (!body) return;
@@ -3174,12 +3211,202 @@ function _drawReminders() {
         + '<input type="time" class="ps-time" value="' + t + '" aria-label="' + name + ' time" onchange="this.value && setReminderTime(\'' + sec + '\',this.value,true)"></div>' : '')
       + '</div>';
   };
-  const learning = ['chumash', 'tehillim', 'tanya', 'rambam'].concat((user.extraTracks || []).includes('hayomYom') ? ['hayomYom'] : []);
-  body.innerHTML = '<p class="tpm-label">Your learning</p><div class="tpm-list">'
-    + learning.map(sec => row(sec, sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec], '', REMINDER_PICKS)).join('') + '</div>'
+  const learning = _remSections();
+  const set = learning.map(sec => times[sec]).filter(Boolean);
+  const one = !set.length || (set.length === learning.length && new Set(set).size === 1);
+  const each = _remEach ?? !one;
+  let html = _remPerm === 'denied' ? _remBlockedHTML() : '';
+  if (!each) {
+    const t = set[0], n = learning.length === 5 ? 'All five' : 'All four';
+    html += '<div class="tpm-list"><div class="rem-row"><div class="tpm-row"><div class="tpm-who"><p>Every day</p><p>' + n + ', together</p></div>'
+      + '<button type="button" role="switch" class="ml-sw" aria-checked="' + !!t + '" aria-label="Daily reminder" onclick="_remSetAll(' + (t ? 'null' : '\'20:30\'') + ')"></button></div>'
+      + (t ? '<div class="rem-when"><div class="tz-opts">' + REMINDER_PICKS.map(([l, v]) => '<button type="button" class="tz-opt' + (v === t ? ' on' : '') + '" onclick="_remSetAll(\'' + v + '\')">' + l + '</button>').join('') + '</div>'
+        + '<input type="time" class="ps-time" value="' + t + '" aria-label="Daily reminder time" onchange="this.value && _remSetAll(this.value,true)"></div>' : '')
+      + '</div></div>'
+      + '<button type="button" class="rem-each" onclick="_remEach=true;_drawReminders()">Different times for each section<span aria-hidden="true">›</span></button>';
+  } else {
+    html += '<p class="tpm-label" style="margin-top:4px;">Your learning</p><div class="tpm-list">'
+      + learning.map(sec => row(sec, sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec], '', REMINDER_PICKS)).join('') + '</div>'
+      + '<button type="button" class="rem-each" onclick="_remOneTime()"><span>One time for all</span><span aria-hidden="true">‹</span></button>';
+  }
+  body.innerHTML = html
     + '<p class="tpm-label">In its season</p><div class="tpm-list">'
     + row('omer', 'Counting the Omer', 'Tonight\'s count, during Sefirah', [['20:00', '20:00'], ['21:00', '21:00'], ['22:00', '22:00']]) + '</div>'
     + '<p class="tpm-empty" style="margin-top:14px;">Each one says what\'s waiting, and opens it. Nothing for what you\'ve already learned that day. Reminders at the same time come together. Never on Shabbos or Yom Tov; the day before, only those up to 12:00.</p>';
+}
+// All the learning at one time (null: off)
+async function _remSetAll(time, quiet) {
+  if (time && !_remAnyOn() && !await _remAllow()) { _drawReminders(); return; }
+  const times = { ..._reminderTimes() };
+  _remSections().forEach(sec => { if (time) times[sec] = time; else delete times[sec]; });
+  await _remSaveTimes(times, quiet);
+}
+// Back to one time: the earliest of the times they had
+function _remOneTime() {
+  _remEach = false;
+  const t = _remSections().map(sec => _reminderTimes()[sec]).filter(Boolean).sort()[0];
+  t ? _remSetAll(t) : _drawReminders();
+}
+
+// ── Getting reminders on (DESIGN.md, "Reminders and touch") ─────────────────
+// Most people never go looking for Reminders, and an app that's opened once
+// and then forgotten is the usual story. So the app asks, twice at most, and
+// only once the person has learned something:
+//  1. right after a section is marked (the first day too), once the screen is
+//     free: "Chitas is easy to forget in a busy day. Want a nudge tomorrow?"
+//     with three times, one of them around now (when they actually learn);
+//  2. if they said Not now, a small card on Today on a later day. Then never.
+// The phone's own "Allow notifications?" comes only after they pick a time:
+// it can be shown once, and a "Don't Allow" there can only be undone in the
+// phone's Settings (the reminders sheet then says so, and opens them).
+// In a browser none of this shows, except as a try: ?try=reminders (pretend
+// notifications, nothing rings), ?try=blocked (as if the phone had them off),
+// ?try=off to stop. Both start from the beginning: no reminders, not asked.
+(() => { try {
+  const t = new URLSearchParams(location.search).get('try');
+  if (window.Capacitor?.isNativePlatform?.()) return;
+  if (t === 'reminders' || t === 'blocked') { localStorage.setItem('chitas_try_rem', t); localStorage.removeItem('chitas_rem_ask'); localStorage.removeItem('chitas_reminders'); }
+  else if (t === 'off') localStorage.removeItem('chitas_try_rem');
+} catch (e) {} })();
+// The phone's notifications: the app's plugin, a pretend one for a try, or null (a browser)
+function _remLN() {
+  const LN = _nativePlugin('LocalNotifications');
+  if (LN) return LN;
+  let t = null;
+  try { t = localStorage.getItem('chitas_try_rem'); } catch (e) {}
+  if (!t) return null;
+  return window._remTryLN || (window._remTryLN = { perm: t === 'blocked' ? 'denied' : 'prompt',
+    async checkPermissions() { return { display: this.perm }; },
+    async requestPermissions() {   // stands in for the iPhone's own question
+      if (this.perm === 'prompt') this.perm = confirm('“Chitas” Would Like to Send You Notifications\n\n(In the app, the iPhone asks this. OK = Allow, Cancel = Don’t Allow.)') ? 'granted' : 'denied';
+      return { display: this.perm };
+    },
+    async getPending() { return { notifications: [] }; }, async cancel() {}, async schedule() {}, addListener() {} });
+}
+var _remAskState = () => { try { return JSON.parse(localStorage.getItem('chitas_rem_ask') || 'null') || { n: 0 }; } catch (e) { return { n: 0 }; } };
+var _remAskSave = st => { try { localStorage.setItem('chitas_rem_ask', JSON.stringify(st)); } catch (e) {} };
+var _remAnyOn = () => Object.values(_reminderTimes() || {}).some(Boolean);
+// What the phone says about notifications for Chitas: 'granted', 'denied', or 'prompt' (not asked yet)
+var _remPerm = null;
+async function _remPermission() {
+  const LN = _remLN();
+  if (!LN) return null;
+  const p = await Promise.resolve(LN.checkPermissions?.()).catch(() => null);
+  return p?.display === 'granted' || p?.display === 'denied' ? p.display : 'prompt';
+}
+// Again whenever the app comes back (they may have just changed it in Settings)
+async function _remRefreshPerm() {
+  _remPerm = await _remPermission();
+  _drawBell();
+  _drawReminders();
+  _renderRemAsk();
+}
+// Ready to send? The phone asks the first time; false if they're off
+async function _remAllow() {
+  const p = await _remPermission();
+  if (p === 'granted') return true;
+  if (p === 'denied') { _remPerm = p; openReminders(); return false; }   // the sheet says how to turn them on
+  const r = await Promise.resolve(_remLN()?.requestPermissions?.()).catch(() => null);
+  _remPerm = r?.display === 'granted' ? 'granted' : 'denied';
+  if (_remPerm !== 'granted') fire('No problem. The bell on Today can turn reminders on later.');
+  _drawBell();
+  return _remPerm === 'granted';
+}
+var _remBlockedHTML = () => {
+  const ios = window.Capacitor?.getPlatform?.() === 'ios' || !_nativePlugin('LocalNotifications');   // a try in a browser: as on iPhone
+  return '<div class="rem-blocked"><p>Notifications are off for Chitas</p>'
+    + (ios ? '<p>They were turned off on this iPhone. Turn on Allow Notifications in Settings, then come back.</p><button type="button" onclick="_remOpenSettings()">Open iPhone Settings</button>'
+      : '<p>They were turned off on this phone. Turn them on in Settings › Apps › Chitas › Notifications, then come back.</p>') + '</div>';
+};
+// The iPhone's Settings page for Chitas (the app hands the address to the phone)
+function _remOpenSettings() {
+  if (!_nativePlugin('LocalNotifications')) { fire('In the app, this opens iPhone Settings for Chitas'); return; }
+  location.href = 'app-settings:';
+}
+
+// The bell on Today: empty when off, the next time when on, crossed out when the phone has them off
+var _BELL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>';
+var _BELL_OFF = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.7 21a2 2 0 01-3.4 0"/><path d="M18.6 13A17.9 17.9 0 0118 8"/><path d="M6.3 6.3A6 6 0 006 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 00-9.3-5"/><path d="M2 2l20 20"/></svg>';
+function _drawBell() {
+  const b = document.getElementById('rem-bell');
+  if (!b) return;
+  const onToday = !document.getElementById('today-rings')?.classList.contains('hide');
+  if (!_remLN() || !onToday) { b.hidden = true; return; }
+  const times = _reminderTimes();
+  const all = [...new Set(REMINDER_SECTIONS.map(sec => times[sec]).filter(Boolean))].sort();
+  const blocked = all.length > 0 && _remPerm === 'denied';
+  const now = new Date(), m = now.getHours() * 60 + now.getMinutes();
+  const next = all.length && !blocked ? all.find(t => _reminderMinutes(t) > m) || all[0] : '';
+  b.hidden = false;
+  b.classList.toggle('on', !!next);
+  b.innerHTML = (blocked ? _BELL_OFF : _BELL) + (next ? '<span>' + _fmtTime(next) + '</span>' : '');
+  b.setAttribute('aria-label', next ? 'Reminder at ' + _fmtTime(next) + '. Change it' : blocked ? 'Reminders are off in the phone\'s settings' : 'Set a reminder');
+}
+
+// The three times offered: two of the usual ones, and around now (to the quarter hour)
+function _remAskTimes(now = new Date()) {
+  const m = Math.round((now.getHours() * 60 + now.getMinutes()) / 15) * 15 % 1440;
+  const hhmm = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+  const apart = t => Math.min(Math.abs(t - m), 1440 - Math.abs(t - m)) >= 90;
+  const others = [['Morning', 420], ['Evening', 1230], ['Before bed', 1320], ['Afternoon', 900], ['After Shacharis', 510]].filter(([, t]) => apart(t)).slice(0, 2);
+  return [...others.map(([l, t]) => [l, hhmm(t)]), ['Around now', hhmm(m)]].sort((a, b) => a[1].localeCompare(b[1]));
+}
+// The first ask: after a section is marked, once nothing else is on the screen
+// (the reader, All four done, the sign-in offer), for up to ten minutes
+var _remAskTimer = null;
+var _remShown = id => { const el = document.getElementById(id); return !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none'; };
+var _remAskFree = () => !document.hidden && !_busy() && document.getElementById('tab-learn')?.classList.contains('active')
+  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'onboarding'].some(_remShown)
+  && ![...document.querySelectorAll('.ps-modal-sheet')].some(el => el.getClientRects().length);
+function _remAskQueue(id) {
+  if (!_remLN() || _remAnyOn() || _remAskState().n > 0) return;
+  clearInterval(_remAskTimer);
+  let tries = 0;
+  _remAskTimer = setInterval(async () => {
+    if (++tries > 600) { clearInterval(_remAskTimer); return; }   // the moment has passed: the next section learned asks
+    if (tries < 2 || !_remAskFree()) return;
+    clearInterval(_remAskTimer);
+    if (_remAnyOn() || _remAskState().n > 0 || await _remPermission() === 'denied') return;
+    _remAskSave({ n: 1, d: dateISO(appNow()) });
+    _remAskSheet(id);
+  }, 1000);
+}
+function _remAskSheet(id) {
+  document.getElementById('rem-ask-sheet')?.remove();
+  const m = document.createElement('div');
+  m.id = 'rem-ask-sheet';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  const close = "document.getElementById('rem-ask-sheet').remove()";
+  const name = schedule?.[id]?.label || REMINDER_NAMES[id] || '';
+  m.innerHTML = '<div class="ps-modal-sheet rem-ask" role="dialog" aria-modal="true" aria-labelledby="rem-ask-t">'
+    + (name ? '<p class="rem-ask-k"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' + escapeHtml(name) + ' done</p>' : '')
+    + '<p class="rem-ask-t" id="rem-ask-t">Chitas is easy to forget in a busy day.</p>'
+    + '<p class="rem-ask-s">Want a nudge tomorrow?</p>'
+    + '<div class="rem-ask-times">' + _remAskTimes().map(([l, t]) => '<button type="button" class="rem-ask-time' + (l === 'Around now' ? ' on' : '') + '" onclick="' + close + ';_remTurnOn(\'' + t + '\')"><span>' + l + '</span><span>' + _fmtTime(t) + '</span></button>').join('') + '</div>'
+    + '<div class="rem-ask-more"><button type="button" onclick="' + close + ';openReminders()">Pick another time</button><button type="button" onclick="' + close + '">Not now</button></div>'
+    + '<p class="rem-ask-fine">One reminder a day. Never on Shabbos or Yom Tov.<br>Skipped if you\'ve already learned.</p></div>';
+  document.body.appendChild(m);
+}
+// A time picked from either ask: all the learning at that time
+async function _remTurnOn(time) {
+  if (!await _remAllow()) { _renderRemAsk(); return; }
+  await _remSetAll(time);
+  fire('Reminder set: ' + _fmtTime(time) + ' every day');
+}
+// The second ask: a card on Today, on a later day than the first, for that day only
+function _renderRemAsk() {
+  const el = document.getElementById('rem-ask');
+  if (!el) return;
+  const st = _remAskState(), iso = dateISO(appNow());
+  const show = !!_remLN() && dayOffset === 0 && !_remAnyOn() && _remPerm !== 'denied'
+    && ((st.n === 1 && st.d < iso) || (st.n === 2 && st.d === iso && !st.no));
+  if (!show) { el.style.display = 'none'; return; }
+  if (st.n === 1) _remAskSave({ n: 2, d: iso });
+  el.innerHTML = '<p class="wb-t">Chitas is easy to forget in a busy day.</p><p class="wb-s">Want a nudge each day?</p>'
+    + '<div class="rem-ask-chips">' + _remAskTimes().map(([l, t]) => '<button type="button"' + (l === 'Around now' ? ' class="on"' : '') + ' aria-label="' + l + ', ' + _fmtTime(t) + '" onclick="_remTurnOn(\'' + t + '\')">' + _fmtTime(t) + '</button>').join('') + '</div>'
+    + '<button type="button" class="rem-ask-no" onclick="_remAskSave({ n: 2, d: \'' + iso + '\', no: 1 });_renderRemAsk()">No thanks (we won\'t ask again)</button>';
+  el.style.display = 'block';
 }
 function setHaptics(on) {
   user.haptics = on;
@@ -3189,7 +3416,7 @@ function setHaptics(on) {
 }
 // Profile's "On this phone": only in the app, where both work
 function _showPhonePrefs() {
-  const native = !!_nativePlugin('LocalNotifications');
+  const native = !!_remLN();
   document.getElementById('ps-phone-label').style.display = native ? '' : 'none';
   document.getElementById('ps-phone').style.display = native ? '' : 'none';
   if (!native) return;
@@ -3576,6 +3803,7 @@ function renderSectionsForOffset(iso) {
   _renderWelcomeBack();
   _renderOmer(iso, isToday);
   _renderReminderNudge();
+  _renderRemAsk();
 }
 
 // A reminder that hasn't matched your days for a week (js/reminders.js):
@@ -3586,7 +3814,7 @@ function _renderReminderNudge() {
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem('chitas_rem_nudge') || '{}'); } catch {}
   const times = _reminderTimes(), now = appNow();
-  const sec = _nativePlugin('LocalNotifications') && dayOffset === 0 ? reminderNudge(times, user.pastDone, now) : null;
+  const sec = _remLN() && dayOffset === 0 ? reminderNudge(times, user.pastDone, now) : null;
   if (!sec || (seen[sec] && (now - new Date(seen[sec] + 'T12:00:00')) / 864e5 < 30)) { el.style.display = 'none'; return; }
   const name = sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec];
   const keep = "try{const s=JSON.parse(localStorage.getItem('chitas_rem_nudge')||'{}');s['" + sec + "']='" + dateISO(now) + "';localStorage.setItem('chitas_rem_nudge',JSON.stringify(s))}catch(e){};_renderReminderNudge()";
@@ -4168,6 +4396,7 @@ function markDone(id) {
   if (r.completedNow) celebrateAllDone(r.streakMilestone, r.learnMilestone);
   else if (r.learnMilestone) celebrateLearning(r.learnMilestone);
   else if (r.streakMilestone) celebrateStreakMilestone(r.streakMilestone);
+  _remAskQueue(id);   // the moment to offer a reminder, once the screen is free
 
   // Signed out: after the first section, offer to save their progress (once)
   if (isGuest() && !user.signinPrompted) {
@@ -4598,12 +4827,13 @@ function celebrateAllDone(milestone, learn) {
     + '<span style="--c:var(--c-rambam)"><b>' + (user.rambamTrack === 'm' ? 'Mitzvos' : 'Rambam') + '</b> <i>next ' + (user.rambamTrack === '3' ? 'chapters' : user.rambamTrack === 'm' ? 'mitzvos' : 'chapter') + '</i></span>'
     + '</div></div>';
   // The moment to offer a reminder: just finished, and none set (only the phone app has them)
-  const offerReminder = !!_nativePlugin('LocalNotifications') && !Object.values(_reminderTimes()).some(Boolean);
+  // (once the two asks are used up: _remAskQueue)
+  const offerReminder = !!_remLN() && !_remAnyOn() && _remAskState().n >= 2;
   _makeDayLink(iso);   // ready by the time "Share your day" is tapped
   setTimeout(() => showMoment({ full: true, icon: rings, title: 'All four done', sub, xp: '', extra: tiles + next,
     corner: { label: 'Share your day', icon: _shareIcon.replace(/width="16" height="16"/, 'width="20" height="20"'), action: _shareDay },
     btns: [{ label: 'See you tomorrow', primary: false }]
-      .concat(offerReminder ? [{ label: 'Remind me tomorrow', link: true, action: () => { switchTab('profile'); openReminders(); } }] : []) }), 250);
+      .concat(offerReminder ? [{ label: 'Remind me tomorrow', link: true, action: () => openReminders() }] : []) }), 250);
 }
 // Sharing a finished day: a link whose preview is the day card (the four rings
 // closed, the streak), and a page for the friend: "Mendy learned all of today's
