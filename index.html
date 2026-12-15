@@ -5259,6 +5259,7 @@ function _readerShows(sid, iso) { return _rv.sid === sid && _rv.iso === iso; }
 // Start showing a piece for the day you're on: keep the place of what was
 // showing, then start at the top until this one's text is in and put back
 function _readerBegin(sid) {
+  if (document.getElementById('chabad-panel')?.style.display === 'none' || (typeof _grow !== 'undefined' && _grow?.back)) _growReaderIn();   // from Today: grow out of its tile
   _flushReaderScroll();
   _hideOtherPlace();
   Object.assign(_rv, { sid, iso: _viewedISO(), drawn: false, place: null, placing: true, touched: false, holdUntil: 0, gen: _rv.gen + 1 });
@@ -8018,6 +8019,8 @@ function openReaderSettings() {
   if (gear) { gear.style.background = 'var(--hi)'; gear.style.color = 'var(--gold)'; }
 
   pop.style.display = 'flex';
+  pop.getAnimations?.().forEach(a => a.cancel());
+  _growFrom(pop, gear?.getBoundingClientRect(), { fromRad: 12, rad: 22, origin: 'top right' });
 }
 
 // The reader's settings: this section's reminder, under Appearance (the app
@@ -8036,7 +8039,13 @@ function _rsRemind() {
 }
 function closeReaderSettings() {
   const pop = document.getElementById('reader-settings-popover');
-  if (pop) pop.style.display = 'none';
+  const gearEl = document.getElementById('reader-font-controls');
+  if (pop && _settingsOpen && pop.style.display !== 'none' && gearEl?.offsetParent && _growOK()) {   // shrinks back into the gear
+    const a = _growFrom(pop, gearEl.getBoundingClientRect(), { back: true, fromRad: 12, rad: 22 });
+    pop.style.pointerEvents = 'none';
+    const end = () => { pop.style.pointerEvents = ''; if (!_settingsOpen) pop.style.display = 'none'; a.cancel(); };
+    a.finished.then(end, end);
+  } else if (pop) pop.style.display = 'none';
   _settingsOpen = false;
   const gear = document.getElementById('reader-font-controls');
   if (gear) { gear.style.background = 'var(--card)'; gear.style.color = 'var(--t2)'; }
@@ -8069,8 +8078,15 @@ function closeChabadPanel() {
   if (String(_rv.sid).startsWith('extra_likkuteiTorah:')) { _ltBack(); return; }
   _closeReaderNow();
 }
-// Close the reader whatever is open in it (Home in the menu)
+// Close the reader whatever is open in it (Home in the menu). On a phone it
+// shrinks back into the tile it came from (_growBack), then closes
 function _closeReaderNow() {
+  const sid = _rv.sid, panel = document.getElementById('chabad-panel');
+  const shown = panel && panel.style.display !== 'none';
+  _closeReaderNowCore();
+  if (shown && sid) _growBack(panel, sid);
+}
+function _closeReaderNowCore() {
   _readerBars(false);   // the bars in place (a phone on its side hides them while reading)
   _readerCleanup();
   // Keep your place; nothing owns the reader until the next open
@@ -8084,6 +8100,77 @@ function _closeReaderNow() {
   markDoneUnlocked = false;
   if (reader) reader.scrollTop = 0;
   _checkNewDay();   // read past midnight: Today catches up now
+}
+// ── Things grow out of what you tapped ───────────────────────────────────────
+// A tile on Today grows into its reader, and the reader shrinks back into the
+// tile when you leave; the reader's ☰ menu and its gear grow out of their
+// buttons. One helper: the element is shown at its full size and clipped down
+// to the rectangle it comes from, then opened up with a small spring. Phones
+// only (the computer's pane has nothing to grow from), never with Reduce Motion.
+var _grow = { tap: null, at: 0, back: null };   // var: a reader can open before this line has run
+document.addEventListener('pointerdown', e => { _grow.tap = e.target; _grow.at = performance.now(); }, true);
+function _growOK() {
+  return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !window.matchMedia?.('(min-width:1000px)').matches;
+}
+function _growClip(el, from, rad) {
+  const r = el.getBoundingClientRect();
+  return 'inset(' + (from.top - r.top).toFixed(1) + 'px ' + (r.right - from.right).toFixed(1) + 'px ' + (r.bottom - from.bottom).toFixed(1) + 'px ' + (from.left - r.left).toFixed(1) + 'px round ' + rad + 'px)';
+}
+// el open, from: the rect it grows out of. back: shrink into it instead
+function _growFrom(el, from, o = {}) {
+  if (!el || !from || !_growOK()) return null;
+  const small = _growClip(el, from, o.fromRad ?? 14), big = 'inset(0px 0px 0px 0px round ' + (o.rad ?? 0) + 'px)';
+  const ms = o.back ? 260 : 440;
+  const ease = o.back ? 'cubic-bezier(.4,0,.6,1)' : 'cubic-bezier(.2,.9,.2,1)';
+  const a = el.animate({ clipPath: o.back ? [big, small] : [small, big] }, { duration: ms, easing: ease, fill: o.back ? 'forwards' : 'none' });
+  // The little bounce: the whole thing settles from just under its size
+  if (!o.back) el.animate({ transform: ['scale(.97)', 'scale(1.006)', 'scale(1)'], transformOrigin: [o.origin || 'center', o.origin || 'center'] }, { duration: 520, easing: 'ease-out' });
+  if (o.veil) {   // a cover in the tile's colour: the tile grows, then the reader shows through
+    const v = document.createElement('div');
+    v.className = 'grow-veil';
+    v.style.cssText = 'position:absolute;inset:0;z-index:60;pointer-events:none;background:' + o.veil;
+    el.appendChild(v);
+    v.animate({ opacity: o.back ? [0, 1, 1] : [1, 1, 0], offset: o.back ? [0, .45, 1] : [0, .35, 1] }, { duration: ms, easing: 'linear', fill: 'forwards' });
+    a.finished.catch(() => {}).then(() => v.remove());
+  }
+  return a;
+}
+// The tile on Today for a reader (Chitas or More learning), if it's on screen
+function _growTile(sid) {
+  const id = String(sid || '').replace(/^extra_/, '').split(':')[0];
+  const t = document.getElementById('card-' + id) || document.querySelector('.ml-tile[data-id="' + id + '"]');
+  if (!t) return null;
+  const r = t.getBoundingClientRect();
+  return r.width && r.bottom > 0 && r.top < innerHeight ? t : null;
+}
+// Opening a reader from Today: grow out of the tile that was tapped
+function _growReaderIn() {
+  if (typeof _grow === 'undefined' || !_grow) return;
+  const panel = document.getElementById('chabad-panel');
+  if (_grow.back) { _grow.back.cancel(); _grow.back = null; panel.querySelectorAll('.grow-veil').forEach(v => v.remove()); }
+  const tile = performance.now() - _grow.at < 900 && _grow.tap?.closest?.('.stile, .ml-tile');
+  if (!tile) return;
+  const from = tile.getBoundingClientRect(), c = getComputedStyle(tile).backgroundColor;
+  requestAnimationFrame(() => { if (panel.style.display !== 'none') _growFrom(panel, from, { fromRad: 26, veil: c }); });
+}
+// Leaving: the reader (already closed underneath) is shown a moment longer,
+// shrinking into its tile
+function _growBack(panel, sid) {
+  const tile = _growTile(sid);
+  if (!tile || !_growOK()) return;
+  const c = getComputedStyle(tile).backgroundColor;
+  panel.style.display = 'flex';
+  panel.style.pointerEvents = 'none';
+  const a = _growFrom(panel, tile.getBoundingClientRect(), { back: true, fromRad: 26, veil: c });
+  _grow.back = a;
+  const end = () => {
+    panel.style.pointerEvents = '';
+    if (_grow.back !== a) return;   // opened again meanwhile: it's the new reader now
+    _grow.back = null;
+    a.cancel();
+    if (!_rv.sid) panel.style.display = 'none';
+  };
+  a.finished.then(end, end);
 }
 // What one sefer leaves around the text (the gear, the progress bar's colour)
 function _readerCleanup() {
@@ -8194,11 +8281,20 @@ function openReaderMenu(stay) {
     +     (extras.length ? '<p class="rm-label">More learning</p>'
           + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('') : '')
     +   '</div>'
-    +   '<button type="button" class="rm-home" onclick="closeReaderMenu();_closeReaderNow()">Home</button>'
+    +   '<button type="button" class="rm-home" onclick="document.getElementById(\'reader-menu\')?.remove();_closeReaderNow()">Home</button>'
     + '</div>';
   document.body.appendChild(m);
   if (stay === 'drag') _rmSet(m, 0);   // pulled out by the finger (_rmPull): starts shut
-  else if (stay) m.classList.add('open', 'stay'); else requestAnimationFrame(() => m.classList.add('open'));
+  else if (stay) m.classList.add('open', 'stay');
+  else if (_growOK()) {   // tapped: it grows out of the ☰ button
+    const btn = document.getElementById('reader-menu-btn')?.getBoundingClientRect();
+    m.classList.add('open', 'stay');
+    const a = _growFrom(m.querySelector('.rm-panel'), btn, { fromRad: 12, rad: 26, origin: 'top left' });
+    m.querySelector('.rm-shade').animate({ opacity: [0, 1] }, { duration: 240 });
+    if (a) a.finished.catch(() => {}).then(() => m.classList.remove('stay'));
+    else m.classList.remove('stay');
+  }
+  else requestAnimationFrame(() => m.classList.add('open'));
   if (stay !== 'drag') _focusIfKeys(m.querySelector(stay ? '.rm-when' : '.rm-x'));
   // Each extra's piece, from the schedules on the phone
   extras.filter(id => OFFERED_TRACKS.includes(id)).forEach(id => _trackPiece(id, iso).then(piece => {
@@ -8230,7 +8326,18 @@ function _pickDay(off) {
 }
 function closeReaderMenu() {
   const m = document.getElementById('reader-menu');
-  if (!m) return;
+  if (!m || m.dataset.closing) return;
+  const panel = m.querySelector('.rm-panel'), btn = document.getElementById('reader-menu-btn');
+  // Not pulled by a finger (that slides it away): it shrinks back into ☰
+  if (!panel.style.transform && btn?.offsetParent && _growOK() && m.classList.contains('open')) {
+    m.dataset.closing = '1';
+    m.style.pointerEvents = 'none';
+    _growFrom(panel, btn.getBoundingClientRect(), { back: true, fromRad: 12, rad: 26 });
+    m.querySelector('.rm-shade').animate({ opacity: [1, 0] }, { duration: 260, fill: 'forwards' });
+    setTimeout(() => m.remove(), 270);
+    _focusIfKeys(btn);
+    return;
+  }
   m.classList.remove('open');
   setTimeout(() => m.remove(), 220);
   _focusIfKeys(document.getElementById('reader-menu-btn'));
