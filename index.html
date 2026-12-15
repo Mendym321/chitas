@@ -529,7 +529,6 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { #reader-menu .rm-panel, #reader-menu .rm-shade { transition:none; } }
 .rs-rem { display:flex; align-items:center; gap:8px; min-height:36px; font-size:14px; font-weight:600; color:var(--t2); }
 .rs-rem span { flex:1; }
-.rs-rem-all { margin-top:6px; padding:4px 0; border:none; background:none; font:600 13px var(--ui-font); color:var(--t3); cursor:pointer; }
 .rs-report { border:none; border-top:1px solid var(--border); margin:0 -16px -14px; padding:12px 16px; background:none; font-family:inherit; font-size:13px; font-weight:700; color:var(--t2); text-align:left; cursor:pointer; }
 .fb-field { display:block; margin-top:14px; font-size:var(--fs-1); font-weight:700; color:var(--t3); }
 .fb-field textarea, .fb-field input { display:block; width:100%; margin-top:6px; box-sizing:border-box; padding:12px 14px; border:1px solid var(--border); border-radius:var(--r-s); background:var(--card); color:var(--t1); font:400 15px/1.45 var(--ui-font); }
@@ -8023,7 +8022,7 @@ function openReaderSettings() {
 
 // The reader's settings: this section's reminder, under Appearance (the app
 // only). A switch; when on, its time, changed right there. Turned on, it starts
-// around now (they're reading now). All of them: Profile, or "All reminders".
+// around now (they're reading now). All of them: Profile › Reminders.
 function _rsRemind() {
   const el = document.getElementById('rs-remind');
   if (!el) return;
@@ -8033,8 +8032,7 @@ function _rsRemind() {
   el.hidden = false;
   el.innerHTML = '<p class="lbl">Reminder</p><div class="rs-rem"><span>' + (t ? 'Daily' : 'Off') + '</span>'
     + (t ? '<input type="time" class="ps-time" value="' + t + '" aria-label="' + _remName(sec) + ' reminder time" onchange="this.value && setReminderTime(\'' + sec + '\',this.value,true)">' : '')
-    + '<button type="button" role="switch" class="ml-sw" aria-checked="' + !!t + '" aria-label="' + _remName(sec) + ' reminder" onclick="setReminderTime(\'' + sec + '\',' + (t ? 'null' : '\'' + now + '\'') + ')"></button></div>'
-    + '<button type="button" class="rs-rem-all" onclick="closeReaderSettings();openReminders()">All reminders</button>';
+    + '<button type="button" role="switch" class="ml-sw" aria-checked="' + !!t + '" aria-label="' + _remName(sec) + ' reminder" onclick="setReminderTime(\'' + sec + '\',' + (t ? 'null' : '\'' + now + '\'') + ')"></button></div>';
 }
 function closeReaderSettings() {
   const pop = document.getElementById('reader-settings-popover');
