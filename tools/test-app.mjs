@@ -754,54 +754,41 @@ await check('an old single reminder becomes all four at its time', () => { local
 await page.evaluate(() => { const f = window.fetch; window.fetch = (u, o) => /sefaria\.org\/api\/calendars/.test(String(u)) ? Promise.reject(new Error('offline')) : f(u, o); });
 await page.evaluate(() => { window.__sched = () => window.__calls.filter(c => c[0] === 'schedule').at(-1)?.[1].notifications || []; });
 await page.evaluate(() => { window.wait = ms => new Promise(r => setTimeout(r, ms)); });
-await check('Today has a bell: empty while reminders are off', () => { localStorage.removeItem('chitas_reminders'); switchTab('learn'); _drawBell(); const b = document.getElementById('rem-bell'); return [b.hidden, b.classList.contains('on'), b.textContent, b.getAttribute('aria-label')]; }, [false, false, '', 'Set a reminder']);
 await check('the times offered: two usual ones, spread out, and around now (to the quarter hour)', () => [_remAskTimes(new Date(2026, 0, 1, 21, 10)), _remAskTimes(new Date(2026, 0, 1, 7, 20))],
   [[['Morning', '07:00'], ['Afternoon', '15:00'], ['Around now', '21:15']], [['Around now', '07:15'], ['Evening', '20:30'], ['Before bed', '22:00']]]);
-await check('the first ask: after a section is marked, once the screen is free; one tap puts all four at that time, then the phone asks', async () => {
-  localStorage.removeItem('chitas_rem_ask'); window.__calls = [];
-  closeMoment(); closeSignIn();   // left open by the checks before
+await check('the ask: after a section is marked, once the screen is free; one tap puts all four at that time, then the phone asks', async () => {
+  localStorage.removeItem('chitas_reminders'); localStorage.removeItem('chitas_rem_ask'); window.__calls = [];
+  closeMoment(); closeSignIn(); switchTab('learn');   // left open by the checks before
   _remAskQueue('tehillim'); await wait(2600);
   const sheet = document.getElementById('rem-ask-sheet');
-  const got = [!!sheet, sheet?.querySelectorAll('.rem-ask-time').length, sheet?.querySelector('.rem-ask-time.on span').textContent, sheet?.querySelector('.rem-ask-t').textContent, _remAskState().n];
-  const now = sheet.querySelector('.rem-ask-time.on'); now.click(); await wait(150);
-  const t = _reminderTimes(), b = document.getElementById('rem-bell');
-  got.push(window.__calls[0]?.[0], new Set([t.chumash, t.tehillim, t.tanya, t.rambam]).size, !!t.chumash, b.classList.contains('on'), !!document.getElementById('rem-ask-sheet'));
+  const got = [!!sheet, sheet?.querySelectorAll('.rem-ask-time').length, sheet?.querySelector('.rem-ask-time.on span').textContent, sheet?.querySelector('.rem-ask-s').textContent, _remAskState().n];
+  sheet.querySelector('.rem-ask-time.on').click(); await wait(150);
+  const t = _reminderTimes();
+  got.push(window.__calls[0]?.[0], new Set([t.chumash, t.tehillim, t.tanya, t.rambam]).size, !!t.chumash, !!document.getElementById('rem-ask-sheet'));
   return got;
-}, [true, 3, 'Around now', 'Chitas is easy to forget in a busy day.', 1, 'permission', 1, true, true, false]);
-await check('the bell then shows the time, and opens the sheet: one time for all, with a way to set each section', async () => {
-  const b = document.getElementById('rem-bell'); const label = b.textContent;
-  b.click(); await wait(80);
-  const got = [label === _fmtTime(_reminderTimes().tanya), document.querySelector('[aria-label="Daily reminder"]')?.getAttribute('aria-checked'), document.querySelector('.rem-each').textContent];
-  document.getElementById('reminders-modal').remove();
-  return got;
-}, [true, 'true', 'Different times for each section›']);
-await check('asked once: marking another section doesn\'t ask again', async () => {
-  localStorage.removeItem('chitas_reminders'); _remAskQueue('tanya'); await wait(2600); return !!document.getElementById('rem-ask-sheet');
-}, false);
-await check('the second ask: a card on Today on a later day; "No thanks" and it never comes back', async () => {
-  _remAskSave({ n: 1, d: '2000-01-01' }); _renderRemAsk();
-  const el = document.getElementById('rem-ask');
-  const got = [el.style.display, el.querySelectorAll('.rem-ask-chips button').length, _remAskState().n];
-  el.querySelector('.rem-ask-no').click();
-  _remAskSave({ ..._remAskState(), d: '2000-01-01' }); _renderRemAsk();
-  return [...got, el.style.display];
-}, ['block', 3, 2, 'none']);
-await check('turned off in the phone\'s settings: the sheet says so and opens Settings; the bell shows it', async () => {
+}, [true, 3, 'Around now', 'Want a reminder tomorrow?', 1, 'permission', 1, true, false]);
+await check('Not now: not again that day; once more on a later day; then never', async () => {
+  localStorage.removeItem('chitas_reminders');
+  _remAskQueue('tanya'); await wait(2600); const sameDay = !!document.getElementById('rem-ask-sheet');
+  _remAskSave({ n: 1, d: '2000-01-01' }); _remAskQueue('tanya'); await wait(2600);
+  const later = !!document.getElementById('rem-ask-sheet'); document.getElementById('rem-ask-sheet')?.remove();
+  _remAskSave({ n: 2, d: '2000-01-01' }); _remAskQueue('tanya'); await wait(2600);
+  return [sameDay, later, !!document.getElementById('rem-ask-sheet')];
+}, [false, true, false]);
+await check('turned off in the phone\'s settings: the Reminders sheet says so, with a way to Settings; the ask doesn\'t come', async () => {
   const LN = window.Capacitor.Plugins.LocalNotifications;
   LN.checkPermissions = async () => ({ display: 'denied' });
-  localStorage.setItem('chitas_reminders', JSON.stringify({ tanya: '08:30' }));
   openReminders(); await wait(80);
-  const b = document.getElementById('rem-bell');
-  const got = [document.querySelector('.rem-blocked p')?.textContent, !!document.querySelector('.rem-blocked button'), b.classList.contains('on'), b.getAttribute('aria-label')];
+  const got = [document.querySelector('.rem-blocked p')?.textContent];
   document.getElementById('reminders-modal').remove();
+  _remAskSave({ n: 0 }); _remAskQueue('tanya'); await wait(2600); got.push(!!document.getElementById('rem-ask-sheet'));
   delete LN.checkPermissions; await _remRefreshPerm();
-  localStorage.removeItem('chitas_reminders'); localStorage.setItem('chitas_rem_ask', JSON.stringify({ n: 2, d: '2000-01-01', no: 1 })); _renderRemAsk(); _drawBell();
+  localStorage.setItem('chitas_rem_ask', JSON.stringify({ n: 2, d: '2000-01-01' }));
   return got;
-}, ['Notifications are off for Chitas', false, false, 'Reminders are off in the phone\'s settings']);
+}, ['Notifications are off for Chitas', false]);
 await check('turning Tanya on asks first, then puts its reminders on the phone, none on Shabbos', async () => {
   user.done = {}; window.__calls = [];
   openReminders();
-  document.querySelector('.rem-each').click();   // the sheet starts with one time for all
   document.querySelector('[aria-label="Tanya reminder"]').click(); await new Promise(r => setTimeout(r, 80));
   const n = window.__sched();
   return [window.__calls[0][0], n.length >= 10, n.some(x => new Date(x.schedule.at).getDay() === 6), new Date(n.at(-1).schedule.at).getHours() + ':' + String(new Date(n.at(-1).schedule.at).getMinutes()).padStart(2, '0'), n.at(-1).title, n.at(-1).extra];
