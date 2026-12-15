@@ -723,4 +723,13 @@ export const WRITTEN = {
     ['His good is not destroyed: it waits above him, and even he can still return. {{src:Translator\'s note|}}', []],
   ],
 },
+'Likkutei Amarim 12|1|2': {
+  flow: 'bridges',
+  intro: 'Chapter 11 described the rasha at his many levels. Now the Alter Rebbe comes to the beinoni, the "in-between" person, and defines him exactly.',
+  summary: 'The beinoni never lets evil reach his thought, speech or action. Only the good soul acts through his body, so he never sins and is never called wicked, even for a moment.',
+  segs: [
+    ['', [['להתלבש בגוף להחטיאו', 'so as to clothe itself'], ['דהיינו ששלשה לבושי', 'That is to say, the three', 'The "small city" is the body, which the two souls fight to rule, as chapter 9 explained. {{src:Tanya, chapter 9|Tanya, Part I; Likkutei Amarim 9:5}}'], ['אין גוברים בו על נפש', 'do not prevail within him'], ['במוח ובפה ובשאר', 'in the brain, in the mouth'], ['להחטיאם ולטמאם', 'thereby causing them to sin']], 'Evil never takes over his body'],
+    ['', [['שהם מחשבה דבור ומעשה של', 'being the thought, speech'], ['ולא עבר עבירה מימיו', 'He has never committed'], ['ולא נקרא עליו שם', 'neither can the name']], 'Only the good soul acts through him'],
+  ],
+},
 };

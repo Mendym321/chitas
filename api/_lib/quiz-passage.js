@@ -2,7 +2,7 @@
 // Used by api/quiz.js, and by tools/batch.mjs to write quizzes ahead on the same text.
 import { englishSegments, tanyaSegments } from './sefaria.js';
 
-export const MAX_CHARS = 16000;   // keep the passage a sensible size
+export const MAX_CHARS = 40000;   // keep the passage a sensible size; a long 3-chapter Rambam day runs to ~30,000 (Dec 2026: 16,000 cut some days in half)
 
 // The Chumash and Rashi the app's reader shows (index.html, CHUMASH_TRANSLATIONS),
 // so the quiz asks about the words people just read. Sefaria's own default English

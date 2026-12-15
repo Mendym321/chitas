@@ -4,75 +4,75 @@
   {
    "q": "Why may a judge step aside before he knows where the case leans?",
    "options": [
-    "He may not know the law",
-    "The harsh litigant may seek vengeance",
+    "He may be too busy that day",
     "The case may be too small",
-    "He may be too busy that day"
+    "The harsh litigant may seek vengeance",
+    "He may not know the law"
    ],
-   "answer": 1,
+   "answer": 2,
    "explanation": "He fears that if the harsh litigant loses, he will go after the judge.",
    "quote": "lest the harsh litigant be held liable and seek vengeance from the judge"
   },
   {
-   "q": "Which kind of judgment 'involves peace', per the Rambam?",
-   "options": [
-    "A compromise",
-    "A ruling by a full Sanhedrin",
-    "A ruling with witnesses",
-    "A ruling given quickly"
-   ],
-   "answer": 0,
-   "explanation": "Reading Zechariah's 'judgment of peace', the judgment with peace is a compromise.",
-   "quote": "Which judgment involves peace? A compromise."
-  },
-  {
    "q": "Why is a compromise stronger than a judgment by two ordinary people?",
    "options": [
-    "Their ruling binds no one; an agreed compromise does",
-    "A compromise never needs any witnesses",
     "A compromise is always written in a document",
-    "Ordinary people are not allowed to rule at all"
+    "Ordinary people are not allowed to rule at all",
+    "Their ruling binds no one; an agreed compromise does",
+    "A compromise never needs any witnesses"
    ],
-   "answer": 0,
+   "answer": 2,
    "explanation": "Two laymen's judgment binds no one, but a compromise confirmed with a kinyan cannot be retracted.",
    "quote": "If two ordinary people rendered a judgment, their judgment is not binding and the litigants need not accept it"
   },
   {
-   "q": "What happened to the student who revealed secrets 22 years later?",
-   "options": [
-    "Nothing, so much time had passed",
-    "He was made to apologize publicly",
-    "He was removed from the House of Study",
-    "He was fined by the court"
-   ],
-   "answer": 2,
-   "explanation": "The court removed him and denounced him as 'a revealer of secrets'.",
-   "quote": "The court had him removed from the House of Study and denounced him as \"a revealer of secrets.\""
-  },
-  {
    "q": "Why did the judge refuse the sharecropper's case, though the figs were his own?",
    "options": [
-    "He brought them earlier than usual",
-    "The figs were not yet ripe",
     "The judge disliked figs",
-    "He brought too many figs"
+    "He brought too many figs",
+    "The figs were not yet ripe",
+    "He brought them earlier than usual"
    ],
-   "answer": 0,
+   "answer": 3,
    "explanation": "Bringing them early, on the day of his case, was a favor that disqualified the judge.",
    "quote": "Since he brought them earlier than the ordinary time, that favor caused him to be disqualified as a judge"
   },
   {
-   "q": "When may a judge take payment from the litigants?",
+   "q": "If a judge may rule by what he truly believes, why did the Torah require two witnesses?",
    "options": [
-    "Only for lost work wages, from both equally",
-    "Only from the side that loses",
-    "Never, under any circumstances",
-    "Whenever the case is complicated"
+    "So the judge never has to think for himself",
+    "Because one witness is never believed",
+    "So he must rule by them even when unsure",
+    "So that oaths would no longer be needed"
    ],
-   "answer": 0,
-   "explanation": "He may take only his lost wages, clearly so, equally from both, each in the other's presence.",
-   "quote": "he takes equal payment from both of the litigants, receiving payment from each one in the presence of the other"
+   "answer": 2,
+   "explanation": "With two witnesses, the judge must follow their testimony, whether or not he himself knows it is true.",
+   "quote": "he must judge according to their testimony whether or not he knows it to be true"
+  },
+  {
+   "q": "Why did the courts later agree not to rule on a judge's strong feeling alone?",
+   "options": [
+    "Litigants had stopped coming to court",
+    "Many judges weren't wise enough to do it",
+    "Witnesses had grown too untrustworthy",
+    "The Torah had forbidden it from the start"
+   ],
+   "answer": 1,
+   "explanation": "As judges who were honest but not wise enough multiplied, courts required clear proof, so no simple person could say \"my heart trusts him\".",
+   "quote": "whose judges were not sufficiently wise and masters of understanding"
+  },
+  {
+   "q": "From where does the Rambam learn that a court can declare someone's property ownerless?",
+   "options": [
+    "From the story of Shimon ben Shetach",
+    "From the laws of a lost object",
+    "From the laws of Shemitah",
+    "From Ezra's decree on those who didn't come"
+   ],
+   "answer": 3,
+   "explanation": "Ezra declared that whoever didn't come in three days would lose his property, which shows a court's declaration takes effect.",
+   "quote": "From this we learn that when a court declares property ownerless, their declaration is effective."
   }
  ],
- "writtenAt": "2026-12-13"
+ "writtenAt": "2026-12-15"
 }
