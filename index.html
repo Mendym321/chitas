@@ -525,6 +525,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu .ml-r { border-radius:14px; padding:10px 12px; }
 #reader-menu .ml-r + .ml-r { border-top:none; }
 #reader-menu .ml-r.rm-cur { background:color-mix(in srgb, var(--k) 12%, var(--card)); }
+#reader-menu .rm-rem { display:flex; align-items:center; gap:10px; margin:10px 12px 0; padding:12px 14px; border:1px solid var(--border); border-radius:14px; background:var(--card); color:var(--t2); font:700 14px var(--ui-font); text-align:left; cursor:pointer; }
+#reader-menu .rm-rem-t { flex:1; color:var(--t1); }
+#reader-menu .rm-rem-v { font-weight:600; color:var(--t3); }
+.rem-all { display:block; width:100%; margin-top:14px; padding:13px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--t1); font:700 14px var(--ui-font); cursor:pointer; }
 #reader-menu .rm-home { margin:10px 12px 0; padding:13px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
 @media (prefers-reduced-motion: reduce) { #reader-menu .rm-panel, #reader-menu .rm-shade { transition:none; } }
 .rs-report { border:none; border-top:1px solid var(--border); margin:0 -16px -14px; padding:12px 16px; background:none; font-family:inherit; font-size:13px; font-weight:700; color:var(--t2); text-align:left; cursor:pointer; }
@@ -3155,6 +3159,7 @@ async function setReminderTime(sec, time, quiet) {
 async function _remSaveTimes(times, quiet) {
   try { localStorage.setItem('chitas_reminders', JSON.stringify(times)); localStorage.removeItem('chitas_reminder'); } catch {}
   _reminderSig = null;
+  _rmRemRefresh();
   if (quiet) {
     clearTimeout(_remSyncTimer);
     _remSyncTimer = setTimeout(() => { _showPhonePrefs(); _syncReminders(); }, 800);
@@ -3164,8 +3169,11 @@ async function _remSaveTimes(times, quiet) {
   _showPhonePrefs();
   await _syncReminders();
 }
-// The sheet: each section with a switch, and when on, quick picks and a time
-function openReminders() {
+// The sheet: each section with a switch, and when on, quick picks and a time.
+// only: one section's reminder alone (from the reader's menu), with a way to all of them
+var _remOnly = null;
+function openReminders(only) {
+  _remOnly = REMINDER_SECTIONS.includes(only) ? only : null;
   document.getElementById('reminders-modal')?.remove();
   const m = document.createElement('div');
   m.id = 'reminders-modal';
@@ -3173,13 +3181,14 @@ function openReminders() {
   m.onclick = e => { if (e.target === m) m.remove(); };
   m.innerHTML = '<div class="ps-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="rem-title" style="max-height:90vh;">'
     + '<div class="ps-modal-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
-    +   '<div><p class="ps-modal-title" id="rem-title">Reminders</p><p class="ps-modal-sub">Each at the time you learn it</p></div>'
+    +   '<div><p class="ps-modal-title" id="rem-title">' + (_remOnly ? _remName(_remOnly) + ' reminder' : 'Reminders') + '</p><p class="ps-modal-sub">' + (_remOnly ? 'At the time you learn it' : 'Each at the time you learn it') + '</p></div>'
     +   '<button type="button" onclick="document.getElementById(\'reminders-modal\').remove()" class="ps-modal-close" aria-label="Close">×</button>'
     + '</div><div id="rem-body" style="overflow-y:auto;flex:1;padding:4px 20px 24px;"></div></div>';
   document.body.appendChild(m);
   _drawReminders();
   _remRefreshPerm();   // the phone may have them off: the sheet then says so
 }
+var _remName = sec => sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec];
 var _remSections = () => ['chumash', 'tehillim', 'tanya', 'rambam'].concat((user.extraTracks || []).includes('hayomYom') ? ['hayomYom'] : []);
 function _drawReminders() {
   const body = document.getElementById('rem-body');
@@ -3193,6 +3202,13 @@ function _drawReminders() {
         + '<input type="time" class="ps-time" value="' + t + '" aria-label="' + name + ' time" onchange="this.value && setReminderTime(\'' + sec + '\',this.value,true)"></div>' : '')
       + '</div>';
   };
+  if (_remOnly) {   // one section, from the reader's menu
+    body.innerHTML = (_remPerm === 'denied' ? _remBlockedHTML() : '')
+      + '<div class="tpm-list" style="margin-top:12px;">' + row(_remOnly, _remName(_remOnly), '', REMINDER_PICKS) + '</div>'
+      + '<p class="tpm-empty" style="margin-top:14px;">It says what\'s waiting, and opens it. Not on a day you\'ve already learned it, and never on Shabbos or Yom Tov.</p>'
+      + '<button type="button" class="rem-all" onclick="openReminders()">All reminders</button>';
+    return;
+  }
   body.innerHTML = (_remPerm === 'denied' ? _remBlockedHTML() : '')   // the phone has them off: say so first, and how to fix it
     + '<p class="tpm-label">Your learning</p><div class="tpm-list">'
     + _remSections().map(sec => row(sec, sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec], '', REMINDER_PICKS)).join('') + '</div>'
@@ -8115,6 +8131,7 @@ function openReaderMenu(stay) {
     +     (extras.length ? '<p class="rm-label">More learning</p>'
           + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('') : '')
     +   '</div>'
+    +   _rmReminderRow(cur)
     +   '<button type="button" class="rm-home" onclick="closeReaderMenu();_closeReaderNow()">Home</button>'
     + '</div>';
   document.body.appendChild(m);
@@ -8127,6 +8144,19 @@ function openReaderMenu(stay) {
     if (!el || !piece) return;
     el.textContent = _trackLine(id, piece).replace(/^Parshas /, '').replace(/ · (Torah Ohr|Likkutei Torah)$/, '');
   }).catch(() => {}));
+}
+// The reminder for what's being read, above Home (the app only): its time or
+// Off; a tap opens it alone, to turn on or change (openReminders(sec))
+function _rmReminderRow(sec) {
+  if (!_remLN() || !REMINDER_SECTIONS.includes(sec)) return '';
+  const t = _reminderTimes()[sec];
+  return '<button type="button" class="rm-rem" id="rm-rem" data-sec="' + sec + '" onclick="openReminders(\'' + sec + '\')">'
+    + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>'
+    + '<span class="rm-rem-t">' + _remName(sec) + ' reminder</span><span class="rm-rem-v">' + (t ? _fmtTime(t) : 'Off') + '</span></button>';
+}
+function _rmRemRefresh() {
+  const el = document.getElementById('rm-rem');
+  if (el) el.outerHTML = _rmReminderRow(el.dataset.sec);
 }
 // Another day from the reader (the menu's ‹ › and Today, or the calendar):
 // the reader moves to that day, as with its own day bar; from the menu, the
