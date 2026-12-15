@@ -786,6 +786,20 @@ await check('turned off in the phone\'s settings: the Reminders sheet says so, w
   localStorage.setItem('chitas_rem_ask', JSON.stringify({ n: 2, d: '2000-01-01' }));
   return got;
 }, ['Notifications are off for Chitas', false]);
+await check('the reader\'s menu: the reminder for what\'s being read (Off), and a tap opens it alone; turning it on shows the time there', async () => {
+  localStorage.removeItem('chitas_reminders'); window.__calls = [];
+  _rv.sid = 'tanya'; openReaderMenu(true);
+  const line = document.getElementById('rm-rem'); const got = [line?.textContent];
+  line.click(); await wait(80);
+  got.push(document.getElementById('rem-title').textContent, document.querySelectorAll('#rem-body .rem-row').length, !!document.querySelector('.rem-all'));
+  document.querySelector('[aria-label="Tanya reminder"]').click(); await wait(120);
+  got.push(document.getElementById('rm-rem').textContent === 'Tanya reminder' + _fmtTime('07:00'));
+  document.querySelector('.rem-all').click(); await wait(80);
+  got.push(document.getElementById('rem-title').textContent, document.querySelectorAll('#rem-body .rem-row').length >= 4);
+  document.getElementById('reminders-modal').remove(); document.getElementById('reader-menu').remove(); _rv.sid = null;
+  localStorage.removeItem('chitas_reminders'); _reminderSig = null;
+  return got;
+}, ['Tanya reminderOff', 'Tanya reminder', 1, true, true, 'Reminders', true]);
 await check('turning Tanya on asks first, then puts its reminders on the phone, none on Shabbos', async () => {
   user.done = {}; window.__calls = [];
   openReminders();
