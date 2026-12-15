@@ -1456,24 +1456,24 @@ window._fb = {
   // overwrite each other's marks (js/progress.js: "Marks by date")
   async setMark(uid, iso, id, value) {
     try { await setDoc(doc(db, 'users', uid), { days: { [iso]: { [id]: value } }, updatedAt: serverTimestamp() }, { merge: true }); }
-    catch (e) { console.error('setMark:', e); }
+    catch (e) { window.__idbLost?.(e?.message); console.error('setMark:', e); }
   },
   // One Review result (reviews.<date>.<section>.<level>)
   async setReview(uid, iso, id, level, value) {
     try { await setDoc(doc(db, 'users', uid), { reviews: { [iso]: { [id]: { [level]: value } } }, updatedAt: serverTimestamp() }, { merge: true }); }
-    catch (e) { console.error('setReview:', e); }
+    catch (e) { window.__idbLost?.(e?.message); console.error('setReview:', e); }
   },
   // Several at once (marks this device had that the account didn't yet)
   async addRecords(uid, days, reviews) {
     const add = _noEmptyMaps({ days, reviews });   // only what there is: never an empty days or reviews
     if (!Object.keys(add).length) return;
     try { await setDoc(doc(db, 'users', uid), { ...add, updatedAt: serverTimestamp() }, { merge: true }); }
-    catch (e) { console.error('addRecords:', e); }
+    catch (e) { window.__idbLost?.(e?.message); console.error('addRecords:', e); }
   },
   // Watch the account: called now, and again whenever any device changes it
   // (this one's own changes included, at once). Returns the way to stop.
   watchUser(uid, onData) {
-    try { return onSnapshot(doc(db, 'users', uid), snap => onData(snap.exists() ? snap.data() : null), e => console.warn('watchUser:', e.message)); }
+    try { return onSnapshot(doc(db, 'users', uid), snap => onData(snap.exists() ? snap.data() : null), e => { window.__idbLost?.(e?.message); console.warn('watchUser:', e.message); }); }
     catch (e) { console.warn('watchUser:', e.message); return () => {}; }
   },
 
@@ -1484,7 +1484,7 @@ window._fb = {
         ..._noEmptyMaps(data),   // an empty map here would wipe that field in the account
         updatedAt: serverTimestamp(),
       }, { merge: true });
-    } catch(e) { console.error('saveUser:', e); }
+    } catch(e) { window.__idbLost?.(e?.message); console.error('saveUser:', e); }
   },
 
   // Replace the whole user document (used by Reset progress — a normal
@@ -1502,7 +1502,7 @@ window._fb = {
       if (data) window._cloudPlacesIn?.(data.places);   // your places in the reader, from your other devices
       if (data) window._cloudPrefsIn?.(data.prefs || {});   // your reading choices, from your other devices
       return data;
-    } catch(e) { console.error('loadUser:', e); return null; }
+    } catch(e) { window.__idbLost?.(e?.message); console.error('loadUser:', e); return null; }
   },
 
   // Your places in the reader (see _syncPlaces): each one its own field inside
@@ -1600,16 +1600,44 @@ window._fsGetDoc = getDoc;
       if (window.fetch) fetch('/api/error-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
     } catch (e) {}
   }
+  // iPhones sometimes cut the page off from its own storage (IndexedDB) while
+  // the app sits in the background: "Connection to Indexed Database server
+  // lost. Refresh the page to try again." Saving to your account then stops
+  // working until the page is opened again, so we do what the message says:
+  // reload once, right away if the app is on screen, or else the moment it
+  // comes back. Your marks are safe: they're kept on the phone too
+  // (localStorage), and after the reload anything the account lacks is sent
+  // up again (_cloudIn). At most once in 10 minutes, so it can never loop.
+  // (Also called from window._fb, for Firestore's errors it catches itself.)
+  var __idbReloading = false;
+  function __idbLost(text) {
+    try {
+      if (__idbReloading || !/Indexed ?Database server lost/i.test(String(text || ''))) return;
+      var last = +(localStorage.getItem('chitas_idb_reload') || 0);
+      if (Date.now() - last < 10 * 60e3) return;
+      __idbReloading = true;
+      var go = function () {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange', go);
+        try { localStorage.setItem('chitas_idb_reload', String(Date.now())); } catch (e) {}
+        setTimeout(function () { location.reload(); }, 300);   // the error report goes out first
+      };
+      document.addEventListener('visibilitychange', go);
+      go();
+    } catch (e) {}
+  }
   window.addEventListener('error', function (e) {
     var where = e.filename ? e.filename.split('/').pop().split('?')[0] + ':' + e.lineno : '';
     window.__bootErrors.push((e.message || 'error') + (where ? ' (' + where + ')' : ''));
     __reportError(e.message || 'error', where);
+    __idbLost(e.message);
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e.reason, m = 'Promise: ' + (r && (r.message || r));
     window.__bootErrors.push(m);
     var st = r && r.stack ? String(r.stack).match(/([\w.-]+\.(?:js|html)):(\d+)/) : null;
     __reportError(m, st ? st[1] + ':' + st[2] : '');
+    __idbLost(m);
   });
   function __appVisible() {
     var ob = document.getElementById('onboarding'), m = document.getElementById('main-app');
@@ -2019,6 +2047,35 @@ window._fsGetDoc = getDoc;
 <script src="/js/learning-stats.js"></script>
 <script src="/js/day-note.js"></script>
 <script src="/js/more-learning.js"></script>
+<script>
+  // A weak connection can bring this page new but one of the files above from
+  // the phone's saved, older copy (sw.js uses the saved copy when the network
+  // fails). An older js/progress.js has no Rambam chapter-by-chapter helpers,
+  // and the page then stopped with "rambamChaptersDone is not defined". These
+  // stand-ins do the same as js/progress.js and are used only when it lacks them.
+  if (typeof rambamChaptersDone !== 'function') {
+    window.rambamChaptersDone = function (done) {
+      if (!done) return 0;
+      if (done.rambam) return 3;
+      var n = ['rambam_c1', 'rambam_c2', 'rambam_c3'].filter(function (k) { return done[k]; }).length;
+      return n === 3 ? 0 : n;
+    };
+    window.rambamChapterDone = function (done, n) {
+      if (!done) return false;
+      if (done.rambam) return true;
+      return rambamChaptersDone(done) > 0 && !!done['rambam_c' + n];
+    };
+    window.setRambamChapter = function (day, n, on) {
+      var had = [1, 2, 3].map(function (i) { return rambamChapterDone(day, i); });
+      had[n - 1] = !!on;
+      had.forEach(function (h, i) { var k = 'rambam_c' + (i + 1); if (h || k in day) day[k] = h; });
+      day.rambam = had.every(Boolean);
+    };
+    window.clearRambamChapters = function (day) {
+      ['rambam_c1', 'rambam_c2', 'rambam_c3'].forEach(function (k) { if (k in day) day[k] = false; });
+    };
+  }
+</script>
 <script>
 // ╔══════════════════════════════════════════════════════════════════╗
 // ║                    CHITAS DAILY — chitas.html                    ║
