@@ -26,6 +26,7 @@
     "test:ahead": "node test-save-ahead.mjs",
     "test:signin": "node test-native-signin.mjs",
     "test:earlytap": "node test-early-tap.mjs",
+    "test:stalefiles": "node test-stale-files.mjs",
     "test:sponsor": "node --experimental-test-module-mocks --no-warnings test-sponsor.mjs",
     "test:year": "node test-year.mjs",
     "test:quickstart": "node test-quick-start.mjs"
