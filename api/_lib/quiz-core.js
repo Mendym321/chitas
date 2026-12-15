@@ -57,6 +57,40 @@ export function lengthGivesAway(options, correct) {
   return len[correct] > longestWrong * 1.25 && len[correct] - longestWrong >= 12;
 }
 
+// The names and words people doing Chitas say: Yosef, not Joseph; mitzvos, not
+// commandments; Shechinah, not "the Divine Presence". The English text from
+// Sefaria uses the English names, so the AI (and a person writing ahead) tends to
+// copy them. This puts the question, options and explanation in the names the
+// rest of the app uses. The quote is left exactly as the text has it, because it
+// is a quote. Longer phrases come first ("children of Israel" before "Israel").
+const NAMES = [
+  ['children of Israel', 'Bnei Yisrael'], ['Children of Israel', 'Bnei Yisrael'], ['Israelites', 'Bnei Yisrael'],
+  ['land of Israel', 'Eretz Yisrael'], ['Land of Israel', 'Eretz Yisrael'], ['King David', 'Dovid HaMelech'], ['King Solomon', 'Shlomo HaMelech'],
+  ['Joseph', 'Yosef'], ['Jacob', 'Yaakov'], ['Judah', 'Yehudah'], ['Benjamin', 'Binyamin'], ['Israel', 'Yisrael'],
+  ['Reuben', 'Reuven'], ['Simeon', 'Shimon'], ['Zebulun', 'Zevulun'], ['Issachar', 'Yissachar'], ['Manasseh', 'Menashe'],
+  ['Abraham', 'Avraham'], ['Isaac', 'Yitzchak'], ['Rebekah', 'Rivkah'], ['Rebecca', 'Rivkah'], ['Esau', 'Eisav'], ['Laban', 'Lavan'],
+  ['Moses', 'Moshe'], ['Aaron', 'Aharon'], ['Miriam', 'Miriam'], ['Jochebed', 'Yocheved'], ['Joshua', 'Yehoshua'],
+  ['Samuel', 'Shmuel'], ['Saul', 'Shaul'], ['David', 'Dovid'], ['Solomon', 'Shlomo'], ['Samson', 'Shimshon'], ['Gideon', 'Gidon'],
+  ['Elijah', 'Eliyahu'], ['Elisha', 'Elisha'], ['Isaiah', 'Yeshayahu'], ['Jeremiah', 'Yirmiyahu'], ['Ezekiel', 'Yechezkel'],
+  ['Mordecai', 'Mordechai'], ['Nehemiah', 'Nechemiah'], ['Jonathan', 'Yonasan'], ['Hebron', 'Chevron'], ['Hamor', 'Chamor'],
+  ['Jerusalem', 'Yerushalayim'], ['Psalms', 'Tehillim'], ['Ecclesiastes', 'Koheles'], ['Passover', 'Pesach'], ['Sabbath', 'Shabbos'],
+  ['God', 'Hashem'],
+  // Words: the old-fashioned translation English, in the words a Yid uses
+  ['the Holy One, blessed be He', 'Hakadosh Baruch Hu'], ['the Holy One', 'Hakadosh Baruch Hu'], ['the World to Come', 'Olam Haba'],
+  ['the Garden of Eden', 'Gan Eden'], ['the Messiah', 'Moshiach'], ['Holy One, blessed be He', 'Hakadosh Baruch Hu'], ['Holy One', 'Hakadosh Baruch Hu'], ['Divine Presence', 'Shechinah'],
+  ['World to Come', 'Olam Haba'], ['world to come', 'Olam Haba'], ['Garden of Eden', 'Gan Eden'], ['Messiah', 'Moshiach'],
+  ['Holy Temple', 'Beis Hamikdash'], ['Holy Ark', 'Aron Kodesh'],
+  ['animal soul', 'nefesh habehamis'], ['divine soul', 'nefesh Elokis'], ['Divine soul', 'nefesh Elokis'], ['G-dly soul', 'nefesh Elokis'],
+  ['commandments', 'mitzvos'], ['commandment', 'mitzvah'], ['precepts', 'mitzvos'], ['precept', 'mitzvah'],
+  ['charity', 'tzedakah'], ['repentance', 'teshuvah'], ['effulgence', 'radiance'], ['phylacteries', 'tefillin'],
+].flatMap(([a, b]) => /^[a-z]/.test(a) ? [[a, b], [a[0].toUpperCase() + a.slice(1), b[0].toUpperCase() + b.slice(1)]] : [[a, b]])
+ .filter(([a, b]) => a !== b);
+const NAME_RE = new RegExp('\\b(' + NAMES.map(([a]) => a).join('|') + ')\\b', 'g');
+const NAME_TO = Object.fromEntries(NAMES);
+export const hebrewNames = s => String(s ?? '').replace(NAME_RE, m => NAME_TO[m]).replace(/\bMoshe'(?!s)/g, "Moshe's");
+// A saved quiz ({ q, options, answer, explanation, quote }), with the names put right
+export const withHebrewNames = questions => (questions || []).map(x => ({ ...x, q: hebrewNames(x.q), options: (x.options || []).map(hebrewNames), explanation: hebrewNames(x.explanation) }));
+
 // Keep only questions that are well-formed AND whose supporting quote really
 // appears in the passage (so every answer is grounded in today's text).
 // Options are shuffled here, so the right answer isn't always "A".
@@ -65,11 +99,11 @@ export function checkQuestions(raw, sourceText, level, random = Math.random) {
   const seen = new Set();
   const good = [];
   for (const q of raw || []) {
-    const question = String(q?.question || '').trim();
-    const options = (q?.options || []).map(o => String(o || '').trim());
+    const question = hebrewNames(q?.question).trim();
+    const options = (q?.options || []).map(o => hebrewNames(o).trim());
     const correct = q?.correctIndex;
     const quote = String(q?.quote || '').trim();
-    const explanation = String(q?.explanation || '').trim();
+    const explanation = hebrewNames(q?.explanation).trim();
     if (!question || !explanation || options.length !== 4 || options.some(o => !o)) continue;
     if (new Set(options.map(normalizeForMatch)).size !== 4) continue;          // duplicate options
     if (!Number.isInteger(correct) || correct < 0 || correct > 3) continue;

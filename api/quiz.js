@@ -38,7 +38,7 @@ import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { createHash } from 'node:crypto';
 import { getDb, verifyUser } from './_lib/firebase.js';
 import { takeDailyQuota } from './_lib/quota.js';
-import { LEVELS, validateQuizRequest, checkQuestions } from './_lib/quiz-core.js';
+import { LEVELS, validateQuizRequest, checkQuestions, withHebrewNames } from './_lib/quiz-core.js';
 import { fetchPassage, MAX_CHARS } from './_lib/quiz-passage.js';
 import { writtenQuiz } from './_lib/quiz-written.js';
 // The preview-picture tools are loaded only when a picture is asked for, so the
@@ -71,10 +71,14 @@ Rules for every question:
 - Make the 4 options alike in length, grammar and detail, within a few words of each other, so nothing but the content gives the answer away. Write each wrong option as fully and specifically as the right one. The right answer must not be the longest or the most carefully worded: sometimes make it the shortest.
 - "explanation": 1–2 warm, plain sentences that teach why the answer is right, pointing back to the text.
 - Spread the questions across the whole passage, in the order it is learned.
-- Write respectfully, the way the passage itself does (for example "G-d" if it writes that).`;
+- Write respectfully, the way the passage itself does (for example "G-d" if it writes that).
+- Use the names and words a Chabad learner says, not the translation's English: Yosef, Yaakov, Yehudah, Binyamin, Moshe, Dovid, Eliyahu, Hashem; mitzvos, tzedakah, teshuvah, Shechinah, Olam Haba, Gan Eden, nefesh Elokis, nefesh habehamis. Only the "quote" keeps the text's own words.
+- Write in plain, everyday English. Never copy the translation's stiff or old-fashioned words ("effulgence", "apprehend", "whelp"): say what it means simply.
+- Ask about what matters: the point of the story, the reason behind it, the idea or the law, and for Chumash what Rashi adds. No trivia, and no question whose answer just repeats the wording of the question. If someone who never learned the portion could guess the answer from common sense, rewrite it.
+- Wrong options must be things a reader could really mix up (another detail from the same passage, a near-miss of the idea), never silly ones.`;
 
 const LEVEL_TEXT = {
-  quick: `Level: Quick review. Write ${LEVELS.quick.count + 2} questions on the main points — what happened or was said, who did what, what the law is, the central idea. Keep the wording simple and direct.`,
+  quick: `Level: Quick review. Write ${LEVELS.quick.count + 2} questions on the main points — the turning points of what happened and why, what the law is and its reason, the central idea. For Chumash, at least one is on Rashi. Keep the wording simple and direct, but make each question worth remembering.`,
   deep: `Level: Deep dive. Write ${LEVELS.deep.count + 2} questions that test understanding, not just recall — why something is so; for Chumash, what Rashi is bothered by and how he answers; for Tanya, the reasoning and the analogies; for Rambam, how similar cases differ and why. Make the wrong options close but wrong.`,
 };
 
@@ -156,7 +160,7 @@ async function loadShare(id) {
   if (!questions) {
     const hit = await db.collection('quiz_cache').doc(quizDocId(q.key)).get();
     if (!hit.exists) return { status: 404, error: 'These questions aren\'t available any more' };
-    questions = hit.data().questions;
+    questions = withHebrewNames(hit.data().questions);   // saved before the names rule, too
   }
   return { share: { ...share, t: passageLabel(share.s, share.p) }, questions, level: q.level, id, opens };
 }
@@ -221,7 +225,7 @@ export default async function handler(req, res) {
     if (w) return res.status(200).json({ questions: w, level: q.level, shared: true });
     try {
       const hit = await getDb().collection('quiz_cache').doc(createHash('sha256').update(q.key + '|' + CACHE_VERSION).digest('hex').slice(0, 40)).get();
-      if (hit.exists) return res.status(200).json({ questions: hit.data().questions, level: q.level, shared: true });
+      if (hit.exists) return res.status(200).json({ questions: withHebrewNames(hit.data().questions), level: q.level, shared: true });
     } catch (e) { console.warn('quiz shared read:', e.message); return res.status(502).json({ error: 'Couldn\'t load the questions' }); }
     return res.status(404).json({ error: 'These questions aren\'t available any more' });
   }
@@ -240,7 +244,7 @@ export default async function handler(req, res) {
   const cacheDoc = db.collection('quiz_cache').doc(createHash('sha256').update(q.key + '|' + CACHE_VERSION).digest('hex').slice(0, 40));
   try {
     const hit = await cacheDoc.get();
-    if (hit.exists) return res.status(200).json({ questions: hit.data().questions, level: q.level, cached: true });
+    if (hit.exists) return res.status(200).json({ questions: withHebrewNames(hit.data().questions), level: q.level, cached: true });
   } catch (e) { console.warn('quiz cache read:', e.message); }
 
   if (!(await takeDailyQuota(db, uid, 'quiz', NEW_QUIZZES_PER_DAY))) return res.status(429).json({ error: 'That\'s a lot of quizzes for one day — try again tomorrow' });

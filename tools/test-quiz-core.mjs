@@ -2,7 +2,7 @@
  * Tests for api/_lib/quiz-core.js — request checks and question checks.
  * Run:  cd tools && npm test
  */
-import { validateQuizRequest, checkQuestions, normalizeForMatch, lengthGivesAway } from '../api/_lib/quiz-core.js';
+import { validateQuizRequest, checkQuestions, normalizeForMatch, lengthGivesAway, hebrewNames, withHebrewNames } from '../api/_lib/quiz-core.js';
 
 let failed = 0;
 function check(name, actual, expected) {
@@ -38,6 +38,14 @@ check('options of about the same length → kept', checkQuestions([{ ...good, op
 check('a wrong option the longest → fine', lengthGivesAway(['He rested', 'Because it was the very first day of all of creation', 'Adam', 'Rain'], 0), false);
 check('a little longer only (a few letters) → fine', lengthGivesAway(['He rested on it', 'It was first', 'Adam was made', 'It rained'], 0), false);
 check('curly quotes match straight ones', normalizeForMatch('“G-d’s”') === normalizeForMatch('"G-d\'s"'), true);
+
+console.log('Names:');
+check('English names become the ones we say', hebrewNames('What does Judah ask Joseph instead of keeping Benjamin?'), 'What does Yehudah ask Yosef instead of keeping Binyamin?');
+check('stiff translation words become ours', hebrewNames('The effulgence of the Divine Presence in the World to Come'), 'The radiance of the Shechinah in Olam Haba');
+check('"the Holy One" without a stray "the"', hebrewNames('The essence of the Holy One Himself'), 'The essence of Hakadosh Baruch Hu Himself');
+check('part of a longer word is left alone', hebrewNames('Josephus and Israeli'), 'Josephus and Israeli');
+check('the quote stays exactly as the text has it', withHebrewNames([{ q: 'Joseph?', options: ['Jacob', 'b', 'c', 'd'], answer: 0, explanation: 'Judah', quote: 'I am Joseph' }])[0],
+  { q: 'Yosef?', options: ['Yaakov', 'b', 'c', 'd'], answer: 0, explanation: 'Yehudah', quote: 'I am Joseph' });
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll quiz-core tests passed');
 process.exit(failed ? 1 : 0);
