@@ -11,14 +11,13 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { execSync } from 'node:child_process';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf' };
 // js/progress.js as it was before the Rambam chapters came in (#165)
-const OLD_PROGRESS = execSync('git show da54dfd~1:js/progress.js', { cwd: ROOT });
+const OLD_PROGRESS = await readFile(join(ROOT, 'tools/fixtures/progress-before-rambam-chapters.js'));
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(req.url.split('?')[0]);
   try {
