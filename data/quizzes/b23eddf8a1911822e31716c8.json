@@ -4,51 +4,51 @@
   {
    "q": "When are false witnesses punished?",
    "options": [
-    "Only before the verdict is given",
-    "Only if they confess themselves",
     "Whenever one of them is exposed",
-    "Both fit, exposed after verdict"
+    "Only if they confess themselves",
+    "Both fit, exposed after verdict",
+    "Only before the verdict is given"
    ],
-   "answer": 3,
+   "answer": 2,
    "explanation": "Both must be fit and proven false after judgment.",
    "quote": "unless both of them were fit to serve as witnesses and they were both disqualified through hazamah after the judgment was rendered"
   },
   {
    "q": "If the accused was already executed, are the false witnesses executed?",
    "options": [
-    "Only if they confess",
-    "No, by tradition",
     "Only one of them",
-    "Yes, all the more so"
+    "Yes, all the more so",
+    "Only if they confess",
+    "No, by tradition"
    ],
-   "answer": 1,
+   "answer": 3,
    "explanation": "\"As he plotted to do\" means not already done.",
    "quote": "if the person against whom they testified was executed and then they were disqualified through hazamah, they are not executed"
   },
   {
-   "q": "Do false witnesses need a warning before being punished?",
+   "q": "Two witnesses testified to a warning, seclusion and adultery, then were exposed as false. Why aren't they executed?",
    "options": [
-    "Yes, always",
-    "Only for lashes",
-    "No, never needed",
-    "Only for money"
+    "Their testimony was only about money",
+    "She was never brought to court",
+    "They didn't warn the woman",
+    "Only one of them was exposed"
    ],
    "answer": 2,
-   "explanation": "Lying testimony has no \"inadvertent\" version.",
-   "quote": "There is no concept of inadvertent transgression with regard to lying witnesses"
+   "explanation": "Without a warning she could never have been executed, so they pay her ketubah instead of being put to death.",
+   "quote": "Because they did not warn the woman"
   },
   {
-   "q": "False witnesses said a man owed money in 30 days, not 5 years. What do they pay?",
+   "q": "A man brought group after group of false witnesses, then a group whose testimony holds up. What does the court do?",
    "options": [
-    "The value of five years' use",
-    "Nothing at all",
-    "Double the debt",
-    "The full 1000 zuz"
+    "Sends the case to a higher court",
+    "Rejects them, since he always brings liars",
+    "Rules by the new witnesses",
+    "Makes him swear as well"
    ],
-   "answer": 0,
-   "explanation": "What one would pay to hold 1000 zuz for five years.",
-   "quote": "we evaluate how much a person would pay to have 1000 zuz available to him for five years"
+   "answer": 2,
+   "explanation": "Even if he is known for bringing liars, the new witnesses aren't presumed to be lying, so their true testimony decides the case.",
+   "quote": "we do not operate under the presumption that these witnesses are lying"
   }
  ],
- "writtenAt": "2026-12-13"
+ "writtenAt": "2026-12-15"
 }
