@@ -795,7 +795,7 @@ await check('the reader\'s menu: the reminder for what\'s being read (Off), and 
   document.querySelector('[aria-label="Tanya reminder"]').click(); await wait(120);
   got.push(document.getElementById('rm-rem').textContent === 'Tanya reminder' + _fmtTime('07:00'));
   document.querySelector('.rem-all').click(); await wait(80);
-  got.push(document.getElementById('rem-title').textContent, document.querySelectorAll('#rem-body .rem-row').length > 4);
+  got.push(document.getElementById('rem-title').textContent, document.querySelectorAll('#rem-body .rem-row').length >= 4);
   document.getElementById('reminders-modal').remove(); document.getElementById('reader-menu').remove(); _rv.sid = null;
   localStorage.removeItem('chitas_reminders'); _reminderSig = null;
   return got;

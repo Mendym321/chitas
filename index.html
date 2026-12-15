@@ -3188,6 +3188,7 @@ function openReminders(only) {
   _drawReminders();
   _remRefreshPerm();   // the phone may have them off: the sheet then says so
 }
+var _remOmerSeason = () => { if (typeof omerDay !== 'function') return false; const d = new Date(); return !!(omerDay(d) || omerDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7))); };
 var _remName = sec => sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec];
 var _remSections = () => ['chumash', 'tehillim', 'tanya', 'rambam'].concat((user.extraTracks || []).includes('hayomYom') ? ['hayomYom'] : []);
 function _drawReminders() {
@@ -3211,9 +3212,9 @@ function _drawReminders() {
   }
   body.innerHTML = (_remPerm === 'denied' ? _remBlockedHTML() : '')   // the phone has them off: say so first, and how to fix it
     + '<p class="tpm-label">Your learning</p><div class="tpm-list">'
-    + _remSections().map(sec => row(sec, sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec], '', REMINDER_PICKS)).join('') + '</div>'
-    + '<p class="tpm-label">In its season</p><div class="tpm-list">'
-    + row('omer', 'Counting the Omer', 'Tonight\'s count, during Sefirah', [['20:00', '20:00'], ['21:00', '21:00'], ['22:00', '22:00']]) + '</div>'
+    + _remSections().map(sec => row(sec, sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec], '', REMINDER_PICKS)).join('')
+    // The Omer only around Sefirah (from a week before), or while it's on
+    + (_remOmerSeason() || times.omer ? row('omer', 'Counting the Omer', '', [['20:00', '20:00'], ['21:00', '21:00'], ['22:00', '22:00']]) : '') + '</div>'
     + '<p class="tpm-empty" style="margin-top:14px;">Each one says what\'s waiting, and opens it. Nothing for what you\'ve already learned that day. Reminders at the same time come together. Never on Shabbos or Yom Tov; the day before, only those up to 12:00.</p>';
 }
 // All the learning at one time (null: off)
