@@ -708,4 +708,19 @@ export const WRITTEN = {
     ['In Kabbalah, "feminine waters" rise from man to G-d; "masculine waters" flow down from G-d to man. {{src:Translator\'s note|}}', [['כי על ידי הבירורים', 'for through acts of refinement'], ['להוריד', 'to bring down'], ['שהם הם מימי החסדים', 'which are the flow'], ['שכולן הן בחינת', 'all of which are'], ['דהיינו המשכת', 'that is to say, the flow'], ['מלמעלה למטה', 'from above downward']], 'Both explanations are one'],
   ],
 },
+'Likkutei Amarim 11|1|end': {
+  flow: 'bridges',
+  intro: 'Chapter 10 described the tzaddik at every level. Now the Alter Rebbe turns to his opposite, the rasha, in whom the evil rules over the good.',
+  summary: 'The rasha has countless levels: one who slips rarely and regrets it, one who sins often but still feels remorse, and one who never regrets, whose good waits outside him.',
+  segs: [
+    ['', [], 'The rasha is the tzaddik\'s opposite'],
+    ['', [['שבמוחו ובחלל הימני', 'which is in his brain'], ['כפוף ובטל לגבי', 'is subservient to']]],
+    ['', [['בענין כמות ואיכות', 'which differ in respect']]],
+    ['', [['ואף גם זאת', 'and even these are not'], ['אלא לעתים רחוקים', 'but on rare occasions'], ['וכובש את העיר קטנה', 'and conquers the'], ['שיהיה סר למשמעתו', 'subjecting it to its'], ['ונעשה לו מרכבה', 'to become a vehicle'], ['דהיינו או במעשה לבד', 'namely, either in deed alone'], ['או בדיבור לבד', 'or in speech alone'], ['או במחשבה לבד', 'or in thought alone'], ['וגם אם אינו מהרהר', 'or even when he does not', 'Why is thinking about sin worse than doing it? Thought is the innermost of the soul\'s three garments, closest to the soul itself. {{src:Translator\'s note|}}'], ['אלא בענין זיווג', 'but indulges in contemplation'], ['שעובר על אזהרת התורה', 'whereby he is guilty'], ['שלא יהרהר ביום', 'meaning that one must not'], ['או שהיא שעת הכושר', 'or, when it is a fitting time'], ['כדתנן באבות', 'as we have learned in the Mishnah'], ['הניעור בלילה', 'One who is awake at night'], ['ומפנה לבו', 'and turns his heart to'], ['שבאחת מכל אלה', 'For by reason of any one'], ['נקרא רשע בעת ההיא', 'he is called wicked at such time'], ['שהרע שבנפשו גובר בו', 'that the evil in his nefesh']], 'Some slip only rarely, and partly'],
+    ['', [['ומתחרט ומבקש', 'and he is filled with remorse'], ['וה׳ יסלח לו', 'Indeed, G–d will forgive him'], ['על פי עצת', 'according to the counsel'], ['בשלשה חלוקי כפרה', 'namely, the threefold division']]],
+    ['', [['ומתלבשים בו כל שלשה', 'and all three garments'], ['אך בינתיים מתחרט', 'But intermittently he suffers'], ['מבחינת הטוב שבנפשו', 'from the quality of good'], ['אלא שאין לו התגברות', 'However, he has not enough strength'], ['להיות מודה ועוזב', 'and be as one who confesses'], ['ועל זה אמרו', 'Concerning such a person'], ['שהם רוב הרשעים', 'These represent the majority']], 'Remorse without the strength to stop'],
+    ['', [['נקרא רשע ורע לו', 'is called the'], ['שהרע שבנפשו הוא לבדו', 'for the evil that is in his soul'], ['כי גבר כל כך', 'having so prevailed']], 'One who never feels regret'],
+    ['His good is not destroyed: it waits above him, and even he can still return. {{src:Translator\'s note|}}', []],
+  ],
+},
 };

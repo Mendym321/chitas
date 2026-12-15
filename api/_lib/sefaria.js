@@ -41,8 +41,15 @@ async function getJson(url) {
   return r.json();
 }
 
-// English segments of a ref (one string per verse / halacha)
-export async function englishSegments(ref) {
+// English segments of a ref (one string per verse / halacha). With a version
+// title, that translation (Sefaria's default English if it has none for this ref).
+export async function englishSegments(ref, versionTitle) {
+  if (versionTitle) {
+    const d = await getJson(`${SEFARIA}/api/v3/texts/${encodeURIComponent(ref)}?version=${encodeURIComponent('english|' + versionTitle)}&fill_in_missing_segments=1`);
+    const v = (d.versions || []).find(x => x.language === 'en' && x.versionTitle === versionTitle);
+    const segs = flat(v?.text).map(cleanSefariaHtml).filter(Boolean);
+    if (segs.length) return segs;
+  }
   const d = await getJson(`${SEFARIA}/api/v3/texts/${encodeURIComponent(ref)}?version=english&fill_in_missing_segments=1`);
   const v = (d.versions || []).find(x => x.language === 'en') || d.versions?.[0];
   return flat(v?.text).map(cleanSefariaHtml).filter(Boolean);

@@ -247,7 +247,12 @@ The rules (the same the server's AI is given, in `api/quiz.js`):
 - The 4 options alike in length, grammar and detail; the right one never the longest or most carefully worded (sometimes the shortest).
 - **explanation**: 1 or 2 warm, plain sentences that teach why the answer is right, pointing back to the text.
 - Spread across the whole passage, in the order it's learned. Write respectfully, as the passage does ("G-d" if it writes that).
-- Quick: what happened or was said, who did what, what the law is, the central idea; simple wording.
+- **Names and words a Chabad learner says**, never the translation's English: Yosef, Yaakov, Yehudah, Binyamin, Reuven, Shimon, Menashe, Moshe, Dovid, Eliyahu, Hashem; mitzvos, tzedakah, teshuvah, Shechinah, Olam Haba, Gan Eden, Moshiach, nefesh Elokis, nefesh habehamis. Only the quote keeps the text's own words. (`quiz-save` and the server also swap the common ones automatically, `hebrewNames` in `api/_lib/quiz-core.js`, but write them right in the first place.)
+- **Plain English.** Never copy the translation's stiff words ("effulgence", "apprehend", "whelp", "dumfounded"); say what it means simply.
+- **Worth asking.** The point of the story, the reason behind it, the idea or the law, and for Chumash what Rashi adds. No trivia, and no question whose answer just repeats the question's wording. The test: if someone who never learned the portion could guess it from common sense, rewrite it.
+- **Real wrong options:** things a reader could mix up (another detail from the same passage, a near-miss of the idea), never silly ones ("take all the brothers as slaves").
+- **Quality over speed.** Read the whole passage (and Rashi) before writing a day's quizzes, write 6 for a quick review and keep the best 4. A tired, rushed quiz is worse than none: if a long run gets sloppy, stop and leave the rest for the next run (the app's AI covers it).
+- Quick: the turning points of what happened and why, what the law is and its reason, the central idea; for Chumash at least one on Rashi; simple wording.
 - Deep: why something is so; for Chumash, what Rashi is bothered by and how he answers; for Tanya, the reasoning and the analogies; for Rambam, how similar cases differ and why. Wrong options close but wrong.
 
 ## 5. Check, test, and put it live
