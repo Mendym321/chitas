@@ -525,6 +525,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu .ml-r { border-radius:14px; padding:10px 12px; }
 #reader-menu .ml-r + .ml-r { border-top:none; }
 #reader-menu .ml-r.rm-cur { background:color-mix(in srgb, var(--k) 12%, var(--card)); }
+#reader-menu .rm-rem { display:flex; align-items:center; gap:10px; margin:10px 12px 0; padding:12px 14px; border:1px solid var(--border); border-radius:14px; background:var(--card); color:var(--t2); font:700 14px var(--ui-font); text-align:left; cursor:pointer; }
+#reader-menu .rm-rem-t { flex:1; color:var(--t1); }
+#reader-menu .rm-rem-v { font-weight:600; color:var(--t3); }
+.rem-all { display:block; width:100%; margin-top:14px; padding:13px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--t1); font:700 14px var(--ui-font); cursor:pointer; }
 #reader-menu .rm-home { margin:10px 12px 0; padding:13px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
 @media (prefers-reduced-motion: reduce) { #reader-menu .rm-panel, #reader-menu .rm-shade { transition:none; } }
 .rs-report { border:none; border-top:1px solid var(--border); margin:0 -16px -14px; padding:12px 16px; background:none; font-family:inherit; font-size:13px; font-weight:700; color:var(--t2); text-align:left; cursor:pointer; }
@@ -1060,6 +1064,23 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rem-when .tz-opt { white-space:nowrap; padding:6px 11px; }
 #reminders-modal { --rc:var(--t1); }   /* the chosen time in ink, not a section colour */
 #rem-nudge { position:relative; margin:16px 0 0; padding:14px 16px; border-radius:var(--r-m); background:var(--card); }
+/* Getting reminders on: the ask after a section is marked, and the way back when the phone has them off */
+.rem-ask { padding:22px 22px 26px; }
+.rem-ask-k { display:flex; align-items:center; gap:6px; font:700 13px var(--ui-font); color:var(--gold); margin-bottom:8px; }
+.rem-ask-t { font:800 24px/1.15 var(--title-font); color:var(--t1); }
+.rem-ask-s { font-size:16px; color:var(--t2); margin:6px 0 18px; }
+.rem-ask-times { display:flex; flex-direction:column; gap:10px; }
+.rem-ask-time { display:flex; justify-content:space-between; align-items:center; min-height:54px; padding:0 18px; border-radius:16px; border:1.5px solid var(--border); background:var(--card); color:var(--t1); font:700 16px var(--ui-font); cursor:pointer; }
+.rem-ask-time span + span { font-weight:600; color:var(--t2); }
+.rem-ask-time.on { border-color:transparent; background:var(--ink); color:var(--on-ink); }
+.rem-ask-time.on span + span { color:inherit; opacity:.85; }
+.rem-ask-more { display:flex; justify-content:space-between; margin-top:6px; }
+.rem-ask-more button { border:none; background:none; padding:12px 0; font:600 15px var(--ui-font); color:var(--t2); cursor:pointer; }
+.rem-ask-fine { margin-top:8px; font-size:13px; line-height:1.45; color:var(--t3); text-align:center; }
+.rem-blocked { margin:4px 0 14px; padding:16px; border-radius:var(--r-s); background:var(--card2); }
+.rem-blocked p { font-size:14px; line-height:1.45; color:var(--t2); margin-top:4px; }
+.rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
+.rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
 .rb-h::after { background:color-mix(in srgb, var(--rc) 25%, transparent); }
 .rb-para { display:block; height:0.7em; }
@@ -1439,24 +1460,24 @@ window._fb = {
   // overwrite each other's marks (js/progress.js: "Marks by date")
   async setMark(uid, iso, id, value) {
     try { await setDoc(doc(db, 'users', uid), { days: { [iso]: { [id]: value } }, updatedAt: serverTimestamp() }, { merge: true }); }
-    catch (e) { console.error('setMark:', e); }
+    catch (e) { window.__idbLost?.(e?.message); console.error('setMark:', e); }
   },
   // One Review result (reviews.<date>.<section>.<level>)
   async setReview(uid, iso, id, level, value) {
     try { await setDoc(doc(db, 'users', uid), { reviews: { [iso]: { [id]: { [level]: value } } }, updatedAt: serverTimestamp() }, { merge: true }); }
-    catch (e) { console.error('setReview:', e); }
+    catch (e) { window.__idbLost?.(e?.message); console.error('setReview:', e); }
   },
   // Several at once (marks this device had that the account didn't yet)
   async addRecords(uid, days, reviews) {
     const add = _noEmptyMaps({ days, reviews });   // only what there is: never an empty days or reviews
     if (!Object.keys(add).length) return;
     try { await setDoc(doc(db, 'users', uid), { ...add, updatedAt: serverTimestamp() }, { merge: true }); }
-    catch (e) { console.error('addRecords:', e); }
+    catch (e) { window.__idbLost?.(e?.message); console.error('addRecords:', e); }
   },
   // Watch the account: called now, and again whenever any device changes it
   // (this one's own changes included, at once). Returns the way to stop.
   watchUser(uid, onData) {
-    try { return onSnapshot(doc(db, 'users', uid), snap => onData(snap.exists() ? snap.data() : null), e => console.warn('watchUser:', e.message)); }
+    try { return onSnapshot(doc(db, 'users', uid), snap => onData(snap.exists() ? snap.data() : null), e => { window.__idbLost?.(e?.message); console.warn('watchUser:', e.message); }); }
     catch (e) { console.warn('watchUser:', e.message); return () => {}; }
   },
 
@@ -1467,7 +1488,7 @@ window._fb = {
         ..._noEmptyMaps(data),   // an empty map here would wipe that field in the account
         updatedAt: serverTimestamp(),
       }, { merge: true });
-    } catch(e) { console.error('saveUser:', e); }
+    } catch(e) { window.__idbLost?.(e?.message); console.error('saveUser:', e); }
   },
 
   // Replace the whole user document (used by Reset progress — a normal
@@ -1485,7 +1506,7 @@ window._fb = {
       if (data) window._cloudPlacesIn?.(data.places);   // your places in the reader, from your other devices
       if (data) window._cloudPrefsIn?.(data.prefs || {});   // your reading choices, from your other devices
       return data;
-    } catch(e) { console.error('loadUser:', e); return null; }
+    } catch(e) { window.__idbLost?.(e?.message); console.error('loadUser:', e); return null; }
   },
 
   // Your places in the reader (see _syncPlaces): each one its own field inside
@@ -1583,16 +1604,44 @@ window._fsGetDoc = getDoc;
       if (window.fetch) fetch('/api/error-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true }).catch(function () {});
     } catch (e) {}
   }
+  // iPhones sometimes cut the page off from its own storage (IndexedDB) while
+  // the app sits in the background: "Connection to Indexed Database server
+  // lost. Refresh the page to try again." Saving to your account then stops
+  // working until the page is opened again, so we do what the message says:
+  // reload once, right away if the app is on screen, or else the moment it
+  // comes back. Your marks are safe: they're kept on the phone too
+  // (localStorage), and after the reload anything the account lacks is sent
+  // up again (_cloudIn). At most once in 10 minutes, so it can never loop.
+  // (Also called from window._fb, for Firestore's errors it catches itself.)
+  var __idbReloading = false;
+  function __idbLost(text) {
+    try {
+      if (__idbReloading || !/Indexed ?Database server lost/i.test(String(text || ''))) return;
+      var last = +(localStorage.getItem('chitas_idb_reload') || 0);
+      if (Date.now() - last < 10 * 60e3) return;
+      __idbReloading = true;
+      var go = function () {
+        if (document.hidden) return;
+        document.removeEventListener('visibilitychange', go);
+        try { localStorage.setItem('chitas_idb_reload', String(Date.now())); } catch (e) {}
+        setTimeout(function () { location.reload(); }, 300);   // the error report goes out first
+      };
+      document.addEventListener('visibilitychange', go);
+      go();
+    } catch (e) {}
+  }
   window.addEventListener('error', function (e) {
     var where = e.filename ? e.filename.split('/').pop().split('?')[0] + ':' + e.lineno : '';
     window.__bootErrors.push((e.message || 'error') + (where ? ' (' + where + ')' : ''));
     __reportError(e.message || 'error', where);
+    __idbLost(e.message);
   });
   window.addEventListener('unhandledrejection', function (e) {
     var r = e.reason, m = 'Promise: ' + (r && (r.message || r));
     window.__bootErrors.push(m);
     var st = r && r.stack ? String(r.stack).match(/([\w.-]+\.(?:js|html)):(\d+)/) : null;
     __reportError(m, st ? st[1] + ':' + st[2] : '');
+    __idbLost(m);
   });
   function __appVisible() {
     var ob = document.getElementById('onboarding'), m = document.getElementById('main-app');
@@ -2002,6 +2051,35 @@ window._fsGetDoc = getDoc;
 <script src="/js/learning-stats.js"></script>
 <script src="/js/day-note.js"></script>
 <script src="/js/more-learning.js"></script>
+<script>
+  // A weak connection can bring this page new but one of the files above from
+  // the phone's saved, older copy (sw.js uses the saved copy when the network
+  // fails). An older js/progress.js has no Rambam chapter-by-chapter helpers,
+  // and the page then stopped with "rambamChaptersDone is not defined". These
+  // stand-ins do the same as js/progress.js and are used only when it lacks them.
+  if (typeof rambamChaptersDone !== 'function') {
+    window.rambamChaptersDone = function (done) {
+      if (!done) return 0;
+      if (done.rambam) return 3;
+      var n = ['rambam_c1', 'rambam_c2', 'rambam_c3'].filter(function (k) { return done[k]; }).length;
+      return n === 3 ? 0 : n;
+    };
+    window.rambamChapterDone = function (done, n) {
+      if (!done) return false;
+      if (done.rambam) return true;
+      return rambamChaptersDone(done) > 0 && !!done['rambam_c' + n];
+    };
+    window.setRambamChapter = function (day, n, on) {
+      var had = [1, 2, 3].map(function (i) { return rambamChapterDone(day, i); });
+      had[n - 1] = !!on;
+      had.forEach(function (h, i) { var k = 'rambam_c' + (i + 1); if (h || k in day) day[k] = h; });
+      day.rambam = had.every(Boolean);
+    };
+    window.clearRambamChapters = function (day) {
+      ['rambam_c1', 'rambam_c2', 'rambam_c3'].forEach(function (k) { if (k in day) day[k] = false; });
+    };
+  }
+</script>
 <script>
 // ╔══════════════════════════════════════════════════════════════════╗
 // ║                    CHITAS DAILY — chitas.html                    ║
@@ -2893,8 +2971,9 @@ let _reminderSig = null, _reminderRun = Promise.resolve(), _reminderTaps = false
 // One at a time: two refreshes at once would cancel each other's work
 function _syncReminders() { return (_reminderRun = _reminderRun.then(_syncRemindersNow)); }
 async function _syncRemindersNow() {
-  const LN = _nativePlugin('LocalNotifications');
+  const LN = _remLN();
   if (!LN || !user) return;
+  if (_remPerm === null) _remRefreshPerm();
   if (!_reminderTaps) {   // a tap opens what it was about
     _reminderTaps = true;
     LN.addListener?.('localNotificationActionPerformed', a => {
@@ -3057,7 +3136,7 @@ async function _reminderText(p) {
   }
   return { title, body };
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) _syncReminders(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { _syncReminders(); _remRefreshPerm(); } });
 
 // ── A new day while the app is open, and other devices ──────────────────────
 // A phone keeps the app open for days, so "today" can't only be worked out at
@@ -3128,16 +3207,16 @@ function _fmtTime(hhmm) {
   try { return new Date(2000, 0, 1, +m[1], +m[2]).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); } catch (e) { return hhmm; }
 }
 async function setReminderTime(sec, time, quiet) {
+  if (time && !_remAnyOn() && !await _remAllow()) { _drawReminders(); return; }   // the first one on: the phone asks
   const times = { ..._reminderTimes() };
-  const first = !Object.values(times).some(Boolean);
-  if (time && first) {   // the first one on: the phone asks
-    const LN = _nativePlugin('LocalNotifications');
-    const p = await Promise.resolve(LN?.requestPermissions?.()).catch(() => null);
-    if (p?.display !== 'granted') { fire('Notifications for Chitas are off in the phone\'s settings'); _drawReminders(); return; }
-  }
   if (time) times[sec] = time; else delete times[sec];
+  await _remSaveTimes(times, quiet);
+}
+// Keep the times, show them, and put the reminders on the phone
+async function _remSaveTimes(times, quiet) {
   try { localStorage.setItem('chitas_reminders', JSON.stringify(times)); localStorage.removeItem('chitas_reminder'); } catch {}
   _reminderSig = null;
+  _rmRemRefresh();
   if (quiet) {
     clearTimeout(_remSyncTimer);
     _remSyncTimer = setTimeout(() => { _showPhonePrefs(); _syncReminders(); }, 800);
@@ -3147,8 +3226,11 @@ async function setReminderTime(sec, time, quiet) {
   _showPhonePrefs();
   await _syncReminders();
 }
-// The sheet: each section with a switch, and when on, quick picks and a time
-function openReminders() {
+// The sheet: each section with a switch, and when on, quick picks and a time.
+// only: one section's reminder alone (from the reader's menu), with a way to all of them
+var _remOnly = null;
+function openReminders(only) {
+  _remOnly = REMINDER_SECTIONS.includes(only) ? only : null;
   document.getElementById('reminders-modal')?.remove();
   const m = document.createElement('div');
   m.id = 'reminders-modal';
@@ -3156,12 +3238,16 @@ function openReminders() {
   m.onclick = e => { if (e.target === m) m.remove(); };
   m.innerHTML = '<div class="ps-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="rem-title" style="max-height:90vh;">'
     + '<div class="ps-modal-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;">'
-    +   '<div><p class="ps-modal-title" id="rem-title">Reminders</p><p class="ps-modal-sub">Each at the time you learn it</p></div>'
+    +   '<div><p class="ps-modal-title" id="rem-title">' + (_remOnly ? _remName(_remOnly) + ' reminder' : 'Reminders') + '</p><p class="ps-modal-sub">' + (_remOnly ? 'At the time you learn it' : 'Each at the time you learn it') + '</p></div>'
     +   '<button type="button" onclick="document.getElementById(\'reminders-modal\').remove()" class="ps-modal-close" aria-label="Close">×</button>'
     + '</div><div id="rem-body" style="overflow-y:auto;flex:1;padding:4px 20px 24px;"></div></div>';
   document.body.appendChild(m);
   _drawReminders();
+  _remRefreshPerm();   // the phone may have them off: the sheet then says so
 }
+var _remOmerSeason = () => { if (typeof omerDay !== 'function') return false; const d = new Date(); return !!(omerDay(d) || omerDay(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7))); };
+var _remName = sec => sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec];
+var _remSections = () => ['chumash', 'tehillim', 'tanya', 'rambam'].concat((user.extraTracks || []).includes('hayomYom') ? ['hayomYom'] : []);
 function _drawReminders() {
   const body = document.getElementById('rem-body');
   if (!body) return;
@@ -3174,12 +3260,151 @@ function _drawReminders() {
         + '<input type="time" class="ps-time" value="' + t + '" aria-label="' + name + ' time" onchange="this.value && setReminderTime(\'' + sec + '\',this.value,true)"></div>' : '')
       + '</div>';
   };
-  const learning = ['chumash', 'tehillim', 'tanya', 'rambam'].concat((user.extraTracks || []).includes('hayomYom') ? ['hayomYom'] : []);
-  body.innerHTML = '<p class="tpm-label">Your learning</p><div class="tpm-list">'
-    + learning.map(sec => row(sec, sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec], '', REMINDER_PICKS)).join('') + '</div>'
-    + '<p class="tpm-label">In its season</p><div class="tpm-list">'
-    + row('omer', 'Counting the Omer', 'Tonight\'s count, during Sefirah', [['20:00', '20:00'], ['21:00', '21:00'], ['22:00', '22:00']]) + '</div>'
+  if (_remOnly) {   // one section, from the reader's menu
+    body.innerHTML = (_remPerm === 'denied' ? _remBlockedHTML() : '')
+      + '<div class="tpm-list" style="margin-top:12px;">' + row(_remOnly, _remName(_remOnly), '', REMINDER_PICKS) + '</div>'
+      + '<p class="tpm-empty" style="margin-top:14px;">It says what\'s waiting, and opens it. Not on a day you\'ve already learned it, and never on Shabbos or Yom Tov.</p>'
+      + '<button type="button" class="rem-all" onclick="openReminders()">All reminders</button>';
+    return;
+  }
+  body.innerHTML = (_remPerm === 'denied' ? _remBlockedHTML() : '')   // the phone has them off: say so first, and how to fix it
+    + '<p class="tpm-label">Your learning</p><div class="tpm-list">'
+    + _remSections().map(sec => row(sec, sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec], '', REMINDER_PICKS)).join('')
+    // The Omer only around Sefirah (from a week before), or while it's on
+    + (_remOmerSeason() || times.omer ? row('omer', 'Counting the Omer', '', [['20:00', '20:00'], ['21:00', '21:00'], ['22:00', '22:00']]) : '') + '</div>'
     + '<p class="tpm-empty" style="margin-top:14px;">Each one says what\'s waiting, and opens it. Nothing for what you\'ve already learned that day. Reminders at the same time come together. Never on Shabbos or Yom Tov; the day before, only those up to 12:00.</p>';
+}
+// All the learning at one time (null: off)
+async function _remSetAll(time, quiet) {
+  if (time && !_remAnyOn() && !await _remAllow()) { _drawReminders(); return; }
+  const times = { ..._reminderTimes() };
+  _remSections().forEach(sec => { if (time) times[sec] = time; else delete times[sec]; });
+  await _remSaveTimes(times, quiet);
+}
+// ── Getting reminders on (DESIGN.md, "Reminders and touch") ─────────────────
+// Most people never go looking for Reminders, and an app that's opened once
+// and then forgotten is the usual story. So right after a section is marked
+// (the first day too), once the screen is free, the app asks: "Chitas is easy
+// to forget in a busy day. Want a reminder tomorrow?", with three times, one
+// of them around now (when they actually learn). Twice at most: if they say
+// Not now, once more after a section on a later day, then never.
+// The phone's own "Allow notifications?" comes only after they pick a time:
+// it can be shown once, and a "Don't Allow" there can only be undone in the
+// phone's Settings (the reminders sheet then says so, and opens them).
+// In a browser none of this shows, except as a try: ?try=reminders (pretend
+// notifications, nothing rings), ?try=blocked (as if the phone had them off),
+// ?try=off to stop. Both start from the beginning: no reminders, not asked.
+(() => { try {
+  const t = new URLSearchParams(location.search).get('try');
+  if (window.Capacitor?.isNativePlatform?.()) return;
+  if (t === 'reminders' || t === 'blocked') { localStorage.setItem('chitas_try_rem', t); localStorage.removeItem('chitas_rem_ask'); localStorage.removeItem('chitas_reminders'); }
+  else if (t === 'off') localStorage.removeItem('chitas_try_rem');
+} catch (e) {} })();
+// The phone's notifications: the app's plugin, a pretend one for a try, or null (a browser)
+function _remLN() {
+  const LN = _nativePlugin('LocalNotifications');
+  if (LN) return LN;
+  let t = null;
+  try { t = localStorage.getItem('chitas_try_rem'); } catch (e) {}
+  if (!t) return null;
+  return window._remTryLN || (window._remTryLN = { perm: t === 'blocked' ? 'denied' : 'prompt',
+    async checkPermissions() { return { display: this.perm }; },
+    async requestPermissions() {   // stands in for the iPhone's own question
+      if (this.perm === 'prompt') this.perm = confirm('“Chitas” Would Like to Send You Notifications\n\n(In the app, the iPhone asks this. OK = Allow, Cancel = Don’t Allow.)') ? 'granted' : 'denied';
+      return { display: this.perm };
+    },
+    async getPending() { return { notifications: [] }; }, async cancel() {}, async schedule() {}, addListener() {} });
+}
+var _remAskState = () => { try { return JSON.parse(localStorage.getItem('chitas_rem_ask') || 'null') || { n: 0 }; } catch (e) { return { n: 0 }; } };
+var _remAskSave = st => { try { localStorage.setItem('chitas_rem_ask', JSON.stringify(st)); } catch (e) {} };
+var _remAnyOn = () => Object.values(_reminderTimes() || {}).some(Boolean);
+// What the phone says about notifications for Chitas: 'granted', 'denied', or 'prompt' (not asked yet)
+var _remPerm = null;
+async function _remPermission() {
+  const LN = _remLN();
+  if (!LN) return null;
+  const p = await Promise.resolve(LN.checkPermissions?.()).catch(() => null);
+  return p?.display === 'granted' || p?.display === 'denied' ? p.display : 'prompt';
+}
+// Again whenever the app comes back (they may have just changed it in Settings)
+async function _remRefreshPerm() {
+  _remPerm = await _remPermission();
+  _drawReminders();
+}
+// Ready to send? The phone asks the first time; false if they're off
+async function _remAllow() {
+  const p = await _remPermission();
+  if (p === 'granted') return true;
+  if (p === 'denied') { _remPerm = p; openReminders(); return false; }   // the sheet says how to turn them on
+  const r = await Promise.resolve(_remLN()?.requestPermissions?.()).catch(() => null);
+  _remPerm = r?.display === 'granted' ? 'granted' : 'denied';
+  if (_remPerm !== 'granted') fire('No problem. Reminders are in Profile whenever you want them.');
+  return _remPerm === 'granted';
+}
+var _remBlockedHTML = () => {
+  const ios = window.Capacitor?.getPlatform?.() === 'ios' || !_nativePlugin('LocalNotifications');   // a try in a browser: as on iPhone
+  return '<div class="rem-blocked"><p>Notifications are off for Chitas</p>'
+    + (ios ? '<p>They were turned off on this iPhone. Turn on Allow Notifications in Settings, then come back.</p><button type="button" onclick="_remOpenSettings()">Open iPhone Settings</button>'
+      : '<p>They were turned off on this phone. Turn them on in Settings › Apps › Chitas › Notifications, then come back.</p>') + '</div>';
+};
+// The iPhone's Settings page for Chitas (the app hands the address to the phone)
+function _remOpenSettings() {
+  if (!_nativePlugin('LocalNotifications')) { fire('In the app, this opens iPhone Settings for Chitas'); return; }
+  location.href = 'app-settings:';
+}
+
+// The three times offered: two of the usual ones, and around now (to the quarter hour)
+function _remAskTimes(now = new Date()) {
+  const m = Math.round((now.getHours() * 60 + now.getMinutes()) / 15) * 15 % 1440;
+  const hhmm = x => String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0');
+  const apart = t => Math.min(Math.abs(t - m), 1440 - Math.abs(t - m)) >= 90;
+  const others = [['Morning', 420], ['Evening', 1230], ['Before bed', 1320], ['Afternoon', 900], ['After Shacharis', 510]].filter(([, t]) => apart(t)).slice(0, 2);
+  return [...others.map(([l, t]) => [l, hhmm(t)]), ['Around now', hhmm(m)]].sort((a, b) => a[1].localeCompare(b[1]));
+}
+// The first ask: after a section is marked, once nothing else is on the screen
+// (the reader, All four done, the sign-in offer), for up to ten minutes
+var _remAskTimer = null;
+var _remShown = id => { const el = document.getElementById(id); return !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none'; };
+var _remAskFree = () => !document.hidden && !_busy() && document.getElementById('tab-learn')?.classList.contains('active')
+  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'onboarding'].some(_remShown)
+  && ![...document.querySelectorAll('.ps-modal-sheet')].some(el => el.getClientRects().length);
+// Not yet asked, or asked once on an earlier day
+function _remAskDue() { const st = _remAskState(); return st.n === 0 || (st.n === 1 && st.d < dateISO(appNow())); }
+function _remAskQueue(id) {
+  if (!_remLN() || _remAnyOn() || !_remAskDue()) return;
+  clearInterval(_remAskTimer);
+  let tries = 0;
+  _remAskTimer = setInterval(async () => {
+    if (++tries > 600) { clearInterval(_remAskTimer); return; }   // the moment has passed: the next section learned asks
+    if (tries < 2 || !_remAskFree()) return;
+    clearInterval(_remAskTimer);
+    if (_remAnyOn() || !_remAskDue() || await _remPermission() === 'denied') return;
+    _remAskSave({ n: _remAskState().n + 1, d: dateISO(appNow()) });
+    _remAskSheet(id);
+  }, 1000);
+}
+function _remAskSheet(id) {
+  document.getElementById('rem-ask-sheet')?.remove();
+  const m = document.createElement('div');
+  m.id = 'rem-ask-sheet';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  const close = "document.getElementById('rem-ask-sheet').remove()";
+  const name = schedule?.[id]?.label || REMINDER_NAMES[id] || '';
+  m.innerHTML = '<div class="ps-modal-sheet rem-ask" role="dialog" aria-modal="true" aria-labelledby="rem-ask-t">'
+    + (name ? '<p class="rem-ask-k"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' + escapeHtml(name) + ' done</p>' : '')
+    + '<p class="rem-ask-t" id="rem-ask-t">Chitas is easy to forget in a busy day.</p>'
+    + '<p class="rem-ask-s">Want a reminder tomorrow?</p>'
+    + '<div class="rem-ask-times">' + _remAskTimes().map(([l, t]) => '<button type="button" class="rem-ask-time' + (l === 'Around now' ? ' on' : '') + '" onclick="' + close + ';_remTurnOn(\'' + t + '\')"><span>' + l + '</span><span>' + _fmtTime(t) + '</span></button>').join('') + '</div>'
+    + '<div class="rem-ask-more"><button type="button" onclick="' + close + ';openReminders()">Pick another time</button><button type="button" onclick="' + close + '">Not now</button></div>'
+    + '<p class="rem-ask-fine">One reminder a day. Never on Shabbos or Yom Tov.<br>Skipped if you\'ve already learned.</p></div>';
+  document.body.appendChild(m);
+}
+// A time picked: all the learning at that time
+async function _remTurnOn(time) {
+  if (!await _remAllow()) return;
+  await _remSetAll(time);
+  fire('Reminder set for ' + _fmtTime(time) + '. Change it in Profile.');
 }
 function setHaptics(on) {
   user.haptics = on;
@@ -3189,7 +3414,7 @@ function setHaptics(on) {
 }
 // Profile's "On this phone": only in the app, where both work
 function _showPhonePrefs() {
-  const native = !!_nativePlugin('LocalNotifications');
+  const native = !!_remLN();
   document.getElementById('ps-phone-label').style.display = native ? '' : 'none';
   document.getElementById('ps-phone').style.display = native ? '' : 'none';
   if (!native) return;
@@ -3586,7 +3811,7 @@ function _renderReminderNudge() {
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem('chitas_rem_nudge') || '{}'); } catch {}
   const times = _reminderTimes(), now = appNow();
-  const sec = _nativePlugin('LocalNotifications') && dayOffset === 0 ? reminderNudge(times, user.pastDone, now) : null;
+  const sec = _remLN() && dayOffset === 0 ? reminderNudge(times, user.pastDone, now) : null;
   if (!sec || (seen[sec] && (now - new Date(seen[sec] + 'T12:00:00')) / 864e5 < 30)) { el.style.display = 'none'; return; }
   const name = sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec];
   const keep = "try{const s=JSON.parse(localStorage.getItem('chitas_rem_nudge')||'{}');s['" + sec + "']='" + dateISO(now) + "';localStorage.setItem('chitas_rem_nudge',JSON.stringify(s))}catch(e){};_renderReminderNudge()";
@@ -4168,6 +4393,7 @@ function markDone(id) {
   if (r.completedNow) celebrateAllDone(r.streakMilestone, r.learnMilestone);
   else if (r.learnMilestone) celebrateLearning(r.learnMilestone);
   else if (r.streakMilestone) celebrateStreakMilestone(r.streakMilestone);
+  _remAskQueue(id);   // the moment to offer a reminder, once the screen is free
 
   // Signed out: after the first section, offer to save their progress (once)
   if (isGuest() && !user.signinPrompted) {
@@ -4598,12 +4824,13 @@ function celebrateAllDone(milestone, learn) {
     + '<span style="--c:var(--c-rambam)"><b>' + (user.rambamTrack === 'm' ? 'Mitzvos' : 'Rambam') + '</b> <i>next ' + (user.rambamTrack === '3' ? 'chapters' : user.rambamTrack === 'm' ? 'mitzvos' : 'chapter') + '</i></span>'
     + '</div></div>';
   // The moment to offer a reminder: just finished, and none set (only the phone app has them)
-  const offerReminder = !!_nativePlugin('LocalNotifications') && !Object.values(_reminderTimes()).some(Boolean);
+  // (once the two asks after a section are used up: _remAskQueue)
+  const offerReminder = !!_remLN() && !_remAnyOn() && _remAskState().n >= 2;
   _makeDayLink(iso);   // ready by the time "Share your day" is tapped
   setTimeout(() => showMoment({ full: true, icon: rings, title: 'All four done', sub, xp: '', extra: tiles + next,
     corner: { label: 'Share your day', icon: _shareIcon.replace(/width="16" height="16"/, 'width="20" height="20"'), action: _shareDay },
     btns: [{ label: 'See you tomorrow', primary: false }]
-      .concat(offerReminder ? [{ label: 'Remind me tomorrow', link: true, action: () => { switchTab('profile'); openReminders(); } }] : []) }), 250);
+      .concat(offerReminder ? [{ label: 'Remind me tomorrow', link: true, action: () => openReminders() }] : []) }), 250);
 }
 // Sharing a finished day: a link whose preview is the day card (the four rings
 // closed, the streak), and a page for the friend: "Mendy learned all of today's
@@ -7962,6 +8189,7 @@ function openReaderMenu(stay) {
     +     (extras.length ? '<p class="rm-label">More learning</p>'
           + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('') : '')
     +   '</div>'
+    +   _rmReminderRow(cur)
     +   '<button type="button" class="rm-home" onclick="closeReaderMenu();_closeReaderNow()">Home</button>'
     + '</div>';
   document.body.appendChild(m);
@@ -7974,6 +8202,19 @@ function openReaderMenu(stay) {
     if (!el || !piece) return;
     el.textContent = _trackLine(id, piece).replace(/^Parshas /, '').replace(/ · (Torah Ohr|Likkutei Torah)$/, '');
   }).catch(() => {}));
+}
+// The reminder for what's being read, above Home (the app only): its time or
+// Off; a tap opens it alone, to turn on or change (openReminders(sec))
+function _rmReminderRow(sec) {
+  if (!_remLN() || !REMINDER_SECTIONS.includes(sec)) return '';
+  const t = _reminderTimes()[sec];
+  return '<button type="button" class="rm-rem" id="rm-rem" data-sec="' + sec + '" onclick="openReminders(\'' + sec + '\')">'
+    + '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>'
+    + '<span class="rm-rem-t">' + _remName(sec) + ' reminder</span><span class="rm-rem-v">' + (t ? _fmtTime(t) : 'Off') + '</span></button>';
+}
+function _rmRemRefresh() {
+  const el = document.getElementById('rm-rem');
+  if (el) el.outerHTML = _rmReminderRow(el.dataset.sec);
 }
 // Another day from the reader (the menu's ‹ › and Today, or the calendar):
 // the reader moves to that day, as with its own day bar; from the menu, the

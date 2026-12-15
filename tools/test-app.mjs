@@ -753,6 +753,53 @@ await check('an old single reminder becomes all four at its time', () => { local
 // Offline, as the rest of the test: another day's calendar isn't there (the route above doesn't reach the service worker)
 await page.evaluate(() => { const f = window.fetch; window.fetch = (u, o) => /sefaria\.org\/api\/calendars/.test(String(u)) ? Promise.reject(new Error('offline')) : f(u, o); });
 await page.evaluate(() => { window.__sched = () => window.__calls.filter(c => c[0] === 'schedule').at(-1)?.[1].notifications || []; });
+await page.evaluate(() => { window.wait = ms => new Promise(r => setTimeout(r, ms)); });
+await check('the times offered: two usual ones, spread out, and around now (to the quarter hour)', () => [_remAskTimes(new Date(2026, 0, 1, 21, 10)), _remAskTimes(new Date(2026, 0, 1, 7, 20))],
+  [[['Morning', '07:00'], ['Afternoon', '15:00'], ['Around now', '21:15']], [['Around now', '07:15'], ['Evening', '20:30'], ['Before bed', '22:00']]]);
+await check('the ask: after a section is marked, once the screen is free; one tap puts all four at that time, then the phone asks', async () => {
+  localStorage.removeItem('chitas_reminders'); localStorage.removeItem('chitas_rem_ask'); window.__calls = [];
+  closeMoment(); closeSignIn(); switchTab('learn');   // left open by the checks before
+  _remAskQueue('tehillim'); await wait(2600);
+  const sheet = document.getElementById('rem-ask-sheet');
+  const got = [!!sheet, sheet?.querySelectorAll('.rem-ask-time').length, sheet?.querySelector('.rem-ask-time.on span').textContent, sheet?.querySelector('.rem-ask-s').textContent, _remAskState().n];
+  sheet.querySelector('.rem-ask-time.on').click(); await wait(150);
+  const t = _reminderTimes();
+  got.push(window.__calls[0]?.[0], new Set([t.chumash, t.tehillim, t.tanya, t.rambam]).size, !!t.chumash, !!document.getElementById('rem-ask-sheet'));
+  return got;
+}, [true, 3, 'Around now', 'Want a reminder tomorrow?', 1, 'permission', 1, true, false]);
+await check('Not now: not again that day; once more on a later day; then never', async () => {
+  localStorage.removeItem('chitas_reminders');
+  _remAskQueue('tanya'); await wait(2600); const sameDay = !!document.getElementById('rem-ask-sheet');
+  _remAskSave({ n: 1, d: '2000-01-01' }); _remAskQueue('tanya'); await wait(2600);
+  const later = !!document.getElementById('rem-ask-sheet'); document.getElementById('rem-ask-sheet')?.remove();
+  _remAskSave({ n: 2, d: '2000-01-01' }); _remAskQueue('tanya'); await wait(2600);
+  return [sameDay, later, !!document.getElementById('rem-ask-sheet')];
+}, [false, true, false]);
+await check('turned off in the phone\'s settings: the Reminders sheet says so, with a way to Settings; the ask doesn\'t come', async () => {
+  const LN = window.Capacitor.Plugins.LocalNotifications;
+  LN.checkPermissions = async () => ({ display: 'denied' });
+  openReminders(); await wait(80);
+  const got = [document.querySelector('.rem-blocked p')?.textContent];
+  document.getElementById('reminders-modal').remove();
+  _remAskSave({ n: 0 }); _remAskQueue('tanya'); await wait(2600); got.push(!!document.getElementById('rem-ask-sheet'));
+  delete LN.checkPermissions; await _remRefreshPerm();
+  localStorage.setItem('chitas_rem_ask', JSON.stringify({ n: 2, d: '2000-01-01' }));
+  return got;
+}, ['Notifications are off for Chitas', false]);
+await check('the reader\'s menu: the reminder for what\'s being read (Off), and a tap opens it alone; turning it on shows the time there', async () => {
+  localStorage.removeItem('chitas_reminders'); window.__calls = [];
+  _rv.sid = 'tanya'; openReaderMenu(true);
+  const line = document.getElementById('rm-rem'); const got = [line?.textContent];
+  line.click(); await wait(80);
+  got.push(document.getElementById('rem-title').textContent, document.querySelectorAll('#rem-body .rem-row').length, !!document.querySelector('.rem-all'));
+  document.querySelector('[aria-label="Tanya reminder"]').click(); await wait(120);
+  got.push(document.getElementById('rm-rem').textContent === 'Tanya reminder' + _fmtTime('07:00'));
+  document.querySelector('.rem-all').click(); await wait(80);
+  got.push(document.getElementById('rem-title').textContent, document.querySelectorAll('#rem-body .rem-row').length >= 4);
+  document.getElementById('reminders-modal').remove(); document.getElementById('reader-menu').remove(); _rv.sid = null;
+  localStorage.removeItem('chitas_reminders'); _reminderSig = null;
+  return got;
+}, ['Tanya reminderOff', 'Tanya reminder', 1, true, true, 'Reminders', true]);
 await check('turning Tanya on asks first, then puts its reminders on the phone, none on Shabbos', async () => {
   user.done = {}; window.__calls = [];
   openReminders();
