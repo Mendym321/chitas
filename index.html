@@ -493,11 +493,17 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .ml-sw[aria-checked="true"]:not([style]) { background:var(--t1); }
 .ps-time { border:none; background:var(--card2); color:var(--t1); font:600 14px var(--ui-font); padding:6px 8px; border-radius:10px; }
 #reader-menu { position:fixed; inset:0; z-index:1001; }
-#reader-menu .rm-shade { position:absolute; inset:0; background:rgba(31,27,22,.45); opacity:0; transition:opacity .2s; }
-#reader-menu .rm-panel { position:absolute; left:0; top:0; bottom:0; width:min(320px, 86vw); background:var(--bg); border-radius:0 var(--r-l) var(--r-l) 0; padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom)); box-sizing:border-box; display:flex; flex-direction:column; box-shadow:8px 0 30px rgba(0,0,0,.18); transform:translateX(-100%); transition:transform .22s cubic-bezier(.3,.7,.3,1); }
+#reader-menu .rm-shade { position:absolute; inset:0; background:rgba(31,27,22,.2); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); opacity:0; transition:opacity .2s; }
+#reader-menu .rm-panel { position:absolute; left:12px; top:calc(12px + env(safe-area-inset-top)); width:min(310px, calc(100vw - 24px)); max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter:blur(24px) saturate(1.4); backdrop-filter:blur(24px) saturate(1.4); border-radius:26px; padding:10px 8px 12px; box-sizing:border-box; display:flex; flex-direction:column; box-shadow:0 16px 48px rgba(0,0,0,.26); transform:translateX(calc(-100% - 16px)); transition:transform .22s cubic-bezier(.3,.7,.3,1); }   /* a small card under the ☰ (it grows out of it: _growFrom), "‹ Today" on top */
 #reader-menu.open .rm-shade { opacity:1; }
 #reader-menu.open .rm-panel { transform:none; }
-#reader-menu .rm-top { display:flex; justify-content:flex-end; margin:0 4px; }
+#reader-menu .rm-top { display:flex; }
+#reader-menu .rm-today { flex:1; display:flex; align-items:center; gap:6px; height:46px; padding:0 18px 0 14px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:800 16px var(--ui-font); cursor:pointer; }
+#reader-menu .rm-today:focus:not(:focus-visible) { outline:none; }
+#reader-menu .rm-foot { border-top:1px solid var(--border); margin:8px 4px 0; padding-top:10px; }
+#reader-menu .rm-foot h2 { font-size:17px !important; letter-spacing:0 !important; }
+#reader-menu .rm-foot .rm-day { margin:0 4px; }
+#reader-menu .rm-foot .rm-tools { margin-top:8px; }
 #reader-menu.stay .rm-panel, #reader-menu.stay .rm-shade { transition:none; }
 #reader-menu .rm-day { display:flex; align-items:center; gap:10px; margin:2px 12px 0; }
 #reader-menu .rm-when { flex:1; text-align:center; min-width:0; }
@@ -520,8 +526,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu-btn:focus-visible { outline:2px solid var(--t1); outline-offset:2px; }
 #reader-menu .rm-x:focus-visible { outline:2px solid var(--t1); outline-offset:2px; }
 #reader-menu h2 { margin:0; font-family:var(--title-font); font-size:26px; font-weight:800; letter-spacing:-.4px; color:var(--t1); }
-#reader-menu .rm-list { flex:1; overflow-y:auto; margin-top:6px; }
-#reader-menu .rm-label { margin:14px 12px 4px; }
+#reader-menu .rm-list { flex:0 1 auto; min-height:0; overflow-y:auto; margin-top:4px; }
+#reader-menu .rm-label { margin:12px 12px 4px; }
 #reader-menu .ml-r { border-radius:14px; padding:10px 12px; }
 #reader-menu .ml-r + .ml-r { border-top:none; }
 #reader-menu .ml-r.rm-cur { background:color-mix(in srgb, var(--k) 12%, var(--card)); }
@@ -8104,33 +8110,48 @@ function _closeReaderNowCore() {
 // ── Things grow out of what you tapped ───────────────────────────────────────
 // A tile on Today grows into its reader, and the reader shrinks back into the
 // tile when you leave; the reader's ☰ menu and its gear grow out of their
-// buttons. One helper: the element is shown at its full size and clipped down
-// to the rectangle it comes from, then opened up with a small spring. Phones
+// buttons. One helper (_growFrom): the shape stretches out of what you tapped
+// on a spring, and goes back into it. Phones
 // only (the computer's pane has nothing to grow from), never with Reduce Motion.
 var _grow = { tap: null, at: 0, back: null };   // var: a reader can open before this line has run
 document.addEventListener('pointerdown', e => { _grow.tap = e.target; _grow.at = performance.now(); }, true);
 function _growOK() {
   return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !window.matchMedia?.('(min-width:1000px)').matches;
 }
-function _growClip(el, from, rad) {
-  const r = el.getBoundingClientRect();
-  return 'inset(' + (from.top - r.top).toFixed(1) + 'px ' + (r.right - from.right).toFixed(1) + 'px ' + (r.bottom - from.bottom).toFixed(1) + 'px ' + (from.left - r.left).toFixed(1) + 'px round ' + rad + 'px)';
-}
-// el open, from: the rect it grows out of. back: shrink into it instead
+// A real spring (it overshoots a little and settles), as the newest iPhone
+// menus move; phones without CSS linear() get a close curve instead
+const _SPRING = (() => {
+  const z = .58, w = 15, wd = w * Math.sqrt(1 - z * z), pts = [];
+  for (let i = 0; i <= 44; i++) { const t = i / 44 * .62; pts.push((1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + z * w / wd * Math.sin(wd * t))).toFixed(4)); }
+  pts[pts.length - 1] = '1';
+  const lin = 'linear(' + pts.join(', ') + ')';
+  return window.CSS?.supports?.('animation-timing-function', lin) ? lin : 'cubic-bezier(.3,1.4,.5,1)';
+})();
+// el open, from: the rect it grows out of. The shape itself stretches out of
+// it (a squashed copy of el, scaled from that rect), with rounded corners that
+// stay round; what's inside fades in as it settles. back: shrink into it
 function _growFrom(el, from, o = {}) {
   if (!el || !from || !_growOK()) return null;
-  const small = _growClip(el, from, o.fromRad ?? 14), big = 'inset(0px 0px 0px 0px round ' + (o.rad ?? 0) + 'px)';
-  const ms = o.back ? 260 : 440;
-  const ease = o.back ? 'cubic-bezier(.4,0,.6,1)' : 'cubic-bezier(.2,.9,.2,1)';
-  const a = el.animate({ clipPath: o.back ? [big, small] : [small, big] }, { duration: ms, easing: ease, fill: o.back ? 'forwards' : 'none' });
-  // The little bounce: the whole thing settles from just under its size
-  if (!o.back) el.animate({ transform: ['scale(.97)', 'scale(1.006)', 'scale(1)'], transformOrigin: [o.origin || 'center', o.origin || 'center'] }, { duration: 520, easing: 'ease-out' });
+  el.getAnimations?.().forEach(x => x.cancel());
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  const sx = Math.max(from.width / r.width, .02), sy = Math.max(from.height / r.height, .02);
+  const fr = o.fromRad ?? 14, br = o.rad ?? 0;
+  const small = { transform: 'translate(' + (from.left - r.left).toFixed(1) + 'px,' + (from.top - r.top).toFixed(1) + 'px) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')', borderRadius: (fr / sx).toFixed(1) + 'px / ' + (fr / sy).toFixed(1) + 'px', transformOrigin: '0 0' };
+  const big = { transform: 'translate(0px,0px) scale(1,1)', borderRadius: br + 'px', transformOrigin: '0 0' };
+  const ms = o.back ? 300 : 620;
+  const a = el.animate(o.back ? [big, small] : [small, big], { duration: ms, easing: o.back ? 'cubic-bezier(.5,0,.75,.4)' : _SPRING, fill: o.back ? 'forwards' : 'none' });
+  if (o.veil) { const ov = el.style.overflow; el.style.overflow = 'hidden'; a.finished.catch(() => {}).then(() => { el.style.overflow = ov; }); }
+  // What's inside: hidden while it's squashed, there once it has its shape
+  [...el.children].filter(c => !c.classList.contains('grow-veil')).map(c => c.animate(
+    o.back ? { opacity: [1, 0] } : { opacity: [0, 0, 1], offset: [0, .3, 1] },
+    { duration: o.back ? 150 : 380, easing: 'ease-out', fill: o.back ? 'forwards' : 'none' })).forEach(ca => { if (o.back) a.finished.catch(() => {}).then(() => setTimeout(() => ca.cancel(), 0)); });
   if (o.veil) {   // a cover in the tile's colour: the tile grows, then the reader shows through
     const v = document.createElement('div');
     v.className = 'grow-veil';
     v.style.cssText = 'position:absolute;inset:0;z-index:60;pointer-events:none;background:' + o.veil;
     el.appendChild(v);
-    v.animate({ opacity: o.back ? [0, 1, 1] : [1, 1, 0], offset: o.back ? [0, .45, 1] : [0, .35, 1] }, { duration: ms, easing: 'linear', fill: 'forwards' });
+    v.animate({ opacity: o.back ? [0, 1, 1] : [1, 1, 0], offset: o.back ? [0, .4, 1] : [0, .4, 1] }, { duration: o.back ? ms : 520, easing: 'linear', fill: 'forwards' });
     a.finished.catch(() => {}).then(() => v.remove());
   }
   return a;
@@ -8266,14 +8287,7 @@ function openReaderMenu(stay) {
   m.id = 'reader-menu';
   m.innerHTML = '<div class="rm-shade" onclick="closeReaderMenu()"></div>'
     + '<div class="rm-panel" role="dialog" aria-modal="true" aria-label="' + when + '\'s learning">'
-    +   '<div class="rm-top"><button type="button" class="rm-x" onclick="closeReaderMenu()" aria-label="Close the menu"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button></div>'
-    +   '<div class="rm-day">'
-    +     '<button type="button" class="rm-step" aria-label="The day before"' + step(dayOffset - 1) + '>' + chev(-1) + '</button>'
-    +     '<div class="rm-when"><h2>' + when + '</h2><p>' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d)) + '</p></div>'
-    +     '<button type="button" class="rm-step" aria-label="The day after"' + step(dayOffset + 1) + '>' + chev(1) + '</button>'
-    +   '</div>'
-    +   '<div class="rm-tools"><button type="button" class="rm-tool" onclick="closeReaderMenu();openDayPicker()">' + icon('calendar', 16) + 'Calendar</button>'
-    +     (dayOffset !== 0 ? '<button type="button" class="rm-tool" onclick="_menuDay(0)">Today</button>' : '') + '</div>'
+    +   '<div class="rm-top"><button type="button" class="rm-today" onclick="document.getElementById(\'reader-menu\')?.remove();_closeReaderNow()">' + chev(-1) + 'Today</button></div>'
     +   '<div class="rm-list">'
     +     (chitas.length ? '<p class="rm-label">Chitas · ' + n + ' of ' + chitas.length + ' learned</p>'
           + chitas.map(id => row(id, schedule[id].label, id === 'chumash' ? _chumashLine(schedule[id].subtitle) : String(schedule[id].subtitle || ''), SECTION_COLORS[id], !!done[id])).join('') : '')
@@ -8281,7 +8295,15 @@ function openReaderMenu(stay) {
     +     (extras.length ? '<p class="rm-label">More learning</p>'
           + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('') : '')
     +   '</div>'
-    +   '<button type="button" class="rm-home" onclick="document.getElementById(\'reader-menu\')?.remove();_closeReaderNow()">Home</button>'
+    +   '<div class="rm-foot">'
+    +   '<div class="rm-day">'
+    +     '<button type="button" class="rm-step" aria-label="The day before"' + step(dayOffset - 1) + '>' + chev(-1) + '</button>'
+    +     '<div class="rm-when"><h2>' + when + '</h2><p>' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d)) + '</p></div>'
+    +     '<button type="button" class="rm-step" aria-label="The day after"' + step(dayOffset + 1) + '>' + chev(1) + '</button>'
+    +   '</div>'
+    +   '<div class="rm-tools"><button type="button" class="rm-tool" onclick="closeReaderMenu();openDayPicker()">' + icon('calendar', 16) + 'Calendar</button>'
+    +     (dayOffset !== 0 ? '<button type="button" class="rm-tool" onclick="_menuDay(0)">Go to today</button>' : '') + '</div>'
+    +   '</div>'
     + '</div>';
   document.body.appendChild(m);
   if (stay === 'drag') _rmSet(m, 0);   // pulled out by the finger (_rmPull): starts shut
@@ -8295,7 +8317,7 @@ function openReaderMenu(stay) {
     else m.classList.remove('stay');
   }
   else requestAnimationFrame(() => m.classList.add('open'));
-  if (stay !== 'drag') _focusIfKeys(m.querySelector(stay ? '.rm-when' : '.rm-x'));
+  if (stay !== 'drag') _focusIfKeys(m.querySelector(stay ? '.rm-when' : '.rm-today'));
   // Each extra's piece, from the schedules on the phone
   extras.filter(id => OFFERED_TRACKS.includes(id)).forEach(id => _trackPiece(id, iso).then(piece => {
     const el = document.getElementById('rm-sub-' + id);
@@ -8360,7 +8382,7 @@ function _rmSet(m, p, ms) {   // p: 0 shut … 1 open; ms: animate there
   const panel = m.querySelector('.rm-panel'), shade = m.querySelector('.rm-shade');
   panel.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.8,.25,1)' : 'none';
   shade.style.transition = ms ? 'opacity ' + ms + 'ms linear' : 'none';
-  panel.style.transform = 'translateX(' + ((p - 1) * 100).toFixed(2) + '%)';
+  panel.style.transform = 'translateX(calc(' + ((p - 1) * 100).toFixed(2) + '% - ' + ((1 - p) * 16).toFixed(1) + 'px))';
   shade.style.opacity = p.toFixed(3);
 }
 const _rmG = { m: null, w: 0, p: 0, from: 0, pts: [], ticked: false };

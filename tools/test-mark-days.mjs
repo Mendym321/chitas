@@ -105,7 +105,7 @@ console.log("The reader's menu: days, the calendar, Today:");
 {
   const p = await open(false);
   const menu = () => p.evaluate(() => { const m = document.getElementById('reader-menu'); return m && {
-    when: m.querySelector('.rm-when h2').textContent, today: [...m.querySelectorAll('.rm-tool')].some(b => b.textContent === 'Today'),
+    when: m.querySelector('.rm-when h2').textContent, today: [...m.querySelectorAll('.rm-tool')].some(b => b.textContent === 'Go to today'),
     rows: [...m.querySelectorAll('.rm-row')].slice(0, 4).map(r => r.querySelector('.rm-n').textContent + (r.classList.contains('done') ? ' ✓' : '')),
     reader: document.getElementById('rd-label').textContent }; });
   await p.evaluate(() => openReaderMenu()); await p.waitForTimeout(300);
@@ -155,7 +155,7 @@ console.log('The menu follows the finger from the left edge:');
   ok('let go slowly before 40%: it slides back in', await where(), null);
   await finger('#native-reader', 8, [20, 40, 70], 12);   // a quick flick, not far
   await p.waitForTimeout(450);
-  ok('a flick opens it, however short', await where(), { left: 0, w: (await where())?.w, open: true, shade: 1 });
+  ok('a flick opens it, however short', await where(), { left: 12, w: (await where())?.w, open: true, shade: 1 });
   await p.screenshot({ path: shot('menu-pulled') });
   await finger('#reader-menu .rm-panel', 250, [230, 200, 160, 110], 40);
   await p.waitForTimeout(450);
@@ -172,7 +172,7 @@ console.log('The menu follows the finger from the left edge:');
   await p.evaluate(() => closeReaderMenu()); await p.waitForTimeout(300);
   await p.keyboard.press('Shift'); await p.evaluate(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true })));
   await p.evaluate(() => openReaderMenu()); await p.waitForTimeout(350);
-  ok('opened from the keyboard: focus goes to the ✕, for keyboards and screen readers', await p.evaluate(() => document.activeElement?.classList.contains('rm-x')), true);
+  ok('opened from the keyboard: focus goes to "‹ Today", for keyboards and screen readers', await p.evaluate(() => document.activeElement?.classList.contains('rm-today')), true);
   await p.evaluate(() => closeReaderMenu()); await p.waitForTimeout(300);
   ok('no errors', p.__errors, []);
   await p.close();
