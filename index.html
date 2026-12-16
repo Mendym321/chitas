@@ -1410,6 +1410,19 @@ button:not(:disabled):active { opacity:1; scale:.96; }
 .tabbar { isolation:isolate; }
 .tabbar .tab-pill { position:absolute; z-index:-1; border-radius:16px; background:var(--on-ink); transform-origin:left center; pointer-events:none; }
 .tabbar.pill-moving > button.on { background:none; }
+
+/* The tab bar is frosted glass too (mendel, Dec 2026: like iOS 26), over the
+   page as the menus and pop-ups are; the tab you're on is a soft ink lozenge.
+   Phones only: on a computer the bar is the side pane. */
+@media (max-width:999px) {
+  .tabbar { background:var(--glass); -webkit-backdrop-filter:blur(24px) saturate(1.8); backdrop-filter:blur(24px) saturate(1.8); box-shadow:0 10px 30px rgba(30,20,5,.16), var(--glass-edge); border-radius:26px; }
+  .tabbar button { color:var(--t2); }
+  .tabbar button.on, .tabbar .tab-pill { background:color-mix(in srgb, var(--t1) 9%, transparent); color:var(--t1); }
+  .tabbar .tab-pill { border-radius:18px; }
+  .tabbar button.on { border-radius:18px; }
+  /* the glass shows what's under it, so the fade under the bar is only a light one */
+  #main-app::after { height:calc(80px + env(safe-area-inset-bottom)); background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 55%, transparent)); }
+}
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -8594,15 +8607,20 @@ document.addEventListener('keydown', e => {
 function _isPop(el) {
   if (!el || el.nodeType !== 1 || el.tagName !== 'DIV' || (el.parentElement !== document.body && el.id !== 'signin-sheet')) return false;
   const cs = getComputedStyle(el);
-  return cs.position === 'fixed' && cs.display === 'flex' && _atFoot(cs);
+  if (cs.position !== 'fixed' || cs.display !== 'flex') return false;
+  // On a computer the same pop-ups are centred boxes (the 1000px styles move them)
+  return _atFoot(cs) || (cs.alignItems === 'center' && (el.style.alignItems === 'flex-end' || /^(day-picker|review-sheet|del-sheet|credits-sheet|signin-sheet)$/.test(el.id)));
 }
 // Newer Chrome (and so Android) reports align-items:flex-end as "flow-end"
 function _atFoot(cs) { return /^(flex-end|end|flow-end)$/.test(cs.alignItems); }
 // The menus' spring (_SPRING), once it's there (a pop-up can open before that line has run)
 function _springEase() { try { return _SPRING; } catch (e) { return 'cubic-bezier(.3,1.35,.5,1)'; } }
 function _popMotionOK() {
-  return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !window.matchMedia?.('(min-width:1000px)').matches;
+  return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
+// On a computer a pop-up is a box in the middle: it grows a little into place
+// and shrinks back as it goes. On a phone it comes up from the bottom edge.
+function _popWide() { return !!window.matchMedia?.('(min-width:1000px)').matches; }
 function _popIn(over) {
   if (!_isPop(over)) return;
   const sheet = [...over.children].find(c => c.nodeType === 1 && c.tagName !== 'STYLE');
@@ -8612,11 +8630,13 @@ function _popIn(over) {
   if (!_popMotionOK() || sheet.style.animation === 'none' || sheet.getAnimations?.().length > 1) return;
   sheet.style.animation = 'none';
   const ease = _springEase();
-  sheet.animate({ transform: ['translateY(calc(100% + 24px))', 'none'] }, { duration: 560, easing: ease });
-  over.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' });
+  if (_popWide()) sheet.animate({ transform: ['scale(.92)', 'none'], opacity: [0, 1, 1], offset: [0, .35, 1] }, { duration: 480, easing: ease });
+  else sheet.animate({ transform: ['translateY(calc(100% + 24px))', 'none'] }, { duration: 560, easing: ease });
+  over.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' });
 }
-// Going away: down it goes, then it's really removed. Its id goes at once, so
-// code that looks for it (or opens a new one) sees it gone straight away
+// Going away: the way it came, in reverse (down, or shrinking on a computer),
+// while the blur behind it clears, then it's really removed. Its id goes at
+// once, so code that looks for it (or opens a new one) sees it gone straight away
 function _popOut(over, done) {
   const sheet = over.querySelector(':scope > .pop-sheet');
   if (!sheet || over._closing || !_popMotionOK()) return done();
@@ -8624,9 +8644,12 @@ function _popOut(over, done) {
   over.removeAttribute('id');
   over.style.pointerEvents = 'none';
   sheet.getAnimations?.().forEach(a => a.cancel());
+  const ms = 300;
   const from = getComputedStyle(sheet).transform;   // where a pull-down left it
-  const a = sheet.animate({ transform: [from === 'none' ? 'none' : from, 'translateY(calc(100% + 24px))'] }, { duration: 240, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
-  over.animate({ opacity: [1, 0] }, { duration: 240, easing: 'ease-in', fill: 'forwards' });
+  const a = _popWide()
+    ? sheet.animate({ transform: ['none', 'scale(.94)'], opacity: [1, 0] }, { duration: 220, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' })
+    : sheet.animate({ transform: [from === 'none' ? 'none' : from, 'translateY(calc(100% + 24px))'] }, { duration: ms, easing: 'cubic-bezier(.32,0,.67,0)', fill: 'forwards' });
+  over.animate({ opacity: [1, 0] }, { duration: ms, easing: 'cubic-bezier(.33,0,.4,1)', fill: 'forwards' });
   const end = () => done();
   a.finished.then(end, end);
 }
@@ -9193,7 +9216,7 @@ async function resetProgress() {
 function _tabPill(from) {
   const to = document.querySelector('.tabbar > .nav-tab.on:not(.side-me)');
   const bar = document.getElementById('tabbar');
-  if (!from || !to || !bar || typeof _popMotionOK !== 'function' || !_popMotionOK()) return;
+  if (!from || !to || !bar || typeof _popMotionOK !== 'function' || !_popMotionOK() || _popWide()) return;
   const b = bar.getBoundingClientRect(), t = to.getBoundingClientRect();
   if (!t.width || Math.abs(from.left - t.left) < 2) return;
   bar.querySelector('.tab-pill')?.remove();
