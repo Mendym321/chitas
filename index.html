@@ -498,13 +498,22 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu.open .rm-shade { opacity:1; }
 #reader-menu.open .rm-panel { transform:none; }
 #reader-menu .rm-top { display:flex; }
-#reader-settings-popover { background:color-mix(in srgb, var(--card) 74%, transparent) !important; -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:0 16px 48px rgba(0,0,0,.24), inset 0 0 0 1px color-mix(in srgb, #fff 35%, transparent) !important; }
+#reader-settings-popover { width:min(310px, calc(100vw - 24px)) !important; border-radius:26px !important; padding:16px 16px 14px !important; border:none !important; background:color-mix(in srgb, var(--bg) 74%, transparent) !important; -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:0 16px 48px rgba(0,0,0,.24), inset 0 0 0 1px color-mix(in srgb, #fff 35%, transparent) !important; }
 #reader-menu .rm-today { flex:1; display:flex; align-items:center; gap:6px; height:46px; padding:0 18px 0 14px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:800 16px var(--ui-font); cursor:pointer; }
 #reader-menu .rm-today:focus:not(:focus-visible) { outline:none; }
-#reader-menu .rm-foot { border-top:1px solid var(--border); margin:8px 4px 0; padding-top:10px; }
-#reader-menu .rm-foot h2 { font-size:17px !important; letter-spacing:0 !important; }
-#reader-menu .rm-foot .rm-day { margin:0 4px; }
-#reader-menu .rm-foot .rm-tools { margin-top:8px; }
+#reader-menu .rm-dayblock { margin:8px 0 2px; padding:10px 8px 10px; border-radius:20px; background:color-mix(in srgb, var(--card) 62%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent); }
+#reader-menu .rm-dayblock h2 { font-size:19px !important; letter-spacing:-.2px !important; }
+#reader-menu .rm-dayblock .rm-day { margin:0 2px; }
+#reader-menu .rm-dayblock .rm-tools { margin-top:8px; }
+#reader-menu .rm-dayblock .rm-step, #reader-menu .rm-dayblock .rm-tool { background:color-mix(in srgb, var(--bg) 70%, transparent); }
+/* Pressing feels physical: a button gives a little under the finger */
+#reader-menu .rm-today, #reader-menu .rm-row, #reader-menu .ml-r, #reader-menu .rm-step, #reader-menu .rm-tool, #reader-head > button, #reader-settings-popover button { transition:transform .25s cubic-bezier(.3,1.5,.5,1), background-color .15s; }
+#reader-menu .rm-today:active, #reader-menu .rm-row:active, #reader-menu .ml-r:active { transform:scale(.97); }
+#reader-menu .rm-step:active, #reader-menu .rm-tool:active, #reader-head > button:active, #reader-settings-popover button:active { transform:scale(.9); }
+#reader-menu .rm-row:active, #reader-menu .ml-r:active { background:color-mix(in srgb, var(--k, var(--t3)) 10%, transparent); }
+/* The ☰ becomes the menu: while it's open the button is the menu */
+html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
+#rs-shade { position:absolute; inset:0; z-index:9; background:rgba(31,27,22,.2); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
 #reader-menu.stay .rm-panel, #reader-menu.stay .rm-shade { transition:none; }
 #reader-menu .rm-day { display:flex; align-items:center; gap:10px; margin:2px 12px 0; }
 #reader-menu .rm-when { flex:1; text-align:center; min-width:0; }
@@ -8027,6 +8036,14 @@ function openReaderSettings() {
 
   pop.style.display = 'flex';
   pop.getAnimations?.().forEach(a => a.cancel());
+  _pushBack('haptic');
+  // The same soft shade behind it as behind the menu (a tap on it closes, as any tap outside)
+  if (!document.getElementById('rs-shade')) {
+    const sh = document.createElement('div');
+    sh.id = 'rs-shade';
+    pop.parentNode.insertBefore(sh, pop);
+    sh.animate?.({ opacity: [0, 1] }, { duration: 240 });
+  }
   _growFrom(pop, gear?.getBoundingClientRect(), { fromRad: 12, rad: 22, items: ':scope > *' });
 }
 
@@ -8047,6 +8064,9 @@ function _rsRemind() {
 function closeReaderSettings() {
   const pop = document.getElementById('reader-settings-popover');
   const gearEl = document.getElementById('reader-font-controls');
+  if (_settingsOpen) _pushBack(false);
+  const rsShade = document.getElementById('rs-shade');
+  if (rsShade) { rsShade.id = ''; const fa = rsShade.animate?.({ opacity: [1, 0] }, { duration: 220, fill: 'forwards' }); fa ? fa.finished.then(() => rsShade.remove(), () => rsShade.remove()) : rsShade.remove(); }
   if (pop && _settingsOpen && pop.style.display !== 'none' && gearEl?.offsetParent && _growOK()) {   // shrinks back into the gear
     const a = _growFrom(pop, gearEl.getBoundingClientRect(), { back: true, fromRad: 12, rad: 22 });
     pop.style.pointerEvents = 'none';
@@ -8094,6 +8114,7 @@ function _closeReaderNow() {
   if (shown && sid) _growBack(panel, sid);
 }
 function _closeReaderNowCore() {
+  if (typeof _grow !== 'undefined') { _grow.push?.cancel(); _grow.pushOld?.cancel(); _grow.push = _grow.pushOld = null; document.documentElement.classList.remove('rm-on'); }
   _readerBars(false);   // the bars in place (a phone on its side hides them while reading)
   _readerCleanup();
   // Keep your place; nothing owns the reader until the next open
@@ -8295,15 +8316,8 @@ function openReaderMenu(stay) {
   m.id = 'reader-menu';
   m.innerHTML = '<div class="rm-shade" onclick="closeReaderMenu()"></div>'
     + '<div class="rm-panel" role="dialog" aria-modal="true" aria-label="' + when + '\'s learning">'
-    +   '<div class="rm-top"><button type="button" class="rm-today" onclick="document.getElementById(\'reader-menu\')?.remove();_closeReaderNow()">' + chev(-1) + 'Today</button></div>'
-    +   '<div class="rm-list">'
-    +     (chitas.length ? '<p class="rm-label">Chitas · ' + n + ' of ' + chitas.length + ' learned</p>'
-          + chitas.map(id => row(id, schedule[id].label, id === 'chumash' ? _chumashLine(schedule[id].subtitle) : String(schedule[id].subtitle || ''), SECTION_COLORS[id], !!done[id])).join('') : '')
-    +     daily.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('')
-    +     (extras.length ? '<p class="rm-label">More learning</p>'
-          + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('') : '')
-    +   '</div>'
-    +   '<div class="rm-foot">'
+    +   '<div class="rm-top"><button type="button" class="rm-today" onclick="document.getElementById(\'reader-menu\')?.remove();_closeReaderNow()">' + chev(-1) + 'Home</button></div>'
+    +   '<div class="rm-dayblock">'
     +   '<div class="rm-day">'
     +     '<button type="button" class="rm-step" aria-label="The day before"' + step(dayOffset - 1) + '>' + chev(-1) + '</button>'
     +     '<div class="rm-when"><h2>' + when + '</h2><p>' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d)) + '</p></div>'
@@ -8312,6 +8326,13 @@ function openReaderMenu(stay) {
     +   '<div class="rm-tools"><button type="button" class="rm-tool" onclick="_menuToCalendar()">' + icon('calendar', 16) + 'Calendar</button>'
     +     (dayOffset !== 0 ? '<button type="button" class="rm-tool" onclick="_menuDay(0)">Go to today</button>' : '') + '</div>'
     +   '</div>'
+    +   '<div class="rm-list">'
+    +     (chitas.length ? '<p class="rm-label">Chitas · ' + n + ' of ' + chitas.length + ' learned</p>'
+          + chitas.map(id => row(id, schedule[id].label, id === 'chumash' ? _chumashLine(schedule[id].subtitle) : String(schedule[id].subtitle || ''), SECTION_COLORS[id], !!done[id])).join('') : '')
+    +     daily.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('')
+    +     (extras.length ? '<p class="rm-label">More learning</p>'
+          + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('') : '')
+    +   '</div>'
     + '</div>';
   document.body.appendChild(m);
   if (stay === 'drag') _rmSet(m, 0);   // pulled out by the finger (_rmPull): starts shut
@@ -8319,7 +8340,8 @@ function openReaderMenu(stay) {
   else if (_growOK()) {   // tapped: it grows out of the ☰ button
     const btn = document.getElementById('reader-menu-btn')?.getBoundingClientRect();
     m.classList.add('open', 'stay');
-    const a = _growFrom(m.querySelector('.rm-panel'), btn, { fromRad: 12, rad: 26, items: '.rm-today, .rm-label, .rm-row, .ml-r, .rm-foot' });
+    _pushBack('haptic');
+    const a = _growFrom(m.querySelector('.rm-panel'), btn, { fromRad: 12, rad: 26, items: '.rm-today, .rm-dayblock, .rm-label, .rm-row, .ml-r' });
     m.querySelector('.rm-shade').animate({ opacity: [0, 1] }, { duration: 240 });
     if (a) a.finished.catch(() => {}).then(() => m.classList.remove('stay'));
     else m.classList.remove('stay');
@@ -8333,11 +8355,30 @@ function openReaderMenu(stay) {
     el.textContent = _trackLine(id, piece).replace(/^Parshas /, '').replace(/ · (Torah Ohr|Likkutei Torah)$/, '');
   }).catch(() => {}));
 }
+// Opening the menu or the settings: the reading eases back a little and goes
+// soft, as an iPhone page does under its sheet; closing brings it forward
+function _pushBack(on) {
+  if (typeof _grow === 'undefined') return;
+  const r = document.getElementById('native-reader');
+  document.documentElement.classList.toggle('rm-on', !!on && !!document.getElementById('reader-menu') && !document.getElementById('reader-menu').dataset.closing);
+  if (!r || !_growOK()) return;
+  if (on) {
+    if (_grow.push) return;
+    _grow.pushOld?.cancel(); _grow.pushOld = null;
+    if (on === 'haptic') haptic('select');
+    _grow.push = r.animate([{ transform: 'scale(1)', filter: 'blur(0px)', transformOrigin: '50% 30%' }, { transform: 'scale(.965)', filter: 'blur(3px)', transformOrigin: '50% 30%' }], { duration: 480, easing: _SPRING, fill: 'forwards' });
+  } else if (_grow.push) {
+    const a = _grow.push; _grow.push = null; _grow.pushOld = a;
+    a.updatePlaybackRate ? a.updatePlaybackRate(-1.6) : a.reverse();
+    a.finished.then(() => { if (_grow.pushOld === a) { a.cancel(); _grow.pushOld = null; } }, () => {});
+  }
+}
 // Calendar in the menu: the menu turns into the calendar (it grows out of the
 // menu's own shape, as Apple's menus turn into their sheets)
 function _menuToCalendar() {
   const m = document.getElementById('reader-menu'), from = m?.querySelector('.rm-panel')?.getBoundingClientRect();
   m?.remove();
+  _pushBack(false);
   openDayPicker();
   const sh = document.querySelector('#day-picker .dp-sheet');
   if (sh && from) { sh.style.animation = 'none'; _growFrom(sh, from, { fromRad: 26, rad: 28, items: '.dp-head, #dp-body' }); }
@@ -8370,6 +8411,7 @@ function closeReaderMenu() {
   // Not pulled by a finger (that slides it away): it shrinks back into ☰
   if (!panel.style.transform && btn?.offsetParent && _growOK() && m.classList.contains('open')) {
     m.dataset.closing = '1';
+    _pushBack(false);
     m.style.pointerEvents = 'none';
     _growFrom(panel, btn.getBoundingClientRect(), { back: true, fromRad: 12, rad: 26 });
     m.querySelector('.rm-shade').animate({ opacity: [1, 0] }, { duration: 260, fill: 'forwards' });
@@ -8378,6 +8420,7 @@ function closeReaderMenu() {
     return;
   }
   m.classList.remove('open');
+  _pushBack(false);
   setTimeout(() => m.remove(), 220);
   _focusIfKeys(document.getElementById('reader-menu-btn'));
 }
