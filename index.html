@@ -244,7 +244,7 @@
     #reader-bottom-bar { position:absolute !important; bottom:0; left:0; right:0; z-index:6; transform:translateY(calc(var(--bar-k, 0) * var(--rb, 60px))); will-change:transform; }
     #reader-progress-wrap { position:absolute; top:0; left:0; right:0; z-index:5; transform:translateY(calc(var(--rh, 52px) - var(--bar-off, 0px))); }
     #native-reader { padding-top:var(--rh, 52px); padding-bottom:var(--rb, 60px); }
-    #chabad-panel.bars-anim #reader-head, #chabad-panel.bars-anim #reader-bottom-bar, #chabad-panel.bars-anim #reader-progress-wrap { transition:transform .26s cubic-bezier(.2,.8,.25,1); }
+    #chabad-panel.bars-anim #reader-head, #chabad-panel.bars-anim #reader-bottom-bar, #chabad-panel.bars-anim #reader-progress-wrap { transition:transform .26s var(--ease-out); }
     #chabad-panel.bars-away #reader-head, #chabad-panel.bars-away #reader-bottom-bar { pointer-events:none; }
     #reader-settings-popover { top:56px !important; max-height:calc(100% - 64px); }
   }
@@ -258,7 +258,7 @@
   @media (min-width: 1000px) { .tabbar { padding-top:calc(24px + var(--sat)) !important; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)) !important; } }
 
   /* Toast */
-  #toast { position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);align-items:center;gap:8px;padding:10px 20px;border-radius:999px;font-size:var(--fs-2);font-weight:600;z-index:600;white-space:nowrap;background:var(--card);color:var(--t1);border:1px solid var(--border);box-shadow:0 6px 24px rgba(40,30,10,.16);display:none;pointer-events:none;animation:toastIn .35s cubic-bezier(.2,.7,.2,1); }
+  #toast { position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);align-items:center;gap:8px;padding:10px 20px;border-radius:999px;font-size:var(--fs-2);font-weight:600;z-index:600;white-space:nowrap;background:var(--card);color:var(--t1);border:1px solid var(--border);box-shadow:0 6px 24px rgba(40,30,10,.16);display:none;pointer-events:none;animation:toastIn .35s var(--ease-out); }
   @keyframes toastIn { from { opacity:0; transform:translate(-50%,-10px); } to { opacity:1; transform:translate(-50%,0); } }
 
   /* Bottom nav */
@@ -367,7 +367,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 /* Add button at bottom of card */
 .ps-add-btn {
   width:100%;padding:11px 16px;background:transparent;border:none;
-  border-top:1px solid var(--border);color:var(--accent);
+  border-top:1px solid var(--border);color:var(--t1);
   font-size:var(--fs-2);font-weight:700;cursor:pointer;font-family:inherit;
   display:flex;align-items:center;gap:6px;
 }
@@ -630,7 +630,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
 #today-rings.hide { display:none; }
 #today-rings circle { fill:none; stroke:var(--c); stroke-width:8; }
 #today-rings .rt { opacity:.2; }
-#today-rings .rf { stroke-linecap:round; stroke-dasharray:var(--len) var(--len); stroke-dashoffset:var(--len); transform:rotate(-90deg); transform-origin:46px 46px; transition:stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1); }
+#today-rings .rf { stroke-linecap:round; stroke-dasharray:var(--len) var(--len); stroke-dashoffset:var(--len); transform:rotate(-90deg); transform-origin:46px 46px; transition:stroke-dashoffset .9s var(--ease-out); }
 #today-rings .rf.on { stroke-dashoffset:0; }
 #day-chips { display:flex; gap:8px; margin:2px -20px 14px; padding:0 20px; overflow-x:auto; scrollbar-width:none; }   /* one line, so it never pushes the page down */
 #day-chips > * { padding:7px 12px; border-radius:999px; font:700 13px var(--ui-font); line-height:1.2; }
@@ -659,7 +659,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
 .rb-chk-s { font-size:13px; color:var(--t3); display:flex; align-items:center; gap:6px; }
 .stile-t p:first-child { font:800 22px/1.15 var(--ui-font); letter-spacing:-.3px; }
 .stile-t p:last-child { font:500 13px/1.3 var(--ui-font); opacity:.92; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.stile-art.lift svg { animation:glyphLift .6s cubic-bezier(.2,.7,.2,1); }
+.stile-art.lift svg { animation:glyphLift .6s var(--ease-out); }
 #tab-learn .group { background:var(--card); border-radius:var(--r-m); border:none; overflow:hidden; }
 #tab-learn .lrow { padding-left:14px; padding-right:14px; }
 #heb-chip { display:flex; align-items:center; gap:6px; border:none; cursor:pointer; }
@@ -721,7 +721,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
 .rv-ring svg { width:112px; height:112px; transform:rotate(-90deg); }
 .rv-ring circle { fill:none; stroke:var(--rc); stroke-width:12; }
 .rv-ring circle:first-child { opacity:.18; }
-.rv-ring circle + circle { stroke-linecap:round; stroke-dasharray:0 999; animation:rvFill .9s .15s cubic-bezier(.3,.7,.2,1) forwards; }
+.rv-ring circle + circle { stroke-linecap:round; stroke-dasharray:0 999; animation:rvFill .9s .15s var(--ease-out) forwards; }
 @keyframes rvFill { to { stroke-dasharray:var(--len) 999; } }
 .rv-ring b { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font:800 30px/1 var(--ui-font); color:var(--t1); }
 .rv-top h3 { font:800 22px/1.1 var(--ui-font); color:var(--t1); }
@@ -752,7 +752,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
 #day-readonly { margin:10px 0 4px; padding:10px 14px; border-radius:16px; background:var(--card); font-size:13px; line-height:1.4; color:var(--t2); }
 #day-readonly b { color:var(--t1); }
 #day-picker { position:fixed; inset:0; z-index:2000; background:rgba(31,27,22,.45); display:flex; align-items:flex-end; justify-content:center; animation:fadeIn .2s ease; }
-.dp-sheet { width:100%; max-width:430px; background:var(--bg); border-radius:28px 28px 0 0; padding:18px 20px calc(22px + env(safe-area-inset-bottom)); animation:up .28s cubic-bezier(.2,.7,.2,1); }
+.dp-sheet { width:100%; max-width:430px; background:var(--bg); border-radius:28px 28px 0 0; padding:18px 20px calc(22px + env(safe-area-inset-bottom)); animation:up .28s var(--ease-out); }
 .dp-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; }   /* the same header as every other pop-up */
 .cal-head .dp-today { width:auto; height:auto; margin-top:6px; padding:4px 12px; border-radius:999px; border:none; background:var(--card2); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
 .dp-cal { background:var(--card); border-radius:22px; padding:12px 10px 8px; }
@@ -877,7 +877,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
 .done-rings { width:170px; height:170px; }
 .done-rings circle { fill:none; stroke:var(--c); stroke-width:9; stroke-linecap:round; transform:rotate(-90deg); transform-origin:100px 100px; }
 .done-rings .dt { opacity:.18; }
-.done-rings .dr { stroke-dasharray:var(--len) var(--len); stroke-dashoffset:var(--len); animation:ringClose .8s calc(.25s + var(--i) * .18s) cubic-bezier(.3,.7,.2,1) forwards; }
+.done-rings .dr { stroke-dasharray:var(--len) var(--len); stroke-dashoffset:var(--len); animation:ringClose .8s calc(.25s + var(--i) * .18s) var(--ease-out) forwards; }
 .done-rings .dk { fill:none; stroke:#2B2112; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:30; stroke-dashoffset:30; animation:ringClose .35s 1.15s ease-out forwards; }
 .done-tiles { width:100%; margin-top:22px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
 .done-tile { background:#FFFFFF; border-radius:18px; padding:14px 8px; text-align:center; box-shadow:0 1px 2px rgba(43,33,18,.06); opacity:0; animation:obName .5s ease forwards; }
@@ -901,7 +901,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
 #tab-learn .lrow-ic svg { position:relative; }
 #tab-learn .lrow.done .lrow-ic::before { opacity:.24; }
 #tab-learn .lrow.done .lrow-t p:first-child { color:var(--t2); }
-.lrow-ic.lift svg { animation:glyphLift .6s cubic-bezier(.2,.7,.2,1); }
+.lrow-ic.lift svg { animation:glyphLift .6s var(--ease-out); }
 @keyframes glyphLift { 0%{transform:none} 40%{transform:translateY(-3px) scale(1.12)} 100%{transform:none} }
 .check { position:relative; }
 .tick-ring { position:absolute; inset:-2px; border-radius:50%; border:2px solid var(--c, var(--gold)); pointer-events:none; animation:tickRing .7s ease-out forwards; }
@@ -931,7 +931,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
 
 #progress-title { font-family:var(--title-font); font-size:var(--fs-4); font-weight:500; color:var(--t1); }
 .day-line { display:flex; gap:4px; margin:10px 0 8px; }
-.day-line i { flex:1; height:4px; border-radius:2px; background-color:var(--border); background-image:linear-gradient(var(--seg, var(--gold)), var(--seg, var(--gold))); background-repeat:no-repeat; background-size:0% 100%; transition:background-size .6s cubic-bezier(.2,.7,.2,1); }
+.day-line i { flex:1; height:4px; border-radius:2px; background-color:var(--border); background-image:linear-gradient(var(--seg, var(--gold)), var(--seg, var(--gold))); background-repeat:no-repeat; background-size:0% 100%; transition:background-size .6s var(--ease-out); }
 .day-line i.on { background-size:100% 100%; }
 #progress-sub { font-size:var(--fs-2); color:var(--t2); }
 #tab-learn .group { background:none; border-radius:0; border-top:1px solid var(--border); border-bottom:1px solid var(--border); overflow:visible; }
@@ -1142,7 +1142,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .12s; }
 #rambam-note-popup {
   position: fixed; z-index: 1200; background: var(--card); border: 1px solid var(--border);
   border-radius:var(--r-m); box-shadow: 0 8px 32px rgba(0,0,0,.35); padding: 12px 15px;
-  max-height: 45vh; overflow-y: auto; animation: notePop .14s cubic-bezier(.22,1,.36,1) both;
+  max-height: 45vh; overflow-y: auto; animation: notePop .14s var(--ease-out) both;
 }
 @keyframes notePop {
   from { opacity: 0; transform: scale(.93) translateY(3px); }
@@ -1181,7 +1181,7 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
 #ob-welcome .ob-brand { font:800 20px var(--title-font); }
 #ob-welcome .ob-he { margin-left:auto; font-family:'Vilna', serif; font-weight:700; font-size:22px; color:#B07A12; }   /* the name in Hebrew, in the face the Tanya is printed in */
 #ob-welcome .ob-tiles { margin-top:30px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 10px; }
-#ob-welcome .ob-tile { height:132px; box-sizing:border-box; border-radius:22px; padding:14px 15px; background:var(--c); color:var(--on); display:flex; flex-direction:column; justify-content:space-between; transform:translateY(var(--y, 0)) rotate(var(--r)); opacity:0; animation:obTile .6s cubic-bezier(.2,.8,.25,1) forwards; animation-delay:var(--d); }
+#ob-welcome .ob-tile { height:132px; box-sizing:border-box; border-radius:22px; padding:14px 15px; background:var(--c); color:var(--on); display:flex; flex-direction:column; justify-content:space-between; transform:translateY(var(--y, 0)) rotate(var(--r)); opacity:0; animation:obTile .6s var(--ease-out) forwards; animation-delay:var(--d); }
 #ob-welcome .ob-tile b { font:800 19px var(--title-font); }
 #ob-welcome .ob-tile span { font:600 12.5px/1.3 var(--ui-font); }
 @keyframes obName { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
@@ -1227,7 +1227,6 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
    reader's text in a page-wide column; Progress in two columns; pop-ups as
    centred boxes. Below 1000px nothing here applies. */
 .side-logo, .tabbar .side-only, #side-unfold { display:none; }
-.tab-home { display:none; }
 @media (min-width: 1000px) {
   #app { max-width:none; padding-bottom:40px; }
   #main-app { margin-left:260px; max-width:1060px; padding:12px 48px 0; }
@@ -1286,9 +1285,7 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
   #reader-head, #quiz-head { border-radius:0 !important; }
   #reader-menu-btn, #reader-daybar { display:none !important; }
   .tabbar .side-logo { cursor:pointer; }   /* the logo goes home, as on most sites */
-  /* The pane's first link is Home (the day heading below already says Today) */
-  .tabbar > button[data-tab="learn"] .tab-l { display:none; }
-  .tabbar > button[data-tab="learn"] .tab-home { display:inline; }
+  /* The pane's first link is Home, as on a phone (the day heading below says Today) */
   .tabbar .side-fold { display:none; }
   html.reader-open .tabbar .side-fold { display:block; position:absolute; top:28px; right:16px; width:auto; padding:4px 10px; border:none; border-radius:999px; background:none; font:600 12px var(--ui-font); color:var(--t3); cursor:pointer; }
   html.reader-open .tabbar .side-fold:hover { background:var(--card2); color:var(--t1); }
@@ -1358,6 +1355,61 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
   #shared-review .sr-rings { width:200px; height:200px; }
   #shared-review .sr-sub { font-size:18px; }
 }
+
+/* ── One look for every pop-up (Dec 2026) ─────────────────────────────────────
+   Every pop-up in the app is the same floating sheet of frosted glass, like
+   the reader's ☰ menu and gear: a soft blurred shade behind it, the sheet
+   floating a little above the bottom edge with round corners all round, and it
+   comes up on a spring and goes back down when closed. Nothing to do per
+   pop-up: any full-screen shade with its box at the foot (the same rule the
+   pull-down uses, _sheetDragStart) gets the classes .pop / .pop-sheet from
+   _popIn. Colours and motion come from the tokens below, never copied in. */
+:root {
+  --shade: rgba(31,27,22,.3);
+  --glass: color-mix(in srgb, var(--bg) 80%, transparent);
+  --glass-edge: inset 0 0 0 1px color-mix(in srgb, #fff 8%, transparent);
+  --shadow-pop: 0 16px 48px rgba(0,0,0,.24);
+  --shadow-card: 0 1px 2px rgba(43,33,18,.06);
+  --ease-out: cubic-bezier(.2,.7,.2,1);
+  --ease-spring: cubic-bezier(.3,1.35,.5,1);
+}
+html.light { --glass-edge: inset 0 0 0 1px color-mix(in srgb, #fff 45%, transparent); }
+@media (prefers-color-scheme: light) { html:not(.dark) { --glass-edge: inset 0 0 0 1px color-mix(in srgb, #fff 45%, transparent); } }
+.pop { background:var(--shade) !important; -webkit-backdrop-filter:blur(4px) !important; backdrop-filter:blur(4px) !important; }
+.pop > .pop-sheet {
+  background:var(--glass) !important; -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8);
+  border:none !important; border-radius:32px !important; box-shadow:var(--shadow-pop), var(--glass-edge) !important;
+  margin:0 8px calc(8px + env(safe-area-inset-bottom)); width:calc(100% - 16px) !important; max-width:430px;
+  max-height:calc(100% - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important; overflow:hidden auto;
+}
+.pop > .pop-sheet.ps-modal-sheet { padding-bottom:6px !important; overflow:hidden; }
+.pop > .pop-sheet.dp-sheet, #signin-sheet > .pop-sheet { padding-bottom:22px !important; }
+.pop > .pop-sheet .ps-modal-header { border-bottom-color:color-mix(in srgb, var(--t3) 18%, transparent); }
+/* What sits on the glass is a little see-through too, so it reads as one surface */
+.pop > .pop-sheet :is(.ps-card, .group, .dp-cal, .lcard) { background:color-mix(in srgb, var(--card) 82%, transparent); }
+@media (min-width:1000px) { .pop > .pop-sheet { margin:0; width:100% !important; max-width:480px; } }
+/* One text field: the feedback form, names, anything typed into */
+.pop-sheet :is(textarea, input[type=text], input[type=email], input:not([type])) {
+  border:1.5px solid var(--border); border-radius:var(--r-s); background:var(--card); color:var(--t1);
+  font:400 var(--fs-3)/1.4 var(--ui-font); padding:12px 14px; resize:none; outline:none; transition:border-color .15s, box-shadow .15s;
+}
+.pop-sheet :is(textarea, input):focus { border-color:var(--t3); box-shadow:0 0 0 3px color-mix(in srgb, var(--t3) 16%, transparent); }
+/* Pressing feels physical everywhere, as in the reader: what you press gives a
+   little under the finger and springs back (scale, so it never fights a
+   button's own transform) */
+button, .ml-tile, .ps-row { transition:scale .35s var(--ease-spring); }
+.stile { transition:transform .35s var(--ease-spring); }
+.lrow { transition:background .12s, scale .35s var(--ease-spring); }
+button:not(:disabled):active { opacity:1; scale:.96; }
+.ml-tile:active { scale:.97; }
+:is(.lrow, .ps-row):active { scale:.985; }
+.tabbar button, .tabbar button:active, .pop:active, #reader-menu button:active { scale:none; }
+@media (prefers-reduced-motion: reduce) { button, .ml-tile, .ps-row, .lrow { transition:none; } }
+
+/* The tab bar's pill, sliding between tabs (_tabPill) */
+.tabbar { isolation:isolate; }
+.tabbar .tab-pill { position:absolute; z-index:-1; border-radius:16px; background:var(--on-ink); transform-origin:left center; pointer-events:none; }
+.tabbar.pill-moving > button.on { background:none; }
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -1735,8 +1787,10 @@ window._fsGetDoc = getDoc;
   <!-- ── SIGN-IN SHEET ── (asked only when an account is needed: saving progress, quizzes) -->
   <div id="signin-sheet" onclick="if(event.target.id==='signin-sheet')closeSignIn()" style="display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);align-items:flex-end;justify-content:center;">
     <div style="background:var(--surface);border:1px solid var(--border);border-bottom:none;border-radius:22px 22px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:480px;animation:up .25s ease both;">
-      <p id="signin-title" style="font-size:var(--fs-4);font-weight:900;color:var(--t1);margin-bottom:6px;"></p>
-      <p id="signin-sub" style="font-size:var(--fs-2);color:var(--t3);line-height:1.5;margin-bottom:20px;"></p>
+      <div class="ps-modal-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-24px -22px 18px;">
+        <div><p id="signin-title" class="ps-modal-title"></p><p id="signin-sub" class="ps-modal-sub" style="line-height:1.45;"></p></div>
+        <button onclick="closeSignIn()" class="ps-modal-close" aria-label="Close">×</button>
+      </div>
       <button id="signin-apple-btn" onclick="signInWith('apple')" style="display:none;width:100%;padding:14px;border-radius:var(--r-m);background:#000;border:1px solid #333;color:#fff;font-size:var(--fs-3);font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px;align-items:center;justify-content:center;gap:10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.7 2.84-.7 1.32 0 1.7.7 2.86.68 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.29-3.52zM14.2 6.13c.6-.74 1.01-1.75.9-2.77-.87.04-1.93.58-2.55 1.31-.56.65-1.05 1.69-.92 2.69.97.07 1.96-.49 2.57-1.23z"/></svg> Continue with Apple</button>
       <button id="ob-google-btn" onclick="signInWith('google')" style="width:100%;padding:14px;border-radius:var(--r-m);background:#fff;border:1px solid #ddd;color:#1f1f1f;font-size:var(--fs-3);font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A23.9 23.9 0 000 24c0 3.9.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.6 2.2-7.7 2.2-6.3 0-11.6-4.2-13.6-10l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg> Continue with Google</button>
       <p id="ob-signin-error" style="display:none;font-size:var(--fs-1);color:var(--red);text-align:center;margin-top:10px;"></p>
@@ -1767,7 +1821,7 @@ window._fsGetDoc = getDoc;
     <nav class="tabbar" id="tabbar">
       <div class="side-logo" aria-hidden="true" onclick="switchTab('learn')"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" stroke="#E0A030"/><circle cx="46" cy="46" r="29" stroke="#4E7ACB"/><circle cx="46" cy="46" r="18" stroke="#9560BA"/><circle cx="46" cy="46" r="7" stroke="#659444"/></svg><span>Chitas</span></div>
       <button class="nav-tab on" data-tab="learn" onclick="switchTab('learn')">
-        <svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><circle id="tab-seg-0" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-0.9"/><circle id="tab-seg-1" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-14.2"/><circle id="tab-seg-2" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-27.6"/><circle id="tab-seg-3" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-40.9"/></svg><span class="tab-l">Today</span><span class="tab-home">Home</span>
+        <svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><circle id="tab-seg-0" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-0.9"/><circle id="tab-seg-1" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-14.2"/><circle id="tab-seg-2" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-27.6"/><circle id="tab-seg-3" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-40.9"/></svg><span class="tab-l">Home</span>
       </button>
       <button class="nav-tab" data-tab="stats" onclick="switchTab('stats')">
         <span class="tab-glyph" id="tab-books"></span><span class="tab-l">Progress</span>
@@ -2032,7 +2086,7 @@ window._fsGetDoc = getDoc;
 
 <!-- ── MOMENT MODAL — centered celebration popup ── -->
 <div id="moment-modal" onclick="if(event.target.id==='moment-modal')closeMoment()" style="display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:24px;">
-  <div id="moment-card" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r-m);padding:32px 24px 22px;width:100%;max-width:360px;text-align:center;animation:momentSlide .45s cubic-bezier(.22,1,.36,1);box-shadow:0 20px 50px rgba(0,0,0,.28);position:relative;overflow:hidden;">
+  <div id="moment-card" style="background:var(--bg);border:1px solid var(--border);border-radius:var(--r-m);padding:32px 24px 22px;width:100%;max-width:360px;text-align:center;animation:momentSlide .45s var(--ease-out);box-shadow:0 20px 50px rgba(0,0,0,.28);position:relative;overflow:hidden;">
     <!-- Background glow — color set by JS -->
     <div id="moment-glow" style="display:none;position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:200px;height:200px;border-radius:50%;pointer-events:none;filter:blur(40px);opacity:.35;"></div>
     <!-- Icon -->
@@ -2315,7 +2369,12 @@ function openSignIn(reason) {
 }
 
 function closeSignIn() {
-  document.getElementById('signin-sheet').style.display = 'none';
+  const el = document.getElementById('signin-sheet');
+  const hide = () => { el.style.display = 'none'; el.style.pointerEvents = ''; el._closing = false; el.getAnimations?.({ subtree: true }).forEach(a => a.cancel()); };
+  if (el.style.display !== 'flex' || typeof _popOut !== 'function') return hide();
+  const id = el.id;
+  _popOut(el, hide);
+  el.id = id;   // this one stays in the page: keep its name
 }
 
 async function signInWith(provider) {
@@ -4693,7 +4752,7 @@ function showMoment(opts) {
   modal.style.display = 'flex';
   document.getElementById('moment-card').style.animation = 'none';
   requestAnimationFrame(() => {
-    document.getElementById('moment-card').style.animation = 'momentSlide .45s cubic-bezier(.22,1,.36,1)';
+    document.getElementById('moment-card').style.animation = 'momentSlide .45s var(--ease-out)';
   });
 
   // Number ticker for level up
@@ -8440,7 +8499,7 @@ const _focusIfKeys = el => { if (_byKeys) el?.focus?.({ preventScroll: true }); 
 // Open, it can be pushed back the same way.
 function _rmSet(m, p, ms) {   // p: 0 shut … 1 open; ms: animate there
   const panel = m.querySelector('.rm-panel'), shade = m.querySelector('.rm-shade');
-  panel.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.8,.25,1)' : 'none';
+  panel.style.transition = ms ? 'transform ' + ms + 'ms var(--ease-out)' : 'none';
   shade.style.transition = ms ? 'opacity ' + ms + 'ms linear' : 'none';
   panel.style.transform = 'translateX(calc(' + ((p - 1) * 100).toFixed(2) + '% - ' + ((1 - p) * 16).toFixed(1) + 'px))';
   shade.style.opacity = p.toFixed(3);
@@ -8524,6 +8583,66 @@ document.addEventListener('keydown', e => {
   closeChabadPanel();
 });
 
+// ── One look and one movement for every pop-up ───────────────────────────────
+// Any pop-up (a full-screen shade with its box at the foot, the same rule as
+// the pull-down below) is marked .pop / .pop-sheet as it appears, so the CSS
+// gives it the glass look, and it comes up on a spring. Closing it (however
+// that pop-up closes: .remove(), or display:none for the sign-in) sends it
+// back down first. Phones only for the motion, never with Reduce Motion. A
+// pop-up that already moves its own way (the calendar growing out of the
+// reader's menu, _menuToCalendar) is left to do so.
+function _isPop(el) {
+  if (!el || el.nodeType !== 1 || el.tagName !== 'DIV' || (el.parentElement !== document.body && el.id !== 'signin-sheet')) return false;
+  const cs = getComputedStyle(el);
+  return cs.position === 'fixed' && cs.display === 'flex' && _atFoot(cs);
+}
+// Newer Chrome (and so Android) reports align-items:flex-end as "flow-end"
+function _atFoot(cs) { return /^(flex-end|end|flow-end)$/.test(cs.alignItems); }
+// The menus' spring (_SPRING), once it's there (a pop-up can open before that line has run)
+function _springEase() { try { return _SPRING; } catch (e) { return 'cubic-bezier(.3,1.35,.5,1)'; } }
+function _popMotionOK() {
+  return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !window.matchMedia?.('(min-width:1000px)').matches;
+}
+function _popIn(over) {
+  if (!_isPop(over)) return;
+  const sheet = [...over.children].find(c => c.nodeType === 1 && c.tagName !== 'STYLE');
+  if (!sheet) return;
+  over.classList.add('pop');
+  sheet.classList.add('pop-sheet');
+  if (!_popMotionOK() || sheet.style.animation === 'none' || sheet.getAnimations?.().length > 1) return;
+  sheet.style.animation = 'none';
+  const ease = _springEase();
+  sheet.animate({ transform: ['translateY(calc(100% + 24px))', 'none'] }, { duration: 560, easing: ease });
+  over.animate({ opacity: [0, 1] }, { duration: 200, easing: 'ease-out' });
+}
+// Going away: down it goes, then it's really removed. Its id goes at once, so
+// code that looks for it (or opens a new one) sees it gone straight away
+function _popOut(over, done) {
+  const sheet = over.querySelector(':scope > .pop-sheet');
+  if (!sheet || over._closing || !_popMotionOK()) return done();
+  over._closing = true;
+  over.removeAttribute('id');
+  over.style.pointerEvents = 'none';
+  sheet.getAnimations?.().forEach(a => a.cancel());
+  const from = getComputedStyle(sheet).transform;   // where a pull-down left it
+  const a = sheet.animate({ transform: [from === 'none' ? 'none' : from, 'translateY(calc(100% + 24px))'] }, { duration: 240, easing: 'cubic-bezier(.4,0,.8,.6)', fill: 'forwards' });
+  over.animate({ opacity: [1, 0] }, { duration: 240, easing: 'ease-in', fill: 'forwards' });
+  const end = () => done();
+  a.finished.then(end, end);
+}
+const _popRemove = Element.prototype.remove;
+Element.prototype.remove = function () {
+  if (this.classList?.contains('pop') && !this._closing) return _popOut(this, () => _popRemove.call(this));
+  return _popRemove.call(this);
+};
+new MutationObserver(list => {
+  for (const m of list) m.addedNodes.forEach(n => _popIn(n));
+}).observe(document.body, { childList: true });
+// The sign-in sheet is in the page from the start: it's shown and hidden
+document.getElementById('signin-sheet') && new MutationObserver(l => l.forEach(m => {
+  if (m.target.style.display === 'flex' && !/display:\s*flex/.test(m.oldValue || '')) _popIn(m.target);
+})).observe(document.getElementById('signin-sheet'), { attributes: true, attributeFilter: ['style'], attributeOldValue: true });
+
 // ── Pop-ups follow your finger ───────────────────────────────────────────────
 // On a phone, every pop-up that sits at the bottom of the screen can be pulled
 // down: it moves with your finger, closes if you pull far (or flick), and comes
@@ -8535,10 +8654,10 @@ const _sd = { sheet: null, over: null, x: 0, y: 0, dy: 0, on: false, t: 0 };
 function _sheetDragStart(target, x, y) {
   _sd.sheet = null;
   if (window.matchMedia?.('(min-width:1000px)').matches) return;   // on a computer pop-ups are centred boxes
-  const over = target?.closest?.('body > div');
+  const over = target?.closest?.('.pop') || target?.closest?.('body > div');
   if (!over || over === target) return;
   const cs = getComputedStyle(over);
-  if (cs.position !== 'fixed' || cs.display !== 'flex' || cs.alignItems !== 'flex-end') return;
+  if (cs.position !== 'fixed' || cs.display !== 'flex' || !_atFoot(cs)) return;
   const sheet = [...over.children].find(c => c.contains(target));
   if (!sheet || target.closest('input, textarea, select, .tpm-grip')) return;
   for (let el = target; el && el !== over; el = el.parentElement) if (el.scrollTop > 0) return;   // scrolling its content comes first
@@ -8564,7 +8683,7 @@ function _sheetDragEnd() {
   _sd.sheet = null;
   if (!sheet || !on) return;
   const flick = dy > 40 && dy / Math.max(1, performance.now() - t) > 0.5;
-  sheet.style.transition = 'transform .2s cubic-bezier(.2,.8,.2,1)';
+  sheet.style.transition = 'transform .2s var(--ease-out)';
   if (dy > 110 || flick) {
     sheet.style.transform = 'translateY(100%)';
     setTimeout(() => {
@@ -8944,7 +9063,7 @@ function openDeleteAccount() {
   m.id = 'del-sheet';
   m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(31,27,22,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease;';
   m.onclick = e => { if (e.target === m) m.remove(); };
-  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Delete account"><div class="dp-grab"></div>'
+  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Delete account">'
     + '<p class="del-t">' + (signedIn ? 'Delete your account?' : 'Delete everything on this phone?') + '</p>'
     + '<p class="del-s">' + (signedIn
         ? 'Your progress, history, milestones and settings will be deleted from your account and this phone, and you\'ll be signed out. This can\'t be undone.'
@@ -8994,8 +9113,9 @@ function openCredits() {
   m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(31,27,22,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease;';
   m.onclick = e => { if (e.target === m) m.remove(); };
   const row = (t, s) => '<div class="cr-row"><p>' + t + '</p><p>' + s + '</p></div>';
-  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Texts and credits" style="max-height:86vh;overflow-y:auto;"><div class="dp-grab"></div>'
-    + '<p class="del-t">Texts and credits</p>'
+  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Texts and credits" style="max-height:86vh;overflow-y:auto;">'
+    + '<div class="dp-head"><div><p class="ps-modal-title">Texts and credits</p><p class="ps-modal-sub">Where every text in Chitas comes from</p></div>'
+    + '<button type="button" class="ps-modal-close" aria-label="Close" onclick="document.getElementById(\'credits-sheet\').remove()">×</button></div>'
     + '<p class="cr-h">Texts, from Sefaria (sefaria.org)</p>'
     + row('Chumash', 'Hebrew text, with the translation you choose: the Metsudah Chumash (Metsudah Publications, CC BY), Rabbi Shraga Silverstein\'s Rashi Chumash (CC BY) or The Koren Jerusalem Bible (CC BY-NC)')
     + row('Rashi', 'The Metsudah Rashi Chumash, Metsudah Publications (CC BY)')
@@ -9068,13 +9188,36 @@ async function resetProgress() {
 // ZONE 28 · TABS & BOOT  (tab switching, app entry point)
 // ════════════════════════════════════════════════════════════════════
 // ── TABS ──────────────────────────────────────────────────────────────────────
+// The tab bar's light pill slides to the tab you tapped, on the same spring as
+// the menus (phones only; on a computer the bar is the side pane)
+function _tabPill(from) {
+  const to = document.querySelector('.tabbar > .nav-tab.on:not(.side-me)');
+  const bar = document.getElementById('tabbar');
+  if (!from || !to || !bar || typeof _popMotionOK !== 'function' || !_popMotionOK()) return;
+  const b = bar.getBoundingClientRect(), t = to.getBoundingClientRect();
+  if (!t.width || Math.abs(from.left - t.left) < 2) return;
+  bar.querySelector('.tab-pill')?.remove();
+  const pill = document.createElement('i');
+  pill.className = 'tab-pill';
+  pill.style.cssText = 'left:' + (t.left - b.left) + 'px;top:' + (t.top - b.top) + 'px;width:' + t.width + 'px;height:' + t.height + 'px';
+  bar.prepend(pill);
+  bar.classList.add('pill-moving');
+  const sx = from.width / t.width;
+  const a = pill.animate({ transform: ['translateX(' + (from.left - t.left) + 'px) scaleX(' + sx.toFixed(3) + ')', 'none'] },
+    { duration: 520, easing: _springEase() });
+  const end = () => { pill.remove(); bar.classList.remove('pill-moving'); };
+  a.finished.then(end, end);
+}
 function switchTab(id) {
   // On a computer the pane's Today / Progress / you are there while reading: they close the reader
   if (document.documentElement.classList.contains('reader-open') && document.getElementById('chabad-panel')?.style.display !== 'none' && window.matchMedia?.('(min-width:1000px)').matches) _closeReaderNow();
+  const was = document.querySelector('.screen.active');
+  const pillFrom = document.querySelector('.tabbar > .nav-tab.on:not(.side-me)')?.getBoundingClientRect();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
   const tab = document.getElementById('tab-' + id);
   if (tab) tab.classList.add('active');
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  if (tab && was && was !== tab) { _tabPill(pillFrom); tab.animate?.({ opacity: [0, 1] }, { duration: 220, easing: 'ease-out' }); }
   setGreeting();
   if (id === 'profile') renderProfile();
   window.scrollTo(0, 0);
@@ -9217,7 +9360,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
     el.style.transition = 'none';
     el.style.transform = 'translateX(' + (delta < 0 ? -40 : 40) + '%)';
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      el.style.transition = 'transform .28s cubic-bezier(.2,.7,.2,1), opacity .28s';
+      el.style.transition = 'transform .28s var(--ease-out), opacity .28s';
       el.style.transform = ''; el.style.opacity = '';
     }));
   }, { passive: true });
@@ -9332,7 +9475,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
     pk.style.transform = 'translateX(' + (dx > 0 ? dx - w : w + dx) + 'px)';
   }
   function releasePage(reader, dx, ms) {
-    const dir = dragDir(dx), w = reader.offsetWidth, ease = 'transform .24s cubic-bezier(.22,1,.36,1)';
+    const dir = dragDir(dx), w = reader.offsetWidth, ease = 'transform .24s var(--ease-out)';
     const go = canDrag(dir) && peek && (Math.abs(dx) > w * .25 || (Math.abs(dx) > 40 && ms < 260));
     reader.style.transition = ease;
     if (peek) peek.style.transition = ease;
@@ -9392,7 +9535,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
         // Enter animation
         requestAnimationFrame(() => {
           requestAnimationFrame(() => {
-            reader.style.transition = 'transform .3s cubic-bezier(.22,1,.36,1), opacity .2s ease';
+            reader.style.transition = 'transform .3s var(--ease-out), opacity .2s ease';
             reader.style.transform = '';
             reader.style.opacity = '';
             setTimeout(() => { reader.style.transition = ''; }, 320);
