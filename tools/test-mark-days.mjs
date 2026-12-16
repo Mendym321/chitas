@@ -155,7 +155,7 @@ console.log('The menu follows the finger from the left edge:');
   ok('let go slowly before 40%: it slides back in', await where(), null);
   await finger('#native-reader', 8, [20, 40, 70], 12);   // a quick flick, not far
   await p.waitForTimeout(450);
-  ok('a flick opens it, however short', await where(), { left: 12, w: (await where())?.w, open: true, shade: 1 });
+  ok('a flick opens it, however short', await where(), { left: 0, w: (await where())?.w, open: true, shade: 1 });
   await p.screenshot({ path: shot('menu-pulled') });
   await finger('#reader-menu .rm-panel', 250, [230, 200, 160, 110], 40);
   await p.waitForTimeout(450);
