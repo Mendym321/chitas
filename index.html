@@ -1403,12 +1403,14 @@ html.light { --glass-edge: inset 0 0 0 1px color-mix(in srgb, #fff 45%, transpar
 /* Pressing feels physical everywhere, as in the reader: what you press gives a
    little under the finger and springs back (scale, so it never fights a
    button's own transform) */
-button, .ml-tile, .ps-row { transition:scale .35s var(--ease-spring); }
-.stile { transition:transform .35s var(--ease-spring); }
-.lrow { transition:background .12s, scale .35s var(--ease-spring); }
-button:not(:disabled):active { opacity:1; scale:.96; }
-.ml-tile:active { scale:.97; }
-:is(.lrow, .ps-row):active { scale:.985; }
+@media (hover:none), (pointer:coarse) {   /* touch screens; a mouse gets hover instead */
+  button, .ml-tile, .ps-row { transition:scale .35s var(--ease-spring); }
+  .stile { transition:transform .35s var(--ease-spring); }
+  .lrow { transition:background .12s, scale .35s var(--ease-spring); }
+  button:not(:disabled):active { opacity:1; scale:.96; }
+  .ml-tile:active { scale:.97; }
+  :is(.lrow, .ps-row):active { scale:.985; }
+}
 .tabbar button, .tabbar button:active, .pop:active, #reader-menu button:active { scale:none; }
 @media (prefers-reduced-motion: reduce) { button, .ml-tile, .ps-row, .lrow { transition:none; } }
 
@@ -1416,7 +1418,6 @@ button:not(:disabled):active { opacity:1; scale:.96; }
 .tabbar { isolation:isolate; }
 .tabbar .tab-pill { position:absolute; z-index:-1; border-radius:16px; background:var(--on-ink); transform-origin:left center; pointer-events:none; }
 .tabbar.pill-moving > button.on { background:none; }
-@media (min-width:1000px) { .tabbar .tab-pill { background:var(--card2); border-radius:999px; } }
 
 /* The tab bar is dark frosted glass (mendel, Dec 2026: like iOS 26, but the
    pale glass blended into the cream page): the same ink bar as before, made
@@ -1436,7 +1437,8 @@ button:not(:disabled):active { opacity:1; scale:.96; }
   #main-app { margin-left:max(280px, calc(280px + (100vw - 280px - 1060px) / 2)) !important; }
 }
 @media (hover:hover) and (pointer:fine) {
-  .stile:hover, .ml-tile:hover { filter:brightness(1.05) saturate(1.05); }
+  .stile:hover, .ml-tile:hover { filter:brightness(1.04); }
+  .stile, .ml-tile, .lrow, .ps-row { transition:filter .12s, background .12s; }
   .lrow:hover, .ps-row:hover { background:var(--card2); }
   .wk-day:hover .wk-letter, .wk-day:hover .wk-num { color:var(--t1); }
   .ps-modal-close:hover { background:var(--card2); color:var(--t1); }
@@ -8136,7 +8138,7 @@ function openReaderSettings() {
     pop.parentNode.insertBefore(sh, pop);
     sh.animate?.({ opacity: [0, 1] }, { duration: 240 });
   }
-  _growFrom(pop, gear?.getBoundingClientRect(), { fromRad: 12, rad: 22, items: ':scope > *' });
+  if (!_growFrom(pop, gear?.getBoundingClientRect(), { fromRad: 12, rad: 22, items: ':scope > *' }) && _popMotionOK()) _popFade(pop, true);   // a computer: a quick fade
 }
 
 // The reader's settings: this section's reminder, under Appearance (the app
@@ -8225,12 +8227,12 @@ function _closeReaderNowCore() {
 // A tile on Today grows into its reader, and the reader shrinks back into the
 // tile when you leave; the reader's ☰ menu and its gear grow out of their
 // buttons. One helper (_growFrom): the shape stretches out of what you tapped
-// on a spring, and goes back into it. Phone and
-// computer alike, never with Reduce Motion.
+// on a spring, and goes back into it. Phones only (a computer gets a
+// quick fade instead, _popFade), never with Reduce Motion.
 var _grow = { tap: null, at: 0, back: null };   // var: a reader can open before this line has run
 document.addEventListener('pointerdown', e => { _grow.tap = e.target; _grow.at = performance.now(); }, true);
-function _growOK() {   // phone and computer alike (mendel, Dec 2026: the same updates everywhere)
-  return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+function _growOK() {   // phones only: on a computer things don't stretch or bounce (mendel, Dec 2026: "bouncy, cheap, overdone"), they fade
+  return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !window.matchMedia?.('(min-width:1000px)').matches;
 }
 // A real spring (it overshoots a little and settles), as the newest iPhone
 // menus move; phones without CSS linear() get a close curve instead
@@ -8245,7 +8247,7 @@ const _SPRING = (() => {
 // it (a squashed copy of el, scaled from that rect), with rounded corners that
 // stay round; what's inside fades in as it settles. back: shrink into it
 function _growFrom(el, from, o = {}) {
-  if (!el || !from || !(o.anyWidth ? _popMotionOK() : _growOK())) return null;   // anyWidth: pop-ups grow on a computer too
+  if (!el || !from || !_growOK()) return null;
   el.getAnimations?.().forEach(x => x.cancel());
   const r = el.getBoundingClientRect();
   if (!r.width || !r.height) return null;
@@ -8687,6 +8689,12 @@ function _popOpener(over) {
   over._opener = el;
   return el;
 }
+// On a computer: what macOS and Windows do for a dialog or popover, a short
+// fade with the slightest scale, no overshoot (in 150ms, out 120ms)
+function _popFade(el, inn) {
+  return el.animate(inn ? { opacity: [0, 1], transform: ['scale(.98)', 'none'] } : { opacity: [1, 0], transform: ['none', 'scale(.98)'] },
+    { duration: inn ? 150 : 120, easing: inn ? 'ease-out' : 'ease-in', fill: inn ? 'none' : 'forwards' });
+}
 function _popIn(over) {
   if (!_isPop(over)) return;
   const sheet = [...over.children].find(c => c.nodeType === 1 && c.tagName !== 'STYLE');
@@ -8701,12 +8709,12 @@ function _popIn(over) {
   // Like the menu and the gear: it grows out of what you tapped, phone and
   // computer alike (and goes back into it on closing, _popOut)
   const from = _popOpener(over);
-  if (from && _growFrom(sheet, from.getBoundingClientRect(), { fromRad: parseFloat(getComputedStyle(from).borderTopLeftRadius) || 14, rad: 32, items: ':scope > *', anyWidth: true })) {
+  if (from && _growFrom(sheet, from.getBoundingClientRect(), { fromRad: parseFloat(getComputedStyle(from).borderTopLeftRadius) || 14, rad: 32, items: ':scope > *' })) {
     over.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' });
     return;
   }
   const ease = _springEase();
-  if (_popWide()) sheet.animate({ transform: ['scale(.92)', 'none'], opacity: [0, 1, 1], offset: [0, .35, 1] }, { duration: 480, easing: ease });
+  if (_popWide()) { _popFade(sheet, true); over.animate({ opacity: [0, 1] }, { duration: 150, easing: 'ease-out' }); return; }
   else sheet.animate({ transform: ['translateY(calc(100% + 24px))', 'none'] }, { duration: 560, easing: ease });
   over.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' });
 }
@@ -8725,11 +8733,11 @@ function _popOut(over, done) {
   const ms = 300;
   const from = getComputedStyle(sheet).transform;   // where a pull-down left it
   const into = from === 'none' && over._opener?.isConnected && _popVisible(over._opener) ? over._opener : null;
-  const a = (into && _growFrom(sheet, into.getBoundingClientRect(), { back: true, fromRad: parseFloat(getComputedStyle(into).borderTopLeftRadius) || 14, rad: 32, anyWidth: true }))
+  const a = (into && _growFrom(sheet, into.getBoundingClientRect(), { back: true, fromRad: parseFloat(getComputedStyle(into).borderTopLeftRadius) || 14, rad: 32 }))
     || (_popWide()
-    ? sheet.animate({ transform: ['none', 'scale(.94)'], opacity: [1, 0] }, { duration: 220, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' })
+    ? _popFade(sheet, false)
     : sheet.animate({ transform: [from === 'none' ? 'none' : from, 'translateY(calc(100% + 24px))'] }, { duration: ms, easing: 'cubic-bezier(.32,0,.67,0)', fill: 'forwards' }));
-  over.animate({ opacity: [1, 0] }, { duration: ms, easing: 'cubic-bezier(.33,0,.4,1)', fill: 'forwards' });
+  over.animate({ opacity: [1, 0] }, { duration: _popWide() ? 120 : ms, easing: 'cubic-bezier(.33,0,.4,1)', fill: 'forwards' });
   const end = () => done();
   a.finished.then(end, end);
 }
@@ -9305,7 +9313,7 @@ async function resetProgress() {
 function _tabPill(from) {
   const to = document.querySelector('.tabbar > .nav-tab.on:not(.side-me)');
   const bar = document.getElementById('tabbar');
-  if (!from || !to || !bar || typeof _popMotionOK !== 'function' || !_popMotionOK()) return;
+  if (!from || !to || !bar || typeof _popMotionOK !== 'function' || !_popMotionOK() || _popWide()) return;   // a computer: it just moves
   const b = bar.getBoundingClientRect(), t = to.getBoundingClientRect();
   if (!t.width || Math.abs(from.left - t.left) < 2) return;
   bar.querySelector('.tab-pill')?.remove();
@@ -9329,7 +9337,7 @@ function switchTab(id) {
   const tab = document.getElementById('tab-' + id);
   if (tab) tab.classList.add('active');
   document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
-  if (tab && was && was !== tab) { _tabPill(pillFrom); tab.animate?.({ opacity: [0, 1] }, { duration: 220, easing: 'ease-out' }); }
+  if (tab && was && was !== tab) { _tabPill(pillFrom); tab.animate?.({ opacity: [0, 1] }, { duration: _popWide() ? 120 : 220, easing: 'ease-out' }); }
   setGreeting();
   if (id === 'profile') renderProfile();
   window.scrollTo(0, 0);
