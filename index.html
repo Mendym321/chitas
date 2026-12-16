@@ -494,10 +494,11 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .ps-time { border:none; background:var(--card2); color:var(--t1); font:600 14px var(--ui-font); padding:6px 8px; border-radius:10px; }
 #reader-menu { position:fixed; inset:0; z-index:1001; }
 #reader-menu .rm-shade { position:absolute; inset:0; background:rgba(31,27,22,.2); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); opacity:0; transition:opacity .2s; }
-#reader-menu .rm-panel { position:absolute; left:12px; top:calc(12px + env(safe-area-inset-top)); width:min(310px, calc(100vw - 24px)); max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--bg) 90%, transparent); -webkit-backdrop-filter:blur(24px) saturate(1.4); backdrop-filter:blur(24px) saturate(1.4); border-radius:26px; padding:10px 8px 12px; box-sizing:border-box; display:flex; flex-direction:column; box-shadow:0 16px 48px rgba(0,0,0,.26); transform:translateX(calc(-100% - 16px)); transition:transform .22s cubic-bezier(.3,.7,.3,1); }   /* a small card under the ☰ (it grows out of it: _growFrom), "‹ Today" on top */
+#reader-menu .rm-panel { position:absolute; left:12px; top:calc(12px + env(safe-area-inset-top)); width:min(310px, calc(100vw - 24px)); max-height:calc(100% - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); background:color-mix(in srgb, var(--bg) 74%, transparent); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); border-radius:26px; padding:10px 8px 12px; box-sizing:border-box; display:flex; flex-direction:column; box-shadow:0 16px 48px rgba(0,0,0,.24), inset 0 0 0 1px color-mix(in srgb, #fff 35%, transparent); transform:translateX(calc(-100% - 16px)); transition:transform .22s cubic-bezier(.3,.7,.3,1); }   /* a small card under the ☰ (it grows out of it: _growFrom), "‹ Today" on top */
 #reader-menu.open .rm-shade { opacity:1; }
 #reader-menu.open .rm-panel { transform:none; }
 #reader-menu .rm-top { display:flex; }
+#reader-settings-popover { background:color-mix(in srgb, var(--card) 74%, transparent) !important; -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:0 16px 48px rgba(0,0,0,.24), inset 0 0 0 1px color-mix(in srgb, #fff 35%, transparent) !important; }
 #reader-menu .rm-today { flex:1; display:flex; align-items:center; gap:6px; height:46px; padding:0 18px 0 14px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:800 16px var(--ui-font); cursor:pointer; }
 #reader-menu .rm-today:focus:not(:focus-visible) { outline:none; }
 #reader-menu .rm-foot { border-top:1px solid var(--border); margin:8px 4px 0; padding-top:10px; }
@@ -8026,7 +8027,7 @@ function openReaderSettings() {
 
   pop.style.display = 'flex';
   pop.getAnimations?.().forEach(a => a.cancel());
-  _growFrom(pop, gear?.getBoundingClientRect(), { fromRad: 12, rad: 22, origin: 'top right' });
+  _growFrom(pop, gear?.getBoundingClientRect(), { fromRad: 12, rad: 22, items: ':scope > *' });
 }
 
 // The reader's settings: this section's reminder, under Appearance (the app
@@ -8139,13 +8140,20 @@ function _growFrom(el, from, o = {}) {
   const fr = o.fromRad ?? 14, br = o.rad ?? 0;
   const small = { transform: 'translate(' + (from.left - r.left).toFixed(1) + 'px,' + (from.top - r.top).toFixed(1) + 'px) scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')', borderRadius: (fr / sx).toFixed(1) + 'px / ' + (fr / sy).toFixed(1) + 'px', transformOrigin: '0 0' };
   const big = { transform: 'translate(0px,0px) scale(1,1)', borderRadius: br + 'px', transformOrigin: '0 0' };
-  const ms = o.back ? 300 : 620;
-  const a = el.animate(o.back ? [big, small] : [small, big], { duration: ms, easing: o.back ? 'cubic-bezier(.5,0,.75,.4)' : _SPRING, fill: o.back ? 'forwards' : 'none' });
+  // Liquid: it widens first, then drops down (a middle frame where the width leads)
+  const mx = sx + (1 - sx) * .82, my = sy + (1 - sy) * .32;
+  const mid = { transform: 'translate(' + ((from.left - r.left) * .35).toFixed(1) + 'px,' + ((from.top - r.top) * .5).toFixed(1) + 'px) scale(' + mx.toFixed(4) + ',' + my.toFixed(4) + ')', borderRadius: (Math.max(fr, br) / mx).toFixed(1) + 'px / ' + (Math.max(fr, br) / my).toFixed(1) + 'px', transformOrigin: '0 0', offset: .28 };
+  const ms = o.back ? 300 : 660;
+  const a = el.animate(o.back ? [big, { ...mid, offset: .72 }, small] : [small, mid, big], { duration: ms, easing: o.back ? 'cubic-bezier(.5,0,.75,.4)' : _SPRING, fill: o.back ? 'forwards' : 'none' });
   if (o.veil) { const ov = el.style.overflow; el.style.overflow = 'hidden'; a.finished.catch(() => {}).then(() => { el.style.overflow = ov; }); }
   // What's inside: hidden while it's squashed, there once it has its shape
   [...el.children].filter(c => !c.classList.contains('grow-veil')).map(c => c.animate(
-    o.back ? { opacity: [1, 0] } : { opacity: [0, 0, 1], offset: [0, .3, 1] },
+    o.back ? { opacity: [1, 0] } : { opacity: [0, 0, 1], offset: [0, o.items ? .12 : .3, 1] },
     { duration: o.back ? 150 : 380, easing: 'ease-out', fill: o.back ? 'forwards' : 'none' })).forEach(ca => { if (o.back) a.finished.catch(() => {}).then(() => setTimeout(() => ca.cancel(), 0)); });
+  // Rows come in one after another, as the shape settles
+  if (o.items && !o.back) [...el.querySelectorAll(o.items)].slice(0, 12).forEach((it, i) => it.animate(
+    { opacity: [0, 1], transform: ['translateY(-8px) scale(.97)', 'none'] },
+    { duration: 360, delay: 110 + i * 28, easing: _SPRING, fill: 'backwards' }));
   if (o.veil) {   // a cover in the tile's colour: the tile grows, then the reader shows through
     const v = document.createElement('div');
     v.className = 'grow-veil';
@@ -8301,7 +8309,7 @@ function openReaderMenu(stay) {
     +     '<div class="rm-when"><h2>' + when + '</h2><p>' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d)) + '</p></div>'
     +     '<button type="button" class="rm-step" aria-label="The day after"' + step(dayOffset + 1) + '>' + chev(1) + '</button>'
     +   '</div>'
-    +   '<div class="rm-tools"><button type="button" class="rm-tool" onclick="closeReaderMenu();openDayPicker()">' + icon('calendar', 16) + 'Calendar</button>'
+    +   '<div class="rm-tools"><button type="button" class="rm-tool" onclick="_menuToCalendar()">' + icon('calendar', 16) + 'Calendar</button>'
     +     (dayOffset !== 0 ? '<button type="button" class="rm-tool" onclick="_menuDay(0)">Go to today</button>' : '') + '</div>'
     +   '</div>'
     + '</div>';
@@ -8311,7 +8319,7 @@ function openReaderMenu(stay) {
   else if (_growOK()) {   // tapped: it grows out of the ☰ button
     const btn = document.getElementById('reader-menu-btn')?.getBoundingClientRect();
     m.classList.add('open', 'stay');
-    const a = _growFrom(m.querySelector('.rm-panel'), btn, { fromRad: 12, rad: 26, origin: 'top left' });
+    const a = _growFrom(m.querySelector('.rm-panel'), btn, { fromRad: 12, rad: 26, items: '.rm-today, .rm-label, .rm-row, .ml-r, .rm-foot' });
     m.querySelector('.rm-shade').animate({ opacity: [0, 1] }, { duration: 240 });
     if (a) a.finished.catch(() => {}).then(() => m.classList.remove('stay'));
     else m.classList.remove('stay');
@@ -8324,6 +8332,15 @@ function openReaderMenu(stay) {
     if (!el || !piece) return;
     el.textContent = _trackLine(id, piece).replace(/^Parshas /, '').replace(/ · (Torah Ohr|Likkutei Torah)$/, '');
   }).catch(() => {}));
+}
+// Calendar in the menu: the menu turns into the calendar (it grows out of the
+// menu's own shape, as Apple's menus turn into their sheets)
+function _menuToCalendar() {
+  const m = document.getElementById('reader-menu'), from = m?.querySelector('.rm-panel')?.getBoundingClientRect();
+  m?.remove();
+  openDayPicker();
+  const sh = document.querySelector('#day-picker .dp-sheet');
+  if (sh && from) { sh.style.animation = 'none'; _growFrom(sh, from, { fromRad: 26, rad: 28, items: '.dp-head, #dp-body' }); }
 }
 // Another day from the reader (the menu's ‹ › and Today, or the calendar):
 // the reader moves to that day, as with its own day bar; from the menu, the
