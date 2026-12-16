@@ -508,7 +508,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu .rm-cal { overflow:hidden; margin-top:10px; }
 #reader-menu .rm-cal .dp-cal { background:color-mix(in srgb, var(--bg) 70%, transparent); padding:10px 4px 6px; }
 #reader-menu .rm-cal .dp-d { height:36px; }
-#reader-menu .rm-cal .dp-go { height:46px; font-size:15px; }
+#reader-menu .rm-cal .dp-go, #reader-menu .rm-cal .dp-info { display:none; }
 #reader-menu.rm-cal-on .rm-list { display:none; }
 #reader-menu .rm-panel { overflow-y:auto; }
 html.rm-on #reader-menu-btn { opacity:0; transition:opacity .1s; }   /* the ☰ became the menu */
@@ -4069,6 +4069,7 @@ function openDayPicker() {
 function _renderDayPicker() {
   const body = document.getElementById('dp-body');
   if (!body) return;
+  const inMenu = !!body.closest('#reader-menu');   // the side menu's calendar: a tap on a day goes there
   const today = appNow(); today.setHours(12, 0, 0, 0);
   const first = new Date(today.getFullYear(), today.getMonth() + _pickMonth, 1, 12);
   const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -4082,7 +4083,7 @@ function _renderDayPicker() {
   for (let n = 1; n <= days; n++) {
     const d = new Date(first.getFullYear(), first.getMonth(), n, 12), off = offOf(d);
     const cls = (off === 0 ? ' today' : '') + (off === _pickOff ? ' sel' : '') + (_canReadDay(off) ? '' : ' off') + (off > 0 ? ' ahead' : '');
-    cells += '<button class="dp-d' + cls + '"' + (_canReadDay(off) ? ' onclick="_pickOff=' + off + ';_renderDayPicker()"' : ' disabled') + '>'
+    cells += '<button class="dp-d' + cls + '"' + (_canReadDay(off) ? (inMenu ? ' onclick="_pickDay(' + off + ')"' : ' onclick="_pickOff=' + off + ';_renderDayPicker()"') : ' disabled') + '>'
       + '<svg viewBox="0 0 32 32" aria-hidden="true">' + (off <= 0 && !isRestDay(d) ? _quarterRing(dayDone(user, d, today), 16, 13, 2.6) : '') + '</svg>'
       + (he ? '<span class="cal-he" lang="he">' + _hebDayNum(d) + '</span>' : '<span>' + n + '</span>') + '</button>';
   }
