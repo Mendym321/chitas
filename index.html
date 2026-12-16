@@ -499,12 +499,18 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu.open .rm-panel { transform:none; }
 #reader-menu .rm-top { display:flex; }
 #reader-settings-popover { width:min(310px, calc(100vw - 24px)) !important; border-radius:26px !important; padding:16px 16px 14px !important; border:none !important; background:color-mix(in srgb, var(--bg) 74%, transparent) !important; -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:0 16px 48px rgba(0,0,0,.24), inset 0 0 0 1px color-mix(in srgb, #fff 35%, transparent) !important; }
-#reader-menu .rm-today { flex:1; display:flex; align-items:center; gap:6px; height:46px; padding:0 18px 0 14px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:800 16px var(--ui-font); cursor:pointer; }
+#reader-menu .rm-today { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; height:46px; padding:0 18px 0 14px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:800 16px var(--ui-font); cursor:pointer; }
 #reader-menu .rm-today:focus:not(:focus-visible) { outline:none; }
 #reader-menu .rm-dayblock { margin:8px 0 2px; padding:10px 8px 10px; border-radius:20px; background:color-mix(in srgb, var(--card) 62%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent); }
 #reader-menu .rm-dayblock h2 { font-size:19px !important; letter-spacing:-.2px !important; }
 #reader-menu .rm-dayblock .rm-day { margin:0 2px; }
 #reader-menu .rm-dayblock .rm-tools { margin-top:8px; }
+#reader-menu .rm-cal { overflow:hidden; margin-top:10px; }
+#reader-menu .rm-cal .dp-cal { background:color-mix(in srgb, var(--bg) 70%, transparent); padding:10px 4px 6px; }
+#reader-menu .rm-cal .dp-d { height:36px; }
+#reader-menu .rm-cal .dp-go { height:46px; font-size:15px; }
+#reader-menu.rm-cal-on .rm-list { display:none; }
+#reader-menu .rm-panel { overflow-y:auto; }
 #reader-menu .rm-dayblock .rm-step, #reader-menu .rm-dayblock .rm-tool { background:color-mix(in srgb, var(--bg) 70%, transparent); }
 /* Pressing feels physical: a button gives a little under the finger */
 #reader-menu .rm-today, #reader-menu .rm-row, #reader-menu .ml-r, #reader-menu .rm-step, #reader-menu .rm-tool, #reader-head > button, #reader-settings-popover button { transition:transform .25s cubic-bezier(.3,1.5,.5,1), background-color .15s; }
@@ -8382,12 +8388,33 @@ function _menuRowsIn(pn) {
 // Calendar in the menu: the menu turns into the calendar (it grows out of the
 // menu's own shape, as Apple's menus turn into their sheets)
 function _menuToCalendar() {
-  const m = document.getElementById('reader-menu'), from = m?.querySelector('.rm-panel')?.getBoundingClientRect();
-  m?.remove();
-  _pushBack(false);
-  openDayPicker();
-  const sh = document.querySelector('#day-picker .dp-sheet');
-  if (sh && from) { sh.style.animation = 'none'; _growFrom(sh, from, { fromRad: 26, rad: 28, items: '.dp-head, #dp-body' }); }
+  const m = document.getElementById('reader-menu'), block = m?.querySelector('.rm-dayblock');
+  if (!block) { openDayPicker(); return; }
+  const open = block.querySelector('#dp-body');
+  if (open) { _menuCalClose(block); return; }
+  // The calendar opens right there in the menu, under the day: no jump to the middle
+  _pickMonth = 0; _pickOff = dayOffset;
+  const today = appNow(), v = new Date(today); v.setDate(today.getDate() + dayOffset);
+  _pickMonth = (v.getFullYear() - today.getFullYear()) * 12 + v.getMonth() - today.getMonth();
+  const cal = document.createElement('div');
+  cal.id = 'dp-body'; cal.className = 'rm-cal';
+  block.appendChild(cal);
+  _renderDayPicker();
+  m.classList.add('rm-cal-on');
+  const btn = block.querySelector('.rm-tools .rm-tool'); if (btn) btn.lastChild.textContent = 'Close calendar';
+  if (_growOK()) {
+    const h = cal.scrollHeight;
+    cal.animate({ height: ['0px', h + 'px'], opacity: [0, 1] }, { duration: 520, easing: _SPRING });
+    m.querySelector('.rm-list')?.animate({ opacity: [1, 0] }, { duration: 160 });
+  }
+}
+function _menuCalClose(block) {
+  const cal = block.querySelector('#dp-body'), m = document.getElementById('reader-menu');
+  const btn = block.querySelector('.rm-tools .rm-tool'); if (btn) btn.lastChild.textContent = 'Calendar';
+  const done = () => { cal?.remove(); m?.classList.remove('rm-cal-on'); };
+  if (cal && _growOK()) {
+    cal.animate({ height: [cal.offsetHeight + 'px', '0px'], opacity: [1, 0] }, { duration: 240, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' }).finished.then(done, done);
+  } else done();
 }
 // Another day from the reader (the menu's ‹ › and Today, or the calendar):
 // the reader moves to that day, as with its own day bar; from the menu, the
@@ -8406,6 +8433,7 @@ async function _menuDay(off, fromCalendar) {
 }
 // The calendar's day: in the reader, open it there; on Today, go to it
 function _pickDay(off) {
+  if (document.querySelector('#reader-menu #dp-body')) { _menuDay(off); return; }   // the menu's own calendar: the menu stays, on that day
   document.getElementById('day-picker')?.remove();
   if (document.getElementById('chabad-panel')?.style.display === 'flex') _menuDay(off, true);
   else goToDay(off);
