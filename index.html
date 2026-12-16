@@ -494,7 +494,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .ps-time { border:none; background:var(--card2); color:var(--t1); font:600 14px var(--ui-font); padding:6px 8px; border-radius:10px; }
 #reader-menu { position:fixed; inset:0; z-index:1001; }
 #reader-menu .rm-shade { position:absolute; inset:0; background:rgba(31,27,22,.2); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); opacity:0; transition:opacity .2s; }
-#reader-menu .rm-panel { position:absolute; left:0; top:0; bottom:0; width:min(320px, 86vw); background:color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); border-radius:0 var(--r-l) var(--r-l) 0; padding:calc(12px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)); box-sizing:border-box; display:flex; flex-direction:column; box-shadow:8px 0 40px rgba(0,0,0,.2), inset -1px 0 0 color-mix(in srgb, #fff 35%, transparent); transform:translateX(-100%); transition:transform .22s cubic-bezier(.3,.7,.3,1); }   /* full height down the left side (a swipe from the edge pulls it out), "‹ Home" on top, the day under it */
+#reader-menu .rm-panel { position:absolute; left:10px; top:calc(10px + env(safe-area-inset-top)); bottom:calc(10px + env(safe-area-inset-bottom)); width:min(320px, calc(86vw - 10px)); background:color-mix(in srgb, var(--bg) 76%, transparent); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); border-radius:28px; padding:10px 8px 12px; box-sizing:border-box; display:flex; flex-direction:column; box-shadow:0 18px 50px rgba(0,0,0,.24), inset 0 0 0 1px color-mix(in srgb, #fff 35%, transparent); transform:translateX(calc(-100% - 12px)); transition:transform .22s cubic-bezier(.3,.7,.3,1); }   /* a floating glass panel down the whole left side: it grows out of ☰ when tapped, a swipe from the edge pulls it out; Home on top, where you tapped */
 #reader-menu.open .rm-shade { opacity:1; }
 #reader-menu.open .rm-panel { transform:none; }
 #reader-menu .rm-top { display:flex; }
@@ -511,6 +511,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu .rm-cal .dp-go { height:46px; font-size:15px; }
 #reader-menu.rm-cal-on .rm-list { display:none; }
 #reader-menu .rm-panel { overflow-y:auto; }
+html.rm-on #reader-menu-btn { opacity:0; transition:opacity .1s; }   /* the ☰ became the menu */
 #reader-menu .rm-dayblock .rm-step, #reader-menu .rm-dayblock .rm-tool { background:color-mix(in srgb, var(--bg) 70%, transparent); }
 /* Pressing feels physical: a button gives a little under the finger */
 #reader-menu .rm-today, #reader-menu .rm-row, #reader-menu .ml-r, #reader-menu .rm-step, #reader-menu .rm-tool, #reader-head > button, #reader-settings-popover button { transition:transform .25s cubic-bezier(.3,1.5,.5,1), background-color .15s; }
@@ -8342,14 +8343,14 @@ function openReaderMenu(stay) {
   document.body.appendChild(m);
   if (stay === 'drag') _rmSet(m, 0);   // pulled out by the finger (_rmPull): starts shut
   else if (stay) m.classList.add('open', 'stay');
-  else if (_growOK()) {   // tapped: it slides in on a spring, as a swipe brings it
+  else if (_growOK()) {   // tapped: it grows out of the ☰ you tapped, down the whole side
+    const btn = document.getElementById('reader-menu-btn')?.getBoundingClientRect();
     const pn = m.querySelector('.rm-panel');
     m.classList.add('open', 'stay');
     _pushBack('haptic');
-    const a = pn.animate({ transform: ['translateX(-100%)', 'translateX(0)'] }, { duration: 560, easing: _SPRING });
-    _menuRowsIn(pn);
+    const a = _growFrom(pn, btn, { fromRad: 12, rad: 28, items: '.rm-today, .rm-dayblock, .rm-label, .rm-row, .ml-r' });
     m.querySelector('.rm-shade').animate({ opacity: [0, 1] }, { duration: 260 });
-    a.finished.catch(() => {}).then(() => m.classList.remove('stay'));
+    if (a) a.finished.catch(() => {}).then(() => m.classList.remove('stay')); else m.classList.remove('stay');
   }
   else requestAnimationFrame(() => m.classList.add('open'));
   if (stay !== 'drag') _focusIfKeys(m.querySelector(stay ? '.rm-when' : '.rm-today'));
@@ -8442,12 +8443,13 @@ function closeReaderMenu() {
   const m = document.getElementById('reader-menu');
   if (!m || m.dataset.closing) return;
   const panel = m.querySelector('.rm-panel'), btn = document.getElementById('reader-menu-btn');
-  // Not pulled by a finger (that follows the finger): it slides back out
+  // Not pulled by a finger (that follows the finger): it goes back into ☰
   if (!panel.style.transform && _growOK() && m.classList.contains('open')) {
     m.dataset.closing = '1';
     _pushBack(false);
     m.style.pointerEvents = 'none';
-    panel.animate({ transform: ['translateX(0)', 'translateX(-100%)'] }, { duration: 260, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' });
+    if (btn?.offsetParent) _growFrom(panel, btn.getBoundingClientRect(), { back: true, fromRad: 12, rad: 28 });
+    else panel.animate({ transform: ['translateX(0)', 'translateX(calc(-100% - 12px))'] }, { duration: 260, easing: 'cubic-bezier(.4,0,.7,.2)', fill: 'forwards' });
     m.querySelector('.rm-shade').animate({ opacity: [1, 0] }, { duration: 260, fill: 'forwards' });
     setTimeout(() => m.remove(), 270);
     _focusIfKeys(btn);
@@ -8476,7 +8478,7 @@ function _rmSet(m, p, ms) {   // p: 0 shut … 1 open; ms: animate there
   const panel = m.querySelector('.rm-panel'), shade = m.querySelector('.rm-shade');
   panel.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.2,.8,.25,1)' : 'none';
   shade.style.transition = ms ? 'opacity ' + ms + 'ms linear' : 'none';
-  panel.style.transform = 'translateX(' + ((p - 1) * 100).toFixed(2) + '%)';
+  panel.style.transform = 'translateX(calc(' + ((p - 1) * 100).toFixed(2) + '% - ' + ((1 - p) * 12).toFixed(1) + 'px))';
   shade.style.opacity = p.toFixed(3);
 }
 const _rmG = { m: null, w: 0, p: 0, from: 0, pts: [], ticked: false };
