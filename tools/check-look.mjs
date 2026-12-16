@@ -258,15 +258,15 @@ for (const scheme of ['light', 'dark']) {
   await desk.keyboard.press('[');
   const back = await desk.evaluate(() => document.querySelector('.tabbar').getClientRects().length > 0);
   ok('[ folds the pane away (the text takes the width, a pill brings it back) and back', JSON.stringify(folded) === '[true,0,true]' && back, { folded, back });
-  // Back to Today: the ‹ in the banner, the logo, and Esc each close the reader
+  // Back to Today: the ‹ in the banner, the logo, and Esc each close the reader (it shrinks back into its tile first: 300ms)
   const shownR = () => desk.evaluate(() => document.getElementById('chabad-panel').style.display !== 'none');
   const backs = {};
   backs.says = await desk.evaluate(() => document.querySelector('.tabbar .nav-tab[data-tab="learn"]').innerText.trim());
-  await desk.click('.tabbar .nav-tab[data-tab="learn"]'); await desk.waitForTimeout(300); backs.home = !(await shownR());
+  await desk.click('.tabbar .nav-tab[data-tab="learn"]'); await desk.waitForTimeout(600); backs.home = !(await shownR());
   await desk.evaluate(() => openChabadPanel('rambam')); await desk.waitForTimeout(400);
-  await desk.click('.tabbar .side-logo'); await desk.waitForTimeout(300); backs.logo = !(await shownR());
+  await desk.click('.tabbar .side-logo'); await desk.waitForTimeout(600); backs.logo = !(await shownR());
   await desk.evaluate(() => openChabadPanel('rambam')); await desk.waitForTimeout(400);
-  await desk.keyboard.press('Escape'); await desk.waitForTimeout(300); backs.esc = !(await shownR());
+  await desk.keyboard.press('Escape'); await desk.waitForTimeout(600); backs.esc = !(await shownR());
   ok('reading: Home, the logo and Esc each go back to Today', backs.says === 'Home' && backs.home && backs.logo && backs.esc, backs);
   await desk.evaluate(() => { try { localStorage.removeItem('chitas_pane_folded'); } catch {} if (document.getElementById('chabad-panel').style.display !== 'none') closeChabadPanel(); });
   if (SHOTS) await desk.waitForTimeout(1200);   // the loading screen finishes fading

@@ -1416,6 +1416,7 @@ button:not(:disabled):active { opacity:1; scale:.96; }
 .tabbar { isolation:isolate; }
 .tabbar .tab-pill { position:absolute; z-index:-1; border-radius:16px; background:var(--on-ink); transform-origin:left center; pointer-events:none; }
 .tabbar.pill-moving > button.on { background:none; }
+@media (min-width:1000px) { .tabbar .tab-pill { background:var(--card2); border-radius:999px; } }
 
 /* The tab bar is dark frosted glass (mendel, Dec 2026: like iOS 26, but the
    pale glass blended into the cream page): the same ink bar as before, made
@@ -8224,12 +8225,12 @@ function _closeReaderNowCore() {
 // A tile on Today grows into its reader, and the reader shrinks back into the
 // tile when you leave; the reader's ☰ menu and its gear grow out of their
 // buttons. One helper (_growFrom): the shape stretches out of what you tapped
-// on a spring, and goes back into it. Phones
-// only (the computer's pane has nothing to grow from), never with Reduce Motion.
+// on a spring, and goes back into it. Phone and
+// computer alike, never with Reduce Motion.
 var _grow = { tap: null, at: 0, back: null };   // var: a reader can open before this line has run
 document.addEventListener('pointerdown', e => { _grow.tap = e.target; _grow.at = performance.now(); }, true);
-function _growOK() {
-  return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches && !window.matchMedia?.('(min-width:1000px)').matches;
+function _growOK() {   // phone and computer alike (mendel, Dec 2026: the same updates everywhere)
+  return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 // A real spring (it overshoots a little and settles), as the newest iPhone
 // menus move; phones without CSS linear() get a close curve instead
@@ -9304,7 +9305,7 @@ async function resetProgress() {
 function _tabPill(from) {
   const to = document.querySelector('.tabbar > .nav-tab.on:not(.side-me)');
   const bar = document.getElementById('tabbar');
-  if (!from || !to || !bar || typeof _popMotionOK !== 'function' || !_popMotionOK() || _popWide()) return;
+  if (!from || !to || !bar || typeof _popMotionOK !== 'function' || !_popMotionOK()) return;
   const b = bar.getBoundingClientRect(), t = to.getBoundingClientRect();
   if (!t.width || Math.abs(from.left - t.left) < 2) return;
   bar.querySelector('.tab-pill')?.remove();
