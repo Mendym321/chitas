@@ -8242,7 +8242,7 @@ const _SPRING = (() => {
 // it (a squashed copy of el, scaled from that rect), with rounded corners that
 // stay round; what's inside fades in as it settles. back: shrink into it
 function _growFrom(el, from, o = {}) {
-  if (!el || !from || !_growOK()) return null;
+  if (!el || !from || !(o.anyWidth ? _popMotionOK() : _growOK())) return null;   // anyWidth: pop-ups grow on a computer too
   el.getAnimations?.().forEach(x => x.cancel());
   const r = el.getBoundingClientRect();
   if (!r.width || !r.height) return null;
@@ -8667,6 +8667,22 @@ function _popMotionOK() {
 // On a computer a pop-up is a box in the middle: it grows a little into place
 // and shrinks back as it goes. On a phone it comes up from the bottom edge.
 function _popWide() { return !!window.matchMedia?.('(min-width:1000px)').matches; }
+// What was tapped to open a pop-up (a moment ago, on the page under it), if
+// it's still on screen: the pop-up grows out of it
+function _popVisible(el) {
+  const r = el.getBoundingClientRect();
+  return r.width > 4 && r.height > 4 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+}
+function _popOpener(over) {
+  let g; try { g = _grow; } catch (e) { return null; }
+  if (!g?.tap || performance.now() - g.at > 900) return null;
+  const el = g.tap.closest?.('button, a, [role=button], [onclick], .lrow, .ps-row, .stile, .ml-tile');
+  if (!el || el.closest('.pop') === over || el === document.body || el.closest('body > .pop') || !_popVisible(el)) return null;
+  const r = el.getBoundingClientRect();
+  if (r.width > innerWidth * .9 && r.height > innerHeight * .5) return null;   // a whole page, not a button
+  over._opener = el;
+  return el;
+}
 function _popIn(over) {
   if (!_isPop(over)) return;
   const sheet = [...over.children].find(c => c.nodeType === 1 && c.tagName !== 'STYLE');
@@ -8678,6 +8694,13 @@ function _popIn(over) {
   if (!sheet.contains(document.activeElement)) { if (!sheet.hasAttribute('tabindex')) sheet.setAttribute('tabindex', '-1'); sheet.focus?.({ preventScroll: true }); }
   if (!_popMotionOK() || sheet.style.animation === 'none' || sheet.getAnimations?.().length > 1) return;
   sheet.style.animation = 'none';
+  // Like the menu and the gear: it grows out of what you tapped, phone and
+  // computer alike (and goes back into it on closing, _popOut)
+  const from = _popOpener(over);
+  if (from && _growFrom(sheet, from.getBoundingClientRect(), { fromRad: parseFloat(getComputedStyle(from).borderTopLeftRadius) || 14, rad: 32, items: ':scope > *', anyWidth: true })) {
+    over.animate({ opacity: [0, 1] }, { duration: 260, easing: 'ease-out' });
+    return;
+  }
   const ease = _springEase();
   if (_popWide()) sheet.animate({ transform: ['scale(.92)', 'none'], opacity: [0, 1, 1], offset: [0, .35, 1] }, { duration: 480, easing: ease });
   else sheet.animate({ transform: ['translateY(calc(100% + 24px))', 'none'] }, { duration: 560, easing: ease });
@@ -8697,9 +8720,11 @@ function _popOut(over, done) {
   sheet.getAnimations?.().forEach(a => a.cancel());
   const ms = 300;
   const from = getComputedStyle(sheet).transform;   // where a pull-down left it
-  const a = _popWide()
+  const into = from === 'none' && over._opener?.isConnected && _popVisible(over._opener) ? over._opener : null;
+  const a = (into && _growFrom(sheet, into.getBoundingClientRect(), { back: true, fromRad: parseFloat(getComputedStyle(into).borderTopLeftRadius) || 14, rad: 32, anyWidth: true }))
+    || (_popWide()
     ? sheet.animate({ transform: ['none', 'scale(.94)'], opacity: [1, 0] }, { duration: 220, easing: 'cubic-bezier(.4,0,.6,1)', fill: 'forwards' })
-    : sheet.animate({ transform: [from === 'none' ? 'none' : from, 'translateY(calc(100% + 24px))'] }, { duration: ms, easing: 'cubic-bezier(.32,0,.67,0)', fill: 'forwards' });
+    : sheet.animate({ transform: [from === 'none' ? 'none' : from, 'translateY(calc(100% + 24px))'] }, { duration: ms, easing: 'cubic-bezier(.32,0,.67,0)', fill: 'forwards' }));
   over.animate({ opacity: [1, 0] }, { duration: ms, easing: 'cubic-bezier(.33,0,.4,1)', fill: 'forwards' });
   const end = () => done();
   a.finished.then(end, end);
