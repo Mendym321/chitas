@@ -588,7 +588,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .lt-body { direction:rtl; text-align:justify; text-align-last:right; font-family:'DachHeilig','Frank Ruhl Libre','Noto Serif Hebrew',serif; --rf-sz:19px; --rf-lh:1.6; color:var(--t1); margin-bottom:.15em; }
 .lt-body.lt-last { text-align-last:center; }
 .lt-sefer { font-synthesis:none; }   /* never a made-up bold: everything in the one regular Heilig face */
-.lt-sefer .lt-open { font-weight:400; font-size:1.4em; line-height:1; }   /* the opening words: the title's face, larger */
+.lt-sefer .lt-open { font-weight:400; font-size:1.1em; line-height:1; }   /* the opening words: a touch larger, as in the printed sefer (they were 1.4em); line-height:1 keeps the first line's spacing the same as the rest */
+.lt-sefer .lt-drop { float:right; font-size:1.5em; line-height:1; margin:.11em 0 .4em .35em; }   /* the first bold word, as in the sefer: its letters' top level with its row's (measured in a screenshot), a little space before the next word, and a bottom margin that always reaches into the second line, so that line is indented beside it on every phone (without it the box ended 0.1px past the first line and some phones dropped the indent) */
 .lt-sefer .lt-em { font-weight:400; font-size:1.15em; }
 .lt-sefer .lt-body small { font-size:.78em; color:var(--t2); }
 .hy-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; direction:rtl; margin:14px 0 18px; padding:9px 2px 8px; border-top:3px double var(--t1); border-bottom:1px solid var(--border); font-family:'Vilna','Frank Ruhl Libre',serif; color:var(--t1); }   /* the day's line in Vilna, like Dvar Malchus's */
@@ -10320,8 +10321,13 @@ function _ltHtml(raw) {
   t = t.replace(/^((?:<span class="lt-pg">[^<]*<\/span>\s*)?)(\([^()<]{2,60}\))/, '$1<b>$2</b>');
   // Not <b>: a bold Heilig is another font file (thin, on phones). The opening words and other
   // emphasis are the regular face, larger, styled by class
-  return t.replace(/^((?:<span class="lt-pg">[^<]*<\/span>\s*)?)<b>([\s\S]*?)<\/b>/, '$1<span class="lt-open">$2</span>')
-    .replace(/<b>/g, '<span class="lt-em">').replace(/<\/b>/g, '</span>');
+  // As in the printed sefer, the paragraph's first bold word is a drop cap two lines tall, and
+  // the lines beside it are indented; the rest of the opening words are only a touch larger
+  return t.replace(/^((?:<span class="lt-pg">[^<]*<\/span>\s*)?)<b>([\s\S]*?)<\/b>/, (_, pg, w) => {
+    const m = w.match(/^([^\s(<][^\s<]*)\s*([\s\S]*)$/);   // a first word (not a bracketed verse)
+    if (!m) return pg + '<span class="lt-open">' + w + '</span>';
+    return '<span class="lt-drop">' + m[1] + '</span>' + pg + (m[2] ? '<span class="lt-open">' + m[2] + '</span>' : '');
+  }).replace(/<b>/g, '<span class="lt-em">').replace(/<\/b>/g, '</span>');
 }
 
 async function _ltOpen(i) {
