@@ -1411,17 +1411,29 @@ button:not(:disabled):active { opacity:1; scale:.96; }
 .tabbar .tab-pill { position:absolute; z-index:-1; border-radius:16px; background:var(--on-ink); transform-origin:left center; pointer-events:none; }
 .tabbar.pill-moving > button.on { background:none; }
 
-/* The tab bar is frosted glass too (mendel, Dec 2026: like iOS 26), over the
-   page as the menus and pop-ups are; the tab you're on is a soft ink lozenge.
-   Phones only: on a computer the bar is the side pane. */
+/* The tab bar is dark frosted glass (mendel, Dec 2026: like iOS 26, but the
+   pale glass blended into the cream page): the same ink bar as before, made
+   see-through with a blur, so it still anchors the screen. Phones only: on a
+   computer the bar is the side pane. */
 @media (max-width:999px) {
-  .tabbar { background:var(--glass); -webkit-backdrop-filter:blur(24px) saturate(1.8); backdrop-filter:blur(24px) saturate(1.8); box-shadow:0 10px 30px rgba(30,20,5,.16), var(--glass-edge); border-radius:26px; }
-  .tabbar button { color:var(--t2); }
-  .tabbar button.on, .tabbar .tab-pill { background:color-mix(in srgb, var(--t1) 9%, transparent); color:var(--t1); }
-  .tabbar .tab-pill { border-radius:18px; }
+  .tabbar { background:color-mix(in srgb, var(--ink) 74%, transparent); -webkit-backdrop-filter:blur(24px) saturate(1.8); backdrop-filter:blur(24px) saturate(1.8); box-shadow:0 10px 30px rgba(30,20,5,.2), inset 0 0 0 1px color-mix(in srgb, #fff 10%, transparent); border-radius:26px; }
+  .tabbar .tab-pill { background:var(--on-ink); border-radius:18px; }
   .tabbar button.on { border-radius:18px; }
   /* the glass shows what's under it, so the fade under the bar is only a light one */
   #main-app::after { height:calc(80px + env(safe-area-inset-bottom)); background:linear-gradient(to bottom, color-mix(in srgb, var(--bg) 0%, transparent), color-mix(in srgb, var(--bg) 55%, transparent)); }
+}
+
+/* On a computer: the page sits in the middle of the space beside the pane, as
+   the reader's text does, and what you can click answers the mouse */
+@media (min-width:1000px) {
+  #main-app { margin-left:max(280px, calc(280px + (100vw - 280px - 1060px) / 2)) !important; }
+}
+@media (hover:hover) and (pointer:fine) {
+  .stile:hover, .ml-tile:hover { filter:brightness(1.05) saturate(1.05); }
+  .lrow:hover, .ps-row:hover { background:var(--card2); }
+  .wk-day:hover .wk-letter, .wk-day:hover .wk-num { color:var(--t1); }
+  .ps-modal-close:hover { background:var(--card2); color:var(--t1); }
+  .btn-quiet:hover, .dp-today:hover { filter:brightness(.97); }
 }
 </style>
 <!-- Firebase SDK -->
@@ -8627,6 +8639,9 @@ function _popIn(over) {
   if (!sheet) return;
   over.classList.add('pop');
   sheet.classList.add('pop-sheet');
+  // Keyboard and screen readers: into the pop-up, and back where you were after
+  over._from = document.activeElement;
+  if (!sheet.contains(document.activeElement)) { if (!sheet.hasAttribute('tabindex')) sheet.setAttribute('tabindex', '-1'); sheet.focus?.({ preventScroll: true }); }
   if (!_popMotionOK() || sheet.style.animation === 'none' || sheet.getAnimations?.().length > 1) return;
   sheet.style.animation = 'none';
   const ease = _springEase();
@@ -8638,6 +8653,8 @@ function _popIn(over) {
 // while the blur behind it clears, then it's really removed. Its id goes at
 // once, so code that looks for it (or opens a new one) sees it gone straight away
 function _popOut(over, done) {
+  const back = over._from;
+  if (back?.isConnected && over.contains(document.activeElement)) back.focus?.({ preventScroll: true });
   const sheet = over.querySelector(':scope > .pop-sheet');
   if (!sheet || over._closing || !_popMotionOK()) return done();
   over._closing = true;
@@ -8653,6 +8670,15 @@ function _popOut(over, done) {
   const end = () => done();
   a.finished.then(end, end);
 }
+// Esc closes the pop-up on top, the same as a tap beside it (so each keeps
+// its own way of closing); before anything else that listens for Esc
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const top = [...document.querySelectorAll('.pop')].filter(o => !o._closing && o.getClientRects().length).sort((a, b) => (+getComputedStyle(b).zIndex || 0) - (+getComputedStyle(a).zIndex || 0))[0];
+  if (!top) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  top.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+}, true);
 const _popRemove = Element.prototype.remove;
 Element.prototype.remove = function () {
   if (this.classList?.contains('pop') && !this._closing) return _popOut(this, () => _popRemove.call(this));

@@ -89,7 +89,8 @@ mendel, Dec 2026: the app should feel like one thing, not features added one by 
 - **One text field** in pop-ups: 1.5px line, `--r-s` corners, a soft ring when typing, no resize corner.
 - **Pressing gives.** Every button shrinks a little under the finger and springs back (`scale`, so it never fights a button's own `transform`); tiles and list rows a little less. Not the tab bar, which has its own:
 - **The tab bar's pill slides** to the tab you tap, on the same spring (`_tabPill`), and the screen fades in. Phones only, never with Reduce Motion.
-- **The tab bar is frosted glass** on a phone (mendel, Dec 2026: like iOS 26), the tab you're on a soft ink lozenge; what scrolls under it shows through, with only a light fade.
+- **The tab bar is dark frosted glass** on a phone (mendel, Dec 2026: like iOS 26; a pale glass blended into the cream page): the same ink bar, see-through with a blur, the tab you're on the light pill.
+- **On a computer**: the page sits centred in the space beside the pane (as the reader's text does); tiles and rows answer the mouse (hover, only where there is a mouse); Esc closes the pop-up on top (like a tap beside it); opening a pop-up moves the keyboard into it, and closing it goes back where you were.
 - **Names**: the first tab is **Home** on a phone too (as on a computer and in the reader's menu). The big title on it still names the day (Today, Yesterday, Wednesday), since that's what it shows; "Today" is a day, "Home" is the screen.
 - **Motion tokens**: `--ease-out` for things that arrive, `--ease-spring` (CSS) and `_SPRING` (script) for things that answer your finger. No new curve copied in.
 
