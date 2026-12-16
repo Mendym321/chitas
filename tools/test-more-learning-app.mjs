@@ -216,11 +216,11 @@ await check('the menus list Sotah during the Omer (as Today does), with its daf,
   return [_menuDaily(d), _menuPiece('sotah', d), _menuDaily(out)];
 }, [['hayomYom', 'sotah'], 'Daf 2', ['hayomYom']]);
 
-await check('Home in the menu closes the reader, even from inside a maamar', async () => {
+await check('"‹ Today" in the menu closes the reader, even from inside a maamar', async () => {
   await openExtraReader('likkuteiTorah'); await new Promise(r => setTimeout(r, 200)); await _ltOpen(1);
   openReaderMenu(); await new Promise(r => setTimeout(r, 300));
-  document.querySelector('#reader-menu .rm-home').click();
-  await new Promise(r => setTimeout(r, 300));
+  document.querySelector('#reader-menu .rm-today').click();
+  await new Promise(r => setTimeout(r, 450));
   return [document.getElementById('chabad-panel').style.display, !document.getElementById('reader-menu'), _rv.sid];
 }, ['none', true, null]);
 

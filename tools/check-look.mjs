@@ -82,8 +82,22 @@ for (const scheme of ['light', 'dark']) {
   const looks = [];
   await page.evaluate(() => openChabadPanel('rambam')); await page.waitForTimeout(300);
   ok('on a phone, a fade under the floating bar (nothing dark meets it)', await page.evaluate(() => /gradient/.test(getComputedStyle(document.getElementById('main-app'), '::after').backgroundImage)));
-  ok('on a phone, the reader has ☰, and the tab still says Today', await page.evaluate(() => !!document.getElementById('reader-menu-btn').getClientRects().length && document.querySelector('.tabbar .nav-tab[data-tab="learn"]').textContent.includes('Today') && !document.querySelector('.tabbar .tab-home').getClientRects().length));
+  ok('on a phone, the reader has ☰, and the tab says Home (as the menu does)', await page.evaluate(() => !!document.getElementById('reader-menu-btn').getClientRects().length && document.querySelector('.tabbar .nav-tab[data-tab="learn"]').textContent.trim() === 'Home'));
   await page.evaluate(() => closeChabadPanel());
+  // Every pop-up is the same glass sheet with the same header (DESIGN.md, One look for every pop-up)
+  const pops = await page.evaluate(async () => {
+    const out = {};
+    for (const [name, open] of [['calendar', () => openDayPicker()], ['feedback', () => openFeedback()], ['credits', () => openCredits()], ['reminders', () => openReminders()], ['sign in', () => openSignIn()]]) {
+      open(); await new Promise(r => setTimeout(r, 60));
+      const over = [...document.querySelectorAll('.pop')].pop(), sheet = over?.querySelector(':scope > .pop-sheet');
+      const cs = sheet && getComputedStyle(sheet);
+      out[name] = !!sheet && cs.borderTopLeftRadius === '32px' && cs.borderBottomRightRadius === '32px' && !!sheet.querySelector('.ps-modal-close') && !!sheet.querySelector('.ps-modal-title');
+      if (over?.id === 'signin-sheet') over.style.display = 'none'; else over?.remove();
+      await new Promise(r => setTimeout(r, 300));
+    }
+    return out;
+  });
+  ok('every pop-up is the same glass sheet, with a title and a round ×', Object.values(pops).every(Boolean), pops);
   ok('on a phone, the bottom bar is its three tabs only', await page.evaluate(() => [...document.querySelectorAll('.tabbar > *')].filter(e => getComputedStyle(e).display !== 'none').length) === 3);
   for (const id of [...READERS, 'hayomYom', ...EXTRAS]) {
     await page.evaluate(id => (['chumash', 'tehillim', 'tanya', 'rambam', 'hayomYom'].includes(id) ? openChabadPanel(id) : openExtraReader(id)), id).catch(e => ok(`${id}: opens`, false, e.message.split('\n')[0]));
@@ -244,15 +258,15 @@ for (const scheme of ['light', 'dark']) {
   await desk.keyboard.press('[');
   const back = await desk.evaluate(() => document.querySelector('.tabbar').getClientRects().length > 0);
   ok('[ folds the pane away (the text takes the width, a pill brings it back) and back', JSON.stringify(folded) === '[true,0,true]' && back, { folded, back });
-  // Back to Today: the ‹ in the banner, the logo, and Esc each close the reader
+  // Back to Today: the ‹ in the banner, the logo, and Esc each close the reader (it shrinks back into its tile first: 300ms)
   const shownR = () => desk.evaluate(() => document.getElementById('chabad-panel').style.display !== 'none');
   const backs = {};
   backs.says = await desk.evaluate(() => document.querySelector('.tabbar .nav-tab[data-tab="learn"]').innerText.trim());
-  await desk.click('.tabbar .nav-tab[data-tab="learn"]'); await desk.waitForTimeout(300); backs.home = !(await shownR());
+  await desk.click('.tabbar .nav-tab[data-tab="learn"]'); await desk.waitForTimeout(600); backs.home = !(await shownR());
   await desk.evaluate(() => openChabadPanel('rambam')); await desk.waitForTimeout(400);
-  await desk.click('.tabbar .side-logo'); await desk.waitForTimeout(300); backs.logo = !(await shownR());
+  await desk.click('.tabbar .side-logo'); await desk.waitForTimeout(600); backs.logo = !(await shownR());
   await desk.evaluate(() => openChabadPanel('rambam')); await desk.waitForTimeout(400);
-  await desk.keyboard.press('Escape'); await desk.waitForTimeout(300); backs.esc = !(await shownR());
+  await desk.keyboard.press('Escape'); await desk.waitForTimeout(600); backs.esc = !(await shownR());
   ok('reading: Home, the logo and Esc each go back to Today', backs.says === 'Home' && backs.home && backs.logo && backs.esc, backs);
   await desk.evaluate(() => { try { localStorage.removeItem('chitas_pane_folded'); } catch {} if (document.getElementById('chabad-panel').style.display !== 'none') closeChabadPanel(); });
   if (SHOTS) await desk.waitForTimeout(1200);   // the loading screen finishes fading
