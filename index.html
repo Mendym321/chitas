@@ -1025,7 +1025,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .smk-n { font-size:.62em; color:var(--rc); font-weight:600; }
 .smk-he2 { font-size:.88em; }
 .smk-onk { font-size:.72em; color:var(--t2); }
-.smk-jump { position:sticky; top:0; z-index:2; display:flex; gap:6px; overflow-x:auto; direction:rtl; padding:8px 0 10px; margin:0 0 6px; background:var(--bg); scrollbar-width:none; }
+.smk-jump { position:sticky; top:0; z-index:2; display:flex; gap:6px; overflow-x:auto; overscroll-behavior-x:contain; direction:rtl; padding:8px 0 10px; margin:0 0 6px; background:var(--bg); scrollbar-width:none; }
 .smk-jump::-webkit-scrollbar { display:none; }
 .smk-jump button:first-child { margin-inline-start:auto; }
 .smk-jump button:last-child { margin-inline-end:auto; }
@@ -9048,6 +9048,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
   let touchCurX = 0, touchStartT = 0;
   let swiping = false;
   let swipeDir = 0; // -1 = left (prev), +1 = right (next)
+  let ignore = false;   // this touch began on a row that scrolls sideways
   const RATIO     = 1.8;  // horizontal must be this times vertical
 
   function getReader() { return document.getElementById('native-reader'); }
@@ -9057,6 +9058,12 @@ async function _saveDayAhead(d, iso, chumashLines) {
     if (!reader || reader.style.display === 'none') return;
     // Only handle touches that start on or within the reader
     if (!reader.contains(e.target)) return;
+    swiping = false; swipeDir = 0; ignore = false;
+    // A row that scrolls sideways of its own (Shnayim Mikra's aliyah bar): the finger scrolls
+    // that row, and the page stays where it is
+    for (let el = e.target; el && el !== reader; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) { ignore = true; return; }
+    }
     // A swipe from the left edge pulls out the menu. In the phone app the edge
     // is ours (wider, like iPhone's own back swipe); in a browser, Safari keeps
     // the very edge for its back gesture
@@ -9072,7 +9079,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
   document.addEventListener('touchmove', e => {
     const reader = getReader();
     if (!reader || reader.style.display === 'none') return;
-    if (!reader.contains(e.target)) return;
+    if (!reader.contains(e.target) || ignore) return;
 
     const dx = e.touches[0].clientX - touchStartX;
     const dy = e.touches[0].clientY - touchStartY;
@@ -9136,6 +9143,10 @@ async function _saveDayAhead(d, iso, chumashLines) {
   }
   function dragPage(reader, dx) {
     const dir = dragDir(dx), w = reader.offsetWidth;
+    // A reader for the week or a whole sefer (Shnayim Mikra, Likkutei Torah) has no other day
+    // beside it: the page stays put under your finger
+    const sec = document.getElementById('chabad-mark-btn')?.dataset?.sectionId;
+    if (sec && !_readsByDay(sec)) return;
     reader.style.transition = 'none';
     if (!canDrag(dir)) { peek?.remove(); peek = null; reader.style.transform = 'translateX(' + dx * .2 + 'px)'; return; }
     const pk = peekPage(reader, dir);
@@ -10192,7 +10203,14 @@ function _smkJumpMark() {
   document.querySelectorAll('#native-reader-content .smk-al').forEach(h => { if (h.getBoundingClientRect().top <= top) cur = +h.id.slice(5); });
   if (bar.dataset.cur === String(cur)) return;
   bar.dataset.cur = cur;
-  bar.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === cur; b.classList.toggle('on', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  bar.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === cur; b.classList.toggle('on', on); if (on) _smkBarShow(bar, b); });
+}
+// Bring the aliyah you're in into view on the bar, by scrolling the bar alone (scrollIntoView
+// would also nudge the page itself, and on iPhone stop it mid-scroll)
+function _smkBarShow(bar, b) {
+  const br = bar.getBoundingClientRect(), r = b.getBoundingClientRect(), pad = 12;
+  const d = r.left < br.left + pad ? r.left - br.left - pad : r.right > br.right - pad ? r.right - br.right + pad : 0;
+  if (d) bar.scrollTo({ left: bar.scrollLeft + d, behavior: 'smooth' });
 }
 function _renderShnayimMikra(piece, groups, rs, haft) {
   const loadEl = document.getElementById('native-reader-loading'), contEl = document.getElementById('native-reader-content');
