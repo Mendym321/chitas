@@ -24,6 +24,7 @@ const day = iso => JSON.parse(JSON.stringify(M.cycleDay(cycles, iso)));
 console.log('Daily cycles');
 check('12 Cheshvan 5787: Bechoros 35, Yirmiyahu 41, Kitzur 10:20 to the end of the siman', day('2026-10-23'), {
   daf: { label: 'Bechoros 35', ref: 'Bekhorot 35a-35b', note: null },
+  amud: { label: 'Sukkah 4a', ref: 'Sukkah 4a', note: null },
   nach: { label: 'Yirmiyahu 41', ref: 'Jeremiah 41' },
   kitzur: { label: 'Siman 10:20–26', ref: 'Kitzur Shulchan Arukh 10:20-26' },
 });
@@ -44,6 +45,14 @@ check('15 Elul is Klalim, with no text', day('2027-09-17').kitzur, { label: 'Kla
 check('every day of the schedule is there', cycles.days.length, Math.round((Date.parse(cycles.end) - Date.parse(cycles.start)) / 864e5) + 1);
 check('outside the schedule: nothing', [M.cycleDay(cycles, '2026-08-31'), M.cycleDay(cycles, '2030-10-01')], [null, null]);
 check('Nach Yomi goes one chapter a day', [day('2026-10-24').nach.label, day('2026-10-25').nach.label], ['Yirmiyahu 42', 'Yirmiyahu 43']);
+
+console.log('Amud Yomi (Dirshu)');
+// Dirshu's own dates: Yoma finished and Sukkah began Mon 8 Cheshvan 5787 (19 Oct 2026)
+check('Sukkah begins on 8 Cheshvan 5787', [day('2026-10-18').amud.label, day('2026-10-19').amud.label], ['Yoma 88a', 'Sukkah 2a']);
+check('one amud a day, a then b', ['2026-12-16', '2026-12-17', '2026-12-18'].map(i => day(i).amud.ref), ['Sukkah 31a', 'Sukkah 31b', 'Sukkah 32a']);
+check('the app\'s spelling, Sefaria\'s ref', day('2027-06-01').amud, { label: 'Rosh Hashanah 20b', ref: 'Rosh Hashanah 20b', note: null });
+check('an amud for every day', cycles.amud.length, cycles.days.length);
+check('a schedule without Amud Yomi (an older copy): not in the app yet', M.cycleDay({ ...cycles, amud: undefined }, '2026-12-17').amud, undefined);
 
 check('daf numbers in Hebrew letters', [2, 15, 16, 35, 64, 100, 119, 142, 176].map(M.hebNumeral), ['ב', 'טו', 'טז', 'לה', 'סד', 'ק', 'קיט', 'קמב', 'קעו']);
 

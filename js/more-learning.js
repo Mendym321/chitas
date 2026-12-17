@@ -26,7 +26,7 @@ const NACH_BOOKS = {
 
 const _lastSpace = s => { const i = s.lastIndexOf(' '); return [s.slice(0, i), s.slice(i + 1)]; };
 
-// "Bechorot 35" → "Bechoros 35"
+// "Bechorot 35" → "Bechoros 35" (and an amud: "Rosh Hashana 20b" → "Rosh Hashanah 20b")
 function dafLabel(hebcalName) {
   const [name, daf] = _lastSpace(hebcalName);
   return (MASECHTOS[name] || name) + ' ' + daf;
@@ -44,7 +44,7 @@ function kitzurLabel(reading) {
   return (two ? 'Simanim ' : 'Siman ') + from + (to ? '–' + to : '');
 }
 
-// The day's piece of each daily cycle: { daf, nach, kitzur }, each { label, ref, note? }
+// The day's piece of each daily cycle: { daf, amud, nach, kitzur }, each { label, ref, note? }
 // (ref null when there's no text to show), or null outside the schedule's dates
 function cycleDay(cycles, iso) {
   if (!cycles || iso < cycles.start || iso > cycles.end) return null;
@@ -55,6 +55,8 @@ function cycleDay(cycles, iso) {
   return {
     // ref may be several, joined by "|" (Me'ilah 22 is also Kinnim's first perek)
     daf: { label: dafLabel(dafName), ref: dafRef, note: note || null },
+    // Amud Yomi: one amud a day (cycles.amud, alongside days)
+    amud: cycles.amud && cycles.amud[n] ? { label: dafLabel(cycles.amud[n][0]), ref: cycles.amud[n][1], note: null } : undefined,
     nach: { label: nachLabel(nachRef), ref: nachRef },
     kitzur: kitzur == null ? null
       : { label: kitzurLabel(kitzur), ref: kitzur === 'Klalim' ? null : 'Kitzur Shulchan Arukh ' + kitzur },
