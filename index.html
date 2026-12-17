@@ -1080,17 +1080,24 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rem-ask-fine { margin-top:8px; font-size:13px; line-height:1.45; color:var(--t3); text-align:center; }
 .rem-blocked { margin:4px 0 14px; padding:16px; border-radius:var(--r-s); background:var(--card2); }
 .rem-blocked p { font-size:14px; line-height:1.45; color:var(--t2); margin-top:4px; }
-/* What's new: the sheet after an update (openWhatsNew). Same parts as the reminder ask */
-.wn { position:relative; padding:22px 22px 26px; }
-.wn-close { position:absolute; top:14px; right:14px; }
-.wn-list { list-style:none; margin:16px 0 18px; padding:0; display:flex; flex-direction:column; gap:14px; }
-.wn-i { display:flex; align-items:flex-start; gap:12px; }
-.wn-bar { flex:none; width:4px; align-self:stretch; border-radius:2px; background:var(--wc); }
+/* What's new: the sheet after an update (openWhatsNew). A sheet like the others (.ps-modal-sheet), rising in; each line follows */
+.wn-back { position:fixed; inset:0; z-index:9999; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.5); animation:fadeIn .25s ease both; }
+.wn { position:relative; padding:26px 22px 24px; text-align:left; animation:wnIn .5s cubic-bezier(.2,.9,.25,1.08) both; box-shadow:0 -10px 40px rgba(0,0,0,.18); }
+@keyframes wnIn { from { transform:translateY(60%); opacity:.4; } to { transform:none; opacity:1; } }
+.wn-close { position:absolute; top:16px; right:16px; }
+.wn-badge { display:grid; place-items:center; width:46px; height:46px; border-radius:15px; color:var(--gold); background:color-mix(in srgb, var(--gold) 15%, transparent); margin-bottom:14px; }
+.wn-k { font:700 12px var(--ui-font); letter-spacing:.08em; text-transform:uppercase; color:var(--gold); }
+.wn-h { font:800 28px/1.1 var(--title-font); color:var(--t1); margin-top:4px; letter-spacing:-.01em; }
+.wn-list { list-style:none; margin:20px 0 22px; padding:0; display:flex; flex-direction:column; gap:16px; }
+.wn-i { display:flex; align-items:center; gap:14px; animation:fadeUp .45s ease both; animation-delay:var(--wd); }
+.wn-ic { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--wc); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
 .wn-x { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.wn-t { font:700 16px var(--ui-font); color:var(--t1); }
-.wn-s { font-size:14px; line-height:1.45; color:var(--t2); }
-.wn-go { flex:none; align-self:center; padding:7px 13px; border:1.5px solid var(--border); border-radius:999px; background:var(--card); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
-.wn-ok { display:block; width:100%; min-height:52px; border:none; border-radius:16px; background:var(--ink); color:var(--on-ink); font:700 16px var(--ui-font); cursor:pointer; }
+.wn-t { font:700 16px/1.25 var(--ui-font); color:var(--t1); }
+.wn-s { font-size:14px; line-height:1.4; color:var(--t2); }
+.wn-go { flex:none; padding:7px 15px; border:none; border-radius:999px; background:color-mix(in srgb, var(--wc) 16%, transparent); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
+.wn-ok { display:block; width:100%; min-height:54px; border:none; border-radius:16px; background:var(--ink); color:var(--on-ink); font:700 17px var(--ui-font); cursor:pointer; animation:fadeUp .45s ease both; animation-delay:420ms; }
+.wn-ok:active, .wn-go:active { transform:scale(.97); }
+@media (prefers-reduced-motion: reduce) { .wn, .wn-i, .wn-ok, .wn-back { animation:none; } }
 .rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
 .rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
@@ -3425,9 +3432,9 @@ async function _remTurnOn(time) {
 const WHATS_NEW = {
   id: '2026-12-17',
   items: [
-    { track: 'amudYomi', t: 'Amud Yomi', s: 'One amud of Gemara a day, on Dirshu\'s schedule.', go: ['Add it', '_openExtraTracksMenu()'] },
-    { color: 'var(--c-tehillim)', t: 'Your Tehillim first', s: 'Your personal chapters now come before the day\'s Tehillim.' },
-    { track: 'likkuteiTorah', t: 'Torah Ohr, as in the sefer', s: 'Each maamar opens with a large first word, as it\'s printed.' },
+    { track: 'amudYomi', t: 'Amud Yomi', s: 'One amud of Gemara a day, on Dirshu\'s schedule.', go: ['Add', '_openExtraTracksMenu()'] },
+    { icon: 'kinor', color: 'var(--c-tehillim)', t: 'Your Tehillim first', s: 'Your personal chapters now come before the day\'s Tehillim.' },
+    { track: 'likkuteiTorah', t: 'Torah Ohr, newly typeset', s: 'Updated and improved, with the large opening word as in the sefer.' },
     { track: 'shnayimMikra', t: 'Smoother Shnayim Mikra', s: 'Swiping between aliyos keeps your place on the page.' },
   ],
 };
@@ -3437,14 +3444,15 @@ var _wnMark = () => { try { localStorage.setItem('chitas_whatsnew', WHATS_NEW.id
 var _wnOldHand = () => (user.total || 0) > 0 || Object.keys(user.pastDone || {}).length > 0 || Object.keys(user.done || {}).length > 0;
 var _wnTimer = null;
 function _whatsNewQueue() {
-  if (_wnTimer || _wnSeen() === WHATS_NEW.id) return;
-  if (!_wnOldHand()) { _wnMark(); return; }   // new here (judged before anything is marked today): nothing is "new" to them yet
+  const tryIt = /[?&]whatsnew\b/.test(location.search);   // a test link: ?whatsnew shows it as a returning user would see it
+  if (_wnTimer || (_wnSeen() === WHATS_NEW.id && !tryIt)) return;
+  if (!_wnOldHand() && !tryIt) { _wnMark(); return; }   // new here (judged before anything is marked today): nothing is "new" to them yet
   let tries = 0;
   _wnTimer = setInterval(() => {
     if (++tries > 120) { clearInterval(_wnTimer); _wnTimer = null; return; }   // not now: the next time the app opens
     if (tries < 3 || !_remAskFree()) return;   // Home showing, nothing else open
     clearInterval(_wnTimer);
-    if (_wnSeen() === WHATS_NEW.id) return;
+    if (_wnSeen() === WHATS_NEW.id && !tryIt) return;
     _wnMark();
     openWhatsNew();
   }, 1000);
@@ -3453,24 +3461,27 @@ function openWhatsNew() {
   document.getElementById('whats-new-sheet')?.remove();
   const m = document.createElement('div');
   m.id = 'whats-new-sheet';
-  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
+  m.className = 'wn-back';
   m.onclick = e => { if (e.target === m) m.remove(); };
   const close = "document.getElementById('whats-new-sheet').remove()";
   const mine = user.extraTracks || [];
-  const rows = WHATS_NEW.items.map(it => {
+  const rows = WHATS_NEW.items.map((it, n) => {
     const def = it.track && EXTRA_TRACK_DEFS[it.track];
     const go = it.go && !(it.track && mine.includes(it.track))   // already added: no button
       ? '<button type="button" class="wn-go" onclick="' + close + ';' + it.go[1] + '">' + it.go[0] + '</button>' : '';
-    return '<li class="wn-i" style="--wc:' + (it.color || def?.color || 'var(--gold)') + '"><span class="wn-bar"></span>'
+    return '<li class="wn-i" style="--wc:' + (it.color || def?.color || 'var(--gold)') + ';--wd:' + (120 + n * 70) + 'ms">'
+      + '<span class="wn-ic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">' + (it.icon ? SVG_ICONS[it.icon] : def?.iconPath || '') + '</svg></span>'
       + '<span class="wn-x"><span class="wn-t">' + escapeHtml(it.t) + '</span><span class="wn-s">' + escapeHtml(it.s) + '</span></span>' + go + '</li>';
   }).join('');
   m.innerHTML = '<div class="ps-modal-sheet wn" role="dialog" aria-modal="true" aria-labelledby="wn-t">'
     + '<button type="button" class="ps-modal-close wn-close" aria-label="Close" onclick="' + close + '">×</button>'
-    + '<p class="rem-ask-k">What\'s new</p>'
-    + '<p class="rem-ask-t" id="wn-t">New in Chitas</p>'
+    + '<span class="wn-badge" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1z"/><path d="M19 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".6"/></svg></span>'
+    + '<p class="wn-k">What\'s new</p>'
+    + '<p class="wn-h" id="wn-t">New in Chitas</p>'
     + '<ul class="wn-list">' + rows + '</ul>'
     + '<button type="button" class="wn-ok" onclick="' + close + '">Got it</button></div>';
   document.body.appendChild(m);
+  haptic('tap');
 }
 function setHaptics(on) {
   user.haptics = on;
