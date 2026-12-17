@@ -26,6 +26,30 @@
     if (u && ((u.uid && u.rambamTrack) || u.started)) document.documentElement.classList.add('back');
   } catch (e) {}
 </script>
+<script>
+  // Sefaria's Tanakh puts an invisible "combining grapheme joiner" (U+034F)
+  // between two vowels under one letter, as in ירושלַ͏ִם (patach, then the
+  // hidden chirik). The app's Hebrew fonts (OT Siddur, Vilna, Heilig) have no
+  // shape for it, so the phone drew that whole letter in another font, a size
+  // bigger. Taken out of every Sefaria answer here, once, for every reader; the
+  // two vowels still show, in the reader's own font.
+  (function () {
+    var f = window.fetch;
+    if (!f) return;
+    var strip = function (s) { return s.replace(/\u034F/g, ''); };
+    window.fetch = function (input) {
+      var p = f.apply(this, arguments);
+      var url = String((input && input.url) || input || '');
+      if (url.indexOf('sefaria.org') < 0) return p;
+      return p.then(function (r) {
+        var text = r.text.bind(r);
+        r.text = function () { return text().then(strip); };
+        r.json = function () { return text().then(function (s) { return JSON.parse(strip(s)); }); };
+        return r;
+      });
+    };
+  })();
+</script>
 <meta name="theme-color" content="#1F1B16"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
