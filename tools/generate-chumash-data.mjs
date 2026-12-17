@@ -71,6 +71,39 @@ for (const parts of new Set(shabbosim.filter(s => s.name).map(s => s.hebcal.join
   });
 }
 
+// ── 2b. Chabad's own day divisions ──────────────────────────────────────────
+// Hebcal gives the standard shul aliyos. Chabad (and Chabad.org's daily
+// Chumash) splits a few parshiyos differently, so the daily learning moves a
+// few verses from one day to the next. These are all the differences, taken
+// from the OpenTorah project's "Chabad" custom (github.com/opentorah) and each
+// one checked by hand on chabad.org/dailystudy (Dec 2026).
+// Key = parsha, then day index (0 = Sunday … 6 = Shabbos) → the full range.
+const CHABAD_DAYS = {
+  // Vayigash: Wed starts at 45:28, Thu at 46:8 (Hebcal: Wed 45:19, Thu 45:28)
+  Vayigash: { 2: 'Genesis 45:8-45:27', 3: 'Genesis 45:28-46:7', 4: 'Genesis 46:8-46:27' },
+  // Terumah: Tue starts at 25:31, the menorah (Hebcal: 26:1)
+  Terumah:  { 1: 'Exodus 25:17-25:30', 2: 'Exodus 25:31-26:14' },
+  // Nasso: Shabbos starts at 7:84 (Hebcal: 7:72)
+  Nasso:    { 5: 'Numbers 7:42-7:83', 6: 'Numbers 7:84-7:89' },
+  // Devarim: Mon starts at 1:12 (Hebcal: 1:11)
+  Devarim:  { 0: 'Deuteronomy 1:1-1:11', 1: 'Deuteronomy 1:12-1:21' },
+};
+for (const [parsha, days] of Object.entries(CHABAD_DAYS)) {
+  if (!aliyot[parsha]) throw new Error('CHABAD_DAYS: unknown parsha ' + parsha);
+  Object.assign(aliyot[parsha], days);
+}
+
+// Safety check: every parsha's 7 days must join up with no gap or overlap
+// (each day starts on the verse right after the previous day ended).
+for (const [parsha, days] of Object.entries(aliyot)) {
+  for (let i = 1; i < 7; i++) {
+    const [ch, v] = days[i - 1].split('-')[1].split(':').map(Number);
+    const [ch2, v2] = days[i].split(' ')[1].split('-')[0].split(':').map(Number);
+    const joins = (ch2 === ch && v2 === v + 1) || (ch2 === ch + 1 && v2 === 1);
+    if (!joins) throw new Error(`${parsha}: day ${i} (${days[i - 1]}) and day ${i + 1} (${days[i]}) don't join up`);
+  }
+}
+
 aliyot[VEZOS] = [1, 2, 3, 4, 5, 6, 7].map(n => {
   const a = getLeyningForParsha(VEZOS).fullkriyah[String(n)];
   return `${a.k} ${a.b}-${a.e}`;
