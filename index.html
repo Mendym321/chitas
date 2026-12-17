@@ -1080,6 +1080,84 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rem-ask-fine { margin-top:8px; font-size:13px; line-height:1.45; color:var(--t3); text-align:center; }
 .rem-blocked { margin:4px 0 14px; padding:16px; border-radius:var(--r-s); background:var(--card2); }
 .rem-blocked p { font-size:14px; line-height:1.45; color:var(--t2); margin-top:4px; }
+/* What's new (openWhatsNew): a floating glass card over Home, one change a page */
+.wn-back { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(20,16,12,.32); -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2); animation:fadeIn .25s ease both; }
+.wn-back.out { animation:wnFade .2s ease both; }
+.wn-back.out .wn { animation:wnOut .2s ease both; }
+@keyframes wnFade { to { opacity:0; } }
+@keyframes wnOut { to { opacity:0; transform:scale(.94); } }
+.wn { width:100%; max-width:380px; border-radius:30px; overflow:hidden; font-family:var(--ui-font); color:var(--t1);
+  background:color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter:blur(30px) saturate(1.6); backdrop-filter:blur(30px) saturate(1.6);
+  box-shadow:0 30px 80px rgba(0,0,0,.3), inset 0 0 0 1px color-mix(in srgb, var(--t1) 8%, transparent);
+  animation:wnIn .5s cubic-bezier(.2,.9,.25,1.12) both; }
+@keyframes wnIn { from { opacity:0; transform:scale(.88) translateY(24px); } to { opacity:1; transform:none; } }
+.wn-track { display:flex; transition:transform .42s cubic-bezier(.25,.9,.3,1); }
+.wn-pg { flex:0 0 100%; min-width:0; }
+.wn-vis { position:relative; height:210px; margin:10px 10px 0; border-radius:22px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#1F1B16; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+.wn-vis::before { content:''; position:absolute; inset:0; background:radial-gradient(70% 70% at 50% 100%, color-mix(in srgb, var(--wc) 55%, transparent), transparent 75%); }
+.wn-vis > * { position:relative; }
+.wn-txt { padding:18px 22px 4px; text-align:center; }
+.wn-k { font:700 12px var(--ui-font); letter-spacing:.1em; text-transform:uppercase; color:var(--gold); }
+.wn-h { font:800 26px/1.1 var(--title-font); letter-spacing:-.02em; margin-top:6px; }
+.wn-s { font-size:15px; line-height:1.45; color:var(--t2); margin:8px 4px 0; }
+.wn-go { margin-top:12px; padding:9px 16px; border:none; border-radius:999px; background:color-mix(in srgb, var(--wc) 18%, transparent); color:var(--t1); font:700 14px var(--ui-font); cursor:pointer; }
+.wn-foot { padding:16px 22px 22px; }
+.wn-dots { display:flex; justify-content:center; gap:6px; margin-bottom:16px; }
+.wn-dots i { width:7px; height:7px; border-radius:4px; background:var(--hi); transition:width .3s, background .3s; }
+.wn-dots i.on { width:20px; background:var(--t1); }
+.wn-row { display:flex; gap:10px; }
+.wn-row button { flex:1; height:50px; border:none; border-radius:999px; font:700 15.5px var(--ui-font); cursor:pointer; }
+.wn-later { background:var(--card2); color:var(--t1); }
+.wn-next { background:var(--t1); color:var(--bg); }
+.wn-row button:active, .wn-go:active { transform:scale(.97); }
+/* the pictures: each plays as its page comes in (.seen) */
+.wn-page { width:82%; padding:14px 16px 16px; border-radius:16px; background:#FBF7EF; color:#1F1B16; box-shadow:0 20px 50px rgba(0,0,0,.45); transform:rotate(-2deg) translateY(18px); }
+.wn-ph { text-align:center; direction:rtl; font:700 12px 'Vilna', serif; color:#A8700F; margin-bottom:8px; }
+.wn-he { direction:rtl; text-align:justify; font:400 15px/1.65 'Vilna', serif; }
+.wn-lt { --t1:#1F1B16; font-size:15px; line-height:1.6; text-align:justify; }
+.wn-daf { --t2:#6b6152; --card2:#F1E9D8; transform:rotate(-2deg) translateY(30px); padding-top:16px; }
+.wn-dh { text-align:center; direction:rtl; font:700 17px/1.25 'Vilna', serif; }
+.wn-de { text-align:center; font:500 10px var(--ui-font); color:#8a7f6e; margin:2px 0 8px; }
+.wn-gm { direction:rtl; text-align:justify; font:400 15.5px/1.75 'Vilna', 'Shlomo', serif; }
+.wn-gm + .wn-gm { margin-top:6px; }
+.wn-gm .g-chips span { font-size:9px; line-height:14px; }
+.wn-al { transform:translateY(18px); }
+.wn-pills { direction:rtl; display:flex; gap:5px; margin-bottom:10px; overflow:hidden; }
+.wn-pills span { flex:none; padding:4px 10px; border-radius:999px; background:#F1E9D8; font:600 12px 'Vilna', serif; }
+.wn-pills span.on { background:#9C6B30; color:#fff; }
+.seen .wn-pills { animation:wnPills 1.4s .3s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes wnPills { from { transform:translateX(-40px); } }
+.wn-stack { width:80%; display:flex; flex-direction:column; gap:10px; }
+.wn-stack div { display:flex; justify-content:space-between; align-items:center; padding:16px 16px; border-radius:16px; font:600 15px var(--ui-font); color:#F5EFE4; background:rgba(255,255,255,.07); }
+.wn-stack span { width:54px; height:8px; border-radius:4px; background:rgba(255,255,255,.18); }
+.wn-row1 { background:color-mix(in srgb, var(--wc) 35%, transparent) !important; box-shadow:0 0 0 1.5px color-mix(in srgb, var(--wc) 80%, white 20%); }
+.seen .wn-row1 { animation:wnLift 1.4s .35s cubic-bezier(.3,.9,.3,1) both; }
+.seen .wn-row2 { animation:wnDrop 1.4s .35s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes wnLift { from { transform:translateY(58px); } }
+@keyframes wnDrop { from { transform:translateY(-58px); } }
+.wn-perakim { direction:rtl; display:flex; gap:10px; }
+.wn-perakim span { display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px 14px 14px; border-radius:16px; background:rgba(255,255,255,.07); color:#F5EFE4; font:700 15px 'Vilna', serif; }
+.wn-perakim i { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; border:2px solid rgba(255,255,255,.35); color:transparent; }
+.seen .wn-perakim i { animation:wnTick .35s calc(.5s + var(--i) * .45s) ease both; }
+@keyframes wnTick { to { background:var(--wc); border-color:var(--wc); color:#fff; } }
+.wn-chat { width:80%; display:flex; flex-direction:column; gap:8px; }
+.wn-chat p { max-width:85%; padding:11px 15px; border-radius:20px; font:500 15px var(--ui-font); }
+.wn-b1 { align-self:flex-start; background:#F5EFE4; color:#1F1B16; border-bottom-left-radius:6px; }
+.wn-b2 { align-self:flex-end; display:flex; gap:5px; background:var(--wc); border-bottom-right-radius:6px; }
+.wn-b2 i { width:8px; height:8px; border-radius:50%; background:#fff; opacity:.5; animation:wnDot 1.2s infinite; }
+.wn-b2 i:nth-child(2) { animation-delay:.15s; } .wn-b2 i:nth-child(3) { animation-delay:.3s; }
+@keyframes wnDot { 30% { opacity:1; transform:translateY(-3px); } }
+.wn-big { display:grid; place-items:center; width:92px; height:92px; border-radius:28px; background:var(--wc); color:#fff; }
+/* the opening */
+.wn-rings { transform:rotate(-90deg); }
+.wn-rings circle { animation:wnRing 1.1s calc(.25s + var(--i) * .14s) cubic-bezier(.5,0,.2,1) forwards; }
+@keyframes wnRing { to { stroke-dashoffset:0; } }
+.wn-spark { position:absolute; top:calc(50% - 15px); left:calc(50% - 15px); animation:wnSpark .6s 1.25s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes wnSpark { from { transform:scale(0) rotate(-90deg); opacity:0; } }
+.wn-intro .wn-txt > * { animation:fadeUp .5s ease both; }
+.wn-intro .wn-k { animation-delay:.9s; } .wn-intro .wn-h { animation-delay:1s; } .wn-intro .wn-s { animation-delay:1.15s; }
+.wn-big-h { font-size:30px; }
+@media (prefers-reduced-motion: reduce) { .wn, .seen .wn-row1, .seen .wn-row2, .seen .wn-pills { animation:none; } .wn-track { transition:none; } }   /* Reduce Motion: nothing slides; the rings, ticks and fades still play */
 .rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
 .rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
@@ -1875,6 +1953,7 @@ window._fsGetDoc = getDoc;
       <p class="ps-label">About</p>
       <div class="ps-card">
         <button type="button" onclick="openFeedback('feedback')" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg></span><span class="ps-row-label">Send feedback</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" onclick="openWhatsNew()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span><span class="ps-row-label">What's new</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <a id="ps-sponsor-row" href="/sponsor/" target="_blank" rel="noopener" class="ps-row" style="text-decoration:none;"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 2.6 3.5 4.6 3.5 6.5a3.5 3.5 0 0 1-7 0C8.5 7.6 10 5.6 12 3z"/><rect x="8" y="13" width="8" height="8" rx="2"/></svg></span><span class="ps-row-label">Sponsor a day of learning</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
         <a href="/privacy.html" target="_blank" rel="noopener" class="ps-row" style="text-decoration:none;"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg></span><span class="ps-row-label">Privacy</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
         <button onclick="openCredits()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span><span class="ps-row-label">Texts and credits</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -2333,6 +2412,7 @@ async function signInWith(provider) {
 function obStartGuest() {
   user = { ...blankUser(), started: true, rambamTrack: '3', rambamTrackAsked: false };
   saveUser();
+  _wnMark();   // new here: no What's new for this update
   _showMainApp();
   showLoaderSafe();
   init();
@@ -2863,6 +2943,7 @@ async function init() {
     setTimeout(() => _saveAhead().catch(() => {}), 20000);
 
     hideLoader();
+    _whatsNewQueue();   // after an update: what's new, once
     // Check if we're in Omer period → auto-show Sotah
     _checkSotahOmer().then(() => {
       const d = appNow();
@@ -3362,7 +3443,7 @@ function _remAskTimes(now = new Date()) {
 var _remAskTimer = null;
 var _remShown = id => { const el = document.getElementById(id); return !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none'; };
 var _remAskFree = () => !document.hidden && !_busy() && document.getElementById('tab-learn')?.classList.contains('active')
-  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'onboarding'].some(_remShown)
+  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'whats-new-sheet', 'onboarding'].some(_remShown)
   && ![...document.querySelectorAll('.ps-modal-sheet')].some(el => el.getClientRects().length);
 // Not yet asked, or asked once on an earlier day
 function _remAskDue() { const st = _remAskState(); return st.n === 0 || (st.n === 1 && st.d < dateISO(appNow())); }
@@ -3401,6 +3482,118 @@ async function _remTurnOn(time) {
   if (!await _remAllow()) return;
   await _remSetAll(time);
   fire('Reminder set for ' + _fmtTime(time) + '. Change it in Profile.');
+}
+// ── What's new ────────────────────────────────────────────────────────────────
+// A short sheet, once, after an update with something worth telling. To
+// announce the next one: change WHATS_NEW (a new id, new items). Everyone who
+// was here before sees it once; people who join after it never do (they get
+// the welcome instead). Profile › What's new opens the latest any time.
+// Seen: chitas_whatsnew holds the id of the last one shown or skipped.
+const WHATS_NEW = {
+  id: '2026-12-17',
+  // Each: t title, s line; track or color+icon for its colour; vis its picture (_wnVisual);
+  // go a button; k instead of "New · 1 of 5" above the title (not counted)
+  items: [
+    { track: 'amudYomi', vis: 'daf', t: 'Amud Yomi is here', s: 'One amud of Gemara a day, with Rashi and Tosafos. Add it in More learning.', go: ['Add to my learning', '_openExtraTracksMenu()'] },
+    { track: 'likkuteiTorah', vis: 'typeset', t: 'Torah Ohr, newly typeset', s: 'Laid out to match the sefer, for a more authentic learning experience.' },
+    { color: 'var(--c-rambam)', vis: 'perakim', t: 'Rambam, perek by perek', s: 'On the 3-chapter track, mark each perek as you learn it.' },
+    { icon: 'kinor', color: 'var(--c-tehillim)', vis: 'tehillim', t: 'Your Tehillim first', s: 'Your personal chapters now come before the day\'s Tehillim.' },
+    { track: 'shnayimMikra', vis: 'aliyos', t: 'Smoother Shnayim Mikra', s: 'An improved, smoother reading experience.' },
+    { color: 'var(--gold)', vis: 'feedback', k: 'One more thing', t: 'We\'d love to hear from you', s: 'Ideas, new features, anything we could do better.', go: ['Send feedback', "openFeedback('feedback')"] },
+  ],
+};
+var _wnSeen = () => { try { return localStorage.getItem('chitas_whatsnew'); } catch (e) { return ''; } };
+var _wnMark = () => { try { localStorage.setItem('chitas_whatsnew', WHATS_NEW.id); } catch (e) {} };
+// Here before this update? Anything ever learned on this phone or account
+var _wnOldHand = () => (user.total || 0) > 0 || Object.keys(user.pastDone || {}).length > 0 || Object.keys(user.done || {}).length > 0;
+var _wnTimer = null;
+function _whatsNewQueue() {
+  const tryIt = /[?&]whatsnew\b/.test(location.search);   // a test link: ?whatsnew shows it as a returning user would see it
+  if (_wnTimer || (_wnSeen() === WHATS_NEW.id && !tryIt)) return;
+  if (!_wnOldHand() && !tryIt) { _wnMark(); return; }   // new here (judged before anything is marked today): nothing is "new" to them yet
+  let tries = 0;
+  _wnTimer = setInterval(() => {
+    if (++tries > 120) { clearInterval(_wnTimer); _wnTimer = null; return; }   // not now: the next time the app opens
+    if (tries < 3 || !_remAskFree()) return;   // Home showing, nothing else open
+    clearInterval(_wnTimer);
+    if (_wnSeen() === WHATS_NEW.id && !tryIt) return;
+    _wnMark();
+    openWhatsNew();
+  }, 1000);
+}
+function openWhatsNew() {
+  document.getElementById('whats-new-sheet')?.remove();
+  const items = WHATS_NEW.items, mine = user.extraTracks || [];
+  const total = items.filter(it => !it.k).length;
+  let n = 0;
+  const m = document.createElement('div');
+  m.id = 'whats-new-sheet';
+  m.className = 'wn-back';
+  m.onclick = e => { if (e.target === m) _wnClose(); };
+  // First: the opening, the four rings drawing themselves
+  const ring = (r, c, i) => { const len = (2 * Math.PI * r).toFixed(1);   // its own length, not pathLength: older iPhones ignore that on circles
+    return '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="7" stroke-linecap="round" style="--i:' + i + ';stroke-dasharray:' + len + ';stroke-dashoffset:' + len + '"/>'; };
+  const intro = '<section class="wn-pg wn-intro" style="--wc:var(--gold)" aria-label="What\'s new in Chitas"><div class="wn-vis">'
+    + '<svg class="wn-rings" width="150" height="150" viewBox="0 0 120 120" aria-hidden="true">' + ring(52, 'var(--c-chumash)', 0) + ring(42, 'var(--c-tehillim)', 1) + ring(32, 'var(--c-tanya)', 2) + ring(22, 'var(--c-rambam)', 3) + '</svg>'
+    + '<svg class="wn-spark" width="30" height="30" viewBox="0 0 24 24" fill="#E8AE45" aria-hidden="true"><path d="M12 1.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z"/></svg></div>'
+    + '<div class="wn-txt"><p class="wn-k">Update</p><p class="wn-h wn-big-h">What\'s new<br>in Chitas</p><p class="wn-s">A few things we\'ve added and improved for you.</p></div></section>';
+  const pages = items.map(it => {
+    const def = it.track && EXTRA_TRACK_DEFS[it.track];
+    const color = it.color || def?.color || 'var(--gold)';
+    const go = it.go && !(it.track && mine.includes(it.track))   // already added: no button
+      ? '<button type="button" class="wn-go" onclick="_wnClose();' + it.go[1] + '">' + it.go[0] + '</button>' : '';
+    return '<section class="wn-pg" style="--wc:' + color + '" aria-label="' + escapeHtml(it.t) + '">'
+      + '<div class="wn-vis">' + _wnVisual(it, def) + '</div>'
+      + '<div class="wn-txt"><p class="wn-k">' + (it.k ? escapeHtml(it.k) : 'New · ' + (++n) + ' of ' + total) + '</p>'
+      + '<p class="wn-h">' + escapeHtml(it.t) + '</p><p class="wn-s">' + escapeHtml(it.s) + '</p>' + go + '</div></section>';
+  }).join('');
+  m.innerHTML = '<div class="wn" role="dialog" aria-modal="true" aria-label="What\'s new in Chitas">'
+    + '<div class="wn-track" id="wn-track">' + intro + pages + '</div>'
+    + '<div class="wn-foot"><div class="wn-dots" aria-hidden="true">' + [0, ...items].map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>'
+    + '<div class="wn-row"><button type="button" class="wn-later" onclick="_wnClose()">Later</button><button type="button" class="wn-next" id="wn-next" onclick="_wnStep(1)">See what\'s new</button></div></div></div>';
+  document.body.appendChild(m);
+  m._at = 0;
+  // Swipe between pages
+  const tr = m.querySelector('#wn-track');
+  let x0 = null, y0 = 0;
+  tr.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  tr.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) _wnStep(dx < 0 ? 1 : -1, true);
+  });
+  haptic('tap');
+}
+function _wnStep(d, swiped) {
+  const m = document.getElementById('whats-new-sheet'); if (!m) return;
+  const n = WHATS_NEW.items.length + 1, at = m._at + d;   // + the opening
+  if (at >= n) { if (!swiped) _wnClose(); return; }   // Done on the last page
+  if (at < 0) return;
+  m._at = at;
+  m.querySelector('#wn-track').style.transform = 'translateX(' + (-100 * at) + '%)';
+  m.querySelectorAll('.wn-dots i').forEach((el, i) => el.classList.toggle('on', i === at));
+  m.querySelector('#wn-next').textContent = at === n - 1 ? 'Done' : at ? 'Next' : 'See what\'s new';
+  m.querySelectorAll('.wn-pg').forEach((el, i) => el.classList.toggle('seen', i === at));   // its picture plays when it comes in
+  haptic('select');
+}
+function _wnClose() {
+  const m = document.getElementById('whats-new-sheet'); if (!m) return;
+  m.classList.add('out');
+  setTimeout(() => m.remove(), 220);
+}
+// Each change's picture: drawn here, in the app's own type and colours.
+// A change without one gets its icon, large, on its colour.
+function _wnVisual(it, def) {
+  // A few lines of the real texts, in the readers' own typefaces
+  if (it.vis === 'daf') return '<div class="wn-page wn-daf"><p class="wn-dh">מסכת סוכה · דף לא ע״ב</p><p class="wn-de">Sukkah 31b · Talmud Bavli</p>'
+    + '<p class="wn-gm">בִּבְנֵי כְרַכִּין, שֶׁהָיוּ מוֹרִישִׁין אֶת לוּלְבֵיהֶן לִבְנֵי בְנֵיהֶן! אָמְרוּ (לָהֶם): מִשָּׁם רְאָיָה? אֵין שְׁעַת הַדְּחָק רְאָיָה. <span class="g-chips"><span>רש״י</span></span></p>'
+    + '<p class="wn-gm">קָתָנֵי מִיהַת, רַבִּי יְהוּדָה אוֹמֵר: אַף יְבֵשִׁין כְּשֵׁרִין, מַאי לָאו, אַאֶתְרוֹג! לָא, אַלּוּלָב.</p></div>';
+  if (it.vis === 'typeset') return '<div class="wn-page"><p class="wn-ph">תורה אור · ויגש</p><div class="lt-sefer wn-lt" lang="he" dir="rtl"><span class="lt-drop">ויגש</span><span class="lt-open">אליו יהודה ויאמר בי אדוני וגו\'.</span> הנה כתיב קורות בתינו ארזים וגו\'. והנה י"ל ההפרש בין המשכן לבית עולמים שהמשכן הי\' מארזים כמ"ש עצי שטים עומדים והמכסה הי\' מיריעות עזים…</div></div>';
+  if (it.vis === 'perakim') return '<div class="wn-perakim">' + ['פרק א', 'פרק ב', 'פרק ג'].map((p, i) => '<span style="--i:' + i + '"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>' + p + '</span>').join('') + '</div>';
+  if (it.vis === 'tehillim') return '<div class="wn-stack"><div class="wn-row1"><b>Your chapters</b><span></span></div><div class="wn-row2"><b>Today\'s Tehillim</b><span></span></div></div>';
+  if (it.vis === 'aliyos') return '<div class="wn-page wn-al"><p class="wn-pills"><span>ראשון</span><span>שני</span><span class="on">שלישי</span><span>רביעי</span><span>חמישי</span></p><p class="wn-he">ויגש אליו יהודה ויאמר בי אדני ידבר נא עבדך דבר באזני אדני ואל יחר אפך בעבדך כי כמוך כפרעה…</p></div>';
+  if (it.vis === 'feedback') return '<div class="wn-chat"><p class="wn-b1">What should we add next?</p><p class="wn-b2"><i></i><i></i><i></i></p></div>';
+  return '<span class="wn-big"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true">' + (it.icon ? SVG_ICONS[it.icon] : def?.iconPath || '') + '</svg></span>';
 }
 function setHaptics(on) {
   user.haptics = on;
@@ -11144,7 +11337,8 @@ function bootApp() {
         showLoaderSafe();
         if (typeof init === 'function') init();
       }
-      // else: genuinely new user — onboarding screen stays visible
+      // else: genuinely new user — onboarding screen stays visible, and
+      else if (typeof _wnMark === 'function') _wnMark();   // and nothing is "new" to them: no What's new
     }
   };
 
