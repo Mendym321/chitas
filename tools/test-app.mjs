@@ -762,15 +762,16 @@ await check('What\'s new: once, on Home, to someone who learned before; Next pag
   localStorage.removeItem('chitas_whatsnew'); const was = user.total; user.total = 5;
   _whatsNewQueue(); await wait(3600);
   const sheet = document.getElementById('whats-new-sheet');
-  const got = [!!sheet, sheet?.querySelectorAll('.wn-pg').length, localStorage.getItem('chitas_whatsnew') === WHATS_NEW.id];
-  for (let i = 0; i < 3; i++) sheet?.querySelector('#wn-next').click();
-  got.push(sheet?.querySelector('#wn-next').textContent, sheet?.querySelectorAll('.wn-dots i')[3].classList.contains('on'));
+  const got = [!!sheet, sheet?.querySelectorAll('.wn-pg').length === WHATS_NEW.items.length + 1, localStorage.getItem('chitas_whatsnew') === WHATS_NEW.id];
+  const pages = WHATS_NEW.items.length + 1;   // + the opening
+  for (let i = 1; i < pages; i++) sheet?.querySelector('#wn-next').click();
+  got.push(sheet?.querySelector('#wn-next').textContent, sheet?.querySelectorAll('.wn-dots i')[pages - 1].classList.contains('on'));
   sheet?.querySelector('#wn-next').click(); await wait(300);
   got.push(!!document.getElementById('whats-new-sheet'));
   _whatsNewQueue(); await wait(3600);
   got.push(!!document.getElementById('whats-new-sheet'));
   user.total = was; return got;
-}, [true, 4, true, 'Done', true, false, false]);
+}, [true, true, true, 'Done', true, false, false]);
 await check('What\'s new: never to someone new (nothing learned yet), even after they learn today', async () => {
   clearInterval(_wnTimer); _wnTimer = null;
   localStorage.removeItem('chitas_whatsnew'); const was = [user.total, user.done, user.pastDone]; user.total = 0; user.done = {}; user.pastDone = {};
