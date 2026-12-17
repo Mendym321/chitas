@@ -1674,6 +1674,16 @@ window._fsGetDoc = getDoc;
       message = String(message || '').slice(0, 300);
       if (!message || __errSent >= 5 || /^(localhost|127\.)/.test(location.hostname)) return;
       if (/ResizeObserver loop|^Script error\.?$|extension:\/\/|Load failed|Failed to fetch|NetworkError|AbortError|cancelled|The operation was aborted|Network request failed/i.test(message + ' ' + where)) return;
+      // iPhone storage lost (see __idbLost below): the page fixes it itself by
+      // reloading, so it isn't worth a line in the list. Only if it comes back
+      // within 10 minutes of that reload (the reload didn't help) is it sent,
+      // marked so, as that one would need a closer look.
+      if (/Indexed ?Database server lost/i.test(message)) {
+        var lastIdb = 0;
+        try { lastIdb = +(localStorage.getItem('chitas_idb_reload') || 0); } catch (e) {}
+        if (Date.now() - lastIdb >= 10 * 60e3) return;
+        message += ' (again, after the automatic reload)';
+      }
       var key = 'chitas_err_' + (message + where).replace(/\W+/g, '').slice(0, 60), today = new Date().toISOString().slice(0, 10);
       try { if (localStorage.getItem(key) === today) return; localStorage.setItem(key, today); } catch (e) {}
       __errSent++;

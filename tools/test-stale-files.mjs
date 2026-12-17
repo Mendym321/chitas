@@ -85,6 +85,33 @@ function check(name, actual, expected) {
   await page.close();
 }
 
+// 3. The storage-lost error is not sent to the error list when the reload
+//    fixes it; only when it comes back within 10 minutes of that reload.
+//    (Reports are never sent from localhost, so this page is "chitas.test".)
+{
+  const port = server.address().port, testUrl = `http://chitas.test:${port}/`;
+  const b2 = await chromium.launch({ executablePath, args: [`--host-resolver-rules=MAP chitas.test 127.0.0.1`] });
+  const page = await b2.newPage();
+  const sent = [];
+  await page.route(u => !u.href.startsWith(testUrl) || u.pathname === '/sw.js', r => r.abort());
+  await page.route('**/api/error-report', r => { sent.push(JSON.parse(r.request().postData()).message); r.fulfill({ status: 204 }); });
+  await page.goto(testUrl);
+  await page.waitForTimeout(1000);
+  const before = sent.length;
+  const lost = () => page.evaluate(() => { setTimeout(() => { Promise.reject(new Error('Connection to Indexed Database server lost. Refresh the page to try again')); }, 0); });
+  await lost();
+  await page.waitForTimeout(2000);
+  check('storage lost the first time: not sent (the reload fixes it)', sent.slice(before).filter(m => /Indexed/.test(m)), []);
+  await lost();                                    // after the reload, within 10 minutes
+  await page.waitForTimeout(1000);
+  check('…but sent, marked, if it comes back right after the reload', sent.filter(m => /Indexed/.test(m)),
+    ['Promise: Connection to Indexed Database server lost. Refresh the page to try again (again, after the automatic reload)']);
+  await page.evaluate(() => { setTimeout(() => { Promise.reject(new Error('something else broke')); }, 0); });
+  await page.waitForTimeout(500);
+  check('…and other errors are still sent', sent.some(m => /something else broke/.test(m)), true);
+  await b2.close();
+}
+
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nAll stale-files tests passed');
