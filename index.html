@@ -1233,7 +1233,9 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .si-gg { background:var(--card2); color:var(--t1); }
 .si-err { font-size:13px; color:var(--red); text-align:center; margin-top:8px; }
 .si-later { display:block; margin:4px auto 0; background:none; border:none; color:var(--t3); font:600 14.5px var(--ui-font); padding:10px; cursor:pointer; }
-@media (prefers-reduced-motion: reduce) { .si-card, .si-bub { animation:none; } .si-acts, .si-list li, .si-list li i { transition:none; } }
+/* Reduce Motion: the messages still come in one by one (a fade), nothing slides, pops or bounces */
+@media (prefers-reduced-motion: reduce) { .si-card { animation:fadeIn .25s ease both; } .si-bub { animation:fadeIn .3s ease both; } .si-dots i { animation:siBlink 1s ease-in-out infinite; } .si-list li, .si-acts { transform:none; } .si-list li i { transform:none; transition:none; } }
+@keyframes siBlink { 0%, 100% { opacity:.35; } 50% { opacity:1; } }
 .rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
 .rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
@@ -3808,7 +3810,6 @@ function _signinAskQueue() {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('main-app')?.style.display === 'block') _signinAskQueue(); });
 function openSigninAsk() {
   document.getElementById('si-ask')?.remove();
-  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const apple = appleSignIn();
   const m = document.createElement('div');
   m.id = 'si-ask';
@@ -3828,7 +3829,6 @@ function openSigninAsk() {
   const tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
   const list = () => { const d = document.createElement('div'); d.className = 'si-bub si-list';
     d.innerHTML = '<ul>' + SIGNIN_PERKS.map(([c, t]) => '<li style="--c:' + c + '"><i>' + tick + '</i>' + escapeHtml(t) + '</li>').join('') + '</ul>'; return d; };
-  if (still) { SIGNIN_ASK.forEach(t => box.appendChild(bubble(t))); const l = list(); l.querySelectorAll('li').forEach(li => li.classList.add('on')); box.appendChild(l); acts.classList.add('on'); return; }
   // Typed in like a text: dots, then the message; then the list, line by line; the buttons once it's all said
   const steps = [];
   let at = 500;
