@@ -63,6 +63,8 @@ ok('the people are there with the day\'s chapters, while theirs download', await
 await page.waitForFunction(() => document.querySelectorAll('#tehillim-personal .th-text').length === 3, null, { timeout: 5000 }).catch(() => {});
 ok('and their chapters fill in when they arrive, without reopening', await personal(), ['Rebbe', 'Rebbetzin', 'Devorah']);
 ok('chapters 125, 126 and 37', await page.evaluate(() => [...document.querySelectorAll('#tehillim-personal .th-ch-num')].map(e => e.textContent)), ['קכה.', 'קכו.', 'לז.']);
+ok('the personal chapters come first, before the day\'s', await page.evaluate(() => { const c = document.getElementById('native-reader-content'), p = document.getElementById('tehillim-personal'), day = c.querySelector('.th-chapter:not(#tehillim-personal *)');
+  return [!!(p.compareDocumentPosition(day) & Node.DOCUMENT_POSITION_FOLLOWING), c.querySelector('.th-day-head')?.textContent, !!(p.compareDocumentPosition(c.querySelector('.th-day-head')) & Node.DOCUMENT_POSITION_FOLLOWING)]; }), [true, 'Daily Tehillim', true]);
 ok('each downloaded once, in Koren', [asked.filter(a => a === 'Psalms.125').length, asked.filter(a => a === 'Psalms.37').length], [1, 1]);
 ok('no {פ} marks anywhere', await page.evaluate(() => document.getElementById('native-reader-content').textContent.includes('{')), false);
 
@@ -109,6 +111,13 @@ await page.click('.tpm-undo button');
 ok('Undo puts them back in their place', await page.evaluate(() => user.tehillimPeople.map(p => p.label)), ['Devorah', 'Shmuel', 'Baby']);
 await page.click('[aria-label="Rebbe\'s chapter"]');
 ok('turning the Rebbe off takes his chapter out of the reader', [await page.evaluate(() => user.tehillimFixedOpts.rebbe), (await personal()).length], [false, 4]);
+ok('with nobody left on the list, Personal Tehillim moves to the end', await page.evaluate(() => {
+  user.tehillimFixedOpts.rebbetzin = false; const keep = user.tehillimPeople; user.tehillimPeople = []; _renderPersonalPsalms();
+  const p = document.getElementById('tehillim-personal'), day = document.querySelector('#native-reader-content .th-chapter:not(#tehillim-personal *)');
+  const atEnd = !!(day.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING);
+  user.tehillimPeople = keep; _renderPersonalPsalms();
+  const back = document.getElementById('tehillim-personal'), day2 = document.querySelector('#native-reader-content .th-chapter:not(#tehillim-personal *)');
+  return [atEnd, !!(back.compareDocumentPosition(day2) & Node.DOCUMENT_POSITION_FOLLOWING)]; }), [true, true]);
 ok('no errors', errors, []);
 
 // Elul: a fresh page on 2 Elul 5787 (Sat 4 Sep 2027), then on Yom Kippur (Mon 11 Oct 2027)
