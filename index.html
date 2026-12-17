@@ -959,6 +959,20 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .th-note { font-size:13px; color:var(--t3); margin-top:4px; direction:ltr; }
 .th-wait { font-size:var(--fs-1); color:var(--t3); text-align:center; padding:6px 0 4px; direction:ltr; }
 .th-wait button { border:none; background:none; color:var(--c-tehillim); font:700 var(--fs-1) var(--ui-font); cursor:pointer; padding:0; }
+/* A birthday chapter (see _bdWatch): gold number and a "Mazal tov" line; the number rolls in once */
+.th-bd .th-ch-num { color:var(--gold); }
+.th-bd.bd-wait .th-ch-num { color:var(--t1); }
+#tehillim-personal .th-bd.th-chapter .th-day.th-who { direction:ltr; text-align:center; font:600 13px var(--ui-font); color:var(--t2); margin:2px 0 10px; }
+#tehillim-personal .th-bd .th-day.th-who b { font:800 15px var(--title-font); color:var(--gold); }
+.th-bd.bd-wait .th-who { opacity:0; transform:translateY(8px); }
+.th-bd.bd-go .th-who { transition:opacity .5s ease .45s, transform .5s ease .45s; }
+.bd-roll { display:inline-block; height:1.2em; line-height:1.2em; overflow:hidden; vertical-align:top; }
+.bd-roll i { display:block; height:1.2em; font-style:normal; transform:translateY(-100%); }
+.th-bd.bd-wait .bd-roll i { transform:none; }
+.th-bd.bd-go .bd-roll i { transition:transform .7s cubic-bezier(.34,1.56,.64,1); }
+.th-bd.bd-go .th-ch-num { transition:color .3s ease .35s; animation:bdPulse .6s ease .4s; }
+@keyframes bdPulse { 50% { transform:scale(1.12); } }
+.bd-fx { position:fixed; inset:0; width:100%; height:100%; z-index:10050; pointer-events:none; }
 .th-personal { margin-top:30px; padding-top:18px; border-top:1px solid var(--border); }
 .th-personal.th-first { margin-top:6px; padding-top:0; border-top:none; margin-bottom:26px; padding-bottom:22px; border-bottom:1px solid var(--border); }   /* on top, before the day's chapters */
 .th-day-head + .th-note { margin-bottom:4px; }
@@ -2439,8 +2453,14 @@ function _personalPsalms(d) {
   const opts = user.tehillimFixedOpts || {};
   const fixed = TEHILLIM_FIXED.filter(p => opts[p.label.toLowerCase()] !== false);
   return [...fixed, ...(user.tehillimPeople || [])]
-    .map(p => ({ ...p, chapter: personalTehillimChapter(p, d) }))
-    .filter(p => p.chapter);
+    .map(p => ({ ...p, chapter: personalTehillimChapter(p, d), birthday: isTehillimBirthday(p, d) }))
+    .filter(p => p.chapter)
+    .map((p, i, all) => {
+      // ?birthday (a test link): your first person, or the Rebbe, has a birthday today
+      if (!_BD_TRY || all.some(q => q.birthday)) return p;
+      const pick = all.find(q => !TEHILLIM_FIXED.some(f => f.label === q.label)) || all[0];
+      return p === pick ? { ...p, birthday: true } : p;
+    });
 }
 
 // A chapter's text, in the same translation and cleaned the same way as the
@@ -2462,6 +2482,75 @@ function _tehillimDay() {
   return iso ? new Date(iso + 'T12:00:00') : appNow();
 }
 
+// ── A birthday in Personal Tehillim ───────────────────────────────────────────
+// On someone's Hebrew birthday their chapter moves on. When that chapter comes
+// into view, its number rolls from last year's to the new one and turns gold,
+// a little confetti pops out of it, and "Mazal tov, Chaya!" appears under it.
+// Once a person a day; after that it just stays gold. ?birthday is a test link:
+// your first person (or the Rebbe) has a birthday today, and it plays every time.
+const _BD_TRY = /[?&]birthday\b/.test(location.search);
+const _bdKey = p => [p.label, p.heDay, p.heMonth, p.heYear].join('|');
+function _bdSeen(iso) {
+  try { const s = JSON.parse(localStorage.getItem('chitas_bd_seen') || '{}'); return s.iso === iso ? s.keys || [] : []; } catch (e) { return []; }
+}
+function _bdMarkSeen(iso, key) {
+  const keys = _bdSeen(iso); if (keys.includes(key)) return;
+  try { localStorage.setItem('chitas_bd_seen', JSON.stringify({ iso, keys: [...keys, key] })); } catch (e) {}
+}
+const _bdCalm = () => _BD_TRY ? false : matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The line under the number: the Rebbe and Rebbetzin by their day, everyone else by name
+function _bdLine(p) {
+  if (p.label === 'Rebbe') return '<b>Yud-Aleph Nissan</b> · The Rebbe\'s new chapter';
+  if (p.label === 'Rebbetzin') return '<b>Chof-Hei Adar</b> · The Rebbetzin\'s new chapter';
+  return '<b>Mazal tov, ' + escapeHtml(p.label) + '!</b> · New chapter today';
+}
+// A birthday chapter's number: waiting (last year's, plain) until it's seen, then gold
+function _bdNum(p, lang) {
+  const n = c => lang !== 'en' ? _toHebrewNumeral(c) + '.' : 'Psalm ' + c;
+  const iso = dateISO(_tehillimDay()), done = !_BD_TRY && _bdSeen(iso).includes(_bdKey(p)) || _bdCalm() || p.chapter < 2;
+  return done ? { done, html: n(p.chapter) } : { done, html: '<span class="bd-roll" aria-label="' + n(p.chapter) + '"><i>' + n(p.chapter - 1) + '</i><i>' + n(p.chapter) + '</i></span>' };
+}
+// Watch for each waiting birthday chapter to come into view
+let _bdObs = null;
+function _bdWatch() {
+  _bdObs?.disconnect();
+  const els = document.querySelectorAll('#tehillim-personal .th-bd.bd-wait');
+  if (!els.length || !('IntersectionObserver' in window)) return;
+  _bdObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { _bdObs.unobserve(e.target); _bdPlay(e.target); } }), { threshold: 0.6 });
+  els.forEach(el => _bdObs.observe(el.querySelector('.th-ch-num') || el));
+}
+function _bdPlay(numEl) {
+  const ch = numEl.closest('.th-bd'); if (!ch || !ch.classList.contains('bd-wait')) return;
+  _bdMarkSeen(dateISO(_tehillimDay()), ch.dataset.bd);
+  ch.classList.remove('bd-wait'); ch.classList.add('bd-go');
+  setTimeout(() => { const r = numEl.getBoundingClientRect(); _confetti(r.left + r.width / 2, r.top + r.height / 2, ch.dataset.gold === '1'); }, 380);
+}
+// A small burst of confetti from (x, y): the four sections' colours and gold
+// (gold only for the Rebbe and Rebbetzin). Drawn on a canvas above everything,
+// gone after three seconds.
+function _confetti(x, y, goldOnly) {
+  const cv = document.createElement('canvas'), dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.className = 'bd-fx'; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const colors = goldOnly ? ['#E8AE45', '#F2D488', '#C99A3A'] : [css('--gold'), css('--c-chumash'), css('--c-tehillim'), css('--c-tanya'), css('--c-rambam'), '#F2D488'];
+  const ps = Array.from({ length: 80 }, (_, i) => { const a = -Math.PI / 2 + (Math.random() - .5) * 2.5, v = 560 * (.45 + Math.random() * .75);
+    return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, r: Math.random() * 6, vr: (Math.random() - .5) * 14, w: 5 + Math.random() * 5, h: 8 + Math.random() * 6, c: colors[i % colors.length], round: Math.random() < .3, life: 2.2 + Math.random() * 1.2 }; });
+  const k = 2.2, g = 520, t0 = performance.now();
+  const frame = now => {
+    const t = (now - t0) / 1000; ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (t > 3.5) return cv.remove();
+    const e = 1 - Math.exp(-k * t);
+    ps.forEach(q => { if (t > q.life) return;
+      ctx.save(); ctx.globalAlpha = Math.min(1, (q.life - t) / .6);
+      ctx.translate(x + q.vx / k * e, y + q.vy / k * e + g / k * (t - e / k)); ctx.rotate(q.r + q.vr * t); ctx.scale(1, Math.cos(t * 6 + q.r)); ctx.fillStyle = q.c;
+      if (q.round) { ctx.beginPath(); ctx.arc(0, 0, q.w / 2, 0, 7); ctx.fill(); } else ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h);
+      ctx.restore(); });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
 // Above the day's Tehillim (below it when the list is empty): each person's chapter, with their name under its
 // number. Drawn with the text and again as each chapter arrives, so it never
 // waits on anything else.
@@ -2475,6 +2564,14 @@ function _personalPsalmsHTML(lang) {
   people.forEach(p => {
     _loadPsalm(p.chapter);
     const t = _psalmText[p.chapter], who = lang === 'en' ? 'For ' + escapeHtml(p.label) : escapeHtml(p.label);
+    if (t && typeof t === 'object' && p.birthday) {
+      // Their birthday: the same chapter, marked (see _bdWatch)
+      const num = _bdNum(p, lang), gold = p.label === 'Rebbe' || p.label === 'Rebbetzin' ? '1' : '0';
+      h += _thChapterHTML({ psalmNum: p.chapter, startVerse: 1, he: t.he, en: t.en }, lang, _bdLine(p), true)
+        .replace('<div class="th-chapter', '<div data-bd="' + escapeHtml(_bdKey(p)) + '" data-gold="' + gold + '" class="th-bd' + (num.done ? '' : ' bd-wait') + ' th-chapter')
+        .replace(/<p class="th-ch-num">[^<]*<\/p>/, '<p class="th-ch-num">' + num.html + '</p>');
+      return;
+    }
     if (t && typeof t === 'object') { h += _thChapterHTML({ psalmNum: p.chapter, startVerse: 1, he: t.he, en: t.en }, lang, who, true); return; }
     h += '<div class="th-chapter' + (lang !== 'en' ? ' he' : '') + '"><p class="th-ch-num">' + (lang !== 'en' ? _toHebrewNumeral(p.chapter) + '.' : 'Psalm ' + p.chapter) + '</p><p class="th-day th-who">' + who + '</p>'
       + (t === 'failed'
@@ -2507,6 +2604,7 @@ function _renderPersonalPsalms() {
   const onTop = !!el.querySelector('.th-first'), shouldTop = _personalPsalms(_tehillimDay()).length > 0;
   if (onTop !== shouldTop) return _renderTehillimContent();
   el.innerHTML = _personalPsalmsHTML(localStorage.getItem('chitas_lang_tehillim') || 'he');
+  _bdWatch();
 }
 
 // ── Tehillim people sheet ─────────────────────────────────────────────────────
@@ -7313,6 +7411,7 @@ function _renderTehillimContent() {
     + (first ? '' : personal)
     + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:12px;padding-bottom:8px;">— End of today\'s Tehillim —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
+  _bdWatch();
 }
 
 // From 1 Elul to Yom Kippur: the day's three more chapters (on Yom Kippur the
