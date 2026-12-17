@@ -64,7 +64,7 @@ await page.waitForFunction(() => document.querySelectorAll('#tehillim-personal .
 ok('and their chapters fill in when they arrive, without reopening', await personal(), ['Rebbe', 'Rebbetzin', 'Devorah']);
 ok('chapters 125, 126 and 37', await page.evaluate(() => [...document.querySelectorAll('#tehillim-personal .th-ch-num')].map(e => e.textContent)), ['קכה.', 'קכו.', 'לז.']);
 ok('the personal chapters come first, before the day\'s', await page.evaluate(() => { const c = document.getElementById('native-reader-content'), p = document.getElementById('tehillim-personal'), day = c.querySelector('.th-chapter:not(#tehillim-personal *)');
-  return [!!(p.compareDocumentPosition(day) & Node.DOCUMENT_POSITION_FOLLOWING), !!(p.compareDocumentPosition(c.querySelector('.th-range')) & Node.DOCUMENT_POSITION_FOLLOWING)]; }), [true, true]);
+  return [!!(p.compareDocumentPosition(day) & Node.DOCUMENT_POSITION_FOLLOWING), c.querySelector('.th-day-head')?.textContent, !!(p.compareDocumentPosition(c.querySelector('.th-day-head')) & Node.DOCUMENT_POSITION_FOLLOWING)]; }), [true, 'Daily Tehillim', true]);
 ok('each downloaded once, in Koren', [asked.filter(a => a === 'Psalms.125').length, asked.filter(a => a === 'Psalms.37').length], [1, 1]);
 ok('no {פ} marks anywhere', await page.evaluate(() => document.getElementById('native-reader-content').textContent.includes('{')), false);
 

@@ -961,6 +961,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .th-wait button { border:none; background:none; color:var(--c-tehillim); font:700 var(--fs-1) var(--ui-font); cursor:pointer; padding:0; }
 .th-personal { margin-top:30px; padding-top:18px; border-top:1px solid var(--border); }
 .th-personal.th-first { margin-top:6px; padding-top:0; border-top:none; margin-bottom:26px; padding-bottom:22px; border-bottom:1px solid var(--border); }   /* on top, before the day's chapters */
+.th-day-head + .th-note { margin-bottom:4px; }
 .th-personal-head { display:flex; align-items:center; justify-content:space-between; }
 .th-personal-head p { font:800 var(--fs-3) var(--ui-font); color:var(--t1); }
 .th-personal-head button { display:flex; align-items:center; gap:5px; padding:7px 12px; border-radius:999px; border:none; background:var(--card2); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
@@ -7110,7 +7111,10 @@ function _renderTehillimContent() {
   // stays at the end, so an empty "add someone" box doesn't sit on top.
   const personal = '<div id="tehillim-personal">' + _personalPsalmsHTML(lang) + '</div>';
   const first = _personalPsalms(_tehillimDay()).length > 0;
-  el.innerHTML = t + _thHintHTML() + (first ? personal : '') + top + v + _elulTehillimHTML(window._tehillimData.elul, lang)
+  // After the personal chapters, the day's start under a heading like theirs
+  const dayHead = '<div class="th-personal-head th-day-head"><p>Daily Tehillim</p></div>'
+    + '<p class="th-note">Day ' + dayNum + ' · ' + escapeHtml(psalmLabel || '') + '</p>';
+  el.innerHTML = t + _thHintHTML() + (first ? personal + dayHead : top) + v + _elulTehillimHTML(window._tehillimData.elul, lang)
     + (first ? '' : personal)
     + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:12px;padding-bottom:8px;">— End of today\'s Tehillim —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
