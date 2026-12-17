@@ -4227,7 +4227,7 @@ function renderSectionsForOffset(iso) {
   list.style.display = 'grid';
   if (!schedule) return;
   // A text already here for this day names its tile (Rambam's chapters, Tanya's chapter)
-  ['var(--c-rambam)', 'tanya'].forEach(sid => { const t = _textFor(sid, iso); if (t && schedule[sid] && !(sid === 'rambam' && user.rambamTrack === 'm')) { const sub = _textSubtitle(sid, t); if (sub) schedule[sid].subtitle = sub; } });
+  ['rambam', 'tanya'].forEach(sid => { const t = _textFor(sid, iso); if (t && schedule[sid] && !(sid === 'rambam' && user.rambamTrack === 'm')) { const sub = _textSubtitle(sid, t); if (sub) schedule[sid].subtitle = sub; } });
 
   // Use today's done if offset=0, else pastDone
   const isToday = dayOffset === 0;
