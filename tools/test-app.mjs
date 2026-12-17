@@ -480,7 +480,7 @@ await check('Tehillim looks like a printed Tehillim: chapter "יח.", day "יו�
   window._tehillimData = { chapters: [{ psalmNum: 18, startVerse: 1, he: ['לַמְנַצֵּחַ', 'וַיֹּאמַר', 'יְהוָה'], en: [] }], psalmLabel: 'Psalms 18–22', dayNum: 3 };
   localStorage.setItem('chitas_lang_tehillim', 'he');
   (_rv.sid = 'tehillim', _renderTehillimContent());
-  const c = document.getElementById('native-reader-content');
+  const c = document.querySelector('#native-reader-content .th-chapter:not(#tehillim-personal *)');   // the day's (personal chapters come first)
   return [c.querySelector('.th-ch-num').textContent, c.querySelector('.th-day').textContent,
           [...c.querySelectorAll('.th-v')].map(e => e.textContent), getComputedStyle(c.querySelector('.th-text')).textAlign];
 }, ['יח.', 'יום ג', ['א', 'ב', 'ג'], 'justify']);
