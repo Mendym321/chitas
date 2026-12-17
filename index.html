@@ -1212,6 +1212,12 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .si-bub { background:var(--card2); color:var(--t1); font-size:15.5px; line-height:1.42; padding:10px 14px; border-radius:18px 18px 18px 6px; margin:0 0 6px; max-width:88%; width:fit-content; transform-origin:0 100%; animation:siPop .38s cubic-bezier(.2,.9,.3,1.25) both; }
 .si-bub + .si-bub { border-radius:6px 18px 18px 18px; }
 @keyframes siPop { from { opacity:0; transform:scale(.6) translateY(8px); } }
+.si-list { max-width:100%; }
+.si-list ul { list-style:none; margin:0; padding:2px 0; }
+.si-list li { display:flex; align-items:center; gap:9px; padding:4px 0; font-size:15px; opacity:0; transform:translateX(-6px); transition:opacity .3s ease, transform .3s ease; }
+.si-list li.on { opacity:1; transform:none; }
+.si-list li i { flex:none; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--c); color:#fff; transform:scale(.4); transition:transform .35s cubic-bezier(.2,.9,.3,1.4); }
+.si-list li.on i { transform:none; }
 .si-dots { display:inline-flex; gap:4px; padding:14px 16px; }
 .si-dots i { width:7px; height:7px; border-radius:50%; background:var(--t3); animation:siDot 1s ease-in-out infinite; }
 .si-dots i:nth-child(2) { animation-delay:.15s; } .si-dots i:nth-child(3) { animation-delay:.3s; }
@@ -1227,7 +1233,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .si-gg { background:var(--card2); color:var(--t1); }
 .si-err { font-size:13px; color:var(--red); text-align:center; margin-top:8px; }
 .si-later { display:block; margin:4px auto 0; background:none; border:none; color:var(--t3); font:600 14.5px var(--ui-font); padding:10px; cursor:pointer; }
-@media (prefers-reduced-motion: reduce) { .si-card, .si-bub { animation:none; } .si-acts { transition:none; } }
+@media (prefers-reduced-motion: reduce) { .si-card, .si-bub { animation:none; } .si-acts, .si-list li, .si-list li i { transition:none; } }
 .rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
 .rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
@@ -3756,7 +3762,15 @@ function _wnClose() {
 // Test link: ?signinask shows it now.
 const SIGNIN_ASK = [
   'Hey 👋 hope you\'re enjoying Chitas so far :)',
-  'Want to keep your progress? Sign in and it\'s backed up and on all your devices, with your Tehillim names and the spot where you stopped reading. Plus, you\'ll get Review questions.',
+  'Want to keep your progress? Sign in and you\'ll get:',
+];
+// …then these, one line at a time, each with a tick in a section's colour
+const SIGNIN_PERKS = [
+  ['var(--c-chumash)', 'Your progress, backed up'],
+  ['var(--c-tehillim)', 'The same app on all your devices'],
+  ['var(--c-tanya)', 'Your Tehillim names, saved'],
+  ['var(--c-rambam)', 'Pick up where you left off reading'],
+  ['var(--gold)', 'Review questions after you learn'],
 ];
 const _isoPlus = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return dateISO(d); };
 // The day they started: saved from now on; before that, the first day they learned anything
@@ -3811,17 +3825,23 @@ function openSigninAsk() {
   document.body.appendChild(m);
   const box = m.querySelector('#si-msgs'), acts = m.querySelector('#si-acts');
   const bubble = t => { const p = document.createElement('p'); p.className = 'si-bub'; p.textContent = t; return p; };
-  if (still) { SIGNIN_ASK.forEach(t => box.appendChild(bubble(t))); acts.classList.add('on'); return; }
-  // Typed in like a text: dots, then the message; the buttons once it's all said
+  const tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  const list = () => { const d = document.createElement('div'); d.className = 'si-bub si-list';
+    d.innerHTML = '<ul>' + SIGNIN_PERKS.map(([c, t]) => '<li style="--c:' + c + '"><i>' + tick + '</i>' + escapeHtml(t) + '</li>').join('') + '</ul>'; return d; };
+  if (still) { SIGNIN_ASK.forEach(t => box.appendChild(bubble(t))); const l = list(); l.querySelectorAll('li').forEach(li => li.classList.add('on')); box.appendChild(l); acts.classList.add('on'); return; }
+  // Typed in like a text: dots, then the message; then the list, line by line; the buttons once it's all said
   const steps = [];
   let at = 500;
   SIGNIN_ASK.forEach((t, i) => {
     steps.push(setTimeout(() => { const d = document.createElement('p'); d.className = 'si-bub si-dots'; d.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(d); }, at));
-    at += i ? 1400 : 900;
+    at += i ? 1100 : 900;
     steps.push(setTimeout(() => { box.querySelector('.si-dots')?.remove(); box.appendChild(bubble(t)); haptic('select'); }, at));
     at += 450;
   });
-  steps.push(setTimeout(() => acts.classList.add('on'), at + 150));
+  steps.push(setTimeout(() => box.appendChild(list()), at));
+  at += 150;
+  SIGNIN_PERKS.forEach((_, i) => { steps.push(setTimeout(() => box.querySelectorAll('.si-list li')[i]?.classList.add('on'), at)); at += 230; });
+  steps.push(setTimeout(() => acts.classList.add('on'), at + 200));
   m._steps = steps;
 }
 async function _siGo(provider) {
@@ -4207,7 +4227,7 @@ function renderSectionsForOffset(iso) {
   list.style.display = 'grid';
   if (!schedule) return;
   // A text already here for this day names its tile (Rambam's chapters, Tanya's chapter)
-  ['rambam', 'tanya'].forEach(sid => { const t = _textFor(sid, iso); if (t && schedule[sid] && !(sid === 'rambam' && user.rambamTrack === 'm')) { const sub = _textSubtitle(sid, t); if (sub) schedule[sid].subtitle = sub; } });
+  ['var(--c-rambam)', 'tanya'].forEach(sid => { const t = _textFor(sid, iso); if (t && schedule[sid] && !(sid === 'rambam' && user.rambamTrack === 'm')) { const sub = _textSubtitle(sid, t); if (sub) schedule[sid].subtitle = sub; } });
 
   // Use today's done if offset=0, else pastDone
   const isToday = dayOffset === 0;

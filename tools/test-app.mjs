@@ -698,13 +698,13 @@ await check2('sign-in ask: due on the 3rd day after starting, once more a week l
 
 await check2('sign-in ask: the messages type in, then the buttons; Maybe later closes it', async () => {
   openSigninAsk();
-  await new Promise(r => setTimeout(r, 4200));
+  await new Promise(r => setTimeout(r, 5200));
   const m = document.getElementById('si-ask');
-  const r = [m.querySelectorAll('.si-bub:not(.si-dots)').length, m.querySelector('#si-acts').classList.contains('on'), !!m.querySelector('.si-gg')];
+  const r = [m.querySelectorAll('.si-bub:not(.si-dots)').length, m.querySelectorAll('.si-list li.on').length, m.querySelector('#si-acts').classList.contains('on'), !!m.querySelector('.si-gg')];
   m.querySelector('.si-later').click();
   await new Promise(r => setTimeout(r, 300));
   return [...r, !document.getElementById('si-ask')];
-}, [2, true, true, true]);
+}, [3, 5, true, true, true]);
 
 await check2('profile says progress is only on this phone, no "Sign out"', () => {
   switchTab('profile');
