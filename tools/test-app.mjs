@@ -756,18 +756,21 @@ await page.evaluate(() => { window.__sched = () => window.__calls.filter(c => c[
 await page.evaluate(() => { window.wait = ms => new Promise(r => setTimeout(r, ms)); });
 await check('the times offered: two usual ones, spread out, and around now (to the quarter hour)', () => [_remAskTimes(new Date(2026, 0, 1, 21, 10)), _remAskTimes(new Date(2026, 0, 1, 7, 20))],
   [[['Morning', '07:00'], ['Afternoon', '15:00'], ['Around now', '21:15']], [['Around now', '07:15'], ['Evening', '20:30'], ['Before bed', '22:00']]]);
-await check('What\'s new: once, on Home, to someone who learned before; Got it closes it; not again', async () => {
+await check('What\'s new: once, on Home, to someone who learned before; Next pages through, Done closes it; not again', async () => {
   document.getElementById('whats-new-sheet')?.remove(); clearInterval(_wnTimer); _wnTimer = null;
   closeMoment(); closeSignIn(); switchTab('learn');
   localStorage.removeItem('chitas_whatsnew'); const was = user.total; user.total = 5;
   _whatsNewQueue(); await wait(3600);
   const sheet = document.getElementById('whats-new-sheet');
-  const got = [!!sheet, sheet?.querySelectorAll('.wn-i').length, localStorage.getItem('chitas_whatsnew') === WHATS_NEW.id];
-  sheet?.querySelector('.wn-ok').click();
+  const got = [!!sheet, sheet?.querySelectorAll('.wn-pg').length, localStorage.getItem('chitas_whatsnew') === WHATS_NEW.id];
+  for (let i = 0; i < 3; i++) sheet?.querySelector('#wn-next').click();
+  got.push(sheet?.querySelector('#wn-next').textContent, sheet?.querySelectorAll('.wn-dots i')[3].classList.contains('on'));
+  sheet?.querySelector('#wn-next').click(); await wait(300);
+  got.push(!!document.getElementById('whats-new-sheet'));
   _whatsNewQueue(); await wait(3600);
   got.push(!!document.getElementById('whats-new-sheet'));
   user.total = was; return got;
-}, [true, 4, true, false]);
+}, [true, 4, true, 'Done', true, false, false]);
 await check('What\'s new: never to someone new (nothing learned yet), even after they learn today', async () => {
   clearInterval(_wnTimer); _wnTimer = null;
   localStorage.removeItem('chitas_whatsnew'); const was = [user.total, user.done, user.pastDone]; user.total = 0; user.done = {}; user.pastDone = {};

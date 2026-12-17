@@ -1080,24 +1080,61 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rem-ask-fine { margin-top:8px; font-size:13px; line-height:1.45; color:var(--t3); text-align:center; }
 .rem-blocked { margin:4px 0 14px; padding:16px; border-radius:var(--r-s); background:var(--card2); }
 .rem-blocked p { font-size:14px; line-height:1.45; color:var(--t2); margin-top:4px; }
-/* What's new: the sheet after an update (openWhatsNew). A sheet like the others (.ps-modal-sheet), rising in; each line follows */
-.wn-back { position:fixed; inset:0; z-index:9999; display:flex; align-items:flex-end; justify-content:center; background:rgba(0,0,0,.5); animation:fadeIn .25s ease both; }
-.wn { position:relative; padding:26px 22px 24px; text-align:left; animation:wnIn .5s cubic-bezier(.2,.9,.25,1.08) both; box-shadow:0 -10px 40px rgba(0,0,0,.18); }
-@keyframes wnIn { from { transform:translateY(60%); opacity:.4; } to { transform:none; opacity:1; } }
-.wn-close { position:absolute; top:16px; right:16px; }
-.wn-badge { display:grid; place-items:center; width:46px; height:46px; border-radius:15px; color:var(--gold); background:color-mix(in srgb, var(--gold) 15%, transparent); margin-bottom:14px; }
-.wn-k { font:700 12px var(--ui-font); letter-spacing:.08em; text-transform:uppercase; color:var(--gold); }
-.wn-h { font:800 28px/1.1 var(--title-font); color:var(--t1); margin-top:4px; letter-spacing:-.01em; }
-.wn-list { list-style:none; margin:20px 0 22px; padding:0; display:flex; flex-direction:column; gap:16px; }
-.wn-i { display:flex; align-items:center; gap:14px; animation:fadeUp .45s ease both; animation-delay:var(--wd); }
-.wn-ic { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--wc); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,.18); }
-.wn-x { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
-.wn-t { font:700 16px/1.25 var(--ui-font); color:var(--t1); }
-.wn-s { font-size:14px; line-height:1.4; color:var(--t2); }
-.wn-go { flex:none; padding:7px 15px; border:none; border-radius:999px; background:color-mix(in srgb, var(--wc) 16%, transparent); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
-.wn-ok { display:block; width:100%; min-height:54px; border:none; border-radius:16px; background:var(--ink); color:var(--on-ink); font:700 17px var(--ui-font); cursor:pointer; animation:fadeUp .45s ease both; animation-delay:420ms; }
-.wn-ok:active, .wn-go:active { transform:scale(.97); }
-@media (prefers-reduced-motion: reduce) { .wn, .wn-i, .wn-ok, .wn-back { animation:none; } }
+/* What's new (openWhatsNew): a floating glass card over Home, one change a page */
+.wn-back { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(20,16,12,.32); -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2); animation:fadeIn .25s ease both; }
+.wn-back.out { animation:wnFade .2s ease both; }
+.wn-back.out .wn { animation:wnOut .2s ease both; }
+@keyframes wnFade { to { opacity:0; } }
+@keyframes wnOut { to { opacity:0; transform:scale(.94); } }
+.wn { width:100%; max-width:380px; border-radius:30px; overflow:hidden; font-family:var(--ui-font); color:var(--t1);
+  background:color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter:blur(30px) saturate(1.6); backdrop-filter:blur(30px) saturate(1.6);
+  box-shadow:0 30px 80px rgba(0,0,0,.3), inset 0 0 0 1px color-mix(in srgb, var(--t1) 8%, transparent);
+  animation:wnIn .5s cubic-bezier(.2,.9,.25,1.12) both; }
+@keyframes wnIn { from { opacity:0; transform:scale(.88) translateY(24px); } to { opacity:1; transform:none; } }
+.wn-track { display:flex; transition:transform .42s cubic-bezier(.25,.9,.3,1); }
+.wn-pg { flex:0 0 100%; min-width:0; }
+.wn-vis { position:relative; height:210px; margin:10px 10px 0; border-radius:22px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#1F1B16; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+.wn-vis::before { content:''; position:absolute; inset:0; background:radial-gradient(70% 70% at 50% 100%, color-mix(in srgb, var(--wc) 55%, transparent), transparent 75%); }
+.wn-vis > * { position:relative; }
+.wn-txt { padding:18px 22px 4px; text-align:center; }
+.wn-k { font:700 12px var(--ui-font); letter-spacing:.1em; text-transform:uppercase; color:var(--gold); }
+.wn-h { font:800 26px/1.1 var(--title-font); letter-spacing:-.02em; margin-top:6px; }
+.wn-s { font-size:15px; line-height:1.45; color:var(--t2); margin:8px 4px 0; }
+.wn-go { margin-top:12px; padding:9px 16px; border:none; border-radius:999px; background:color-mix(in srgb, var(--wc) 18%, transparent); color:var(--t1); font:700 14px var(--ui-font); cursor:pointer; }
+.wn-foot { padding:16px 22px 22px; }
+.wn-dots { display:flex; justify-content:center; gap:6px; margin-bottom:16px; }
+.wn-dots i { width:7px; height:7px; border-radius:4px; background:var(--hi); transition:width .3s, background .3s; }
+.wn-dots i.on { width:20px; background:var(--t1); }
+.wn-row { display:flex; gap:10px; }
+.wn-row button { flex:1; height:50px; border:none; border-radius:999px; font:700 15.5px var(--ui-font); cursor:pointer; }
+.wn-later { background:var(--card2); color:var(--t1); }
+.wn-next { background:var(--t1); color:var(--bg); }
+.wn-row button:active, .wn-go:active { transform:scale(.97); }
+/* the pictures */
+.wn-page { width:80%; padding:16px 18px 18px; border-radius:16px; background:#FBF7EF; color:#1F1B16; box-shadow:0 20px 50px rgba(0,0,0,.45); transform:rotate(-2deg) translateY(18px); }
+.wn-ph { text-align:center; font:700 10px var(--ui-font); letter-spacing:.14em; text-transform:uppercase; color:#A8700F; margin-bottom:8px; }
+.wn-he { direction:rtl; text-align:justify; font:400 15px/1.65 'Vilna', serif; }
+.wn-he b { font-size:19px; }
+.wn-dc { float:right; font-size:46px; line-height:.9; margin:4px 0 0 8px; font-weight:700; }
+.wn-al { transform:translateY(18px); }
+.wn-pills { direction:rtl; display:flex; gap:5px; margin-bottom:10px; overflow:hidden; }
+.wn-pills span { flex:none; padding:4px 10px; border-radius:999px; background:#F1E9D8; font:600 12px 'Vilna', serif; }
+.wn-pills span.on { background:#9C6B30; color:#fff; }
+.wn-sw { display:block; text-align:center; margin-top:6px; font:600 11px var(--ui-font); color:#9C6B30; letter-spacing:.08em; }
+.wn-stack { width:80%; display:flex; flex-direction:column; gap:10px; }
+.wn-stack div { display:flex; justify-content:space-between; align-items:center; padding:16px 16px; border-radius:16px; font:600 15px var(--ui-font); color:#F5EFE4; background:rgba(255,255,255,.07); }
+.wn-stack span { width:54px; height:8px; border-radius:4px; background:rgba(255,255,255,.18); }
+.wn-row1 { background:color-mix(in srgb, var(--wc) 35%, transparent) !important; box-shadow:0 0 0 1.5px color-mix(in srgb, var(--wc) 80%, white 20%); animation:wnLift 1.6s .6s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes wnLift { from { transform:translateY(58px); } to { transform:none; } }
+.wn-row2 { animation:wnDrop 1.6s .6s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes wnDrop { from { transform:translateY(-58px); } to { transform:none; } }
+.wn-book { width:124px; height:168px; margin-bottom:-36px; border-radius:5px 10px 10px 5px; background:linear-gradient(90deg,#2A2419 0 8px,#3A3122 8px); box-shadow:0 24px 50px rgba(0,0,0,.5), inset -6px 0 12px rgba(0,0,0,.25); transform:rotate(-4deg); }
+.wn-book i { position:absolute; left:8px; right:0; height:4px; background:#C99A3E; }
+.wn-book i:nth-of-type(1) { top:22px; } .wn-book i:nth-of-type(2) { top:31px; } .wn-book i:nth-of-type(3) { bottom:52px; } .wn-book i:nth-of-type(4) { bottom:43px; }
+.wn-book span { position:absolute; top:56px; left:8px; right:0; text-align:center; direction:rtl; font:700 19px/1.25 'Vilna', serif; color:#E2BC6C; }
+.wn-book em { position:absolute; top:-5px; right:24px; width:11px; height:60px; background:#B4533E; clip-path:polygon(0 0,100% 0,100% 100%,50% 85%,0 100%); }
+.wn-big { display:grid; place-items:center; width:92px; height:92px; border-radius:28px; background:var(--wc); color:#fff; }
+@media (prefers-reduced-motion: reduce) { .wn, .wn-back, .wn-row1, .wn-row2 { animation:none; } .wn-track { transition:none; } }
 .rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
 .rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
@@ -3431,11 +3468,12 @@ async function _remTurnOn(time) {
 // Seen: chitas_whatsnew holds the id of the last one shown or skipped.
 const WHATS_NEW = {
   id: '2026-12-17',
+  // Each: t title, s line; track or color+icon for its colour; vis its picture (_wnVisual); go a button
   items: [
-    { track: 'amudYomi', t: 'Amud Yomi', s: 'One amud of Gemara a day, on Dirshu\'s schedule.', go: ['Add', '_openExtraTracksMenu()'] },
-    { icon: 'kinor', color: 'var(--c-tehillim)', t: 'Your Tehillim first', s: 'Your personal chapters now come before the day\'s Tehillim.' },
-    { track: 'likkuteiTorah', t: 'Torah Ohr, newly typeset', s: 'Updated and improved, with the large opening word as in the sefer.' },
-    { track: 'shnayimMikra', t: 'Smoother Shnayim Mikra', s: 'Swiping between aliyos keeps your place on the page.' },
+    { track: 'amudYomi', vis: 'sefer', t: 'Amud Yomi is here', s: 'One amud of Gemara a day, on Dirshu\'s schedule. With Rashi and Tosafos.', go: ['Add to my learning', '_openExtraTracksMenu()'] },
+    { track: 'likkuteiTorah', vis: 'typeset', t: 'Torah Ohr, newly typeset', s: 'Updated and improved, with the large opening word as in the sefer.' },
+    { icon: 'kinor', color: 'var(--c-tehillim)', vis: 'tehillim', t: 'Your Tehillim first', s: 'Your personal chapters now come before the day\'s Tehillim.' },
+    { track: 'shnayimMikra', vis: 'aliyos', t: 'Smoother Shnayim Mikra', s: 'Swiping between aliyos keeps your place on the page.' },
   ],
 };
 var _wnSeen = () => { try { return localStorage.getItem('chitas_whatsnew'); } catch (e) { return ''; } };
@@ -3459,29 +3497,62 @@ function _whatsNewQueue() {
 }
 function openWhatsNew() {
   document.getElementById('whats-new-sheet')?.remove();
+  const items = WHATS_NEW.items, mine = user.extraTracks || [];
   const m = document.createElement('div');
   m.id = 'whats-new-sheet';
   m.className = 'wn-back';
-  m.onclick = e => { if (e.target === m) m.remove(); };
-  const close = "document.getElementById('whats-new-sheet').remove()";
-  const mine = user.extraTracks || [];
-  const rows = WHATS_NEW.items.map((it, n) => {
+  m.onclick = e => { if (e.target === m) _wnClose(); };
+  const pages = items.map((it, n) => {
     const def = it.track && EXTRA_TRACK_DEFS[it.track];
+    const color = it.color || def?.color || 'var(--gold)';
     const go = it.go && !(it.track && mine.includes(it.track))   // already added: no button
-      ? '<button type="button" class="wn-go" onclick="' + close + ';' + it.go[1] + '">' + it.go[0] + '</button>' : '';
-    return '<li class="wn-i" style="--wc:' + (it.color || def?.color || 'var(--gold)') + ';--wd:' + (120 + n * 70) + 'ms">'
-      + '<span class="wn-ic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">' + (it.icon ? SVG_ICONS[it.icon] : def?.iconPath || '') + '</svg></span>'
-      + '<span class="wn-x"><span class="wn-t">' + escapeHtml(it.t) + '</span><span class="wn-s">' + escapeHtml(it.s) + '</span></span>' + go + '</li>';
+      ? '<button type="button" class="wn-go" onclick="_wnClose();' + it.go[1] + '">' + it.go[0] + '</button>' : '';
+    return '<section class="wn-pg" style="--wc:' + color + '" aria-label="' + escapeHtml(it.t) + '">'
+      + '<div class="wn-vis">' + _wnVisual(it, def) + '</div>'
+      + '<div class="wn-txt"><p class="wn-k">New · ' + (n + 1) + ' of ' + items.length + '</p>'
+      + '<p class="wn-h">' + escapeHtml(it.t) + '</p><p class="wn-s">' + escapeHtml(it.s) + '</p>' + go + '</div></section>';
   }).join('');
-  m.innerHTML = '<div class="ps-modal-sheet wn" role="dialog" aria-modal="true" aria-labelledby="wn-t">'
-    + '<button type="button" class="ps-modal-close wn-close" aria-label="Close" onclick="' + close + '">×</button>'
-    + '<span class="wn-badge" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.1 5.9 5.9 2.1-5.9 2.1-2.1 5.9-2.1-5.9-5.9-2.1 5.9-2.1z"/><path d="M19 15.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".6"/></svg></span>'
-    + '<p class="wn-k">What\'s new</p>'
-    + '<p class="wn-h" id="wn-t">New in Chitas</p>'
-    + '<ul class="wn-list">' + rows + '</ul>'
-    + '<button type="button" class="wn-ok" onclick="' + close + '">Got it</button></div>';
+  m.innerHTML = '<div class="wn" role="dialog" aria-modal="true" aria-label="What\'s new in Chitas">'
+    + '<div class="wn-track" id="wn-track">' + pages + '</div>'
+    + '<div class="wn-foot"><div class="wn-dots" aria-hidden="true">' + items.map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>'
+    + '<div class="wn-row"><button type="button" class="wn-later" onclick="_wnClose()">Later</button><button type="button" class="wn-next" id="wn-next" onclick="_wnStep(1)">Next</button></div></div></div>';
   document.body.appendChild(m);
+  m._at = 0;
+  // Swipe between pages
+  const tr = m.querySelector('#wn-track');
+  let x0 = null, y0 = 0;
+  tr.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  tr.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) _wnStep(dx < 0 ? 1 : -1, true);
+  });
   haptic('tap');
+}
+function _wnStep(d, swiped) {
+  const m = document.getElementById('whats-new-sheet'); if (!m) return;
+  const n = WHATS_NEW.items.length, at = m._at + d;
+  if (at >= n) { if (!swiped) _wnClose(); return; }   // Done on the last page
+  if (at < 0) return;
+  m._at = at;
+  m.querySelector('#wn-track').style.transform = 'translateX(' + (-100 * at) + '%)';
+  m.querySelectorAll('.wn-dots i').forEach((el, i) => el.classList.toggle('on', i === at));
+  m.querySelector('#wn-next').textContent = at === n - 1 ? 'Done' : 'Next';
+  haptic('select');
+}
+function _wnClose() {
+  const m = document.getElementById('whats-new-sheet'); if (!m) return;
+  m.classList.add('out');
+  setTimeout(() => m.remove(), 220);
+}
+// Each change's picture: drawn here, in the app's own type and colours.
+// A change without one gets its icon, large, on its colour.
+function _wnVisual(it, def) {
+  if (it.vis === 'sefer') return '<div class="wn-book"><em></em><i></i><i></i><span>עמוד<br>היומי</span><i></i><i></i></div>';
+  if (it.vis === 'typeset') return '<div class="wn-page"><p class="wn-ph">Torah Ohr</p><p class="wn-he"><span class="wn-dc">ויגש</span> <b>אליו יהודה</b> ויאמר בי אדני ידבר נא עבדך דבר באזני אדני ואל יחר אפך בעבדך כי כמוך כפרעה. להבין ענין הגשה זו…</p></div>';
+  if (it.vis === 'tehillim') return '<div class="wn-stack"><div class="wn-row1"><b>Your chapters</b><span></span></div><div class="wn-row2"><b>Today\'s Tehillim</b><span></span></div></div>';
+  if (it.vis === 'aliyos') return '<div class="wn-page wn-al"><p class="wn-pills"><span>ראשון</span><span>שני</span><span class="on">שלישי</span><span>רביעי</span><span>חמישי</span></p><p class="wn-he">ויגש אליו יהודה ויאמר בי אדני ידבר נא עבדך דבר באזני אדני…</p><span class="wn-sw">‹ swipe ›</span></div>';
+  return '<span class="wn-big"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true">' + (it.icon ? SVG_ICONS[it.icon] : def?.iconPath || '') + '</svg></span>';
 }
 function setHaptics(on) {
   user.haptics = on;
