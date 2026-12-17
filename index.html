@@ -960,6 +960,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .th-wait { font-size:var(--fs-1); color:var(--t3); text-align:center; padding:6px 0 4px; direction:ltr; }
 .th-wait button { border:none; background:none; color:var(--c-tehillim); font:700 var(--fs-1) var(--ui-font); cursor:pointer; padding:0; }
 .th-personal { margin-top:30px; padding-top:18px; border-top:1px solid var(--border); }
+.th-personal.th-first { margin-top:6px; padding-top:0; border-top:none; margin-bottom:26px; padding-bottom:22px; border-bottom:1px solid var(--border); }   /* on top, before the day's chapters */
 .th-personal-head { display:flex; align-items:center; justify-content:space-between; }
 .th-personal-head p { font:800 var(--fs-3) var(--ui-font); color:var(--t1); }
 .th-personal-head button { display:flex; align-items:center; gap:5px; padding:7px 12px; border-radius:999px; border:none; background:var(--card2); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
@@ -2380,12 +2381,12 @@ function _tehillimDay() {
   return iso ? new Date(iso + 'T12:00:00') : appNow();
 }
 
-// Under the day's Tehillim: each person's chapter, with their name under its
+// Above the day's Tehillim (below it when the list is empty): each person's chapter, with their name under its
 // number. Drawn with the text and again as each chapter arrives, so it never
 // waits on anything else.
 function _personalPsalmsHTML(lang) {
   const people = _personalPsalms(_tehillimDay());
-  let h = '<div class="th-personal">'
+  let h = '<div class="th-personal' + (people.length ? ' th-first' : '') + '">'
     + '<div class="th-personal-head"><p>Personal Tehillim</p>'
     +   '<button type="button" onclick="_openTehillimPeopleManager()">' + (people.length ? 'People' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add person') + '</button>'
     + '</div>';
@@ -2403,9 +2404,8 @@ function _personalPsalmsHTML(lang) {
   return h + '</div>';
 }
 
-// Personal Tehillim lives after the day's chapters, where few scroll to find it.
-// So until someone adds a person (or says not now), a small card at the top
-// says what it is, with the way in. Quiet: once, and then it's gone for good.
+// Until someone adds a person of their own (or says not now), a small card at
+// the top says what Personal Tehillim is, with the way in. Quiet: once, and then it's gone for good.
 function _thHintHTML() {
   if ((user.tehillimPeople || []).length) return '';
   try { if (localStorage.getItem('chitas_th_hint_off')) return ''; } catch (e) {}
@@ -2421,7 +2421,11 @@ function _thHintOff() {
 function _renderPersonalPsalms() {
   if ((user.tehillimPeople || []).length) document.getElementById('th-hint')?.remove();
   const el = document.getElementById('tehillim-personal');
-  if (el && _rv.sid === 'tehillim') el.innerHTML = _personalPsalmsHTML(localStorage.getItem('chitas_lang_tehillim') || 'he');
+  if (!el || _rv.sid !== 'tehillim') return;
+  // Someone turned the first one on, or the last one off: it moves (top ↔ end)
+  const onTop = !!el.querySelector('.th-first'), shouldTop = _personalPsalms(_tehillimDay()).length > 0;
+  if (onTop !== shouldTop) return _renderTehillimContent();
+  el.innerHTML = _personalPsalmsHTML(localStorage.getItem('chitas_lang_tehillim') || 'he');
 }
 
 // ── Tehillim people sheet ─────────────────────────────────────────────────────
@@ -7101,8 +7105,13 @@ function _renderTehillimContent() {
     v += _thChapterHTML(ch, lang, chIdx === 0 && dayNum ? (isHe ? 'יום <span class="th-dn">' + _toHebrewNumeral(dayNum) + '</span>' : 'Day ' + dayNum) : '');
   });
 
-  el.innerHTML = t + top + _thHintHTML() + v + _elulTehillimHTML(window._tehillimData.elul, lang)
-    + '<div id="tehillim-personal">' + _personalPsalmsHTML(lang) + '</div>'
+  // Personal Tehillim (the Rebbe, the Rebbetzin, your people) comes first,
+  // before the day's chapters, as many say them. With nobody on the list it
+  // stays at the end, so an empty "add someone" box doesn't sit on top.
+  const personal = '<div id="tehillim-personal">' + _personalPsalmsHTML(lang) + '</div>';
+  const first = _personalPsalms(_tehillimDay()).length > 0;
+  el.innerHTML = t + _thHintHTML() + (first ? personal : '') + top + v + _elulTehillimHTML(window._tehillimData.elul, lang)
+    + (first ? '' : personal)
     + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:12px;padding-bottom:8px;">— End of today\'s Tehillim —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
 }
