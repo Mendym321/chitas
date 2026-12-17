@@ -3438,13 +3438,13 @@ var _wnOldHand = () => (user.total || 0) > 0 || Object.keys(user.pastDone || {})
 var _wnTimer = null;
 function _whatsNewQueue() {
   if (_wnTimer || _wnSeen() === WHATS_NEW.id) return;
+  if (!_wnOldHand()) { _wnMark(); return; }   // new here (judged before anything is marked today): nothing is "new" to them yet
   let tries = 0;
   _wnTimer = setInterval(() => {
     if (++tries > 120) { clearInterval(_wnTimer); _wnTimer = null; return; }   // not now: the next time the app opens
     if (tries < 3 || !_remAskFree()) return;   // Home showing, nothing else open
     clearInterval(_wnTimer);
     if (_wnSeen() === WHATS_NEW.id) return;
-    if (!_wnOldHand()) { _wnMark(); return; }   // new here: nothing is "new" to them yet
     _wnMark();
     openWhatsNew();
   }, 1000);
