@@ -1080,6 +1080,17 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rem-ask-fine { margin-top:8px; font-size:13px; line-height:1.45; color:var(--t3); text-align:center; }
 .rem-blocked { margin:4px 0 14px; padding:16px; border-radius:var(--r-s); background:var(--card2); }
 .rem-blocked p { font-size:14px; line-height:1.45; color:var(--t2); margin-top:4px; }
+/* What's new: the sheet after an update (openWhatsNew). Same parts as the reminder ask */
+.wn { position:relative; padding:22px 22px 26px; }
+.wn-close { position:absolute; top:14px; right:14px; }
+.wn-list { list-style:none; margin:16px 0 18px; padding:0; display:flex; flex-direction:column; gap:14px; }
+.wn-i { display:flex; align-items:flex-start; gap:12px; }
+.wn-bar { flex:none; width:4px; align-self:stretch; border-radius:2px; background:var(--wc); }
+.wn-x { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.wn-t { font:700 16px var(--ui-font); color:var(--t1); }
+.wn-s { font-size:14px; line-height:1.45; color:var(--t2); }
+.wn-go { flex:none; align-self:center; padding:7px 13px; border:1.5px solid var(--border); border-radius:999px; background:var(--card); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
+.wn-ok { display:block; width:100%; min-height:52px; border:none; border-radius:16px; background:var(--ink); color:var(--on-ink); font:700 16px var(--ui-font); cursor:pointer; }
 .rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
 .rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
@@ -1875,6 +1886,7 @@ window._fsGetDoc = getDoc;
       <p class="ps-label">About</p>
       <div class="ps-card">
         <button type="button" onclick="openFeedback('feedback')" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg></span><span class="ps-row-label">Send feedback</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" onclick="openWhatsNew()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span><span class="ps-row-label">What's new</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <a id="ps-sponsor-row" href="/sponsor/" target="_blank" rel="noopener" class="ps-row" style="text-decoration:none;"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 2.6 3.5 4.6 3.5 6.5a3.5 3.5 0 0 1-7 0C8.5 7.6 10 5.6 12 3z"/><rect x="8" y="13" width="8" height="8" rx="2"/></svg></span><span class="ps-row-label">Sponsor a day of learning</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
         <a href="/privacy.html" target="_blank" rel="noopener" class="ps-row" style="text-decoration:none;"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg></span><span class="ps-row-label">Privacy</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
         <button onclick="openCredits()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span><span class="ps-row-label">Texts and credits</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -2333,6 +2345,7 @@ async function signInWith(provider) {
 function obStartGuest() {
   user = { ...blankUser(), started: true, rambamTrack: '3', rambamTrackAsked: false };
   saveUser();
+  _wnMark();   // new here: no What's new for this update
   _showMainApp();
   showLoaderSafe();
   init();
@@ -2863,6 +2876,7 @@ async function init() {
     setTimeout(() => _saveAhead().catch(() => {}), 20000);
 
     hideLoader();
+    _whatsNewQueue();   // after an update: what's new, once
     // Check if we're in Omer period → auto-show Sotah
     _checkSotahOmer().then(() => {
       const d = appNow();
@@ -3362,7 +3376,7 @@ function _remAskTimes(now = new Date()) {
 var _remAskTimer = null;
 var _remShown = id => { const el = document.getElementById(id); return !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none'; };
 var _remAskFree = () => !document.hidden && !_busy() && document.getElementById('tab-learn')?.classList.contains('active')
-  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'onboarding'].some(_remShown)
+  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'whats-new-sheet', 'onboarding'].some(_remShown)
   && ![...document.querySelectorAll('.ps-modal-sheet')].some(el => el.getClientRects().length);
 // Not yet asked, or asked once on an earlier day
 function _remAskDue() { const st = _remAskState(); return st.n === 0 || (st.n === 1 && st.d < dateISO(appNow())); }
@@ -3401,6 +3415,62 @@ async function _remTurnOn(time) {
   if (!await _remAllow()) return;
   await _remSetAll(time);
   fire('Reminder set for ' + _fmtTime(time) + '. Change it in Profile.');
+}
+// ── What's new ────────────────────────────────────────────────────────────────
+// A short sheet, once, after an update with something worth telling. To
+// announce the next one: change WHATS_NEW (a new id, new items). Everyone who
+// was here before sees it once; people who join after it never do (they get
+// the welcome instead). Profile › What's new opens the latest any time.
+// Seen: chitas_whatsnew holds the id of the last one shown or skipped.
+const WHATS_NEW = {
+  id: '2026-12-17',
+  items: [
+    { track: 'amudYomi', t: 'Amud Yomi', s: 'One amud of Gemara a day, on Dirshu\'s schedule.', go: ['Add it', '_openExtraTracksMenu()'] },
+    { color: 'var(--c-tehillim)', t: 'Your Tehillim first', s: 'Your personal chapters now come before the day\'s Tehillim.' },
+    { track: 'likkuteiTorah', t: 'Torah Ohr, as in the sefer', s: 'Each maamar opens with a large first word, as it\'s printed.' },
+    { track: 'shnayimMikra', t: 'Smoother Shnayim Mikra', s: 'Swiping between aliyos keeps your place on the page.' },
+  ],
+};
+var _wnSeen = () => { try { return localStorage.getItem('chitas_whatsnew'); } catch (e) { return ''; } };
+var _wnMark = () => { try { localStorage.setItem('chitas_whatsnew', WHATS_NEW.id); } catch (e) {} };
+// Here before this update? Anything ever learned on this phone or account
+var _wnOldHand = () => (user.total || 0) > 0 || Object.keys(user.pastDone || {}).length > 0 || Object.keys(user.done || {}).length > 0;
+var _wnTimer = null;
+function _whatsNewQueue() {
+  if (_wnTimer || _wnSeen() === WHATS_NEW.id) return;
+  let tries = 0;
+  _wnTimer = setInterval(() => {
+    if (++tries > 120) { clearInterval(_wnTimer); _wnTimer = null; return; }   // not now: the next time the app opens
+    if (tries < 3 || !_remAskFree()) return;   // Home showing, nothing else open
+    clearInterval(_wnTimer);
+    if (_wnSeen() === WHATS_NEW.id) return;
+    if (!_wnOldHand()) { _wnMark(); return; }   // new here: nothing is "new" to them yet
+    _wnMark();
+    openWhatsNew();
+  }, 1000);
+}
+function openWhatsNew() {
+  document.getElementById('whats-new-sheet')?.remove();
+  const m = document.createElement('div');
+  m.id = 'whats-new-sheet';
+  m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  const close = "document.getElementById('whats-new-sheet').remove()";
+  const mine = user.extraTracks || [];
+  const rows = WHATS_NEW.items.map(it => {
+    const def = it.track && EXTRA_TRACK_DEFS[it.track];
+    const go = it.go && !(it.track && mine.includes(it.track))   // already added: no button
+      ? '<button type="button" class="wn-go" onclick="' + close + ';' + it.go[1] + '">' + it.go[0] + '</button>' : '';
+    return '<li class="wn-i" style="--wc:' + (it.color || def?.color || 'var(--gold)') + '"><span class="wn-bar"></span>'
+      + '<span class="wn-x"><span class="wn-t">' + escapeHtml(it.t) + '</span><span class="wn-s">' + escapeHtml(it.s) + '</span></span>' + go + '</li>';
+  }).join('');
+  m.innerHTML = '<div class="ps-modal-sheet wn" role="dialog" aria-modal="true" aria-labelledby="wn-t">'
+    + '<button type="button" class="ps-modal-close wn-close" aria-label="Close" onclick="' + close + '">×</button>'
+    + '<p class="rem-ask-k">What\'s new</p>'
+    + '<p class="rem-ask-t" id="wn-t">New in Chitas</p>'
+    + '<ul class="wn-list">' + rows + '</ul>'
+    + '<button type="button" class="wn-ok" onclick="' + close + '">Got it</button></div>';
+  document.body.appendChild(m);
 }
 function setHaptics(on) {
   user.haptics = on;
@@ -11144,7 +11214,8 @@ function bootApp() {
         showLoaderSafe();
         if (typeof init === 'function') init();
       }
-      // else: genuinely new user — onboarding screen stays visible
+      // else: genuinely new user — onboarding screen stays visible, and
+      else if (typeof _wnMark === 'function') _wnMark();   // and nothing is "new" to them: no What's new
     }
   };
 
