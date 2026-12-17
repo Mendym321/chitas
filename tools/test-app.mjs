@@ -679,14 +679,32 @@ await check2('quiz while signed out → asks to sign in (not an error)', () => {
   return r;
 }, ['flex', 'Sign in to review']);
 
-await check2('after the first section, offers (once) to save progress', async () => {
+await check2('after the first section, no sign-in pop-up (that ask comes on the 3rd day)', async () => {
   schedule.tehillim = schedule.tehillim || { id: 'tehillim', label: 'Tehillim', color: '#4A9EFF', subtitle: '' };
   markDone('tehillim');
   await new Promise(r => setTimeout(r, 2100));
-  const r = [!!user.done.tehillim, document.getElementById('signin-title').textContent, user.signinPrompted];
-  closeSignIn();
+  return [!!user.done.tehillim, getComputedStyle(document.getElementById('signin-sheet')).display];
+}, [true, 'none']);
+
+await check2('sign-in ask: due on the 3rd day after starting, once more a week later, then never', () => {
+  const keep = [user.since, user.signinAsk], today = dateISO(appNow());
+  const due = (since, ask) => { user.since = since; user.signinAsk = ask; return _siDue(); };
+  const r = [due(today, undefined), due(_isoPlus(today, -1), undefined), due(_isoPlus(today, -2), undefined),
+    due(_isoPlus(today, -30), { n: 1, d: _isoPlus(today, -6) }), due(_isoPlus(today, -30), { n: 1, d: _isoPlus(today, -7) }),
+    due(_isoPlus(today, -30), { n: 2, d: '2020-01-01' })];
+  [user.since, user.signinAsk] = keep;
   return r;
-}, [true, 'Keep your streak safe', true]);
+}, [false, false, true, false, true, false]);
+
+await check2('sign-in ask: the messages type in, then the buttons; Maybe later closes it', async () => {
+  openSigninAsk();
+  await new Promise(r => setTimeout(r, 4200));
+  const m = document.getElementById('si-ask');
+  const r = [m.querySelectorAll('.si-bub:not(.si-dots)').length, m.querySelector('#si-acts').classList.contains('on'), !!m.querySelector('.si-gg')];
+  m.querySelector('.si-later').click();
+  await new Promise(r => setTimeout(r, 300));
+  return [...r, !document.getElementById('si-ask')];
+}, [2, true, true, true]);
 
 await check2('profile says progress is only on this phone, no "Sign out"', () => {
   switchTab('profile');
