@@ -5527,7 +5527,9 @@ const _prefSid = k => /^chitas_lang_extra_/.test(k) ? 'extra_' + k.slice(18)
 // Not inside a maamar or sicha (a piece within a piece): it's used next time.
 function _redrawForPrefs(keys) {
   const sid = String(_rv.sid || '');
-  if (!sid || sid.includes(':') || !keys.some(k => _prefSid(k) === sid)) return;
+  // (Amud Yomi uses Daf Yomi's choices: one Gemara reader)
+  const mine = k => _prefSid(k) === sid || (sid === 'extra_amudYomi' && _prefSid(k) === 'extra_dafYomi');
+  if (!sid || sid.includes(':') || !keys.some(mine)) return;
   if (document.getElementById('chabad-panel')?.style.display === 'none') return;
   if (_rv.touched) _storePlace(_readerPlace());      // keep these words
   const id = sid.replace(/^extra_/, '');
@@ -7894,7 +7896,7 @@ function _buildSettingsSectionOpts(sectionId) {
 
   } else {
     // Extra tracks
-    const isDafType = (sectionId === 'dafYomi' || sectionId === 'sotah');
+    const isDafType = (sectionId === 'dafYomi' || sectionId === 'amudYomi' || sectionId === 'sotah');
     const langKey = isDafType ? 'chitas_lang_extra_dafYomi' : 'chitas_lang_extra_' + sectionId;
     const lang = localStorage.getItem(langKey) || (isDafType ? 'he' : 'both');
     const def = typeof EXTRA_TRACK_DEFS !== 'undefined' ? EXTRA_TRACK_DEFS[sectionId] : null;
@@ -7965,7 +7967,7 @@ function _rsLangToggleCustom(lang, id, storageKey) {
   return _rsLangRow(_langSeg(lang, "_setExtraLangInline('" + id + "','" + storageKey + "','LANG')"));
 }
 async function _setExtraLangInline(id, storageKey, lang) {
-  if (id === 'dafYomi') _setDafLang(lang);
+  if (id === 'dafYomi' || id === 'amudYomi') _setDafLang(lang);
   else { localStorage.setItem(storageKey, lang); await openExtraReader(id); }
   if (_settingsOpen) _buildSettingsSectionOpts(id);
 }
@@ -8822,7 +8824,7 @@ function openCredits() {
     + '<p class="cr-h">Hayom Yom</p>'
     + row('Hayom Yom', 'The Hebrew and Yiddish original, with an English translation made for Chitas from the original')
     + '<p class="cr-h">Calendar</p>'
-    + row('Hebcal', 'The Jewish calendar, the parsha, and the schedules of Tehillim, Rambam, Daf Yomi, Nach Yomi and Kitzur Shulchan Aruch Yomi (hebcal.com, CC BY 4.0)')
+    + row('Hebcal', 'The Jewish calendar, the parsha, and the schedules of Tehillim, Rambam, Daf Yomi, Amud Yomi, Nach Yomi and Kitzur Shulchan Aruch Yomi (hebcal.com, CC BY 4.0)')
     + '<p class="cr-h">Written with AI</p>'
     + row('Review and the guides', 'The Review, the Tanya guide and the Rambam guide are written with Claude (Anthropic) from the day\'s text. Every Review answer is checked against a quote from the text; the guides never change the text itself.')
     + '<p class="cr-h">Fonts</p>'
@@ -9246,7 +9248,7 @@ function _renderExtraTrackCards(iso, isToday) {
   if (!ids.length) {
     box.innerHTML = '<button type="button" class="ml-card ml-r ml-empty" onclick="_openExtraTracksMenu()">'
       + '<span class="ml-x"><span class="ml-n">More learning<span class="beta-chip">Beta</span></span>'
-      + '<span class="ml-p">Add Shnayim Mikra, Daf Yomi, Nach, Halacha or Likkutei Torah</span></span>' + _ML_CHEV + '</button>';
+      + '<span class="ml-p">Add Shnayim Mikra, Daf Yomi, Amud Yomi, Nach, Halacha or Likkutei Torah</span></span>' + _ML_CHEV + '</button>';
     return;
   }
   // Small tiles, two across, a lighter kin of Chitas's: tap one to read it;
@@ -9331,7 +9333,7 @@ function unmarkExtraDonePast(id, iso) {
 // Hayom Yom isn't one: it lives on Today, in the card on top. (Likkutei
 // Sichos, Sha'ar HaBitachon and Mishnah Yomi were here until Nov 2026; they
 // are kept in archive/likkutei-sichos/.)
-const OFFERED_TRACKS = ['shnayimMikra', 'dafYomi', 'nachYomi', 'kitzur', 'likkuteiTorah'];
+const OFFERED_TRACKS = ['shnayimMikra', 'dafYomi', 'amudYomi', 'nachYomi', 'kitzur', 'likkuteiTorah'];
 const _shownTracks = () => (user.extraTracks || []).filter(id => id !== 'hayomYom' && EXTRA_TRACK_DEFS[id]);
 function _syncMoreLearning() {
   const has = _shownTracks().length > 0 || !!window._sotahDaf;
@@ -9344,8 +9346,8 @@ function _syncMoreLearning() {
   if (psc) psc.style.display = show ? '' : 'none';
 }
 
-// The schedules, loaded once: data/cycles.json (each day's Daf Yomi, Nach
-// Yomi, Kitzur) and data/likkutei-torah.json (each parsha's maamarim)
+// The schedules, loaded once: data/cycles.json (each day's Daf Yomi, Amud
+// Yomi, Nach Yomi, Kitzur) and data/likkutei-torah.json (each parsha's maamarim)
 let _mlData = null;
 function _moreLearningData() {
   return _mlData || (_mlData = Promise.all(['/data/cycles.json', '/data/likkutei-torah.json'].map(u =>
@@ -9365,7 +9367,7 @@ async function _trackPiece(id, iso) {
     return { parsha, list, books: maamarimBooks(list) };
   }
   const day = cycleDay(cycles, iso);
-  return day ? day[{ dafYomi: 'daf', nachYomi: 'nach', kitzur: 'kitzur' }[id]] : undefined;
+  return day ? day[{ dafYomi: 'daf', amudYomi: 'amud', nachYomi: 'nach', kitzur: 'kitzur' }[id]] : undefined;
 }
 // The line under a track's name: today's piece
 // Chumash's line ("Chayei Sara · Aliya 3"), with the parsha spelled as everywhere in the app
@@ -9409,6 +9411,15 @@ const EXTRA_TRACK_DEFS = {
     duration: '~45 min',
     color: '#B4533E',
     iconPath: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+  },
+  // Dirshu's Amud HaYomi: the same reader as Daf Yomi, half the daf
+  amudYomi: {
+    id: 'amudYomi',
+    label: 'Amud Yomi',
+    desc: 'An amud of Gemara a day',
+    duration: '~25 min',
+    color: '#7A6A2E',
+    iconPath: '<path d="M6 3h8a4 4 0 0 1 4 4v14H8a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   },
   nachYomi: {
     id: 'nachYomi',
@@ -9489,7 +9500,7 @@ function _openExtraTracksMenu() {
     + '</div>'
     + '<div style="overflow-y:auto;flex:1;padding:14px 20px 24px;">'
     +   '<div class="ml-card">' + rows + '</div>'
-    +   '<p class="ml-foot">Daf Yomi, Nach Yomi and Kitzur Shulchan Aruch follow the standard daily schedules. Texts from Sefaria.</p>'
+    +   '<p class="ml-foot">Daf Yomi, Amud Yomi (Dirshu\'s Amud HaYomi), Nach Yomi and Kitzur Shulchan Aruch follow the standard daily schedules. Texts from Sefaria.</p>'
     + '</div>'
     + '</div>';
   document.body.appendChild(modal);
@@ -9586,7 +9597,7 @@ async function openExtraReader(id) {
   if (contEl) contEl.style.display = 'none';
 
   try {
-    if (id === 'dafYomi')            await _loadDafYomi();
+    if (id === 'dafYomi' || id === 'amudYomi') await _loadDafYomi(id);
     else if (id === 'nachYomi' || id === 'kitzur') await _loadDailyText(id);
     else if (id === 'shnayimMikra')  await _loadShnayimMikra();
     else if (id === 'sotah')         await _loadSotah();
@@ -9613,12 +9624,13 @@ function _dhBold(t) {
   return i > 0 && i < 120 ? '<b>' + t.slice(0, i) + '</b> ' + t.slice(i + 3) : t;
 }
 
-async function _loadDafYomi() {
-  const def = EXTRA_TRACK_DEFS.dafYomi;
+// Daf Yomi, or Amud Yomi (one side of the daf, the same reader)
+async function _loadDafYomi(id = 'dafYomi') {
+  const def = EXTRA_TRACK_DEFS[id], sid = 'extra_' + id, oneAmud = id === 'amudYomi';
   const iso = _viewedISO();
-  const piece = await _trackPiece('dafYomi', iso);
-  if (!_readerShows('extra_dafYomi', iso)) return;
-  if (!piece) { _readerNote(piece === undefined ? 'Daf Yomi for this day isn\'t in the app yet.' : 'No daf today.'); return; }
+  const piece = await _trackPiece(id, iso);
+  if (!_readerShows(sid, iso)) return;
+  if (!piece) { _readerNote(piece === undefined ? def.label + ' for this day isn\'t in the app yet.' : 'No ' + (oneAmud ? 'amud' : 'daf') + ' today.'); return; }
   const refs = piece.ref.split('|');                     // Me'ilah 22 is also Kinnim's first perek
   const mishnahOnly = refs.every(r => r.startsWith('Mishnah '));
   document.getElementById('chabad-panel-sub').textContent = piece.label + (mishnahOnly ? ' · Mishnah' : '');
@@ -9632,7 +9644,7 @@ async function _loadDafYomi() {
       ref.startsWith('Mishnah ') ? [] : fetch('https://www.sefaria.org/api/links/' + enc + '?with_text=1').then(r=>r.json()).catch(()=>[]),
     ]).then(([enRes, heRes, links]) => ({ ref, enRes, heRes, links }));
   }));
-  if (!_readerShows('extra_dafYomi', iso)) return;            // you moved on while it loaded
+  if (!_readerShows(sid, iso)) return;            // you moved on while it loaded
 
   // A daf's text comes per amud (35a, then 35b), and a link's anchorRef ("Bekhorot 35b:3")
   // counts lines within its amud: so a line's place is where its amud starts plus its number
@@ -9656,8 +9668,8 @@ async function _loadDafYomi() {
     if (nested && firstAmud != null) heRes.he.reduce((at, amud, k) => { starts[firstAmud + k] = at; return at + _flatHtml(amud).length; }, 0);
     else if (firstAmud != null) starts[firstAmud] = 0;
     if (!ref.startsWith('Mishnah ')) {                       // "דף לה ע״א" where each amud starts
-      heTitle = heTitle || heRes?.heTitle || '';
-      for (const [k, at] of Object.entries(starts)) amudAt[base + at] = hebNumeral(Math.floor(k / 2)) + ' ' + (k % 2 ? 'ע״ב' : 'ע״א');
+      heTitle = heTitle || heRes?.heIndexTitle || heRes?.heTitle || '';   // "בכורות" (heTitle has the daf too: "בכורות ל״ה")
+      if (!oneAmud) for (const [k, at] of Object.entries(starts)) amudAt[base + at] = hebNumeral(Math.floor(k / 2)) + ' ' + (k % 2 ? 'ע״ב' : 'ע״א');   // (one amud: the heading says it)
     }
     for (let i = 0; i < len; i++) { allHe.push(he[i] || ''); allEn.push(en[i] || ''); rashiHe.push(''); rashiEn.push(''); tosafotHe.push(''); }
     (Array.isArray(links) ? links : []).forEach(lnk => {
@@ -9685,10 +9697,13 @@ async function _loadDafYomi() {
     note: piece.note,
     color: def.color,
     allHe, allEn, rashiHe, rashiEn, tosafotHe, amudAt,
-    head: (heTitle ? 'מסכת ' + heTitle + ' · ' : '') + 'דף ' + hebNumeral(+piece.label.split(' ').pop()),
+    // "דף לה", or for one amud "דף לא ע״ב"
+    head: (heTitle ? 'מסכת ' + heTitle + ' · ' : '') + 'דף ' + (oneAmud
+      ? (([, n, side]) => hebNumeral(+n) + ' ' + (side === 'b' ? 'ע״ב' : 'ע״א'))(piece.label.match(/(\d+)([ab])$/) || [, 0, 'a'])
+      : hebNumeral(+piece.label.split(' ').pop())),
   };
   _rerenderDaf();
-  _restoreExtraScroll('dafYomi');
+  _restoreExtraScroll(id);
 }
 
 
@@ -9861,7 +9876,7 @@ function _setDafLang(l) {
   localStorage.setItem('chitas_lang_extra_dafYomi', l);
   const pos = _readerPlace();
   _rerenderDaf();
-  _putReaderAt('extra_dafYomi', pos);
+  _putReaderAt(_rv.sid, pos);       // Daf Yomi or Amud Yomi
 }
 
 function _toggleDafComm(val) {
@@ -9872,7 +9887,7 @@ function _toggleDafComm(val) {
   localStorage.setItem('chitas_daf_commentary', [...commSet].join(','));
   const pos = _readerPlace();
   _rerenderDaf();
-  _putReaderAt('extra_dafYomi', pos);
+  _putReaderAt(_rv.sid, pos);       // Daf Yomi or Amud Yomi
 }
 
 

@@ -270,7 +270,7 @@ const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
 function render(s) {
   for (const k in charts) delete charts[k];
   const SEC = { chumash: 'Chumash', tehillim: 'Tehillim', tanya: 'Tanya', rambam: 'Rambam' };
-  const ML = { dafYomi: 'Daf Yomi', nachYomi: 'Nach Yomi', kitzur: 'Halacha Yomis', likkuteiTorah: 'Likkutei Torah', mishnahYomi: 'Mishnah Yomi', likkuteiSichos: 'Likkutei Sichos', shaarHaBitachon: "Sha'ar HaBitachon" };
+  const ML = { dafYomi: 'Daf Yomi', amudYomi: 'Amud Yomi', nachYomi: 'Nach Yomi', kitzur: 'Halacha Yomis', likkuteiTorah: 'Likkutei Torah', mishnahYomi: 'Mishnah Yomi', likkuteiSichos: 'Likkutei Sichos', shaarHaBitachon: "Sha'ar HaBitachon" };
   const sections = Object.fromEntries(Object.entries(s.sections30).map(([k, v]) => [SEC[k] || k, v]));
   const secColours = Object.fromEntries(Object.keys(SEC).map(k => [SEC[k], 'var(--c-' + k + ')']));
   const ml = Object.fromEntries(Object.entries(s.moreLearning).sort((a, b) => b[1] - a[1]).map(([k, v]) => [ML[k] || k, v]));
