@@ -26,8 +26,9 @@ export default async function handler(req, res) {
     const usageDay = new Date().toISOString().slice(0, 10);   // the daily limits count by the server's (UTC) day
     const [users, quizzes, quizUse, tanyaUse, guides, failed, signups, shares, tanyaCost, rambamCost] = await Promise.all([
       // days / reviews: where the app saves marks and Review results now (by date); device, remindersOn,
-      // tehillimCount: plain facts saved from app version 119 (a count of Personal Tehillim people, never their names)
-      db.collection('users').select('lastDate', 'done', 'pastDone', 'days', 'streak', 'quizDone', 'pastQuizDone', 'reviews', 'rambamTrack', 'extraTracks', 'device', 'remindersOn', 'tehillimCount').get(),
+      // tehillimCount: plain facts saved from app version 119 (a count of Personal Tehillim people, never their names);
+      // longestStreak, three lifetime counts and the reading choices (prefs: languages, guides on/off) for the deeper numbers
+      db.collection('users').select('lastDate', 'done', 'pastDone', 'days', 'streak', 'quizDone', 'pastQuizDone', 'reviews', 'rambamTrack', 'extraTracks', 'device', 'remindersOn', 'tehillimCount', 'longestStreak', 'lifetime.psalmChaps', 'lifetime.tanyaChaps', 'lifetime.rambamChaps', 'prefs').get(),
       db.collection('quiz_cache').select('createdAt').get(),
       db.collection('quiz_usage').where('date', '==', usageDay).get(),
       db.collection('tanya_usage').where('date', '==', usageDay).get(),
