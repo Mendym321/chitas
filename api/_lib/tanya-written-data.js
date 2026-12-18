@@ -732,4 +732,13 @@ export const WRITTEN = {
     ['', [['שהם מחשבה דבור ומעשה של', 'being the thought, speech'], ['ולא עבר עבירה מימיו', 'He has never committed'], ['ולא נקרא עליו שם', 'neither can the name']], 'Only the good soul acts through him'],
   ],
 },
+'Likkutei Amarim 12|5|6': {
+  flow: 'bridges',
+  recap: 'Yesterday: after davening, the evil in the beinoni\'s heart wakes up and desires again. Today: why that desire still can\'t turn into action.',
+  summary: 'The evil can\'t act, because the mind rules the heart by nature. Like a little light driving away much darkness, the good soul\'s wisdom pushes away the evil\'s folly.',
+  segs: [
+    ['', [['אינו יכול להוציא', 'it is unable to carry out'], ['להתלבש באברי הגוף', 'by clothing itself in the bodily'], ['להעמיק מחשבתו', 'to the extent of concentrating'], ['איך למלאת', 'as to how to satisfy'], ['כי המוח שליט על הלב', 'because the brain rules over the heart', '', 'The mind rules the heart by nature'], ['שכך נוצר האדם', 'For this is how man is created', 'The Raaya Mehemna ("Faithful Shepherd") is a part of the Zohar. {{src:Zohar, Pinchas 39:209|Zohar, Pinchas 39:209}}'], ['שכל אדם יכול', 'that each person may'], ['שלא למלאת משאלות', 'preventing his heart'], ['ולהסיח דעתו לגמרי', 'and divert his attention altogether']], 'The desire can\'t become action'],
+    ['', [['פירוש כמו שהאור', 'This means that just as light'], ['שמעט אור גשמי', 'so that a little physical light'], ['שנדחה ממנו מאליו', 'which is therewith inevitably'], ['כך נדחה ממילא', 'so is much foolishness'], ['כמאמר רבותינו', 'as, indeed, our Sages say'], ['מפני החכמה שבנפש', 'inevitably driven away by the wisdom', 'Why bring the Sages here? They show that the urge to sin is itself "folly", the very folly the verse says wisdom drives away. {{src:Sotah 3a|Sotah 3a:4}}'], ['אשר רצונה למשול', 'whose desire is to rule alone'], ['ולהתלבש בשלשה', 'and to pervade the whole body'], ['שהם מחשבה דבור ומעשה', 'namely, thought, speech, and act']], 'Like light pushing away darkness'],
+  ],
+},
 };
