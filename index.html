@@ -1089,6 +1089,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .sm-digest .sm-name { font:800 17px/1.3 var(--ui-font); color:var(--t1); margin-bottom:3px; }
 .sm-digest .sm-verse { font-family:var(--read-font); font-style:italic; font-size:15px; color:var(--t2); margin-bottom:8px; }
 .sm-digest .sm-where { font-size:12px; color:var(--t3); margin-top:8px; }
+.sm-where-top { font-size:12px; color:var(--t3); text-align:center; margin:2px 0 6px; }
+.sm-credit { font-size:11px; color:var(--t3); text-align:right; margin:6px 0 0; }
 .sm-same, .sm-soon { font-size:13px; color:var(--t3); text-align:center; margin:10px 0; }
 .sm-soon button { border:none; background:none; padding:0; color:var(--rc); font:700 13px var(--ui-font); cursor:pointer; }
 /* Reading the same text further on another device: a quiet offer, never a jump */
@@ -9297,6 +9299,7 @@ function openCredits() {
     + row('Tehillim', 'Hebrew text, with Rabbi Shraga Silverstein\'s The Rashi Ketuvim (CC BY) or The Koren Jerusalem Bible (CC BY-NC)')
     + row('Tanya', 'Hebrew text and English translation, Kehot Publication Society (CC BY-NC)')
     + row('Rambam', 'Mishneh Torah, translated by Rabbi Eliyahu Touger, Moznaim Publishing (CC BY-NC)')
+    + row('Sefer HaMitzvos', 'Ibn Tibbon\'s Hebrew (Warsaw 1883, public domain). English: our own where we have it; otherwise Rabbi Francis Nataf\'s translation, Sefaria (CC0, public domain)')
     + row('Daf Yomi', 'Talmud Bavli, the William Davidson Edition (CC BY-NC)')
     + row('Nach Yomi', 'Hebrew text, with The Koren Jerusalem Bible (CC BY-NC)')
     + row('Halacha Yomis', 'Kitzur Shulchan Aruch, translated by Rabbi Avrohom Davis, Metsudah Publications (CC BY)')
@@ -10969,7 +10972,8 @@ function _positionPopup(popup, anchor, width = 280) {
 //   Our own text where we have it (data/sefer-hamitzvos.json: the mitzvah's
 //   name, verse, a short digest, then the whole text in our English with Ibn
 //   Tibbon's Hebrew, tidied, paragraph by paragraph). For a mitzvah we
-//   haven't written yet: Ibn Tibbon's Hebrew from Sefaria.
+//   haven't written yet: Ibn Tibbon's Hebrew with Rabbi Francis Nataf's
+//   English (CC0), both from Sefaria; the Hebrew alone if the English is missing.
 // ════════════════════════════════════════════════════════════════════
 let _shmTexts = null;
 async function _loadSeferHamitzvos(sectionId, silent) {
@@ -10981,9 +10985,15 @@ async function _loadSeferHamitzvos(sectionId, silent) {
   const results = await Promise.all(reading.items.map(async item => {
     if (!item.id || own[item.id]) return { item, own: own[item.id] || null };
     const ref = 'Sefer HaMitzvot, ' + (item.positive ? 'Positive' : 'Negative') + ' Commandments ' + item.n;
-    const d = await fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(ref) + '?context=0&commentary=0&vhe=' + encodeURIComponent('Sefer HaMitzvot, Warsaw 1883'))
-      .then(r => r.json()).catch(() => null);
-    return { item, he: _shmSplit(_flatHtml(d?.he || []).join(' ')), failed: !d };
+    const d = await fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(ref) + '?context=0&commentary=0&vhe=' + encodeURIComponent('Sefer HaMitzvot, Warsaw 1883')
+      + '&ven=' + encodeURIComponent(SHM_NATAF)).then(r => r.json()).catch(() => null);
+    const en = d && d.versionTitle === SHM_NATAF ? _shmEnglish(_flatHtml(d.text || []).join(' ')) : null;
+    const he = _shmSentences(_flatHtml(d?.he || []).join(' '));
+    if (!en || !en.sentences.length) return { item, he: _shmSplit(he), failed: !d };
+    // Both texts are one long paragraph: cut each into the same number of
+    // parts, at sentence ends, so each English part sits beside its Hebrew
+    const n = Math.max(1, Math.min(Math.round(en.sentences.join(' ').length / 550), he.length || 1));
+    return { item, en: _shmChunks(en.sentences, n), he: he.length ? _shmChunks(he, n) : [], where: en.where };
   }));
   if (!_readerShows('rambam', iso)) return true;    // you've moved on
   // The same mitzvah as yesterday (the Rambam is still on its laws)?
@@ -11000,11 +11010,46 @@ async function _loadSeferHamitzvos(sectionId, silent) {
 // paragraphs at sentence ends, without the source note at the end.
 // (No look-behind "(?<=" in the pattern: iPhones before iOS 16.4 can't read
 // it, and one such pattern stops the whole app from starting there.)
-function _shmSplit(he) {
-  const s = he.replace(/\s*\([^()]*\):?\s*$/, '').trim().replace(/([.:])\s+/g, '$1\u0001').split('\u0001');
+function _shmSentences(he) {
+  return he.replace(/\s*\([^()]*\):?\s*$/, '').trim().replace(/([.:])\s+/g, '$1\u0001').split('\u0001').filter(Boolean);
+}
+function _shmSplit(s) {
   const out = [];
   for (let i = 0; i < s.length; i += 3) out.push(s.slice(i, i + 3).join(' '));
   return out.filter(Boolean);
+}
+// n parts of about the same length, each a run of whole sentences
+function _shmChunks(sentences, n) {
+  const total = sentences.reduce((a, x) => a + x.length + 1, 0), out = [];
+  let cur = [], len = 0;
+  sentences.forEach((x, i) => {
+    cur.push(x); len += x.length + 1;
+    if (out.length < n - 1 && len >= total * (out.length + 1) / n && i < sentences.length - 1) { out.push(cur.join(' ')); cur = []; }
+  });
+  if (cur.length) out.push(cur.join(' '));
+  return out;
+}
+
+// For mitzvos we haven't written ourselves: Rabbi Francis Nataf's English
+// (Sefaria, CC0), in the words a Chabad learner says (Hashem, G-d, mitzvah,
+// Shemos, Shabbos). Its closing note "(See Parashat Behar; Mishneh Torah,
+// Sales 11.)" becomes the "where" line.
+const SHM_NATAF = 'Sefaria Edition 2021, Translated by Rabbi Francis Nataf';
+const SHM_WORDS = [
+  [/\bthe Lord\b/g, 'Hashem'], [/\bThe Lord\b/g, 'Hashem'], [/\bLORD\b/g, 'Hashem'], [/\bGod\b/g, 'G-d'],
+  [/\bGenesis(?= \d)/g, 'Bereishis'], [/\bExodus(?= \d)/g, 'Shemos'], [/\bLeviticus(?= \d)/g, 'Vayikra'],
+  [/\bNumbers(?= \d)/g, 'Bamidbar'], [/\bDeuteronomy(?= \d)/g, 'Devarim'],
+  [/\bParashat\b/g, 'Parshas'], [/\bShabbat\b/g, 'Shabbos'],
+  [/\bcommandments\b/g, 'mitzvos'], [/\bcommandment\b/g, 'mitzvah'], [/\bCommandments\b/g, 'Mitzvos'], [/\bCommandment\b/g, 'Mitzvah'],
+];
+function _shmEnglish(text) {
+  let t = text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  SHM_WORDS.forEach(([a, b]) => { t = t.replace(a, b); });
+  let where = null;
+  const m = t.match(/\s*\(See ([^()]*)\)\.?\s*$/);
+  if (m) { where = m[1].replace(/[.;:]\s*$/, '').replace(/\s*[;:]\s*/g, ' · '); t = t.slice(0, m.index); }
+  const sentences = t.replace(/([.!?]["”’)\]]*)\s+(?=["“\[(A-Z])/g, '$1\u0001').split('\u0001').map(x => x.trim()).filter(Boolean);
+  return { sentences, where };
 }
 
 function _smSetLang(l) {
@@ -11048,6 +11093,10 @@ function _renderSeferHamitzvos() {
         + '<p class="tz-gt">' + escapeHtml(o.digest) + '</p>'
         + (o.where ? '<p class="sm-where">' + escapeHtml(o.where) + '</p>' : '') + '</div>';
       o.en.forEach((en, i) => { v += row(en, escapeHtml(o.he[i] || '')); });
+    } else if (r.en && r.en.length) {
+      if (r.where) v += '<p class="sm-where sm-where-top">' + escapeHtml(r.where) + '</p>';
+      r.en.forEach((en, i) => { v += row(escapeHtml(en), r.he[i] || ''); });
+      v += '<p class="sm-credit">English: Rabbi Francis Nataf (Sefaria)</p>';
     } else if (r.he && r.he.length) {
       v += '<p class="sm-soon">Our English for this mitzvah is on its way. Here is the Hebrew.</p>';
       r.he.forEach(he => { v += row('', he); });
