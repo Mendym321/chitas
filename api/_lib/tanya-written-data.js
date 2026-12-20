@@ -732,6 +732,34 @@ export const WRITTEN = {
     ['', [['שהם מחשבה דבור ומעשה של', 'being the thought, speech'], ['ולא עבר עבירה מימיו', 'He has never committed'], ['ולא נקרא עליו שם', 'neither can the name']], 'Only the good soul acts through him'],
   ],
 },
+'Likkutei Amarim 12|3|4': {
+  flow: 'bridges',
+  recap: 'Yesterday: the beinoni never sins, and only his good soul acts through his body. Today: why he still isn\'t a tzaddik, because the good soul rules fully only at certain times.',
+  summary: 'During the Shema and davening, the beinoni\'s mind is bound to Hashem and the evil in his heart bows to the good. After davening, the evil wakes up and desires again.',
+  segs: [
+    ['', [['לא להן לבדן', 'do not constantly hold'], ['כמו בשעת קריאת שמע', 'such as during the recital'], ['שהיא שעת מוחין דגדלות', 'which is a time when'], ['וגם למטה היא שעת', 'and likewise below, this is', 'Above, the sefiros of wisdom, understanding and knowledge are then in a state of greatness, the translator explains. {{src:Translator\'s note|}}'], ['שאז מקשר', 'when he binds his chabad'], ['להעמיק דעתו בגדולת', 'to meditate deeply on'], ['ולעורר את האהבה', 'and to arouse the burning love'], ['לדבקה בו בקיום', 'to cleave to Him by virtue'], ['שזהו ענין המבואר', 'This is the essential aspect', 'The heart\'s right side is the good soul\'s home, and the left side the animal soul\'s, as chapter 9 explained. {{src:Tanya, chapter 9|Tanya, Part I; Likkutei Amarim 9:1-3}}'], ['וברכותיה שלפניה', 'and of the blessings which precede'], ['הן הכנה לקיום', 'the latter being the preparation'], ['ואז הרע שבחלל השמאלי', 'At such time the evil', '', 'Then the evil bows to the good'], ['מחכמה בינה דעת שבמוח', 'from the wisdom, understanding']], 'The good soul rules only at times'],
+    ['During davening the evil was only held down, not changed, the translator notes, so it can return. {{src:Translator\'s note|}}', [['הרי הרע חוזר וניעור', 'the evil in the left part'], ['ומתאוה תאוה', 'and he begins to feel']], 'After davening, the evil wakes again'],
+  ],
+},
+'Likkutei Amarim 12|5|6': {
+  flow: 'bridges',
+  recap: 'Yesterday: after davening, the evil in the beinoni\'s heart wakes up and desires again. Today: why that desire still can\'t turn into action.',
+  summary: 'The evil can\'t act, because the mind rules the heart by nature. Like a little light driving away much darkness, the good soul\'s wisdom pushes away the evil\'s folly.',
+  segs: [
+    ['', [['אינו יכול להוציא', 'it is unable to carry out'], ['להתלבש באברי הגוף', 'by clothing itself in the bodily'], ['להעמיק מחשבתו', 'to the extent of concentrating'], ['איך למלאת', 'as to how to satisfy'], ['כי המוח שליט על הלב', 'because the brain rules over the heart', '', 'The mind rules the heart by nature'], ['שכך נוצר האדם', 'For this is how man is created', 'The Raaya Mehemna ("Faithful Shepherd") is a part of the Zohar. {{src:Zohar, Pinchas 39:209|Zohar, Pinchas 39:209}}'], ['שכל אדם יכול', 'that each person may'], ['שלא למלאת משאלות', 'preventing his heart'], ['ולהסיח דעתו לגמרי', 'and divert his attention altogether']], 'The desire can\'t become action'],
+    ['', [['פירוש כמו שהאור', 'This means that just as light'], ['שמעט אור גשמי', 'so that a little physical light'], ['שנדחה ממנו מאליו', 'which is therewith inevitably'], ['כך נדחה ממילא', 'so is much foolishness'], ['כמאמר רבותינו', 'as, indeed, our Sages say'], ['מפני החכמה שבנפש', 'inevitably driven away by the wisdom', 'Why bring the Sages here? They show that the urge to sin is itself "folly", the very folly the verse says wisdom drives away. {{src:Sotah 3a|Sotah 3a:4}}'], ['אשר רצונה למשול', 'whose desire is to rule alone'], ['ולהתלבש בשלשה', 'and to pervade the whole body'], ['שהם מחשבה דבור ומעשה', 'namely, thought, speech, and act']], 'Like light pushing away darkness'],
+  ],
+},
+'Likkutei Amarim 12|7|9': {
+  flow: 'bridges',
+  recap: 'Yesterday: the beinoni\'s good soul keeps the evil from acting, like light driving away darkness. Today: why that still doesn\'t make him a tzaddik.',
+  summary: 'The good soul rules only the beinoni\'s thought, speech and action; the evil itself is untouched. So desires and sinful thoughts can still rise after davening, though he never acts on them.',
+  segs: [
+    ['', [['מפני שיתרון הזה', 'because the superiority which'], ['על החושך וסכלות', 'over the darkness and foolishness'], ['אינו אלא בשלשה לבושיה', 'exists only in the aforementioned'], ['ולא במהותה ועצמותה', 'but does not extend to its very'], ['כי מהותה ועצמותה של נפש', 'For in the benoni, the essence'], ['לא נדחה כלל ממקומו', 'remains entirely undislodged'], ['שאין רשפי אש', 'For then the burning love', 'The "left part" is the heart\'s left chamber, home of the animal soul; chapter 9 placed the good soul in the right. {{src:Tanya, chapter 9|Tanya, Part I; Likkutei Amarim 9:1}}'], ['כי אם תוכו רצוף', 'but is only inwardly paved'], ['שהיא אהבה הטבעית', 'that is the natural adoration']], 'Why the beinoni is not a tzaddik'],
+    ['', [['להתאות תאוה', 'creating a lust for all']], 'After davening, desire can return'],
+    ['', [['אלא הרהורי עבירה', 'and it remains in the realm'], ['יכולים לפעול לעלות', 'and which can be forceful'], ['וכמאמר רבותינו', 'as our Sages said']], 'Never the deed, only the thought'],
+  ],
+},
 'Likkutei Amarim 12|10|end': {
   flow: 'bridges',
   recap: 'Yesterday: the evil in the beinoni\'s heart is untouched, so desires can rise after davening. Today: how his mind keeps them from going any further.',
