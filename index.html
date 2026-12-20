@@ -666,6 +666,12 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-chk-b.on { background:color-mix(in srgb, var(--c-rambam) 14%, var(--card)); border-color:transparent; color:var(--t2); font-weight:600; }
 .rb-chk-b.on svg { color:var(--c-rambam); }
 .rb-chk-s { font-size:13px; color:var(--t3); display:flex; align-items:center; gap:6px; }
+/* Rambam chapter by chapter: one quiet line on top to jump to any of the day's 3 (learned in a sefer? go to the next) */
+.rb-jump { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px 6px; margin:-8px 0 18px; font:600 13px var(--ui-font); color:var(--t3); }
+.rb-jump .rb-jump-dot { opacity:.6; }
+.rb-jump button { display:flex; align-items:center; gap:3px; min-height:32px; padding:0 6px; border:none; background:none; color:var(--t2); font:inherit; cursor:pointer; }
+.rb-jump button.on { color:var(--t3); }
+.rb-jump button.on svg { color:var(--c-rambam); }
 .stile-t p:first-child { font:800 22px/1.15 var(--ui-font); letter-spacing:-.3px; }
 .stile-t p:last-child { font:500 13px/1.3 var(--ui-font); opacity:.92; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .stile-art.lift svg { animation:glyphLift .6s cubic-bezier(.2,.7,.2,1); }
@@ -4766,6 +4772,23 @@ function unmarkRambamChapter(n, iso) {
   renderSectionsForOffset(_viewedISO());
   _refreshRambamMarks();
 }
+// The jump line's names: "25 · 26 · Edus 1" (the book once, where it changes; an opening piece: "Part 2")
+function _rbJumpNames(chapters) {
+  let book = null;
+  return chapters.map((ch, i) => {
+    if (ch.opening) { book = null; return 'Part ' + (ch.opening.part || i + 1); }
+    const b = ch.title.replace(/\s+\d+$/, ''), name = (i && b !== book ? rambamBookName(b).replace(/^Hilchos\s+/, '') + ' ' : '') + ch.chapter;
+    book = b;
+    return name;
+  });
+}
+// Jump to one of the day's chapters: its heading at the top. From here on it's your place
+function _rbJump(n) {
+  const el = document.getElementById('rb-ch-' + n), reader = document.getElementById('native-reader');
+  if (!el || !reader) return;
+  _rv.touched = true; _rv.placing = false; _rv.place = null;
+  reader.scrollTop += el.getBoundingClientRect().top - reader.getBoundingClientRect().top - 12;
+}
 // The reader: the button at the end of each chapter, and the bottom button, for the day on screen
 function _refreshRambamMarks() {
   if (_rv.sid !== 'rambam') return;
@@ -4778,6 +4801,12 @@ function _refreshRambamMarks() {
     el.innerHTML = on
       ? '<button type="button" class="rb-chk-b on" onclick="unmarkRambamChapter(' + n + ',\'' + iso + '\')" aria-label="Learned ' + name + '. Tap to unmark">' + tick + 'Learned ' + name + '</button>'
       : '<button type="button" class="rb-chk-b" onclick="markRambamChapter(' + n + ',\'' + iso + '\',true)"><span class="rb-chk-o"></span>Mark ' + name + ' as learned</button>';
+  });
+  document.querySelectorAll('#native-reader-content .rb-jump button').forEach(b => {
+    const on = rambamChapterDone(done, +b.dataset.ch), name = b.textContent;
+    b.classList.toggle('on', on);
+    b.innerHTML = (on ? tick.replace(/14/g, '12') : '') + escapeHtml(name);
+    b.setAttribute('aria-label', (on ? 'Learned. ' : '') + 'Go to ' + _rbChName(iso, +b.dataset.ch));
   });
   const markBtn = document.getElementById('chabad-mark-btn');
   if (markBtn?.dataset.sectionId === 'rambam' && document.getElementById('reader-actions')?.style.display !== 'none') {
@@ -7240,6 +7269,10 @@ function _renderRambamContent() {
     + (_guideHas.rambam.length ? '<div class="tz-opts">' + _optChip('rambam', 'guide', 'Guide') + '</div>' : '')
     + (sumOn || headsOn || notesOn ? _guideTip() : '');
 
+  // Chapter by chapter: a line to jump to any of the three (_refreshRambamMarks ticks the learned ones)
+  if (_byChapter() && chapters.length === 3) t += '<nav class="rb-jump" aria-label="Jump to a chapter">' + _rbJumpNames(chapters)
+    .map((name, i) => (i ? '<span class="rb-jump-dot" aria-hidden="true">·</span>' : '') + '<button type="button" data-ch="' + (i + 1) + '" onclick="_rbJump(' + (i + 1) + ')">' + escapeHtml(name) + '</button>').join('') + '</nav>';
+
   let v = '', anyPlain = false;
 
   chapters.forEach((chapter, chIdx) => {
@@ -7247,7 +7280,7 @@ function _renderRambamContent() {
     // (an opening piece: its name, and the range of it read today)
     const op = chapter.opening;
     const heRange = op && _toHebrewNumeral(op.from) + (op.to !== op.from ? '–' + _toHebrewNumeral(op.to) : '');
-    v += '<div class="tz-head"' + (chIdx > 0 ? ' style="margin-top:34px"' : '') + '>'
+    v += '<div class="tz-head" id="rb-ch-' + (chIdx + 1) + '"' + (chIdx > 0 ? ' style="margin-top:34px"' : '') + '>'
       + '<p class="tz-part" lang="he">משנה תורה' + (chapter.heBook ? ' · ' + escapeHtml(chapter.heBook) : '') + '</p>'
       + '<p class="tz-ch" lang="he">' + (op ? (op.part ? 'חלק ' + _toHebrewNumeral(op.part) : heRange) : 'פרק ' + _toHebrewNumeral(chapter.chapter)) + '</p>'
       + '<p class="tz-en-label">' + escapeHtml((op ? op.en + (op.part ? ' · Part ' + op.part : '') + ' · ' + (op.sections ? 'sections ' : '') + _rambamOpeningRange(op)
