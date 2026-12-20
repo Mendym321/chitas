@@ -760,4 +760,15 @@ export const WRITTEN = {
     ['', [['אלא הרהורי עבירה', 'and it remains in the realm'], ['יכולים לפעול לעלות', 'and which can be forceful'], ['וכמאמר רבותינו', 'as our Sages said']], 'Never the deed, only the thought'],
   ],
 },
+'Likkutei Amarim 12|10|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: the evil in the beinoni\'s heart is untouched, so desires can rise after davening. Today: how his mind keeps them from going any further.',
+  summary: 'The beinoni\'s mind rules his heart: he pushes a sinful thought away the moment it rises. Anger or a grudge against someone he answers with kindness, learning from Yosef with his brothers.',
+  segs: [
+    ['', [['ויראת ה׳ ואהבתו', 'and the hidden'], ['להתגבר ולשלוט על הרע', 'enable one to prevail'], ['שלא להיות לו שליטה', 'depriving it from gaining'], ['להוציא תאותו מכח', 'and from carrying out']], 'The mind keeps desire from acting'],
+    ['', [['אין לו שליטה וממשלה', 'evil has no power'], ['הרהור זה הרע העולה', 'any wicked thought rising'], ['אלא מיד בעלייתו לשם', 'But no sooner does it'], ['ומסיח דעתו מיד', 'and averts his mind'], ['ואינו מקבלו ברצון', 'refusing to accept it'], ['וכל שכן להעלותו', 'how much more so to entertain'], ['כי המהרהר ברצון', 'For he who willfully'], ['והבינוני אינו רשע', 'whereas the benoni is never']], 'A bad thought, pushed away at once'],
+    ['', [['מיד שעולה לו מהלב', 'as soon as there rises'], ['או איזו קנאה', 'or jealousy or anger'], ['אינו מקבלן כלל', 'he gives them no entrance']], 'The same with anger at others'],
+    ['', [['להתנהג עם חבירו', 'and to conduct himself'], ['לסבול ממנו עד', 'to the extent of suffering'], ['וגם שלא לשלם לו', 'or to revenge in kind'], ['לגמול לחייבים טובות', 'but rather to repay'], ['כמו שכתוב בזהר', 'as taught in the Zohar']], 'Repaying hurt with kindness'],
+  ],
+},
 };
