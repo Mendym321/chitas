@@ -12404,5 +12404,84 @@
   },
   "splits": {"2": ["שאני טועם שבת זו"], "4": ["שאני אוכל שנה אחת"], "5": ["שאני שותה יין שבוע אחד"], "9": ["פרש ואמר עד שיעבר"], "11": ["ואם אמר עד הגשמים"], "12": ["עבר הפסח אף על פי"]},
   "takeaways": ["\"This\" day, week or year ends when it ends.", "\"One\" day, week or year means a full one.", "\"Until Pesach\" ends the moment Pesach begins.", "Seasons go by the place where you vowed."]
+ },
+ "Mourning 12": {
+  "about": "Eulogies, honoring a sage's funeral, and mourning young children.",
+  "heads": [[1, "A eulogy honors the dead"], [3, "Honoring a sage's bier"], [4, "Rising and sitting seven times"], [6, "Moving bones: praise, not laments"], [9, "Which children are eulogized"], [11, "Who joins a funeral"]],
+  "notes": {
+   "1": {"text": "The dead may give up his own honor, so his wish for no eulogy is kept. The heirs can't give it up for him.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 12:1:1-2"},
+   "3": {"text": "A sage's honor is to leave on the bed he died on, and through the door, never over the roof, even if the door is narrow.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 12:3:2-3"},
+   "4.1": {"text": "Rising and sitting seven times is too great a bother to ask of fewer than ten men.", "term": "First day: the day of the burial.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 12:4:1"},
+   "6": {"text": "", "term": "Gathering bones: moving them from a temporary grave to a lasting one, once the flesh had decayed. Exhortations: words of mussar.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 12:6:1-3"},
+   "9": {"text": "The poor grieve more, having little other joy; the elderly may have no more children.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 12:9:1-2"},
+   "10.1": {"text": "Before thirty days it isn't certain the baby was able to live, so the mourning is lighter.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 12:10:1"},
+   "11.1": {"text": "", "term": "Known to people at large: a child who already goes out, whom people know.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 12:11:2"},
+   "12": {"text": "Servants aren't family; the master's tie to them is only one of money.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 12:12:2-3"}
+  },
+  "splits": {"4": ["כיצד עושין במקום שנהגו"], "7": ["ואלו הן ברכת אבלים"], "10": ["בן שלשים יום גמורים"], "11": ["ומקום שנהגו נשים"]},
+  "takeaways": ["A eulogy honors the dead; the heirs must pay for it.", "If he asked for no eulogy, we listen.", "If he asked not to be buried, we don't listen.", "Children are eulogized from age five or six."]
+ },
+ "Mourning 13": {
+  "about": "Comforting mourners, and how long to cry and eulogize.",
+  "heads": [[1, "Comforting mourners after the burial"], [3, "Comforters wait for the mourner to speak"], [6, "Taking care in the mourner's home"], [10, "Crying and eulogies have a limit"], [12, "Mourning should lead to teshuvah"]],
+  "notes": {
+   "1": {"text": "The lines are there to comfort the mourners, so the mourners themselves don't count toward the ten.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:1:2"},
+   "3.1": {"text": "Iyov's friends sat silent until Iyov spoke first; only then did Eliphaz answer.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:3:3"},
+   "3.2": {"text": "", "term": "Shakes his head: a sign asking the comforters to leave him.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:3:4"},
+   "6": {"text": "Incense is spices burned on coals for their smell, a pleasure not fitting for a mourner.", "term": "Mop: sprinkle water to settle the dust of an earth floor.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:6:2-4"},
+   "7": {"text": "", "term": "Clear glass shows the wine inside; colored glass hides it.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:7:2-3"},
+   "8": {"text": "Ten cups was the custom. When people began drinking more and getting drunk, the Sages set ten as the limit.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:8:1"},
+   "9": {"text": "Torah talk takes minds off the mourning. This is about the visitors; the mourner himself may not learn Torah at all.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:9:1"},
+   "10.3": {"text": "", "term": "Rabbeinu HaKadosh: Rabbi Yehudah HaNasi.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:10:2"},
+   "11.2": {"text": "", "term": "The other five matters: the other things forbidden during the thirty days (chapter 6).", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 13:11:3"}
+  },
+  "splits": {"2": ["ואחר כך הולך האבל"], "3": ["וכיון שנענע בראשו"], "10": ["במה דברים אמורים בשאר", "וכן אין מספידין יתר"], "11": ["אלא כיצד יעשה"], "12": ["ואחד מבני חבורה"]},
+  "takeaways": ["Comforters wait for the mourner to speak first.", "For most people: cry three days, eulogize seven.", "Don't grieve too much: death is the way of the world.", "A death should move us all to teshuvah."]
+ },
+ "Mourning 14": {
+  "about": "Kindness to the living and the dead, and respect for graves.",
+  "heads": [[1, "Kindness done in person has no limit"], [2, "Walk your guests on their way"], [4, "How to visit the sick"], [7, "Which kindness comes first"], [12, "Kindness to non-Jews too"], [13, "No benefit or lightness at a cemetery"], [17, "What becomes forbidden at a grave"], [21, "Shrouds, and needless waste"], [25, "Honoring a king who died"]],
+  "notes": {
+   "1.1": {"text": "Kindness with money has a limit the Sages set; kindness done in person has none.", "term": "Prepare for a funeral: walk with the dead to burial. Prepare a bride: walk her to the chuppah.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:1:2-4"},
+   "2.1": {"text": "Avraham ran to greet the three guests even while Hashem's Presence was with him.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:2:2"},
+   "3.1": {"text": "One who refuses to give toward escorting travelers is made to give by the court, as with tzedakah.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:3:1"},
+   "3.2": {"text": "", "term": "Sabbath limits: 2,000 cubits beyond the town. Parsah: about 4 km.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:3:4-5"},
+   "6": {"text": "The Shechinah rests above a sick person's head, so one may not sit there or higher than him.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:6:1-2"},
+   "8.2": {"text": "In matters of honor, the living come first.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:8:2"},
+   "9": {"text": "", "term": "Not enough people: too few to escort him to burial.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:9:1"},
+   "11": {"text": "The Torah was given to 600,000, so one who learned it is escorted by as many.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:11:1"},
+   "13.1": {"text": "", "term": "Act frivolously: laughter, joking or idle talk.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:13:4"},
+   "13.2": {"text": "This is out of respect for tefillin and a Torah scroll, even one wrapped in its case.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:13:5-6"},
+   "14": {"text": "", "term": "Leather sack: a double bag hung over both sides of the donkey.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:14:1"},
+   "15": {"text": "\"His property\" here means his family's burial plot. Moving him there is allowed: a person is glad to lie beside his fathers.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:15:1"},
+   "19": {"text": "", "term": "Monument: the structure built over a grave.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:19:7"},
+   "20": {"text": "Preparing a grave doesn't usually forbid it (halacha 18), but here honor for his father does.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:20:1"},
+   "22": {"text": "Grieving relatives threw their own clothes on the dead. If people used these, they might think shrouds are allowed too.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:22:1-2"},
+   "25.1": {"text": "What was set aside for a king is never used by anyone else, so his horse is made unusable.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:25:1"},
+   "25.2": {"text": "Torah isn't learned at a grave (13:9), but many students learning there honors a sage.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 14:25:4"}
+  },
+  "splits": {"1": ["אף על פי שכל מצות"], "2": ["ולווים יותר מהכנסתן"], "3": ["וכמה שעור לויה"], "5": ["ואין מבקרין את החולה לא"], "8": ["מת וכלה שפגעו"], "13": ["לא ילך אדם בתוך"], "25": ["ומושיבין ישיבה על קברו"]},
+  "takeaways": ["Visiting the sick and comforting mourners have no limit.", "Walk your guests out on their way.", "Comforting mourners comes before visiting the sick.", "A cemetery is not a place to eat or joke."]
+ },
+ "Vows 11": {
+  "about": "Vows of the young, and who may cancel a girl's vows.",
+  "heads": [[1, "When a child's vow counts"], [6, "A father cancels his daughter's vows"], [8, "When a husband can cancel"], [9, "Betrothed: father and groom together"], [11, "Divorced and betrothed again the same day"], [16, "When the groom dies"], [20, "Why Sages cancelled before the wedding"], [23, "A widow waiting for yibum"], [25, "Once married, she is on her own"]],
+  "notes": {
+   "1.1": {"text": "A vow is made for Hashem's sake, so the child must understand that.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:1:2"},
+   "4": {"text": "The Torah says \"a man who vows\"; the extra word \"man\" includes one close to being a man.", "term": "Substitute: swear falsely, or not keep an oath.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:4:1-2"},
+   "6": {"text": "", "term": "Maiden (na'arah): a girl from twelve with signs of maturity, for six months. After that she has \"fully come of age\".", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:6:1"},
+   "8.1": {"text": "", "term": "Nullify: cancel. A husband may cancel vows that cause her suffering or touch their marriage (chapter 12).", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:8:1"},
+   "8.2": {"text": "Where the marriage takes hold, even a forbidden one, he may cancel; where it can't take hold, he may not.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:8:9"},
+   "9": {"text": "The groom's cancelling makes the vow lighter, so though it still stands, she gets no lashes.", "term": "Consecrated maiden: a na'arah betrothed but not yet married. Erus: the man she is betrothed to.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:9:1-3"},
+   "11": {"text": "The first groom never heard the vow, so his share in cancelling passes on to the last groom, who joins the father.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:11:3"},
+   "13": {"text": "Cancelling depends on the day one hears the vow, not the day it was made.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:13:1"},
+   "16.2": {"text": "Staying silent until the next day counts as keeping the vow.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:16:2"},
+   "19": {"text": "Unlike halacha 16, here one side already heard and cancelled before the groom died, so the father can't cancel alone.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:19:1"},
+   "20": {"text": "This avoids the cases above, where a vow ends up impossible to cancel.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:20:2"},
+   "23": {"text": "", "term": "Yevamah: a widow of a childless man, waiting for his brother, the yevam, to marry her. Statement of intent: a betrothal the Sages set.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:23:1-2"},
+   "25": {"text": "Marriage took her out of her father's domain, and becoming a widow or divorcee doesn't bring her back.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 11:25:1"}
+  },
+  "splits": {"1": ["וצריכין בדיקה כל השנה"], "8": ["היתה מגרשת מספק"], "16": ["שמע הארוס וקים ומת"]},
+  "takeaways": ["From thirteen (a girl, twelve), a vow always counts.", "A father may cancel his young daughter's vows.", "A husband may cancel vows from the wedding on.", "A betrothed girl's vows need father and groom together."]
  }
 }
