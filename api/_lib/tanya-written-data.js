@@ -750,4 +750,14 @@ export const WRITTEN = {
     ['', [['פירוש כמו שהאור', 'This means that just as light'], ['שמעט אור גשמי', 'so that a little physical light'], ['שנדחה ממנו מאליו', 'which is therewith inevitably'], ['כך נדחה ממילא', 'so is much foolishness'], ['כמאמר רבותינו', 'as, indeed, our Sages say'], ['מפני החכמה שבנפש', 'inevitably driven away by the wisdom', 'Why bring the Sages here? They show that the urge to sin is itself "folly", the very folly the verse says wisdom drives away. {{src:Sotah 3a|Sotah 3a:4}}'], ['אשר רצונה למשול', 'whose desire is to rule alone'], ['ולהתלבש בשלשה', 'and to pervade the whole body'], ['שהם מחשבה דבור ומעשה', 'namely, thought, speech, and act']], 'Like light pushing away darkness'],
   ],
 },
+'Likkutei Amarim 12|7|9': {
+  flow: 'bridges',
+  recap: 'Yesterday: the beinoni\'s good soul keeps the evil from acting, like light driving away darkness. Today: why that still doesn\'t make him a tzaddik.',
+  summary: 'The good soul rules only the beinoni\'s thought, speech and action; the evil itself is untouched. So desires and sinful thoughts can still rise after davening, though he never acts on them.',
+  segs: [
+    ['', [['מפני שיתרון הזה', 'because the superiority which'], ['על החושך וסכלות', 'over the darkness and foolishness'], ['אינו אלא בשלשה לבושיה', 'exists only in the aforementioned'], ['ולא במהותה ועצמותה', 'but does not extend to its very'], ['כי מהותה ועצמותה של נפש', 'For in the benoni, the essence'], ['לא נדחה כלל ממקומו', 'remains entirely undislodged'], ['שאין רשפי אש', 'For then the burning love', 'The "left part" is the heart\'s left chamber, home of the animal soul; chapter 9 placed the good soul in the right. {{src:Tanya, chapter 9|Tanya, Part I; Likkutei Amarim 9:1}}'], ['כי אם תוכו רצוף', 'but is only inwardly paved'], ['שהיא אהבה הטבעית', 'that is the natural adoration']], 'Why the beinoni is not a tzaddik'],
+    ['', [['להתאות תאוה', 'creating a lust for all']], 'After davening, desire can return'],
+    ['', [['אלא הרהורי עבירה', 'and it remains in the realm'], ['יכולים לפעול לעלות', 'and which can be forceful'], ['וכמאמר רבותינו', 'as our Sages said']], 'Never the deed, only the thought'],
+  ],
+},
 };
