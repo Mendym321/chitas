@@ -110,6 +110,32 @@ console.log('Server-only data:');
 await check('the app can\'t read saved quizzes directly', assertFails(getDoc(doc(alice, 'quiz_cache/abc'))));
 await check('the app can\'t write the quiz limits', assertFails(setDoc(doc(alice, 'quiz_usage/alice'), { count: 0 })));
 
+console.log('Nittel Nacht chess with a friend:');
+{
+  const id = 'abcdefghjkmnpq23';
+  const g1 = doc(guest, 'chessGames/' + id), g2 = doc(env.unauthenticatedContext().firestore(), 'chessGames/' + id);
+  const fresh = () => ({ v: 1, moves: [], hc: 'w', host: { n: 'Mendy' }, guest: null, end: '', draw: '', next: '', created: serverTimestamp(), t: serverTimestamp() });
+  await check('anyone (even signed out) can start a game', assertSucceeds(setDoc(g1, fresh())));
+  await check('anyone with the link can open it', assertSucceeds(getDoc(g2)));
+  await check('games can\'t be listed', assertFails(getDocs(collection(guest, 'chessGames'))));
+  await check('a short, guessable id is refused', assertFails(setDoc(doc(guest, 'chessGames/abc'), fresh())));
+  await check('a game can\'t start with moves in it', assertFails(setDoc(doc(guest, 'chessGames/zzzzzzzzzzzzzzzz'), { ...fresh(), moves: ['e2e4'] })));
+  await check('an extra field is refused', assertFails(setDoc(doc(guest, 'chessGames/yyyyyyyyyyyyyyyy'), { ...fresh(), x: 1 })));
+  await check('your friend joins', assertSucceeds(updateDoc(g2, { guest: { n: 'Levi' }, t: serverTimestamp() })));
+  await check('a third person can\'t take their place', assertFails(updateDoc(g1, { guest: { n: 'Eve' }, t: serverTimestamp() })));
+  await check('a move', assertSucceeds(updateDoc(g1, { moves: ['e2e4'], t: serverTimestamp() })));
+  await check('the answer', assertSucceeds(updateDoc(g2, { moves: ['e2e4', 'e7e5'], draw: '', t: serverTimestamp() })));
+  await check('two moves at once are refused', assertFails(updateDoc(g1, { moves: ['e2e4', 'e7e5', 'g1f3', 'b8c6'], t: serverTimestamp() })));
+  await check('rewriting a past move is refused', assertFails(updateDoc(g1, { moves: ['d2d4', 'e7e5', 'g1f3'], t: serverTimestamp() })));
+  await check('taking moves back is refused', assertFails(updateDoc(g1, { moves: ['e2e4'], t: serverTimestamp() })));
+  await check('changing sides is refused', assertFails(updateDoc(g1, { hc: 'b', t: serverTimestamp() })));
+  await check('a draw offered', assertSucceeds(updateDoc(g1, { draw: 'w', t: serverTimestamp() })));
+  await check('resigning', assertSucceeds(updateDoc(g2, { end: 'rb', t: serverTimestamp() })));
+  await check('a game that ended stays ended', assertFails(updateDoc(g1, { end: '', t: serverTimestamp() })));
+  await check('a rematch is linked', assertSucceeds(updateDoc(g1, { next: 'qqqqqqqqqqqqqqqq', t: serverTimestamp() })));
+  await check('nobody can delete a game', assertFails(deleteDoc(g1)));
+}
+
 await env.cleanup();
 console.log(failed ? `\n${failed} FAILED` : '\nAll security-rules tests passed');
 process.exit(failed ? 1 : 0);

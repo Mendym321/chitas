@@ -1120,6 +1120,16 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rem-ask-fine { margin-top:8px; font-size:13px; line-height:1.45; color:var(--t3); text-align:center; }
 .rem-blocked { margin:4px 0 14px; padding:16px; border-radius:var(--r-s); background:var(--card2); }
 .rem-blocked p { font-size:14px; line-height:1.45; color:var(--t2); margin-top:4px; }
+/* Nittel Nacht: a card on Home that evening (_nittelCard) */
+#nittel-card { display:flex; align-items:center; gap:12px; width:100%; margin-top:16px; padding:14px 14px 14px 14px; border:none; border-radius:var(--r-m); text-align:left; cursor:pointer; font-family:var(--ui-font);
+  color:#F5EFE4; background:radial-gradient(120% 140% at 100% 0%, #3A3352 0%, #1E1A24 55%, #15120F 100%); box-shadow:0 10px 30px rgba(20,16,30,.25); }
+#nittel-card[hidden] { display:none; }
+#nittel-card:active { transform:scale(.98); }
+#nittel-card .nc-ic { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--gold); color:#1F1B16; }
+#nittel-card .nc-t { flex:1; min-width:0; }
+#nittel-card b { display:block; font:800 17px var(--title-font); letter-spacing:-.01em; }
+#nittel-card small { display:block; font-size:13.5px; color:rgba(245,239,228,.7); margin-top:2px; }
+#nittel-card .nc-go { flex:none; padding:9px 16px; border-radius:999px; background:#F5EFE4; color:#1F1B16; font:700 14px var(--ui-font); }
 /* What's new (openWhatsNew): a floating glass card over Home, one change a page */
 .wn-back { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(20,16,12,.32); -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2); animation:fadeIn .25s ease both; }
 .wn-back.out { animation:wnFade .2s ease both; }
@@ -1717,6 +1727,8 @@ onAuthStateChanged(auth, user => {
 window._fsDb    = db;
 window._fsDoc   = doc;
 window._fsGetDoc = getDoc;
+// …and what a live chess game on Nittel Nacht needs (js/nittel-chess.js)
+window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp };
 </script>
 </head>
 <body>
@@ -1982,6 +1994,8 @@ window._fsGetDoc = getDoc;
       <div id="tiles-wrap"><div id="sections-list" class="tiles4" style="display:none;"></div></div>
       <!-- The day's dedication, when someone sponsored it (/sponsor/, api/dedication.js): a plaque under the four -->
       <div id="dedication" hidden></div>
+      <!-- Nittel Nacht evening only: a game of chess (_nittelCard) -->
+      <button type="button" id="nittel-card" hidden onclick="openNittel()"></button>
       <p id="day-readonly" style="display:none;"></p>
       <div id="omer" style="display:none;"></div>
       <div id="review-ready" style="display:none;"></div>
@@ -3118,6 +3132,7 @@ async function init() {
 
     hideLoader();
     _whatsNewQueue();   // after an update: what's new, once
+    _nittelQueue();     // Nittel Nacht: a game of chess instead
     _signinAskQueue();  // signed out: a friendly ask to sign in, on the 3rd day
     // Check if we're in Omer period → auto-show Sotah
     _checkSotahOmer().then(() => {
@@ -3127,6 +3142,7 @@ async function init() {
   } catch(e) {
     hideLoader();
     document.getElementById('main-app')?.classList.add('ready'); // make sure the error is visible
+    try { _nittelQueue(); } catch (e2) {}   // no schedule, but chess still works
     document.getElementById('skeletons').style.display = 'none';
     document.getElementById('api-error').style.display = 'flex';
     document.getElementById('progress-title').textContent = 'Schedule unavailable';
@@ -3618,7 +3634,7 @@ function _remAskTimes(now = new Date()) {
 var _remAskTimer = null;
 var _remShown = id => { const el = document.getElementById(id); return !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none'; };
 var _remAskFree = () => !document.hidden && !_busy() && document.getElementById('tab-learn')?.classList.contains('active')
-  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'whats-new-sheet', 'si-ask', 'onboarding'].some(_remShown)
+  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'whats-new-sheet', 'nittel-sheet', 'ch-screen', 'si-ask', 'onboarding'].some(_remShown)
   && ![...document.querySelectorAll('.ps-modal-sheet')].some(el => el.getClientRects().length);
 // Not yet asked, or asked once on an earlier day
 function _remAskDue() { const st = _remAskState(); return st.n === 0 || (st.n === 1 && st.d < dateISO(appNow())); }
@@ -3757,6 +3773,55 @@ function _wnClose() {
   m.classList.add('out');
   setTimeout(() => m.remove(), 220);
 }
+// ── Nittel Nacht ──────────────────────────────────────────────────────────────
+// The night of 24 December Chabad doesn't learn Torah until midnight. From
+// noon that day until midnight, the app offers a game of chess instead: a
+// glass pop-up once (like What's new), and a card on Home to come back to it.
+// The game itself is js/nittel-chess.js, loaded only when it's opened. A link
+// to a friend's game (?chess=<id>) opens it any day.
+// Test links: ?nittel shows the pop-up and the card now; ?chess=<id> a game.
+const _nittelTry = () => /[?&]nittel\b/.test(location.search);
+function _isNittel(d) {
+  d = d || new Date();
+  return _nittelTry() || (d.getMonth() === 11 && d.getDate() === 24 && d.getHours() >= 12);
+}
+// Bump with any change to the game, so no phone keeps an older copy
+const _CHESS_V = '2';
+let _chessP = null;
+const _chessMod = () => (_chessP = _chessP || import('/js/nittel-chess.js?v=' + _CHESS_V).catch(e => { _chessP = null; throw e; }));
+function openNittel() { _chessMod().then(m => m.openNittel()).catch(() => fire('Couldn\'t open the game. Check your connection.')); }
+function _nittelCard() {
+  const el = document.getElementById('nittel-card'); if (!el) return;
+  const on = _isNittel() && dayOffset === 0;
+  el.hidden = !on;
+  if (on && !el.innerHTML) el.innerHTML = '<span class="nc-ic"><svg width="26" height="26" viewBox="0 0 45 45" aria-hidden="true"><path fill="currentColor" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z"/></svg></span>'
+    + '<span class="nc-t"><b>Nittel Nacht</b><small>No learning until midnight. Play a game of chess</small></span>'
+    + '<span class="nc-go">Play</span>';
+}
+let _ntTimer = null;
+function _nittelQueue() {
+  _nittelCard();
+  const year = String(new Date().getFullYear());
+  let seen = ''; try { seen = localStorage.getItem('chitas_nittel') || ''; } catch (e) {}
+  if (_ntTimer || !_isNittel() || (seen === year && !_nittelTry())) return;
+  _chessMod().catch(() => {});   // load it now, so the pop-up opens at once
+  let tries = 0;
+  _ntTimer = setInterval(() => {
+    if (++tries > 300) { clearInterval(_ntTimer); _ntTimer = null; return; }
+    if (tries < 2 || !_remAskFree()) return;   // Home showing, nothing else open (What's new first)
+    clearInterval(_ntTimer); _ntTimer = null;
+    try { localStorage.setItem('chitas_nittel', year); } catch (e) {}
+    openNittel();
+  }, 1000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) _nittelCard(); });
+// A friend's game: ?chess=<id> opens it on top of whatever is on screen
+window.addEventListener('load', () => {
+  const id = new URLSearchParams(location.search).get('chess');
+  if (!id) return;
+  try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]chess=[^&]*/, '').replace(/^&/, '?') + location.hash); } catch (e) {}
+  setTimeout(() => _chessMod().then(m => m.openChessLink(id)).catch(() => fire('Couldn\'t open the game. Check your connection.')), 300);
+});
 // ── Sign-in ask ───────────────────────────────────────────────────────────────
 // Someone using the app without an account gets a couple of friendly messages
 // from Chitas, typed in one by one: on the 3rd day after they started (however
@@ -4223,6 +4288,7 @@ if (window.MutationObserver) {
 }
 
 function renderSectionsForOffset(iso) {
+  try { _nittelCard(); } catch (e) {}
   _showDedication(iso);
   document.getElementById('skeletons').style.display = 'none';
   const list = document.getElementById('sections-list');
