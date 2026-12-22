@@ -521,7 +521,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu .rm-panel { position:absolute; left:0; top:0; bottom:0; width:min(320px, 86vw); background:var(--bg); border-radius:0 var(--r-l) var(--r-l) 0; padding:calc(18px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom)); box-sizing:border-box; display:flex; flex-direction:column; box-shadow:8px 0 30px rgba(0,0,0,.18); transform:translateX(-100%); transition:transform .22s cubic-bezier(.3,.7,.3,1); }
 #reader-menu.open .rm-shade { opacity:1; }
 #reader-menu.open .rm-panel { transform:none; }
-#reader-menu .rm-top { display:flex; justify-content:flex-end; margin:0 4px; }
+#reader-menu .rm-top { margin:-3px 0 16px; }
 #reader-menu.stay .rm-panel, #reader-menu.stay .rm-shade { transition:none; }
 #reader-menu .rm-day { display:flex; align-items:center; gap:10px; margin:2px 12px 0; }
 #reader-menu .rm-when { flex:1; text-align:center; min-width:0; }
@@ -532,24 +532,38 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu .rm-tools { display:flex; justify-content:center; gap:8px; margin:12px 12px 0; }
 #reader-menu .rm-tool { display:flex; align-items:center; gap:6px; height:34px; padding:0 14px; border-radius:999px; border:none; background:var(--card2); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
 #reader-menu .rm-row { display:flex; align-items:center; gap:12px; width:100%; padding:10px 12px; border:none; border-radius:14px; background:none; font-family:inherit; text-align:left; color:var(--t1); cursor:pointer; }
-#reader-menu .rm-row.rm-cur { background:color-mix(in srgb, var(--k) 12%, var(--card)); }
+#reader-menu .rm-row.rm-cur { background:color-mix(in srgb, var(--k) 6%, var(--card)); }
 #reader-menu .rm-txt { flex:1; min-width:0; }
 #reader-menu .rm-n { display:block; font-size:16px; font-weight:800; }
 #reader-menu .rm-p { display:block; margin-top:1px; font-size:13px; line-height:1.35; color:var(--t3); }
 #reader-menu .rm-end { display:flex; flex-shrink:0; }
 #reader-menu .rm-go { color:var(--t3); }
 #reader-menu .rm-row.done .rm-txt { opacity:.5; }   /* just the names: no icons or dots; a colour only in the tick and the one you're reading */
-#reader-menu .rm-x { width:36px; height:36px; border-radius:50%; border:none; background:var(--card2); color:var(--t1); display:flex; align-items:center; justify-content:center; cursor:pointer; }
-#reader-menu .rm-x:focus:not(:focus-visible), #reader-menu-btn:focus:not(:focus-visible) { outline:none; }
+#reader-menu .rm-home:focus:not(:focus-visible), #reader-menu .rm-x:focus:not(:focus-visible), #reader-menu-btn:focus:not(:focus-visible) { outline:none; }
 #reader-menu-btn:focus-visible { outline:2px solid var(--t1); outline-offset:2px; }
-#reader-menu .rm-x:focus-visible { outline:2px solid var(--t1); outline-offset:2px; }
+/* Trying out (?way=back): the corner is a back button to Home, the title opens the day's list */
+#reader-menu-btn .rmb-back, html.way-back #reader-menu-btn .rmb-menu { display:none; }
+html.way-back #reader-menu-btn .rmb-back { display:block; }
+html.way-back #reader-titlebox { cursor:pointer; }
+html.way-back #chabad-panel-title { display:inline-block; max-width:calc(100% - 4px); box-sizing:border-box; padding:3px 30px 5px 12px; margin-left:-4px; border-radius:12px; background:color-mix(in srgb, currentColor 16%, transparent); position:relative; }
+html.way-back #chabad-panel-title::after { content:''; position:absolute; right:12px; top:50%; width:7px; height:7px; margin-top:-6px; border:solid currentColor; border-width:0 2.3px 2.3px 0; transform:rotate(45deg); opacity:.7; }
+html.way-back #chabad-panel-sub { margin-left:8px; }
+html.way-back #reader-titlebox:active #chabad-panel-title { background:color-mix(in srgb, currentColor 26%, transparent); }
+#reader-menu .rm-home:focus-visible { outline:2px solid var(--t1); outline-offset:2px; }
 #reader-menu h2 { margin:0; font-family:var(--title-font); font-size:26px; font-weight:800; letter-spacing:-.4px; color:var(--t1); }
 #reader-menu .rm-list { flex:1; overflow-y:auto; margin-top:6px; }
 #reader-menu .rm-label { margin:14px 12px 4px; }
 #reader-menu .ml-r { border-radius:14px; padding:10px 12px; }
 #reader-menu .ml-r + .ml-r { border-top:none; }
-#reader-menu .ml-r.rm-cur { background:color-mix(in srgb, var(--k) 12%, var(--card)); }
-#reader-menu .rm-home { margin:10px 12px 0; padding:13px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+#reader-menu .ml-r.rm-cur { background:color-mix(in srgb, var(--k) 6%, var(--card)); }
+#reader-menu .rm-top .rm-home { display:flex; align-items:center; gap:10px; width:100%; height:46px; padding:0 16px; border:none; border-radius:15px; background:var(--ink); color:var(--on-ink); font-family:inherit; font-size:15px; font-weight:800; text-align:left; cursor:pointer; }
+#reader-menu .rm-top .rm-home svg { flex:none; }
+/* Way A (?way=back): the corner already goes Home, so the menu is as before: ✕ on top, Home at the bottom */
+#reader-menu .rm-x, #reader-menu .rm-home-b { display:none; }
+html.way-back #reader-menu .rm-top { display:flex; justify-content:flex-end; margin:0 4px; }
+html.way-back #reader-menu .rm-top .rm-home { display:none; }
+html.way-back #reader-menu .rm-x { display:flex; width:36px; height:36px; border-radius:50%; border:none; background:var(--card2); color:var(--t1); align-items:center; justify-content:center; cursor:pointer; }
+html.way-back #reader-menu .rm-home-b { display:block; margin:10px 12px 0; padding:13px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
 @media (prefers-reduced-motion: reduce) { #reader-menu .rm-panel, #reader-menu .rm-shade { transition:none; } }
 .rs-rem { display:flex; align-items:center; gap:8px; min-height:36px; font-size:14px; font-weight:600; color:var(--t2); }
 .rs-rem span { flex:1; }
@@ -2104,10 +2118,10 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
 
   <!-- Sticky header, in the colour of what you're reading (--rc) -->
   <div id="reader-head" style="padding:14px 18px 16px;display:flex;gap:12px;align-items:center;flex-shrink:0;position:sticky;top:0;z-index:2;">
-    <button id="reader-menu-btn" onclick="openReaderMenu()" aria-label="Today's learning" aria-haspopup="dialog" style="width:38px;height:38px;border-radius:var(--r-s);background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--t2);">
-      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+    <button id="reader-menu-btn" onclick="_readerCorner()" aria-label="Today's learning" aria-haspopup="dialog" style="width:38px;height:38px;border-radius:var(--r-s);background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--t2);">
+      <svg class="rmb-menu" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><svg class="rmb-back" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>
     </button>
-    <div style="flex:1;min-width:0;">
+    <div id="reader-titlebox" onclick="_readerTitleTap()" style="flex:1;min-width:0;">
       <p id="chabad-panel-title" style="font-family:var(--title-font);font-weight:800;font-size:var(--fs-5);line-height:1.1;color:var(--t1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></p>
       <p id="chabad-panel-sub" style="font-size:var(--fs-1);color:var(--t3);"></p>
     </div>
@@ -8746,6 +8760,26 @@ async function _sendFeedback(kind) {
 // learned one is quieter, with a check, and can still be opened (no circles:
 // they looked like boxes to tick). Home at the bottom. A button (not a swipe:
 // a swipe right in the reader is the day before, and Safari owns the left edge).
+// Trying out two ways home: ?way=back (A: corner goes Home, title opens the list)
+// or ?way=menu (B: ☰ opens the menu, Home on top). Remembered on this phone.
+(function () {
+  try {
+    const q = new URLSearchParams(location.search).get('way');
+    if (q === 'back' || q === 'menu') localStorage.setItem('chitas_way', q);
+    if (localStorage.getItem('chitas_way') === 'back') {
+      document.documentElement.classList.add('way-back');
+      const btn = document.getElementById('reader-menu-btn');
+      if (btn) { btn.setAttribute('aria-label', 'Home'); btn.removeAttribute('aria-haspopup'); }
+    }
+  } catch (e) {}
+})();
+function _readerCorner() {
+  if (document.documentElement.classList.contains('way-back')) _closeReaderNow();
+  else openReaderMenu();
+}
+function _readerTitleTap() {
+  if (document.documentElement.classList.contains('way-back')) openReaderMenu();
+}
 function openReaderMenu(stay) {
   closeReaderSettings();
   document.getElementById('reader-menu')?.remove();
@@ -8766,7 +8800,7 @@ function openReaderMenu(stay) {
   m.id = 'reader-menu';
   m.innerHTML = '<div class="rm-shade" onclick="closeReaderMenu()"></div>'
     + '<div class="rm-panel" role="dialog" aria-modal="true" aria-label="' + when + '\'s learning">'
-    +   '<div class="rm-top"><button type="button" class="rm-x" onclick="closeReaderMenu()" aria-label="Close the menu"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button></div>'
+    +   '<div class="rm-top"><button type="button" class="rm-home" onclick="closeReaderMenu();_closeReaderNow()"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round"/></svg>Home</button><button type="button" class="rm-x" onclick="closeReaderMenu()" aria-label="Close the menu"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button></div>'
     +   '<div class="rm-day">'
     +     '<button type="button" class="rm-step" aria-label="The day before"' + step(dayOffset - 1) + '>' + chev(-1) + '</button>'
     +     '<div class="rm-when"><h2>' + when + '</h2><p>' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d)) + '</p></div>'
@@ -8781,12 +8815,12 @@ function openReaderMenu(stay) {
     +     (extras.length ? '<p class="rm-label">More learning</p>'
           + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('') : '')
     +   '</div>'
-    +   '<button type="button" class="rm-home" onclick="closeReaderMenu();_closeReaderNow()">Home</button>'
+    +   '<button type="button" class="rm-home rm-home-b" onclick="closeReaderMenu();_closeReaderNow()">Home</button>'
     + '</div>';
   document.body.appendChild(m);
   if (stay === 'drag') _rmSet(m, 0);   // pulled out by the finger (_rmPull): starts shut
   else if (stay) m.classList.add('open', 'stay'); else requestAnimationFrame(() => m.classList.add('open'));
-  if (stay !== 'drag') _focusIfKeys(m.querySelector(stay ? '.rm-when' : '.rm-x'));
+  if (stay !== 'drag') _focusIfKeys(m.querySelector(stay ? '.rm-when' : document.documentElement.classList.contains('way-back') ? '.rm-x' : '.rm-home'));
   // Each extra's piece, from the schedules on the phone
   extras.filter(id => OFFERED_TRACKS.includes(id)).forEach(id => _trackPiece(id, iso).then(piece => {
     const el = document.getElementById('rm-sub-' + id);
