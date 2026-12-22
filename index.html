@@ -2242,6 +2242,42 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
 <script src="/js/day-note.js"></script>
 <script src="/js/more-learning.js"></script>
 <script>
+  // A file above can fail to arrive: a weak connection with no saved copy on
+  // the phone, or the server busy for a moment (right while a new version
+  // goes live). The page then stopped later with "dayNote is not defined" or
+  // "hebMonthSpelling is not defined" (Dec 2026), whichever name it reached
+  // first. So: one name each file makes, checked here; a file that's missing
+  // is fetched once more straight away (document.write, so it is in place
+  // before the rest of the page runs). Add a line here for each new file.
+  window.__jsFiles = {
+    'chumash-data': 'CHUMASH_DAY_OVERRIDES', chumash: 'getChumashDay', tehillim: 'elulTehillimCount',
+    'omer-data': 'OMER_AFTER_HE', omer: 'OMER_AFTER_EN', 'sefer-hamitzvos-data': 'SHM_CYCLE',
+    'sefer-hamitzvos': 'shmSubtitle', 'holidays-data': 'YOM_TOV_DATES', progress: 'appNow',
+    'tanya-split': 'tanyaApplySplits', 'rambam-names': 'rambamBookNames', reminders: 'reminderNudge',
+    'account-merge': 'mergeGuestIntoAccount', 'learning-data': 'RAMBAM_BOOK_SPANS',
+    'learning-stats': 'hebMonthSpelling', 'day-note': 'dayNote', 'more-learning': 'hebNumeral'
+  };
+  window.__jsMissing = function () {
+    return Object.keys(window.__jsFiles).filter(function (f) {
+      try { return Function('return typeof ' + window.__jsFiles[f])() === 'undefined'; } catch (e) { return true; }
+    });
+  };
+  window.__jsMissing().forEach(function (f) {
+    document.write('<script src="/js/' + f + '.js?retry=' + Date.now() + '"><\/script>');
+  });
+</script>
+<script>
+  // Still missing after the second try (no connection at all): say which
+  // file, so the error list names the real cause, and reload once the phone
+  // is back online.
+  (function () {
+    var still = window.__jsMissing();
+    if (!still.length) return;
+    __reportError('Could not load ' + still.map(function (f) { return 'js/' + f + '.js'; }).join(', '), 'index.html');
+    window.addEventListener('online', function () { location.reload(); }, { once: true });
+  })();
+</script>
+<script>
   // A weak connection can bring this page new but one of the files above from
   // the phone's saved, older copy (sw.js uses the saved copy when the network
   // fails). An older js/progress.js has no Rambam chapter-by-chapter helpers,
