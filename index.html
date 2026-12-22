@@ -545,7 +545,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu-btn .rmb-back, html.way-back #reader-menu-btn .rmb-menu { display:none; }
 html.way-back #reader-menu-btn .rmb-back { display:block; }
 html.way-back #reader-titlebox { cursor:pointer; }
-html.way-back #chabad-panel-title::after { content:''; display:inline-block; width:8px; height:8px; margin:0 0 5px 9px; border:solid currentColor; border-width:0 2.4px 2.4px 0; transform:rotate(45deg); opacity:.55; }
+html.way-back #chabad-panel-title { display:inline-block; max-width:calc(100% - 4px); box-sizing:border-box; padding:3px 30px 5px 12px; margin-left:-4px; border-radius:12px; background:color-mix(in srgb, currentColor 16%, transparent); position:relative; }
+html.way-back #chabad-panel-title::after { content:''; position:absolute; right:12px; top:50%; width:7px; height:7px; margin-top:-6px; border:solid currentColor; border-width:0 2.3px 2.3px 0; transform:rotate(45deg); opacity:.7; }
+html.way-back #chabad-panel-sub { margin-left:8px; }
+html.way-back #reader-titlebox:active #chabad-panel-title { background:color-mix(in srgb, currentColor 26%, transparent); }
 #reader-menu .rm-home:focus-visible { outline:2px solid var(--t1); outline-offset:2px; }
 #reader-menu h2 { margin:0; font-family:var(--title-font); font-size:26px; font-weight:800; letter-spacing:-.4px; color:var(--t1); }
 #reader-menu .rm-list { flex:1; overflow-y:auto; margin-top:6px; }
