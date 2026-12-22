@@ -3872,7 +3872,8 @@ function _lwTick() {
 }
 // The rare line under the four: "Keep up Chitas with a friend · Invite ×".
 // Kept stingy on purpose: only for someone who hasn't used Learning with,
-// only on Home's today once all four are done, only after 3 full days ever,
+// only on Home's today once all four are done, only once they've learned on 3
+// different days (anything counts: mendel's rule for asks like this),
 // at most 3 times in all, at least 2 weeks apart. Invite or × ends it for
 // good. State: user.lwAsk { n: times shown, d: the day it last showed, off }.
 // Test link: ?lwask shows it now (once today's four are done).
@@ -3882,9 +3883,16 @@ function _lwAskDue() {
   if (/[?&]lwask\b/.test(location.search)) return true;
   if (user.lw || a.off || (a.n || 0) >= LW_ASK_MAX) return false;
   if (a.d === today) return true;   // already showing today: keep it there
-  if (countChitasDays(user, appNow()) < 3) return false;
+  if (_learnedDays() < 3) return false;
   if (a.d && (new Date(today) - new Date(a.d)) / 864e5 < LW_ASK_GAP) return false;
   return true;
+}
+// Days with anything learned (any one of the four), today included
+function _learnedDays() {
+  const today = dateISO(appNow()), any = d => d && SECTION_IDS.some(id => d[id]);
+  let n = any(user.done) ? 1 : 0;
+  for (const iso in (user.pastDone || {})) if (iso !== today && any(user.pastDone[iso])) n++;
+  return n;
 }
 function _lwAsk() {
   const el = document.getElementById('lw-ask'); if (!el) return;

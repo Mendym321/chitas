@@ -258,7 +258,13 @@ console.log('The rare line after finishing the day:');
 {
   const p = await open(TUE, { uid: 'hal', name: 'Hal', days: fullDays(['2026-12-21']) });
   await markAll(p); await tick(p, 1500);
-  ok('not for someone new (fewer than 3 full days)', await p.evaluate(() => document.getElementById('lw-ask').hidden), true);
+  ok('not for someone new (learned on fewer than 3 days)', await p.evaluate(() => document.getElementById('lw-ask').hidden), true);
+  await p.context().close();
+}
+{
+  const p = await open(TUE, { uid: 'kim', name: 'Kim', days: { '2026-12-19': { tehillim: true }, '2026-12-20': { tanya: true } } });
+  await markAll(p); await tick(p, 1500);
+  ok('3 days with any learning is enough (they needn\'t be full days)', await p.evaluate(() => document.getElementById('lw-ask').hidden), false);
   await p.context().close();
 }
 {
