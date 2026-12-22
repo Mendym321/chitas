@@ -666,6 +666,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-chk-b.on { background:color-mix(in srgb, var(--c-rambam) 14%, var(--card)); border-color:transparent; color:var(--t2); font-weight:600; }
 .rb-chk-b.on svg { color:var(--c-rambam); }
 .rb-chk-s { font-size:13px; color:var(--t3); display:flex; align-items:center; gap:6px; }
+/* Rambam chapter by chapter: one soft row on top to jump to any of the day's 3 (learned the first in a sefer? go to the next) */
+.rb-jump { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px; margin:-6px 0 20px; }
+.rb-jump-l { margin-inline-end:2px; font:600 12px var(--ui-font); color:var(--t3); }
+.rb-jump button { min-height:30px; padding:0 12px; border:1px solid var(--border); border-radius:999px; background:none; color:var(--t2); font:500 16px 'Vilna','Frank Ruhl Libre',serif; cursor:pointer; }
 .stile-t p:first-child { font:800 22px/1.15 var(--ui-font); letter-spacing:-.3px; }
 .stile-t p:last-child { font:500 13px/1.3 var(--ui-font); opacity:.92; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .stile-art.lift svg { animation:glyphLift .6s cubic-bezier(.2,.7,.2,1); }
@@ -3174,8 +3178,15 @@ function setGreeting() {
   if (greetEl) greetEl.textContent = tab === 'tab-stats' ? 'Progress' : tab === 'tab-profile' ? 'Profile' : dayOffset === 0 ? 'Today' : _dayName(dayOffset);
   const line = document.getElementById('heb-date-label');
   const away = Math.abs(dayOffset);
+  // At night (8 pm to 4 am) the greeting gives way to the date, so someone
+  // learning late sees which day's Chitas this is. After midnight it also
+  // says until when (the app's day switches at 4 am, appNow).
+  const night = hour >= 20 || hour < DAY_STARTS_AT;
+  // ("Sunday, Dec 20 · until 4 am": short, so it stays on one line beside the rings)
+  const tonight = hour >= 20 ? d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+    : d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) + ' · until ' + DAY_STARTS_AT + ' am';
   if (line) line.textContent = !onToday ? d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
-    : dayOffset === 0 ? hello
+    : dayOffset === 0 ? (night ? tonight : hello)
     : away <= 6 ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
     : dayOffset < 0 ? away + ' days ago' : 'In ' + away + ' days';
   document.getElementById('today-rings')?.classList.toggle('hide', !onToday);
@@ -3478,7 +3489,7 @@ function _cloudIn(data) {
   if (!_busy() && schedule) renderSectionsForOffset(_viewedISO());
   try { _renderSideList(); } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) _checkNewDay(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; _checkNewDay(); if (user) setGreeting(); });   // greeting turns into the date at night
 setInterval(_checkNewDay, 60e3);
 
 // A section's reminder: a time ('HH:MM') or null for off
@@ -4871,6 +4882,26 @@ function unmarkRambamChapter(n, iso) {
   fire('Unmarked ' + _rbChName(iso, n), 'xp');
   renderSectionsForOffset(_viewedISO());
   _refreshRambamMarks();
+}
+// The jump row's names, in Hebrew: "פרק כה · פרק כו · עדות א" (the book's short name where it changes; an opening piece: "חלק ב")
+function _rbJumpNames(chapters) {
+  let book = null;
+  return chapters.map((ch, i) => {
+    if (ch.opening) { book = null; return 'חלק ' + _toHebrewNumeral(ch.opening.part || i + 1); }
+    const b = ch.title.replace(/\s+\d+$/, ''), changed = i && b !== book;
+    book = b;
+    // "הלכות סנהדרין והעונשין המסורין להם" → "סנהדרין"; "הלכות יסודי התורה" stays "יסודי התורה"
+    const words = String(ch.heBook || '').replace(/^הלכות\s+/, '').split(/\s+/).filter(Boolean);
+    const short = words.length <= 2 ? words.join(' ') : words[0];
+    return (changed && short ? short : 'פרק') + ' ' + _toHebrewNumeral(ch.chapter);
+  });
+}
+// Jump to one of the day's chapters: its heading at the top. From here on it's your place
+function _rbJump(n) {
+  const el = document.getElementById('rb-ch-' + n), reader = document.getElementById('native-reader');
+  if (!el || !reader) return;
+  _rv.touched = true; _rv.placing = false; _rv.place = null;
+  reader.scrollTop += el.getBoundingClientRect().top - reader.getBoundingClientRect().top - 12;
 }
 // The reader: the button at the end of each chapter, and the bottom button, for the day on screen
 function _refreshRambamMarks() {
@@ -7346,6 +7377,10 @@ function _renderRambamContent() {
     + (_guideHas.rambam.length ? '<div class="tz-opts">' + _optChip('rambam', 'guide', 'Guide') + '</div>' : '')
     + (sumOn || headsOn || notesOn ? _guideTip() : '');
 
+  // Chapter by chapter: a row to jump to the 2nd or 3rd chapter (the 1st is right below it). Just a jump: it doesn't show what's learned
+  if (_byChapter() && chapters.length === 3) t += '<nav class="rb-jump" aria-label="Jump to a chapter"><span class="rb-jump-l">Jump to</span>' + _rbJumpNames(chapters)
+    .map((name, i) => i ? '<button type="button" lang="he" data-ch="' + (i + 1) + '" aria-label="Go to ' + escapeHtml(_rbChName(_rv.iso || _viewedISO(), i + 1)) + '" onclick="_rbJump(' + (i + 1) + ')">' + escapeHtml(name) + '</button>' : '').join('') + '</nav>';
+
   let v = '', anyPlain = false;
 
   chapters.forEach((chapter, chIdx) => {
@@ -7353,7 +7388,7 @@ function _renderRambamContent() {
     // (an opening piece: its name, and the range of it read today)
     const op = chapter.opening;
     const heRange = op && _toHebrewNumeral(op.from) + (op.to !== op.from ? '–' + _toHebrewNumeral(op.to) : '');
-    v += '<div class="tz-head"' + (chIdx > 0 ? ' style="margin-top:34px"' : '') + '>'
+    v += '<div class="tz-head" id="rb-ch-' + (chIdx + 1) + '"' + (chIdx > 0 ? ' style="margin-top:34px"' : '') + '>'
       + '<p class="tz-part" lang="he">משנה תורה' + (chapter.heBook ? ' · ' + escapeHtml(chapter.heBook) : '') + '</p>'
       + '<p class="tz-ch" lang="he">' + (op ? (op.part ? 'חלק ' + _toHebrewNumeral(op.part) : heRange) : 'פרק ' + _toHebrewNumeral(chapter.chapter)) + '</p>'
       + '<p class="tz-en-label">' + escapeHtml((op ? op.en + (op.part ? ' · Part ' + op.part : '') + ' · ' + (op.sections ? 'sections ' : '') + _rambamOpeningRange(op)
