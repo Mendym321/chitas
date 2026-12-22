@@ -117,7 +117,7 @@ function layout(x, todayISO) {
 
 // An invite to a game of chess on Nittel Nacht: the night sky, a board just
 // opened (1. e4 e5 2. Nf3 Nc6, the knight's move in gold), and who's asking.
-// x: { n: the inviter's first name or '', side: 'w' | 'b', the friend's side }
+// x: { n: the inviter's first name or '', side: 'w' | 'b', the friend's side (the board is turned to it) }
 const piece = c => 'data:image/svg+xml;base64,' + Buffer.from(PIECE_SVG[c]).toString('base64');
 const START = ['br', 'bn', 'bb', 'bq', 'bk', 'bb', 'bn', 'br'];
 function chessBoard(size, side) {
@@ -148,7 +148,7 @@ function chessLayout(x) {
       h('div', { alignItems: 'center', gap: 14 }, { type: 'img', props: { src: LOGO, width: 54, height: 54 } }, t({ fontFamily: 'Bricolage', fontSize: 34 }, 'Chitas')),
       t({ marginTop: 'auto', fontSize: 24, fontWeight: 700, letterSpacing: 3, color: GOLD }, 'NITTEL NACHT'),
       t({ marginTop: 12, fontFamily: 'Bricolage', fontSize: x.n ? 64 : 70, lineHeight: 1.04, letterSpacing: -1.5 }, (x.n ? x.n + ' invited you' : 'You\'re invited') + ' to a game of chess'),
-      t({ marginTop: 16, fontSize: 28, fontWeight: 600, color: 'rgba(245,239,228,.72)' }, 'You play ' + (x.side === 'b' ? 'Black' : 'White') + '. No sign-up needed.'),
+      t({ marginTop: 16, fontSize: 28, fontWeight: 600, color: 'rgba(245,239,228,.72)' }, 'Free, no sign-up needed.'),
       h('div', { marginTop: 'auto', alignItems: 'center', gap: 16 },
         h('div', { alignItems: 'center', gap: 12, background: GOLD, color: '#1F1B16', borderRadius: 999, padding: '14px 30px', fontSize: 28, fontWeight: 700 },
           { type: 'img', props: { src: piece('bn'), width: 34, height: 34 } }, t({}, 'Tap to play')))),

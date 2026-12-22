@@ -35,7 +35,8 @@
  * GET ?chess=<id> (the link chitas.vercel.app/c/<id>, by a rewrite): the same
  * kind of page for an invite to a game of chess (js/nittel-chess.js), which
  * sends the friend on to /?chess=<id>. GET ?chessimg=<id>: its picture, with
- * the inviter's first name (cleaned like any shared name) and the friend's side.
+ * the inviter's first name (cleaned like any shared name), the board turned to
+ * the friend's side.
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
@@ -243,7 +244,7 @@ async function chessPage(req, res) {
   const x = id ? await chessInvite(id) : null;
   const go = host + '/' + (id ? '?chess=' + id : '');
   const title = (x?.n ? x.n + ' invited you' : 'You\'re invited') + ' to a game of chess';
-  const desc = 'Nittel Nacht on Chitas. Tap to play' + (x ? ', you\'re ' + (x.side === 'b' ? 'Black' : 'White') : '') + '. No sign-up needed.';
+  const desc = 'Nittel Nacht on Chitas. Tap to play. No sign-up needed.';
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=60');
   return res.status(200).send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
