@@ -668,6 +668,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-chk-s { font-size:13px; color:var(--t3); display:flex; align-items:center; gap:6px; }
 /* Rambam chapter by chapter: one soft row on top to jump to any of the day's 3 (learned the first in a sefer? go to the next) */
 .rb-jump { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px; margin:-6px 0 20px; }
+.th-jump { margin:4px 0 14px; }
+.rb-jump.th-jump button { min-height:24px; padding:0 10px; font:600 12px var(--ui-font); }   /* Tehillim's: English names, so the app's font */
 .rb-jump-l { margin-inline-end:2px; font:600 12px var(--ui-font); color:var(--t3); }
 .rb-jump button { min-height:30px; padding:0 12px; border:1px solid var(--border); border-radius:999px; background:none; color:var(--t2); font:500 16px 'Vilna','Frank Ruhl Libre',serif; cursor:pointer; }
 .stile-t p:first-child { font:800 22px/1.15 var(--ui-font); letter-spacing:-.3px; }
@@ -7720,13 +7722,26 @@ function _renderTehillimContent() {
   const personal = '<div id="tehillim-personal">' + _personalPsalmsHTML(lang) + '</div>';
   const first = _personalPsalms(_tehillimDay()).length > 0;
   // After the personal chapters, the day's start under a heading like theirs
-  const dayHead = '<div class="th-personal-head th-day-head"><p>Daily Tehillim</p></div>'
+  const dayHead = '<div class="th-personal-head th-day-head" id="th-daily"><p>Daily Tehillim</p></div>'
     + '<p class="th-note">Day ' + dayNum + ' · ' + escapeHtml(psalmLabel || '') + '</p>';
-  el.innerHTML = t + _thHintHTML() + (first ? personal + dayHead : top) + v + _elulTehillimHTML(window._tehillimData.elul, lang)
+  // With the personal chapters on top, a soft row to skip to the day's (as Rambam's "Jump to")
+  const jump = first ? '<nav class="rb-jump th-jump" aria-label="Jump to"><span class="rb-jump-l">Jump to</span>'
+    + '<button type="button" onclick="_thJump(\'th-daily\')">Daily Tehillim</button>'
+    + (window._tehillimData.elul ? '<button type="button" onclick="_thJump(\'th-elul\')">' + (window._tehillimData.elul.groups.length > 1 ? 'Yom Kippur' : 'Elul') + '</button>' : '')
+    + '</nav>' : '';
+  el.innerHTML = t + jump + _thHintHTML() + (first ? personal + dayHead : top) + v + _elulTehillimHTML(window._tehillimData.elul, lang)
     + (first ? '' : personal)
     + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:12px;padding-bottom:8px;">— End of today\'s Tehillim —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
   _bdWatch();
+}
+
+// Jump past the personal chapters: that part's heading at the top. From here on it's your place
+function _thJump(id) {
+  const el = document.getElementById(id), reader = document.getElementById('native-reader');
+  if (!el || !reader) return;
+  _rv.touched = true; _rv.placing = false; _rv.place = null;
+  reader.scrollTop += el.getBoundingClientRect().top - reader.getBoundingClientRect().top - 12;
 }
 
 // From 1 Elul to Yom Kippur: the day's three more chapters (on Yom Kippur the
@@ -7734,7 +7749,7 @@ function _renderTehillimContent() {
 function _elulTehillimHTML(elul, lang) {
   if (!elul) return '';
   const yk = elul.groups.length > 1;
-  let h = '<div class="th-personal th-elul"><div class="th-personal-head"><p>' + (yk ? 'Yom Kippur Tehillim' : 'Elul Tehillim') + '</p></div>'
+  let h = '<div class="th-personal th-elul" id="th-elul"><div class="th-personal-head"><p>' + (yk ? 'Yom Kippur Tehillim' : 'Elul Tehillim') + '</p></div>'
     + '<p class="th-note">' + (yk ? 'The last 36 chapters, nine at a time.' : 'Three more chapters each day, from Rosh Chodesh Elul to Yom Kippur.') + '</p>';
   if (elul.failed) return h + '<p class="th-wait">Couldn\'t load these chapters. <button type="button" onclick="_dropTexts(\'tehillim\');_reopenReader(\'tehillim\')">Try again</button></p></div>';
   elul.groups.forEach(g => g.chapters.forEach((ch, i) => { h += _thChapterHTML(ch, lang, i === 0 && g.when ? escapeHtml(g.when) : ''); }));
