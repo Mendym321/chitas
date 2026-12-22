@@ -379,7 +379,7 @@ await test('the same words twice (your own Tehillim chapter is also today\'s): b
     document.getElementById('chabad-panel').style.display = 'none'; c.innerHTML = '';
     return [Math.round(y), Math.round(want)];
   });
-  expect(Math.abs(r[0] - r[1]) < 4, 'the second one', r);
+  expect(r[1] - r[0] >= 0 && r[1] - r[0] < 40, 'the second one (its line in full view at the top)', r);
 });
 
 await test('Today keeps its place while you read', async () => {
