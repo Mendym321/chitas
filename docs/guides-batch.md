@@ -20,6 +20,7 @@ the owner over many rounds (November 2026); don't drift from them.
 | Quizzes | `data/quizzes/*.json` | the Review's questions for each section, quick and deep (saved by `batch.mjs quiz-save`) |
 | Hayom Yom | `data/hayom-yom.json` | our own English for the day, rewritten and checked (section 4⅞) |
 | Sefer HaMitzvos | `data/sefer-hamitzvos.json` | our own English (and the tidied Hebrew) for each of the day's mitzvos (section 4⅞) |
+| Run log | `docs/batch-log.md` | one line per run: how long it took and how much it wrote (section 8) |
 
 Anything not written in time is covered by the server's AI (the same style,
 paid per use), so a missed batch never breaks a day. (Hayom Yom keeps its older
@@ -34,6 +35,8 @@ live what's done: the next run carries on.
 ---
 
 ## 1. Set up
+
+First note the time the run starts (`date -u +%FT%TZ`): it goes in the run log (section 8).
 
 ```
 cd tools && npm ci && cd .. && npm ci
@@ -413,3 +416,21 @@ from the runs (it blocks automated access, and we never get around that), so the
 A line before chosen Rashis, asking what in the verse Rashi answers (from Sifsei Chachamim), was tried for one
 aliyah and taken out: it pulled the Chumash away from the app's aim, a clear daily Chitas. Deeper learning with
 the mefarshim may come back later as something a reader turns on for themselves, never on by default.
+
+## 8. The run log (every run): keep an eye on usage
+
+Each run uses the owner's Claude plan, and a run that grows too long can use it up (an earlier weekly task was turned
+off for that, Nov 2026). A run can't see its own token use or the plan's balance, so it records what it can measure.
+Just before committing, add one line at the end of the table in `docs/batch-log.md`:
+
+| Run date | Days written | Items | Second checks | Minutes | Result |
+
+- **Days written**: e.g. "5 Jan" or "5–7 Jan"; **Items**: guides, quizzes, Hayom Yom days and mitzvos written, e.g.
+  "Tanya 1, Rambam 4, Chumash 1, quizzes 8, Hayom Yom 1, mitzvos 3"; **Second checks**: how many subagents it started;
+  **Minutes**: from the start time noted in section 1 to now; **Result**: "merged", or "left open: <why>".
+- Compare with the last 7 lines. If this run took more than **twice their average**, or more than **120 minutes**,
+  say so at the top of the run's reply to the owner, with the likely reason (a catch-up, Sefaria refusing, a long chapter).
+- If a run is past about 120 minutes and still has whole days left, stop after the current day (section "Order of
+  work"): the next run carries on.
+
+The owner sees the plan's real usage in their Claude settings (Usage); this log is for spotting a run that grows.
