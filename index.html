@@ -9459,18 +9459,22 @@ function openCredits() {
 
 // ── SHARE ─────────────────────────────────────────────────────────────────────
 // One link for everyone (/get): it opens the App Store on an iPhone, Google Play
-// on Android, the website elsewhere; never the page you happen to be on
+// on Android, the website elsewhere; never the page you happen to be on.
+// Each share picks one of its copies (/get/1 ... /get/N), the same page with
+// its own preview picture in the chat (drawn by tools/og-image.mjs)
+const SHARE_PICTURES = 4;
 const SHARE_URL = 'https://chitas.vercel.app/get';
 function shareApp() {
+  const url = SHARE_URL + '/' + (1 + Math.floor(Math.random() * SHARE_PICTURES));
   // Short and in the sender's voice: the link's preview already says what Chitas is
   const text = 'This is the app I use for Chitas.';
   if (navigator.share) {
-    navigator.share({ title: 'Chitas', text, url: SHARE_URL })
+    navigator.share({ title: 'Chitas', text, url })
       .catch(() => {});
   } else {
-    navigator.clipboard.writeText(text + '\n' + SHARE_URL)
+    navigator.clipboard.writeText(text + '\n' + url)
       .then(() => fire('Copied to clipboard', 'gold'))
-      .catch(() => fire('Share: ' + SHARE_URL, 'xp'));
+      .catch(() => fire('Share: ' + url, 'xp'));
   }
 }
 
