@@ -6226,7 +6226,7 @@ window.addEventListener('pagehide', _flushReaderScroll);
 // arriving, switching language, nekudos or text size, fonts finishing loading,
 // Tehillim names. Nothing while the text isn't showing (it's loading).
 const _placeText = t => String(t || '').replace(/[֑-ׇ]/g, '').replace(/\s+/g, ' ').trim();
-const _placeEls = () => [...(document.getElementById('native-reader-content')?.querySelectorAll('p, h1, h2, h3, li') || [])];
+const _placeEls = () => [...(document.getElementById('native-reader-content')?.querySelectorAll('p, h1, h2, h3, li, .g-amud') || [])];
 // The top of the text you can see: on a phone on its side the top bar floats
 // over the text, so while it's showing, the first line you see is under it
 function _readerTopY(reader) {
@@ -6273,7 +6273,16 @@ function _firstCharBelow(el, y) {
   const below = k => { const b = _charBox(ch, k); return b ? b.box.top + b.box.height / 2 > y : true; };
   let lo = 0, hi = ch.len;
   while (lo < hi) { const m = (lo + hi) >> 1; if (below(m)) hi = m; else lo = m + 1; }
-  const b = lo < ch.len ? _charBox(ch, lo) : null;
+  let b = lo < ch.len ? _charBox(ch, lo) : null;
+  // A small raised letter (a verse number) or a right-to-left line can fool the
+  // halving: look back along the line for an earlier letter that's below too
+  if (b) for (let k = b.k - 1, above = 0, n = 0; k >= 0 && above < 12 && n < 600; k--, n++) {
+    if (_skipChar(ch.text[k])) continue;
+    const e = _charBox(ch, k);
+    if (!e || e.k !== k) continue;
+    if (e.box.top + e.box.height / 2 > y) { b = e; above = 0; }
+    else if (e.box.bottom <= y + 1) above++;
+  }
   return b ? { c: b.k, w: _placeText(ch.text.slice(b.k, b.k + 80)).slice(0, 32) } : null;
 }
 // Where letter c of el (with the words w) is now, or null if those words aren't there
