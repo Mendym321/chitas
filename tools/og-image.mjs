@@ -19,13 +19,14 @@ import { Resvg } from '@resvg/resvg-js';
 import { readFile, writeFile } from 'node:fs/promises';
 
 // Each picture: its layout ('phone' = the real app on a phone, 'tiles' = the
-// four sections' tiles, as Today shows them), its headline, and for 'phone'
+// four sections' tiles, as Today shows them), its headline (*a word* in
+// stars is drawn in the app's gold), and for 'phone'
 // which App Store screenshot fills the phone.
 const CARDS = [
-  { layout: 'phone', headline: 'Did you do Chitas today?', shot: '1-today' },
+  { layout: 'phone', headline: 'Chitas, reimagined', shot: '1-today' },
   { layout: 'tiles', headline: 'Never lose track of your Chitas' },
-  { layout: 'phone', headline: 'Learn it, review it, keep track', shot: '6-review' },
-  { layout: 'tiles', headline: 'Chitas and Rambam, all in one app' },
+  { layout: 'phone', headline: 'Start *learning* Chitas', shot: '6-review' },
+  { layout: 'tiles', headline: 'Chitas that actually sticks' },
 ];
 // A small line above the headline while the app is new ('' for none)
 const KICKER = 'New on the App Store';
@@ -71,7 +72,9 @@ const words = headline => h({ flexDirection: 'column', width: 540, flexShrink: 0
   KICKER ? h({ alignItems: 'center', gap: 10, marginBottom: 18 },
     h({ width: 12, height: 12, borderRadius: 6, background: C.chumash }),
     t({ fontFamily: 'DM', fontSize: 24, color: '#9A6A10', letterSpacing: 2, textTransform: 'uppercase' }, KICKER)) : null,
-  t({ fontFamily: 'B', fontSize: 70, color: INK, lineHeight: 1.02, letterSpacing: -2.2 }, headline),
+  // The headline word by word, so a *starred* word can be gold
+  h({ flexWrap: 'wrap', fontFamily: 'B', fontSize: 70, lineHeight: 1.02, letterSpacing: -2.2 },
+    ...headline.split(' ').map((w, i, all) => t({ color: /^\*.*\*[,.]?$/.test(w) ? '#C98A1E' : INK, marginRight: i < all.length - 1 ? 18 : 0 }, w.replace(/\*/g, '')))),
   h({ alignItems: 'center', gap: 18, marginTop: 36 },
     img(icon, 64, 64, { borderRadius: 14, boxShadow: '0 2px 8px rgba(0,0,0,.10)' }),
     t({ fontFamily: 'B', fontSize: 32, color: INK }, 'Chitas: Daily Learning')),
