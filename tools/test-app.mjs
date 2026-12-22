@@ -1095,7 +1095,7 @@ await check('Rambam: halacha 15 and 16 marked טו and טז (never יה, יו), 
   closeChabadPanel(); _dropTexts('rambam'); schedule.rambam = keep; localStorage.removeItem('chitas_lang_rambam');
   return r;
 }, ['טו', 'טז', 'כב', false]);
-await check('a text fetched ahead of time still names itself in the header (Rambam: "Gifts 6–8", not "Daily Rambam")', async () => {
+await check('a text fetched ahead of time still names itself in the header (Rambam: "Gifts 6 · 1 of 3" / "Gifts 6–8", not "Daily Rambam")', async () => {
   const keep = schedule.rambam;
   schedule.rambam = { id: 'rambam', label: 'Rambam', subtitle: 'Daily Rambam', chabadUrl: 'about:blank', sefariaRef: null };
   _keepText('rambam', _viewedISO(), { chapters: [6, 7, 8].map(n => ({ title: 'Gifts ' + n, chapter: n, en: ['If Reuven died'], he: ['מת ראובן'] })) });
@@ -1103,7 +1103,7 @@ await check('a text fetched ahead of time still names itself in the header (Ramb
   const r = [document.getElementById('chabad-panel-sub').textContent, schedule.rambam.subtitle];
   closeChabadPanel(); _dropTexts('rambam'); schedule.rambam = keep;
   return r;
-}, ['Gifts 6–8', 'Gifts 6–8']);
+}, ['Gifts 6 · 1 of 3', 'Gifts 6–8']);   // (on the 3-chapter track the header names the chapter you're in: _rbWhere)
 
 // Signed in, but the cloud copy of progress never answers (e.g. a blocker on the database)
 const page4 = await browser.newPage();
