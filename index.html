@@ -875,6 +875,14 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #quiz-head > button { background:color-mix(in srgb, var(--rc-on, #fff) 18%, transparent) !important; border:none !important; color:inherit !important; border-radius:50% !important; width:40px !important; height:40px !important; }
 #reader-head #chabad-panel-title { color:inherit !important; font-size:26px !important; letter-spacing:-.4px; }
 #reader-head #chabad-panel-sub { color:inherit !important; opacity:.85; font-size:13px !important; }
+/* Rambam, 3 chapters: the chapter you're in, under the title; tap it for the day's three */
+#reader-head .rb-where { display:inline-flex; align-items:center; gap:5px; max-width:100%; margin:3px 0 0; padding:2px 10px; border:none; border-radius:999px; background:color-mix(in srgb, var(--rc-on, #fff) 18%, transparent); color:inherit; font:600 13px var(--ui-font); cursor:pointer; }
+#reader-head .rb-where span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#reader-head .rb-where svg { flex-shrink:0; }
+#rb-ch-pop { position:fixed; z-index:1003; min-width:220px; padding:6px; border-radius:18px; background:color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border:1px solid var(--border); box-shadow:0 12px 34px rgba(0,0,0,.2); }
+#rb-ch-pop button { display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; padding:11px 12px; border:none; border-radius:12px; background:none; color:var(--t1); font:600 15px var(--ui-font); text-align:left; cursor:pointer; }
+#rb-ch-pop button small { font-size:12px; font-weight:600; color:var(--t3); }
+#rb-ch-pop button.here { background:color-mix(in srgb, var(--c-rambam) 12%, transparent); }
 #reader-head > button, #reader-head > a { background:color-mix(in srgb, var(--rc-on, #fff) 18%, transparent) !important; border:none !important; color:inherit !important; border-radius:50% !important; width:40px !important; height:40px !important; }
 #reader-progress-wrap { margin:8px 20px 0; border-radius:3px; overflow:hidden; }
 /* All four done: the whole screen */
@@ -4903,6 +4911,52 @@ function _rbJump(n) {
   _rv.touched = true; _rv.placing = false; _rv.place = null;
   reader.scrollTop += el.getBoundingClientRect().top - reader.getBoundingClientRect().top - 12;
 }
+// A chapter's English name for the top bar and its list: "Hilchos Edus 5" (an opening piece: "Positive mitzvos · Part 2")
+function _rbChLabel(ch, i) {
+  return ch.opening ? ch.opening.en + ' · Part ' + (ch.opening.part || i + 1) : rambamBookName(ch.title.replace(/\s+\d+$/, '')) + ' ' + ch.chapter;
+}
+// Under the title: the chapter you're in ("Hilchos Edus 5 · 1 of 3 ⌄"), kept up as you scroll; a tap lists the three
+function _rbWhere(force) {
+  const sub = document.getElementById('chabad-panel-sub'), reader = document.getElementById('native-reader');
+  const chs = window._rambamData?.chapters;
+  if (!sub || !reader || _rv.sid !== 'rambam' || !_byChapter() || chs?.length !== 3 || !document.getElementById('rb-ch-3')) return;
+  const line = reader.getBoundingClientRect().top + reader.clientHeight / 3;   // the chapter filling the top of the screen
+  let n = 1;
+  for (let i = 2; i <= 3; i++) if (document.getElementById('rb-ch-' + i).getBoundingClientRect().top <= line) n = i;
+  if (!force && sub.dataset.rbCh === String(n) && sub.querySelector('.rb-where')) return;
+  sub.dataset.rbCh = n;
+  sub.innerHTML = '<button type="button" class="rb-where" onclick="_rbChPop(event)" aria-haspopup="menu" aria-label="' + escapeHtml(_rbChLabel(chs[n - 1], n - 1)) + ', chapter ' + n + ' of 3 today. Choose a chapter">'
+    + '<span>' + escapeHtml(_rbChLabel(chs[n - 1], n - 1)) + ' · ' + n + ' of 3</span>'
+    + '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+}
+function _rbChPop(e) {
+  e?.stopPropagation();
+  if (_rbChPopClose()) return;   // a second tap closes it
+  const btn = document.querySelector('#chabad-panel-sub .rb-where'), chs = window._rambamData?.chapters;
+  if (!btn || chs?.length !== 3) return;
+  const here = +document.getElementById('chabad-panel-sub').dataset.rbCh || 1, r = btn.getBoundingClientRect();
+  const pop = document.createElement('div');
+  pop.id = 'rb-ch-pop';
+  pop.setAttribute('role', 'menu');
+  pop.innerHTML = chs.map((ch, i) => '<button type="button" role="menuitem"' + (i + 1 === here ? ' class="here" aria-current="true"' : '') + ' onclick="_rbChPopClose();_rbJump(' + (i + 1) + ')">'
+    + escapeHtml(_rbChLabel(ch, i)) + '<small>' + (i + 1 === here ? 'Reading' : (i + 1) + ' of 3') + '</small></button>').join('');
+  pop.style.left = Math.max(8, r.left) + 'px';
+  pop.style.top = (r.bottom + 8) + 'px';
+  document.body.appendChild(pop);
+  _focusIfKeys(pop.querySelector('.here') || pop.querySelector('button'));
+  setTimeout(() => {
+    document.addEventListener('click', _rbChPopOutside, true);
+    document.getElementById('native-reader')?.addEventListener('scroll', _rbChPopClose, { once: true, passive: true });
+  });
+}
+function _rbChPopOutside(e) { if (!e.target.closest?.('#rb-ch-pop')) { _rbChPopClose(); if (e.target.closest?.('.rb-where')) e.stopPropagation(); } }
+function _rbChPopClose() {
+  const pop = document.getElementById('rb-ch-pop');
+  document.removeEventListener('click', _rbChPopOutside, true);
+  if (!pop) return false;
+  pop.remove();
+  return true;
+}
 // The reader: the button at the end of each chapter, and the bottom button, for the day on screen
 function _refreshRambamMarks() {
   if (_rv.sid !== 'rambam') return;
@@ -5991,6 +6045,7 @@ document.addEventListener('click', e => {
 function onReaderScroll() {
   _readerProgress();
   if (_rv.sid === 'extra_shnayimMikra') _smkJumpMark();   // which aliyah you're in, on its jump bar
+  if (_rv.sid === 'rambam') _rbWhere();   // which of the 3 chapters you're in, under the title
   const _r = document.getElementById('native-reader');
   if (_r) _readerBarsOnScroll(_r);
   const reader = document.getElementById('native-reader');
@@ -7630,6 +7685,7 @@ function _renderRambamContent() {
     + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:24px;padding-bottom:8px;">— End of today\'s Rambam —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
   _refreshRambamMarks();
+  _rbWhere(true);
 }
 
 // A guide's sentence may end with its source: "… {{src:Lessons in Tanya|https://…}}" or
@@ -8842,6 +8898,7 @@ function closeChabadPanel() {
 }
 // Close the reader whatever is open in it (Home in the menu)
 function _closeReaderNow() {
+  _rbChPopClose();
   _readerBars(false);   // the bars in place (a phone on its side hides them while reading)
   _readerCleanup();
   // Keep your place; nothing owns the reader until the next open
