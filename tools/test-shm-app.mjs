@@ -39,7 +39,11 @@ async function openOn(iso) {
     const u = r.request().url(), H = { 'Access-Control-Allow-Origin': '*' };
     if (u.includes('hebcal.com/converter')) return r.fulfill({ headers: H, json: { hd: 17, hm: 'Cheshvan', hy: 5787 } });
     if (u.includes('hebcal.com')) return r.fulfill({ headers: H, json: { items: [{ category: 'dailyLearning', title: 'Rambam: Sales 16-18' }] } });
-    if (u.includes('sefaria.org/api/texts/Sefer')) { asked.push(decodeURIComponent(u.replace(/^.*texts\//, '').split('?')[0])); return r.fulfill({ headers: H, json: { he: ['היא שצונו. והוא אמרו. ולשון ספרא. וכבר התבאר. (שם, שם):'] } }); }
+    if (u.includes('sefaria.org/api/texts/Sefer')) { asked.push(decodeURIComponent(u.replace(/^.*texts\//, '').split('?')[0])); const he = ['היא שצונו. והוא אמרו. ולשון ספרא. וכבר התבאר. (שם, שם):'];
+      // Nataf's English for all but N260, which shows the Hebrew alone
+      if (u.includes('260')) return r.fulfill({ headers: H, json: { he } });
+      const en = '<b>That</b> He commanded us about this commandment. And that is His saying, "and God said" (Exodus 21:2). ' + 'And the language of the Sifra is long here. '.repeat(30) + 'And the regulations have been explained. (See Parashat Mishpatim; Mishneh Torah, Slaves 1.)';
+      return r.fulfill({ headers: H, json: { he, text: [en], versionTitle: 'Sefaria Edition 2021, Translated by Rabbi Francis Nataf' } }); }
     return r.abort();
   });
   await p.addInitScript(d => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');
@@ -56,7 +60,8 @@ async function read(p) {
     const c = document.getElementById('native-reader-content');
     return { heads: [...c.querySelectorAll('.tz-ch')].map(e => e.textContent), labels: [...c.querySelectorAll('.tz-en-label')].map(e => e.textContent),
       name: c.querySelector('.sm-name')?.textContent || null, rows: c.querySelectorAll('.sm-row').length, both: c.querySelectorAll('.sm-row.both').length,
-      soon: c.querySelector('.sm-soon')?.textContent || null, same: !!c.querySelector('.sm-same'), tags: /<i>|&lt;i&gt;/.test(c.textContent),
+      soon: c.querySelector('.sm-soon')?.textContent || null, credits: c.querySelectorAll('.sm-credit').length, wheres: [...c.querySelectorAll('.sm-where-top')].map(e => e.textContent),
+      firstEn: c.querySelector('.sm-row .rf-body:not(.rd-he)')?.textContent || null, same: !!c.querySelector('.sm-same'), tags: /<i>|&lt;i&gt;/.test(c.textContent),
       sub: document.getElementById('chabad-panel-sub').textContent };
   });
 }
@@ -90,7 +95,10 @@ console.log('Five mitzvos not written yet (Sat 14 Nov, day 285):');
   const r = await read(p);
   ok('in their order, each with its heading', r.labels.map(l => l.split(' · ')[0]), ['Positive Commandment 232', 'Negative Commandment 258', 'Negative Commandment 259', 'Negative Commandment 257', 'Negative Commandment 260']);
   ok('"1 of 5 today"', r.labels[0].includes('1 of 5 today'), true);
-  ok('Ibn Tibbon\'s Hebrew, from Sefaria, with a note', [r.soon, asked.length, r.rows > 0], ['Our English for this mitzvah is on its way. Here is the Hebrew.', 5, true]);
+  ok('Nataf\'s English beside Ibn Tibbon\'s Hebrew for four, credited', [asked.length, r.credits, r.both > 0], [5, 4, true]);
+  ok('in Chabad words, no tags', [r.firstEn?.slice(0, 94), r.tags], ['That He commanded us about this mitzvah. And that is His saying, "and G-d said" (Shemos 21:2).', false]);
+  ok('its closing note becomes the where line', r.wheres[0], 'Parshas Mishpatim · Mishneh Torah, Slaves 1');
+  ok('the fifth, with no English, shows the Hebrew with a note', r.soon, 'Our English for this mitzvah is on its way. Here is the Hebrew.');
   ok('no errors', p.__errors, []);
   await p.close();
 }
