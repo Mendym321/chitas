@@ -5852,7 +5852,7 @@ function _reviewNow(sid, level) {
 
 // ── WHAT THE READER SHOWS, AND WHERE YOU ARE IN IT ───────────────────────────
 // The reader shows one piece of learning at a time: a section on a day
-// (_rv.sid, _rv.iso; an extra track is 'extra_' + its id). Three rules keep
+// (_rv.sid, _rv.iso; an extra track is 'extra_' + its id). Four rules keep
 // your place (see DESIGN.md, "Your place in the reader"):
 //  1. One owner. Only the piece on screen may draw into the reader or move it:
 //     a load checks _readerShows(sid, iso) before it draws.
@@ -5862,7 +5862,13 @@ function _reviewNow(sid, level) {
 //  3. Put back, and held. The text goes back to your passage and is held there
 //     while the page settles (fonts, the Tanya guide, Tehillim names), until
 //     you touch it.
-const _rv = { sid: null, iso: null, drawn: false, place: null, placing: false, touched: false, holdUntil: 0, gen: 0 };
+//  4. Kept when the width changes (the phone turned, the window resized): the
+//     same line goes back on top (see "Turning the phone").
+// A place is the exact letter that starts the first line you see (_readerPlace),
+// so it lands on the same line on any screen, text size or turn of the phone.
+// (_rv.live: your place right now; liveW: the width it was taken at; setY: where
+// the app last put the text, so a place it put back isn't measured again.)
+const _rv = { sid: null, iso: null, drawn: false, place: null, placing: false, touched: false, holdUntil: 0, gen: 0, live: null, liveW: 0, setY: -1 };
 
 function _readerShows(sid, iso) { return _rv.sid === sid && _rv.iso === iso; }
 
@@ -5871,7 +5877,7 @@ function _readerShows(sid, iso) { return _rv.sid === sid && _rv.iso === iso; }
 function _readerBegin(sid) {
   _flushReaderScroll();
   _hideOtherPlace();
-  Object.assign(_rv, { sid, iso: _viewedISO(), drawn: false, place: null, placing: true, touched: false, holdUntil: 0, gen: _rv.gen + 1 });
+  Object.assign(_rv, { sid, iso: _viewedISO(), drawn: false, place: null, placing: true, touched: false, holdUntil: 0, gen: _rv.gen + 1, live: null, liveW: 0, setY: -1 });
   const reader = document.getElementById('native-reader');
   if (reader) reader.scrollTop = 0;
   _readerProgress(true);
@@ -5948,6 +5954,15 @@ function _readerBars(away) {
   _barsMeasure();
   _barsSet(away ? _barH : 0, true);
 }
+// The app putting the text at your place isn't you scrolling: the bars stay
+// as they are (sliding them away would move your line down by their height)
+// It also isn't a new place: until you scroll, your place stays the very letter
+// it was put back to (measuring again would take the start of that line, which
+// on the next turn of the phone is a line or two higher, and so on: a drift)
+function _setReaderY(reader, y) {
+  reader.scrollTop = y;
+  _barsLastY = _rv.setY = reader.scrollTop;
+}
 function _readerBarsOnScroll(reader) {
   const y = reader.scrollTop, dy = y - _barsLastY;
   _barsLastY = y;
@@ -5985,9 +6000,39 @@ function onReaderScroll() {
   // Unlock when the end of the text is in view (within 120px of the bottom)
   if (sentinel.getBoundingClientRect().top <= reader.getBoundingClientRect().bottom + 120) unlockMarkDone();
 
+  // Where you are, kept up to date for turning the phone (see _keepPlaceOnTurn)
+  clearTimeout(_liveTimer); _liveTimer = setTimeout(_captureLive, 120);
+
   // Saved a moment after you stop
   if (_scrollSaveTimer) clearTimeout(_scrollSaveTimer);
   _scrollSaveTimer = setTimeout(() => { _scrollSaveTimer = null; _savePlace(); }, 300);
+}
+
+// ── TURNING THE PHONE, RESIZING THE WINDOW ───────────────────────────────────
+// A different width wraps every line differently, so the same pixels are other
+// words. The place you're at (taken a moment after each scroll, at this width)
+// is put back when the reader changes width: on the same line, every turn.
+let _liveTimer = null;
+function _captureLive() {
+  const reader = document.getElementById('native-reader');
+  if (!reader || !_rv.sid || !_rv.drawn || _rv.placing) return;
+  if (reader.clientWidth !== _rv.liveW) return;                  // mid-turn: the old place stands until it's put back
+  _rv.live = _readerPlace();
+}
+if (window.ResizeObserver) {
+  const keep = new ResizeObserver(() => {
+    const reader = document.getElementById('native-reader');
+    if (!reader || !reader.clientWidth || reader.clientWidth === _rv.liveW) return;
+    const was = _rv.liveW;
+    _rv.liveW = reader.clientWidth;
+    if (!was || !_rv.sid || !_rv.drawn || _rv.placing) return;
+    const place = !_rv.touched && _rv.place ? _rv.place : _rv.live;
+    if (!place || typeof place !== 'object' || !place.y) return;     // at the top stays at the top
+    _setReaderY(reader, _placeY(place));
+    _readerProgress(true);
+  });
+  const el = document.getElementById('native-reader');
+  if (el) keep.observe(el);
 }
 
 // Keys are per section and day: yesterday's Chumash is different text
@@ -6181,25 +6226,101 @@ window.addEventListener('pagehide', _flushReaderScroll);
 // arriving, switching language, nekudos or text size, fonts finishing loading,
 // Tehillim names. Nothing while the text isn't showing (it's loading).
 const _placeText = t => String(t || '').replace(/[֑-ׇ]/g, '').replace(/\s+/g, ' ').trim();
-const _placeEls = () => [...(document.getElementById('native-reader-content')?.querySelectorAll('p, h1, h2, h3, li') || [])];
+const _placeEls = () => [...(document.getElementById('native-reader-content')?.querySelectorAll('p, h1, h2, h3, li, .g-amud') || [])];
+// The top of the text you can see: on a phone on its side the top bar floats
+// over the text, so while it's showing, the first line you see is under it
+function _readerTopY(reader) {
+  const top = reader.getBoundingClientRect().top;
+  const head = document.getElementById('reader-head');
+  const hb = head && head.offsetParent ? head.getBoundingClientRect().bottom : 0;
+  return hb > top && hb < top + reader.clientHeight / 2 ? hb : top;
+}
+// The exact line: which letter of the passage starts the first line you see
+// (its place in the passage's text, and the words from there). Lines wrap
+// differently on every screen, text size and turn of the phone, but the
+// letter is the same, so this lands on the same line everywhere.
+function _placeChars(el) {
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], r = document.createRange();
+  let n, at = 0;
+  while ((n = w.nextNode())) {
+    r.selectNodeContents(n);
+    nodes.push([n, at, r.getClientRects().length > 0]);         // (text that isn't shown, e.g. the other language, can't be measured)
+    at += n.length;
+  }
+  return { nodes, len: at, text: nodes.map(x => x[0].data).join('') };
+}
+const _skipChar = ch => !ch || /[\s\u0591-\u05C7\u034F\u200B-\u200F]/.test(ch);
+// The box of the first letter at or after k that's shown, with where it is
+function _charBox(ch, k) {
+  let lo = 0, hi = ch.nodes.length - 1;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ch.nodes[m][1] <= k) lo = m; else hi = m - 1; }
+  const r = document.createRange();
+  for (let ni = lo; ni < ch.nodes.length; ni++) {
+    const [node, at, shown] = ch.nodes[ni];
+    if (!shown) continue;
+    for (let j = Math.max(0, k - at); j < node.length; j++) {
+      if (_skipChar(node.data[j])) continue;
+      r.setStart(node, j); r.setEnd(node, j + 1);
+      const box = [...r.getClientRects()].find(b => b.height > 0);
+      if (box) return { k: at + j, box };
+    }
+  }
+  return null;
+}
+// The first letter of el whose line is (mostly) below y; null when every line is above
+function _firstCharBelow(el, y) {
+  const ch = _placeChars(el);
+  const below = k => { const b = _charBox(ch, k); return b ? b.box.top + b.box.height / 2 > y : true; };
+  let lo = 0, hi = ch.len;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (below(m)) hi = m; else lo = m + 1; }
+  let b = lo < ch.len ? _charBox(ch, lo) : null;
+  // A small raised letter (a verse number) or a right-to-left line can fool the
+  // halving: look back along the line for an earlier letter that's below too
+  if (b) for (let k = b.k - 1, above = 0, n = 0; k >= 0 && above < 12 && n < 600; k--, n++) {
+    if (_skipChar(ch.text[k])) continue;
+    const e = _charBox(ch, k);
+    if (!e || e.k !== k) continue;
+    if (e.box.top + e.box.height / 2 > y) { b = e; above = 0; }
+    else if (e.box.bottom <= y + 1) above++;
+  }
+  return b ? { c: b.k, w: _placeText(ch.text.slice(b.k, b.k + 80)).slice(0, 32) } : null;
+}
+// Where letter c of el (with the words w) is now, or null if those words aren't there
+function _charTop(el, c, w) {
+  const ch = _placeChars(el);
+  const at = k => _placeText(ch.text.slice(k, k + 120)).startsWith(w);
+  let k = c < ch.len && at(c) ? c : -1;
+  if (k < 0) {   // the passage changed a little (a name, a note): the same words, nearest
+    for (let j = 0, best = Infinity; j < ch.len; j++) if (ch.text[j] === w[0] && Math.abs(j - c) < best && at(j)) { k = j; best = Math.abs(j - c); }
+  }
+  const b = k >= 0 ? _charBox(ch, k) : null;
+  return b ? b.box.top : null;
+}
 function _readerPlace() {
   const reader = document.getElementById('native-reader');
   const content = document.getElementById('native-reader-content');
   if (!reader || reader.style.display === 'none' || !content || content.style.display === 'none') return null;
   const y = reader.scrollTop;
   if (y < 40) return { y: 0 };
-  const top = reader.getBoundingClientRect().top;
+  if (_rv.live && y === _rv.setY && reader.clientWidth === _rv.liveW) return _rv.live;   // not moved since it was put there (_setReaderY)
+  const top = _readerTopY(reader);
   const els = _placeEls();
   for (let i = 0; i < els.length; i++) {
     const r = els[i].getBoundingClientRect();
-    if (r.height < 4 || r.bottom <= top + 8) continue;
+    if (r.height < 4 || r.bottom <= top + 4) continue;
     const a = _placeText(els[i].textContent).slice(0, 48);
     if (a.length < 6) continue;
-    const place = { y: Math.round(y), h: reader.scrollHeight, a, i, o: Math.max(0, Math.min(1, (top - r.top) / r.height)) };
+    const line = _firstCharBelow(els[i], top);
+    if (!line) continue;                                         // only its last line's bottom edge shows: the next one
+    const place = { y: Math.round(y), h: reader.scrollHeight, a, i, o: Math.max(0, Math.min(1, (top - r.top) / r.height)), c: line.c, w: line.w };
     // The verse, halacha or piece it's in: the same in every language, so a
     // language switch keeps you on the same words, not the same pixels
     const unit = els[i].closest('[data-u]');
     if (unit) { const ur = unit.getBoundingClientRect(); place.u = unit.dataset.u; place.uo = Math.max(0, Math.min(1, (top - ur.top) / (ur.height || 1))); }
+    else {   // (a heading of the Tanya guide has none: the piece after it, should the guide not be there)
+      const next = [...content.querySelectorAll('[data-u]')].find(u => u.compareDocumentPosition(els[i]) & Node.DOCUMENT_POSITION_PRECEDING);
+      if (next) { place.u = next.dataset.u; place.uo = 0; }
+    }
     return place;
   }
   return { y: Math.round(y), h: reader.scrollHeight };
@@ -6212,18 +6333,23 @@ function _placeY(place) {
   if (typeof place === 'number') return place;
   const reader = document.getElementById('native-reader');
   if (!reader) return place.y || 0;
+  const top = _readerTopY(reader);
   if (place.a) {
-    const top = reader.getBoundingClientRect().top;
-    let best = null, bestGap = Infinity;
+    let best = null, bestEl = null, bestGap = Infinity;
     _placeEls().forEach((el, i) => {
       const t = _placeText(el.textContent);
       if (!(t.startsWith(place.a) || (t.length >= 12 && place.a.startsWith(t)))) return;
       const r = el.getBoundingClientRect();
       if (r.height < 4) return;                                 // hidden (e.g. the other language)
       const gap = Math.abs(i - (place.i ?? i));
-      if (gap < bestGap) { best = r; bestGap = gap; }
+      if (gap < bestGap) { best = r; bestEl = el; bestGap = gap; }
     });
-    if (best) return Math.max(0, reader.scrollTop + (best.top - top) + (place.o || 0) * best.height);
+    if (best) {
+      // The very line: its first letter at the top (a little room above it)
+      const lt = place.w ? _charTop(bestEl, place.c || 0, place.w) : null;
+      if (lt != null) return Math.max(0, Math.round(reader.scrollTop + (lt - top) - 3));
+      return Math.max(0, reader.scrollTop + (best.top - top) + (place.o || 0) * best.height);
+    }
   }
   // The words aren't on the page (another language): the same verse, halacha or
   // piece (a Rambam paragraph shown joined in one language: its halacha)
@@ -6232,7 +6358,7 @@ function _placeY(place) {
     const find = u => content?.querySelector('[data-u="' + u + '"]');
     const el = find(place.u) || (/^r\d+-\d+-\d+$/.test(place.u) ? find(place.u.replace(/-\d+$/, '-0')) : null);
     const r = el?.getBoundingClientRect();
-    if (r && r.height >= 4) return Math.max(0, reader.scrollTop + (r.top - reader.getBoundingClientRect().top) + (find(place.u) ? (place.uo || 0) * r.height : 0));
+    if (r && r.height >= 4) return Math.max(0, reader.scrollTop + (r.top - top) + (find(place.u) ? (place.uo || 0) * r.height : 0));
   }
   // Nothing to match: the same proportion
   return place.h ? Math.round(place.y * reader.scrollHeight / place.h) : (place.y || 0);
@@ -6259,13 +6385,17 @@ function _putReaderAt(sid, place) {
   if (_rv.sid !== sid) return;                                  // rule 1
   const reader = document.getElementById('native-reader');
   if (!reader) return;
-  if (_rv.placing && _rv.place) place = _rv.place;              // still on its way to your place: keep going there
+  // Still on its way to your place, or put there and not touched since: keep
+  // going to that place itself, not to where the page happens to be now (the
+  // Tanya guide arriving redraws the text; measuring then, mid-way, drifted)
+  if (_rv.place && (_rv.placing || !_rv.touched)) place = _rv.place;
   else if (place == null) place = _savedPlace(sid);
   else if (_rv.touched) _storePlace(place);
   const gen = ++_rv.gen;
   Object.assign(_rv, { drawn: true, place, placing: true, touched: false, holdUntil: 0 });   // (called right after drawing)
   if (!place || !(typeof place === 'number' ? place : place.y)) {
     reader.scrollTop = 0; _rv.place = null; _rv.placing = false;
+    _rv.live = null; _rv.liveW = reader.clientWidth;
     _readerProgress(true);
     return;
   }
@@ -6274,9 +6404,10 @@ function _putReaderAt(sid, place) {
     if (_rv.gen !== gen || _rv.touched) return;                 // moved on, or you took over
     const y = _placeY(place);
     if (reader.scrollHeight - reader.clientHeight < y - 20 && frames++ < 40) { requestAnimationFrame(go); return; }
-    reader.scrollTop = y;
+    _setReaderY(reader, y);
     _rv.placing = false;
     _rv.holdUntil = performance.now() + 6000;
+    _rv.live = place; _rv.liveW = reader.clientWidth;
     _readerProgress(true);
   };
   go();
@@ -6289,7 +6420,7 @@ if (window.ResizeObserver) {
     if (!_rv.sid || !_rv.place || _rv.placing || _rv.touched || performance.now() > _rv.holdUntil) return;
     const reader = document.getElementById('native-reader');
     const y = _placeY(_rv.place);
-    if (reader && Math.abs(reader.scrollTop - y) > 2) reader.scrollTop = y;
+    if (reader && Math.abs(reader.scrollTop - y) > 2) _setReaderY(reader, y);
   });
   ['native-reader', 'native-reader-content'].forEach(id => { const el = document.getElementById(id); if (el) hold.observe(el); });
 }
@@ -6327,8 +6458,10 @@ function _jumpToOtherPlace() {
   _hideOtherPlace();
   if (!there) return;
   const reader = document.getElementById('native-reader');
-  reader.scrollTop = _placeY(there);
+  _setReaderY(reader, _placeY(there));
   _storePlace(there);                                             // now this device's place too
+  Object.assign(_rv, { place: there, placing: false, touched: false, holdUntil: performance.now() + 6000 });   // held there, like opening
+  _rv.live = there; _rv.liveW = reader.clientWidth;
 }
 ['touchstart', 'wheel', 'keydown'].forEach(ev => document.getElementById('native-reader')?.addEventListener(ev, _hideOtherPlace, { passive: true }));
 
