@@ -14,12 +14,19 @@
  *   node batch.mjs digest [--from YYYY-MM-DD] [--days 14]   everything written for those days, as readable Markdown for the owner to
  *                                                           review in the pull request (guides, reminder lines, quizzes with answers)
  *   node batch.mjs check [--from YYYY-MM-DD] [--days 14]    everything written for those days, against the real text
+ *                        [--all-quizzes]                   (quizzes: only new or changed ones are re-checked, unless --all-quizzes)
+ *   node batch.mjs hayom "Tevet_26"                         a Hayom Yom day: the original (Yiddish/Hebrew) and its English now
+ *   node batch.mjs shm "N10"                                a Sefer HaMitzvos mitzvah: Ibn Tibbon's Hebrew (Warsaw 1883) and Nataf's
+ *                                                           English, from Sefaria, to write our own text
+ *   node batch.mjs shm-hebrew "N10"                         our Hebrew for a written mitzvah against the Warsaw text, word by word
  *
  * Run from tools/ with: NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
  * `check` exits 1 if anything written doesn't fit the text: then nothing goes live.
  */
 import { readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import vm from 'node:vm';
+import { HDate } from '@hebcal/core';
 
 const ROOT = new URL('..', import.meta.url);
 const read = p => readFileSync(new URL(p, ROOT), 'utf8');
@@ -42,10 +49,70 @@ const { hebrewStarts } = await import('../api/_lib/tanya-split.js');
 const { cleanHe, enParagraphs } = await import('../api/_lib/rambam-paras.js');
 
 // The Chumash day (parsha and aliyah), from the app's own code
-const ctx = { console, Date, Math, JSON };
+const ctx = { console, Date, Math, JSON, Intl };
 vm.createContext(ctx);
-for (const f of ['js/chumash-data.js', 'js/chumash.js']) vm.runInContext(read(f), ctx);
+for (const f of ['js/chumash-data.js', 'js/chumash.js', 'js/sefer-hamitzvos-data.js', 'js/sefer-hamitzvos.js']) vm.runInContext(read(f), ctx);
 const chumashKeys = iso => { const d = vm.runInContext(`getChumashDay(new Date('${iso}T12:00:00'))`, ctx); return d ? d.parsha.split('-').map(p => p + ' ' + d.aliyah) : []; };
+
+// Hayom Yom: the day's entry key(s) in data/hayom-yom.json, as the app builds them (index.html, _hayomYomKeys)
+const HY_MONTH = { Tishrei: 'Tishrei', Cheshvan: 'Cheshvan', Kislev: 'Kislev', Tevet: 'Tevet', "Sh'vat": 'Shvat', Shvat: 'Shvat', Nisan: 'Nissan',
+  Iyyar: 'Iyyar', Sivan: 'Sivan', Tamuz: 'Tamuz', Av: 'Av', Elul: 'Elul', 'Adar I': 'Adar_I', 'Adar II': 'Adar_II' };
+const hayomKeys = iso => {
+  const h = new HDate(new Date(iso + 'T12:00:00')), m = h.getMonthName(), d = h.getDate();
+  if (m === 'Elul' && d === 18) return ['Chai_18_Elul'];
+  if (m === 'Adar') return ['Adar_I_' + d, 'Adar_II_' + d];
+  return HY_MONTH[m] ? [HY_MONTH[m] + '_' + d] : [];
+};
+// Sefer HaMitzvos: the day's mitzvos (js/sefer-hamitzvos.js); days that aren't mitzvos (the introduction, the principles) have none
+const shmDayOf = iso => vm.runInContext(`shmReading(new Date('${iso}T12:00:00'))`, ctx);
+const shmIds = iso => shmDayOf(iso).items.map(i => i.id).filter(Boolean);
+const SHM_HE = 'Sefer HaMitzvot, Warsaw 1883', SHM_NATAF = 'Sefaria Edition 2021, Translated by Rabbi Francis Nataf';
+const sefariaJson = async url => {
+  for (const wait of [0, 20000, 60000, 120000]) {
+    if (wait) await new Promise(r => setTimeout(r, wait));
+    const r = await fetch(url).catch(() => null);
+    if (r?.ok) return r.json();
+  }
+  throw new Error('Sefaria kept refusing ' + url);
+};
+const flatText = x => typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMap(flatText) : [];
+async function fetchShm(id) {
+  const ref = 'Sefer HaMitzvot, ' + (id[0] === 'P' ? 'Positive' : 'Negative') + ' Commandments ' + id.slice(1);
+  const d = await sefariaJson('https://www.sefaria.org/api/texts/' + encodeURIComponent(ref) + '?context=0&commentary=0&vhe=' + encodeURIComponent(SHM_HE) + '&ven=' + encodeURIComponent(SHM_NATAF));
+  const he = flatText(d?.he || []).join(' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  return { ref, he: he.replace(/\s*\([^()]*\):?\s*$/, ''), source: (he.match(/\(([^()]*)\):?\s*$/) || [])[1] || '',
+    en: d?.versionTitle === SHM_NATAF ? flatText(d.text || []).join(' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : '' };
+}
+// Our Hebrew against the Warsaw text, word by word. Allowed without a note: punctuation, spacing, and an
+// abbreviation written out (אע"פ → אף על פי, ר"ל → רוצה לומר, פ"ג → פרק ג), and a printer's gloss "(*…)" left out.
+// Anything else is listed, and
+// must be explained in the entry's "changes" (a misprint fixed, a gloss left out).
+const heLetters = s => String(s).replace(/[\u0591-\u05C7]/g, '').replace(/[^\u05D0-\u05EA]/g, '');
+const isAbbr = w => /["'״׳]/.test(w);
+const subseq = (a, b) => { let i = 0; for (const ch of b) if (ch === a[i]) i++; return i === a.length; };
+function shmHebrewDiffs(orig, ours) {
+  const A = orig.split(/\s+/).filter(w => heLetters(w)), B = ours.split(/\s+/).filter(w => heLetters(w));
+  const a = A.map(heLetters), b = B.map(heLetters), n = a.length, m = b.length;
+  const L = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const diffs = []; let i = 0, j = 0, hi = 0, hj = 0;
+  const flush = () => {
+    const x = A.slice(hi, i), y = B.slice(hj, j);
+    if (!x.length && !y.length) return;
+    const xl = x.map(heLetters).join(''), yl = y.map(heLetters).join('');
+    if (xl === yl) return;                                                         // spacing only
+    if (!y.length && /^\(\*[^()]*\)[.:]?$/.test(x.join(' '))) return;             // a printer's gloss "(*…)", left out
+    if (x.length && x.some(isAbbr) && yl[0] === xl[0] && subseq(xl, yl) && y.length <= xl.length + x.length) return;   // written out
+    diffs.push(`«${x.join(' ') || '—'}» → «${y.join(' ') || '—'}»`);
+  };
+  while (i < n || j < m) {
+    if (i < n && j < m && a[i] === b[j]) { flush(); i++; j++; hi = i; hj = j; }
+    else if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) j++;
+    else i++;
+  }
+  flush();
+  return diffs;
+}
 
 // Tanya: the book name in a written key ↔ Sefaria's address
 const PARTS = { 'Likkutei Amarim': 'Tanya,_Part_I;_Likkutei_Amarim', 'Shaar HaYichud VehaEmunah': 'Tanya,_Part_II;_Shaar_HaYichud_VehaEmunah',
@@ -147,7 +214,8 @@ const words = s => String(s || '').split(/\s+/).filter(Boolean).length;
 if (cmd === 'plan') {
   const rambamAi = json('data/guides/rambam-ai.json'), chumash = json('data/guides/chumash.json');
   const rd = await rambamDays();
-  const todo = { tanya: [], rambam: new Set(), chumash: [] };
+  const todo = { tanya: [], rambam: new Set(), chumash: [], hayom: [], shm: [] };
+  const hy = json('data/hayom-yom.json'), shm = json('data/sefer-hamitzvos.json');
   for (const iso of dates) {
     const p = builtIn(await tanyaPortion(iso));
     let tanya;
@@ -156,9 +224,14 @@ if (cmd === 'plan') {
     const ch = chumashKeys(iso).map(k => k + (chumash[k] ? ' ✓' : ' ✗'));
     chumashKeys(iso).filter(k => !chumash[k]).forEach(k => todo.chumash.push(k));
     const rm = ['3', '1'].map(t => (rd[iso]?.[t] || []).map(c => { if (!rambamAi[c]) todo.rambam.add(c); return c + (rambamAi[c] ? ' ✓' : ' ✗'); }).join(', '));
-    console.log(`${iso}\n  Tanya:   ${tanya}\n  Rambam:  3 chapters: ${rm[0] || '(built-in)'}\n           1 chapter:  ${rm[1] || '(built-in)'}\n  Chumash: ${ch.join(', ') || '(none)'}`);
+    const hk = hayomKeys(iso).map(k => { if (!hy[k]?.checked) todo.hayom.push(k); return k + (hy[k]?.checked ? ' ✓' : ' ✗'); });
+    const sd = shmDayOf(iso), ids = shmIds(iso);
+    ids.filter(id => !shm[id]).forEach(id => todo.shm.push(id));
+    const sm = ids.length ? 'day ' + sd.day + ': ' + ids.map(id => id + (shm[id] ? ' ✓' : ' ✗')).join(', ') : 'day ' + sd.day + ' (' + sd.items.map(x => x.en).join(', ') + ': built-in)';
+    console.log(`${iso}\n  Tanya:   ${tanya}\n  Rambam:  3 chapters: ${rm[0] || '(built-in)'}\n           1 chapter:  ${rm[1] || '(built-in)'}\n  Chumash: ${ch.join(', ') || '(none)'}\n  Hayom Yom: ${hk.join(', ')}\n  Sefer HaMitzvos: ${sm}`);
   }
-  console.log('\nTO WRITE\n  Tanya:   ' + (todo.tanya.join('  ·  ') || 'nothing') + '\n  Rambam:  ' + ([...todo.rambam].join('  ·  ') || 'nothing') + '\n  Chumash: ' + ([...new Set(todo.chumash)].join('  ·  ') || 'nothing'));
+  console.log('\nTO WRITE\n  Tanya:   ' + (todo.tanya.join('  ·  ') || 'nothing') + '\n  Rambam:  ' + ([...todo.rambam].join('  ·  ') || 'nothing') + '\n  Chumash: ' + ([...new Set(todo.chumash)].join('  ·  ') || 'nothing')
+    + '\n  Hayom Yom: ' + ([...new Set(todo.hayom)].join('  ·  ') || 'nothing') + '\n  Sefer HaMitzvos: ' + ([...new Set(todo.shm)].join('  ·  ') || 'nothing'));
 } else if (cmd === 'tanya') {
   const key = args[1], [, from, to] = key.split('|');
   const c = await fetchChapter(keyToSlug(key));
@@ -253,8 +326,27 @@ if (cmd === 'plan') {
   mkdirSync(WRITTEN_QUIZ_DIR, { recursive: true });
   writeFileSync(new URL(writtenQuizId(q.key) + '.json', WRITTEN_QUIZ_DIR), JSON.stringify({ key: q.key, questions, writtenAt: new Date().toISOString().slice(0, 10) }, null, 1) + '\n');
   console.log(`✓ ${q.key}: ${questions.length} questions saved (data/quizzes/${writtenQuizId(q.key)}.json)`);
+} else if (cmd === 'hayom') {
+  const key = args[1], e = json('data/hayom-yom.json')[key];
+  if (!e) { console.log(key + ': no such day in data/hayom-yom.json'); process.exit(1); }
+  const paras = t => String(t || '').split(/\n\s*\n/).filter(x => x.trim());
+  console.log(`${key} · ${paras(e.he).length} paragraph(s) · ${e.checked ? 'written and checked' : 'old English (to rewrite)'}\n`);
+  paras(e.he).forEach((x, i) => console.log(`[${i + 1}] HE: ${x}\n`));
+  paras(e.en).forEach((x, i) => console.log(`[${i + 1}] EN now: ${x}\n`));
+} else if (cmd === 'shm') {
+  const id = args[1], t = await fetchShm(id), own = json('data/sefer-hamitzvos.json')[id];
+  console.log(`${id} · ${t.ref}${own ? ' · already written' : ''}\n\nHEBREW (Warsaw 1883), by sentence:`);
+  t.he.replace(/([.:])\s+/g, '$1\u0001').split('\u0001').forEach((x, i) => console.log(`  ${i + 1}. ${x}`));
+  console.log(`\nSource note (left out): ${t.source || 'none'}\n\nNATAF (a backstop to compare with, never to copy):\n${t.en || '(none)'}`);
+} else if (cmd === 'shm-hebrew') {
+  const id = args[1], own = json('data/sefer-hamitzvos.json')[id];
+  if (!own) { console.log(id + ': not written'); process.exit(1); }
+  const d = shmHebrewDiffs((await fetchShm(id)).he, own.he.join(' '));
+  console.log(d.length ? d.join('\n') : 'Same as the Warsaw text (apart from punctuation and abbreviations written out)');
+  if (own.changes) console.log('\nchanges:\n' + own.changes.join('\n'));
 } else if (cmd === 'digest') {
   const rambamAi = json('data/guides/rambam-ai.json'), chumash = json('data/guides/chumash.json'), rem = json('data/guides/reminders.json');
+  const hy = json('data/hayom-yom.json'), shm = json('data/sefer-hamitzvos.json');
   const rd = await rambamDays(), qd = await quizDays();
   const src = t => String(t || '').replace(/\s*\{\{src:([^|}]*)\|?[^}]*\}\}\s*$/, (_, l) => ' _(source: ' + l + ')_');
   const out = [], seen = new Set();
@@ -304,6 +396,16 @@ if (cmd === 'plan') {
       }
       out.push(`🔔 ${rem.rambam?.[chs[0]] || '_no reminder line_'}`);
       day.filter(x => x.body.section === 'rambam' && x.body.refs.length === chs.length).forEach(x => out.push(quiz(x)));
+    }
+    // Hayom Yom and Sefer HaMitzvos: our own English
+    for (const k of hayomKeys(iso)) {
+      const e = hy[k];
+      out.push(`### Hayom Yom · ${k.replace('_', ' ')}\n` + (e?.checked ? e.en.split(/\n\s*\n/).map(x => '> ' + x.trim()).join('\n>\n') : '_not rewritten yet (the old English shows)_'));
+    }
+    const ids = shmIds(iso);
+    if (ids.length) {
+      const own = ids.map(id => shm[id] ? `<details><summary><b>${id}</b> · ${shm[id].name}</summary>\n\n**Summary:** ${shm[id].digest}\n\n_${shm[id].verse}_ · ${shm[id].where}\n\n${shm[id].en.map(x => '> ' + x).join('\n>\n')}${shm[id].changes ? '\n\n**Hebrew changes:** ' + shm[id].changes.join(' · ') : ''}\n\n</details>` : `**${id}**: _not written (Nataf's English shows)_`);
+      out.push(`### Sefer HaMitzvos · day ${shmDayOf(iso).day}\n` + own.join('\n\n'));
     }
   }
   console.log(out.join('\n\n'));
@@ -421,14 +523,72 @@ if (cmd === 'plan') {
   for (const iso of dates) for (const k of chumashKeys(iso)) if (!chumash?.[k]) warn(`${iso} ${k}: no line`);
   // Quizzes: each saved file is valid, and still passes the checks against today's passage
   console.log('Quizzes');
+  // A quiz already on main, unchanged, was checked when it went live: by default only new or changed ones are
+  // re-checked (Sefaria refuses long bursts, and a refused check would hold up the batch). --all-quizzes checks every one.
+  const allQuizzes = args.includes('--all-quizzes');
+  const onMain = f => { try { return execSync(`git show origin/main:data/quizzes/${f}`, { cwd: new URL('.', ROOT), stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { return null; } };
   for (const x of await quizDays()) {
     const w = writtenQuiz(x.key);
     if (!w) { warn(`${x.iso} ${x.key}: no quiz written (the server's AI will write one)`); continue; }
-    const text = (await fetchPassage(validateQuizRequest(x.body))).text.slice(0, MAX_CHARS);
+    const file = writtenQuizId(x.key) + '.json';
+    if (!allQuizzes && onMain(file) === read('data/quizzes/' + file)) { console.log(`  ✓ ${x.iso} ${x.key} (on main, unchanged)`); continue; }
+    let text = null;
+    for (const wait of [0, 30000, 90000, 180000]) {
+      if (wait) await new Promise(r => setTimeout(r, wait));
+      try { text = (await fetchPassage(validateQuizRequest(x.body))).text.slice(0, MAX_CHARS); break; } catch {}
+    }
+    if (text === null) { err(`${x.iso} ${x.key}: couldn't re-check: Sefaria kept refusing (try again later)`); continue; }
     const again = checkQuestions(w.map(z => ({ question: z.q, options: z.options, correctIndex: z.answer, explanation: z.explanation, quote: z.quote })), text, x.body.level);
     if (again.length < LEVELS[x.body.level].count || w.length !== LEVELS[x.body.level].count) err(`${x.iso} ${x.key}: ${again.length} of ${w.length} questions pass (need ${LEVELS[x.body.level].count})`);
     else console.log(`  ✓ ${x.iso} ${x.key}`);
   }
+  // Hayom Yom: the original is never changed; a written day's English is whole and clean
+  console.log('Hayom Yom');
+  try {
+    const hy = json('data/hayom-yom.json');
+    let main = null;
+    try { main = JSON.parse(execSync('git show origin/main:data/hayom-yom.json', { cwd: new URL('.', ROOT), stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 }).toString()); } catch { warn('couldn\'t read data/hayom-yom.json on main (run git fetch origin main): the original wasn\'t compared'); }
+    if (main) for (const k of Object.keys(main)) if (main[k].he !== hy[k]?.he) err(`${k}: the original (he) was changed or removed: it must never change`);
+    const paras = t => String(t || '').split(/\n\s*\n/).filter(x => x.trim());
+    for (const iso of dates) for (const k of hayomKeys(iso)) {
+      const e = hy[k];
+      if (!e) { warn(`${iso} ${k}: no such day in the file`); continue; }
+      if (!e.checked) { warn(`${iso} ${k}: not rewritten yet (the old English shows)`); continue; }
+      const en = String(e.en || ''), bad0 = errors;
+      if (!en.trim()) err(`${iso} ${k}: no English`);
+      for (const [o, c] of [['[', ']'], ['(', ')'], ['“', '”']]) if (en.split(o).length !== en.split(c).length) err(`${iso} ${k}: unbalanced ${o}${c}`);
+      if ((en.match(/"/g) || []).length % 2) err(`${iso} ${k}: an odd number of " marks`);
+      if (/christmas|\[this is a|translator|\bsic\b|\[note/i.test(en)) err(`${iso} ${k}: a word or note the English mustn't have (Christmas, [This is a…], translator, sic, [Note…])`);
+      if (/[\u05D0-\u05EA]{2,}/.test(en.replace(/\[[^\]]*\]/g, ''))) warn(`${iso} ${k}: Hebrew letters in the English: transliterate, or explain in [brackets]`);
+      if (paras(en).length !== paras(e.he).length) err(`${iso} ${k}: ${paras(en).length} English paragraph(s) for ${paras(e.he).length} in the original`);
+      const r = words(en) / Math.max(1, words(e.he));
+      if (r < 0.7 || r > 2.6) warn(`${iso} ${k}: the English is ${r.toFixed(1)}× the original's length: check nothing was left out or added`);
+      if (errors === bad0) console.log(`  ✓ ${iso} ${k}: ${words(en)} words`);
+    }
+  } catch (e) { err('data/hayom-yom.json: ' + e.message); }
+  // Sefer HaMitzvos: each written mitzvah of these days is whole, its Hebrew is the Warsaw text, its parts line up
+  console.log('Sefer HaMitzvos');
+  try {
+    const shm = json('data/sefer-hamitzvos.json'), seen = new Set();
+    for (const iso of dates) for (const id of shmIds(iso)) {
+      if (seen.has(id)) continue; seen.add(id);
+      const e = shm[id];
+      if (!e) { warn(`${iso} ${id}: not written (Nataf's English shows)`); continue; }
+      const bad0 = errors;
+      for (const f of ['name', 'verse', 'digest', 'where']) if (!String(e[f] || '').trim()) err(`${id}: no "${f}"`);
+      if (!Array.isArray(e.en) || !Array.isArray(e.he) || !e.en.length || e.en.length !== e.he.length || e.en.some(x => !String(x).trim()) || e.he.some(x => !String(x).trim()))
+        err(`${id}: "en" and "he" must be lists of paragraphs, the same number, none empty`);
+      if (!/^Parshas [^·]+ · Rambam, Laws of .+, chapters? \d/.test(e.where || '')) err(`${id}: "where" should read "Parshas X · Rambam, Laws of Y, chapter N"`);
+      if (words(e.digest) > 50) warn(`${id}: a summary of ${words(e.digest)} words (keep it short)`);
+      if (/\[\d+\]|footnote/i.test((e.en || []).join(' '))) err(`${id}: footnotes in the English (we write none)`);
+      if (Array.isArray(e.he) && e.he.length) {
+        const d = shmHebrewDiffs((await fetchShm(id)).he, e.he.join(' '));
+        if (d.length && !e.changes?.length) err(`${id}: the Hebrew differs from the Warsaw text, and "changes" doesn't explain it: ${d.join('; ')}`);
+        else if (d.length) warn(`${id}: differences from the Warsaw text, make sure "changes" covers each: ${d.join('; ')}`);
+      }
+      if (errors === bad0) console.log(`  ✓ ${iso} ${id}: ${e.name}`);
+    }
+  } catch (e) { err('Sefer HaMitzvos: ' + e.message); }
   console.log(`\n${errors} errors, ${warnings} warnings`);
   process.exit(errors ? 1 : 0);
 } else {

@@ -1,8 +1,9 @@
 # The daily guide batch
 
-Every day a scheduled Claude session fills in the guides and quizzes for the
-next 14 days, checks every word of them against the real text, and puts them
-live. On a normal day that is one new day at the end of the window; after a
+Every day a scheduled Claude session fills in the guides, quizzes and our own
+translations (Hayom Yom, Sefer HaMitzvos) for the next 14 days, checks every word
+of them against the real text, has a second, independent Claude check them again,
+and puts them live when every check passes (section 5). On a normal day that is one new day at the end of the window; after a
 missed run it catches up. The two weeks are a buffer: the app only pays for
 its own AI (the API) if two weeks of runs fail in a row. This page
 is its playbook: follow it exactly. The style rules here were worked out with
@@ -17,14 +18,17 @@ the owner over many rounds (November 2026); don't drift from them.
 | Chumash | `data/guides/chumash.json` | one line a day |
 | Reminders | `data/guides/reminders.json` | a short **teaser** for each Chumash aliyah, Rambam chapter and Tanya portion written |
 | Quizzes | `data/quizzes/*.json` | the Review's questions for each section, quick and deep (saved by `batch.mjs quiz-save`) |
+| Hayom Yom | `data/hayom-yom.json` | our own English for the day, rewritten and checked (section 4⅞) |
+| Sefer HaMitzvos | `data/sefer-hamitzvos.json` | our own English (and the tidied Hebrew) for each of the day's mitzvos (section 4⅞) |
 
 Anything not written in time is covered by the server's AI (the same style,
-paid per use), so a missed batch never breaks a day. The point of this batch is
+paid per use), so a missed batch never breaks a day. (Hayom Yom keeps its older
+English, and Sefer HaMitzvos shows Rabbi Nataf's, until ours is written.) The point of this batch is
 that the server's AI almost never has to run.
 
 **Order of work** when there's a lot to write (a catch-up): go day by day from
-the nearest day, and finish everything for a day (guides, teasers, quizzes)
-before the next. If the run gets long, stop after a whole day, check, and put
+the nearest day, and finish everything for a day (guides, teasers, quizzes,
+Hayom Yom, Sefer HaMitzvos) before the next. If the run gets long, stop after a whole day, check, and put
 live what's done: the next run carries on.
 
 ---
@@ -255,30 +259,127 @@ The rules (the same the server's AI is given, in `api/quiz.js`):
 - Quick: the turning points of what happened and why, what the law is and its reason, the central idea; for Chumash at least one on Rashi; simple wording.
 - Deep: why something is so; for Chumash, what Rashi is bothered by and how he answers; for Tanya, the reasoning and the analogies; for Rambam, how similar cases differ and why. Wrong options close but wrong.
 
+## 4⅞. Hayom Yom and Sefer HaMitzvos: our own English
+
+These are translations people rely on to learn, written by AI, so (the owner, Dec 2026) they must be
+**accurate first**, and also **plain and easy to follow**: a stiff, word-for-word translation doesn't do the job
+either. `plan` lists each day's Hayom Yom and Sefer HaMitzvos, ✓ written or ✗ to write.
+
+**Never copy a published translation.** Kehot's (Chabad.org's) Hayom Yom and Sefer HaMitzvos, and Rav Kafich's,
+are copyrighted. Translate from the original yourself. Rabbi Nataf's English (CC0, on Sefaria) may be read to compare
+meaning, never copied or followed word for word.
+
+### Hayom Yom (`data/hayom-yom.json`)
+
+`node batch.mjs hayom "Tevet_26"` prints the day's original (Yiddish or Hebrew, the `he` field) and its old English.
+Rewrite the `en` field:
+- **Check every sentence against the original.** Nothing left out, nothing added. Anything added to help the reader
+  goes in [square brackets], short ("[the Rebbe Rashab]"). A term the reader needs may be explained in a few words
+  where it first appears ("at a yechidus, a private meeting with the Rebbe").
+- **Plain, smooth English**, the way it would be said, not word for word: "people versed in Torah", never "those who
+  know books" (yodei sefer). Short sentences where the original allows.
+- The words a Chabad learner says: Hashem, davening, Chassidus, mitzvos, the Rebbe, the Alter Rebbe, the Tzemach Tzedek;
+  verses and Sages' sayings translated, with the source in brackets when the original gives one.
+- The same paragraphs as the original (a blank line between them).
+- No notes about the text ("[This is a correction…]"), no "translator", no footnotes. Don't explain Nittel as
+  "Christmas Eve" (the owner: inappropriate); leave it as Nittel.
+- **Never change `he`** (`check` compares it with main and fails if it changed).
+- Mark the day `"checked": true`. Write the file the way it is stored, compact on one line:
+  `node -e "const f='../data/hayom-yom.json',d=JSON.parse(require('fs').readFileSync(f));/* edit d */require('fs').writeFileSync(f,JSON.stringify(d))"`.
+
+### Sefer HaMitzvos (`data/sefer-hamitzvos.json`)
+
+`node batch.mjs shm "N10"` prints a mitzvah's Hebrew (Ibn Tibbon, Warsaw 1883, from Sefaria), sentence by sentence,
+and Nataf's English to compare with. Add an entry, keyed by the mitzvah's id, after the last one:
+
+```json
+"P209": {
+ "name": "To honor Torah scholars",
+ "verse": "“Rise before the aged and honor the face of the elder” (Vayikra 19:32)",
+ "digest": "We must honor Torah scholars and stand up for them. A student owes his own teacher even more: …",
+ "where": "Parshas Kedoshim · Rambam, Laws of Torah Study, chapters 5–6",
+ "en": ["We are commanded to honor the wise, …", "This mitzvah applies to everyone …"],
+ "he": ["…the Hebrew of paragraph 1…", "…the Hebrew of paragraph 2…"],
+ "changes": ["The old printing has “chapter 1” (בא׳ ממציעא). The laws are in chapter 4 of Bava Metzia (daf 58b)."]
+}
+```
+
+- **name**: the mitzvah in a few plain words ("Not to hurt others with words").
+- **verse**: the verse it comes from, in English, with the book's Hebrew name ("Vayikra 25:17").
+- **digest**: our own short summary, **under about 45 words**: what the mitzvah is, plainly, with an example and its
+  reason or conditions where the text gives them. Short, not a long explanation (the owner: the real reader wants an
+  accurate, plain translation and a short summary, not a long spiel).
+- **where**: "Parshas X · Rambam, Laws of Y, chapter N" (where the Torah says it, and where the Rambam gives its laws).
+- **en**: the whole text in smooth English ("We are commanded to…", "We are forbidden to…"), every sentence of the
+  Hebrew, in a few paragraphs cut at sentence ends. Explain jargon in plain words (a kohen "becomes impure" means he
+  attends the burial). Sources the Rambam names stay in the text, in parentheses ("(Bava Metzia 33a)"). No footnotes.
+- **he**: the Warsaw Hebrew, split into the same paragraphs as `en`, with punctuation added and abbreviations written out
+  where it helps (אע"פ → אף על פי) and **nothing else changed**. Leave out the source note Sefaria adds at the end,
+  and the printer's glosses in parentheses marked with a star, "(*…)".
+- **changes**: only if the Hebrew had to change beyond that (a misprint fixed, a later gloss left out): one plain line each.
+  `node batch.mjs shm-hebrew "N10"` lists every difference from the Warsaw text; each must be covered here.
+- Words like מן הדין ("worked out by reasoning", a kal vachomer) are easy to get wrong: read the whole passage first.
+- Write the file the way it is stored: `JSON.stringify(d, null, 1) + '\n'`.
+
+`check` makes sure each written mitzvah has every field, its `en` and `he` line up, its `where` has the right form, and its
+Hebrew is the Warsaw text (except what `changes` explains).
+
 ## 5. Check, test, and put it live
 
 ```
 node batch.mjs check --days 14     # must end "0 errors"
-for t in test test:app test:api test:place test:look; do npm run -s $t; done   # all must pass
+for t in test test:api test:place test:look; do npm run -s $t; done   # all must pass
 ```
 
-`check` also runs every saved quiz for those days through the server's checks again,
-against the passage as it reads today. `check` tests every Tanya cut, every Rambam split, note and heading against the
+(`test:app` has one test that fails in this workspace but passes on GitHub; GitHub's **tests** check on the pull
+request runs every set and is the one that counts.)
+
+`check` also runs every new or changed quiz for those days through the server's checks again,
+against the passage as it reads today (`--all-quizzes` re-checks every one; Sefaria refuses long bursts, and `check`
+waits and tries again a few times before it gives up). `check` tests every Tanya cut, every Rambam split, note and heading against the
 real text. Fix every error it reports; warnings are worth a look (a piece too
 long, a bridge too long). If an error can't be fixed, drop that entry: the
 server's AI covers the day.
 
-Then, only if `check` shows 0 errors and the tests pass:
-1. Commit (data files only, including `data/quizzes/`) with a message like "Guide batch: 24 Dec, Tanya …, Rambam …, 8 quizzes", ending with the session's attribution lines.
-2. Push the branch and open a pull request to `main`. **The owner reviews every batch before it goes live (Dec 2026): never merge it yourself.** The pull request's description is the owner's review copy, so make it readable:
-   - first, a few plain lines: which days, what was written, the `check` result, anything worth a look;
+### 5½. The second check: an independent Claude reads it all again
+
+`check` proves the pieces fit the text; it can't tell a wrong meaning. So before committing, give everything written
+this run to **a second Claude that didn't write it** (a subagent: the Agent tool, general-purpose), section by section,
+with only the source text and what we wrote, never your reasoning. Ask it to report, for each item:
+- **error**: a wrong meaning, a sentence left out or added, a claim the text doesn't make, a wrong source, a quiz whose
+  marked answer is wrong or whose wrong options could also be right;
+- **unclear**: something a beginner would misread or have to read twice;
+- **small**: wording.
+
+What to give it: Hayom Yom, the original and our English; Sefer HaMitzvos, the Warsaw Hebrew and our entry; Tanya, the
+portion (`batch.mjs tanya`) and our intro, recap, summary, bridges and titles; Rambam, the chapter with its commentaries
+(`batch.mjs rambam --comm`) and our entry; Chumash and the quizzes, the passage (`batch.mjs quiz`) and what we wrote.
+Fix every **error** and **unclear** (when it's right: check against the text yourself), take the **small** ones you
+agree with, then run `check` again. If it still finds an error in an item after one round of fixes, **drop that item**
+(leave it unwritten: the next run, or the server's AI, covers it). List its findings and what you did in the pull request.
+
+### 5¾. Put it live
+
+Then, only if `check` shows 0 errors, the tests pass and the second check's errors are all fixed or dropped:
+1. Commit (only the data files in the table above, including `data/quizzes/`) with a message like "Guide batch: 24 Dec, Tanya …, Rambam …, 8 quizzes", ending with the session's attribution lines.
+2. Push the branch and open a pull request to `main`. The pull request's description is the owner's record, so make it readable:
+   - first, a few plain lines: which days, what was written, the `check` result, the second check's findings and fixes, anything worth a look;
    - then the output of `node batch.mjs digest --from <first day written> --days <days written>`, which shows everything written in plain reading form (guides, titles and bridges, notes, reminder lines, and the quizzes with the right answers marked);
    - if the description would pass about 60,000 characters (a big catch-up), put the digest in comments on the pull request instead, one day per comment.
-3. Add the owner (`Mendym321`) as the pull request's assignee, and report the link. On the pull request, Vercel posts a **Preview** link: the app with this batch in it, to see the guides as a reader will.
+3. Add the owner (`Mendym321`) as the pull request's assignee. On the pull request, Vercel posts a **Preview** link: the app with this batch in it, to see the guides as a reader will.
+4. **Merge it yourself** (the owner's decision, 22 Dec 2026), once GitHub's **tests** check on the pull request is green and it has no conflict:
+   `gh api -X PUT repos/Mendym321/chitas/pulls/<n>/merge -f merge_method=merge`. Wait for the check with
+   `subscribe_pr_activity`, not a sleep loop. Merging puts the batch live; a written day only shows on its own date
+   (one week ahead for offline saving), so the owner can still read the pull request and stop a mistake in time.
+5. Report the link, and say it's live.
 
-If `check` or the tests can't be made to pass, still open the pull request, and say at the top exactly what failed.
+**Don't merge, and say so at the top of the pull request**, if any of these holds: `check` has an error; a test fails
+(on GitHub or here); the second check found an error you couldn't fix; anything was changed outside the data files named
+above; the batch rewrites a day that has already passed. Then leave it open for the owner, and say exactly what failed.
+If an earlier batch's pull request is still open, merge or fix that first (they touch the same files).
 
-Never: change app code, settings or other files; skip the check; merge a batch; rewrite guides already written for past days.
+Never: change app code, settings or other files; skip the check or the second check; merge with anything failing;
+rewrite guides already written for past days.
 
 ## 6. The reminder check (every run)
 
@@ -289,6 +390,23 @@ what they depend on instead:
   Chumash aliyah, first Rambam chapter (3-chapter track) and Tanya portion (the keys `plan` shows).
 
 Report a problem plainly if either fails; otherwise say nothing about it.
+
+## 7. Spot checks against Chabad.org (weekly)
+
+Chabad.org has Kehot's translations of Hayom Yom and Sefer HaMitzvos, a good yardstick for accuracy. It can't be opened
+from the runs (it blocks automated access, and we never get around that), so the owner checks by hand:
+- In the **Sunday** run, pick at random one Hayom Yom day and one Sefer HaMitzvos mitzvah written in the past week, and
+  end the run's reply with them: the day or mitzvah, its date, and our English, asking the owner to paste Chabad.org's
+  version (text or a screenshot) in that thread.
+- When they do, compare meaning only, sentence by sentence (never copy their wording): did we get anything wrong, leave
+  anything out, or make it harder to follow? Fix our entry if needed, and turn what's learned into a short rule under
+  **Lessons** below, in a pull request for the owner.
+
+### Lessons
+
+- Explain jargon plainly, and give the halachic conditions in the summary (Sefer HaMitzvos, from N195 and P37, Dec 2026).
+- Hayom Yom: smooth meaning over word-for-word ("people versed in Torah", not "those who know books"); no notes about the
+  text itself (Dec 2026).
 
 ## Chumash: no Rashi's questions (tried and dropped, Dec 2026)
 
