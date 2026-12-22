@@ -771,6 +771,17 @@ export const WRITTEN = {
     ['', [['להתנהג עם חבירו', 'and to conduct himself'], ['לסבול ממנו עד', 'to the extent of suffering'], ['וגם שלא לשלם לו', 'or to revenge in kind'], ['לגמול לחייבים טובות', 'but rather to repay'], ['כמו שכתוב בזהר', 'as taught in the Zohar']], 'Repaying hurt with kindness'],
   ],
 },
+'Likkutei Amarim 13|1|4': {
+  flow: 'bridges',
+  intro: 'Chapter 12 showed that the beinoni never lets the evil in him act. Here the Alter Rebbe explains the Sages\' saying that the beinoni is "judged" by both inclinations.',
+  summary: 'In the beinoni the evil inclination only gives its opinion, like a judge. The good soul argues back, and Hashem, the deciding judge, helps the good win with His light.',
+  segs: [
+    ['', [['דכתיב כי יעמוד', 'for it is written'], ['ולא אמרו זה וזה', 'Note that they did not say', 'The verse says "judges", plural: the translator explains these are the two inclinations, good and evil, that pull at a person. {{src:Translator\'s note|}}'], ['כי כשיש איזו שליטה', 'because where the evil nature'], ['אפילו לפי שעה קלה', 'even though but temporarily']], 'Judged by both, but never ruled'],
+    ['', [['כמו שופט ודיין', 'a magistrate or judge who'], ['ואף על פי כן', 'yet it is not necessarily'], ['מפני שיש עוד שופט', 'for there is another magistrate'], ['וצריך להכריע ביניהם', 'It is, therefore, necessary']], 'Evil only gives an opinion'],
+    ['', [['ומהלב עולה למוח', 'which thence ascends'], ['ומיד חולק עליו', 'Immediately it is challenged'], ['המתפשט בחלל הימני', 'extending into the right part'], ['והלכה כדברי המכריע', 'The final verdict comes'], ['כמאמר רבותינו', 'as our Sages said']], 'Hashem decides between the two'],
+    ['', [['להיות לה יתרון', 'that it may gain'], ['כיתרון האור מן החושך', 'in the manner of the excellence']], 'His help is a Divine light'],
+  ],
+},
 'Likkutei Amarim 13|5|end': {
   flow: 'bridges',
   recap: 'Yesterday: in the beinoni, evil only gives its opinion, and Hashem helps the good soul win. Today: why that makes him only "like" a wicked man.',
