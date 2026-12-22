@@ -799,4 +799,12 @@ export const WRITTEN = {
     ['', [['וכל מעלות ומדרגות שלמטה', 'while all lower gradations'], ['כידוע ליודעי חן', 'As is known to the students'], ['שבחינת ראש ומוחין', 'that the quality which is'], ['הן למטה מבחינת', 'is inferior to the so-called'], ['וכמאמר רבותינו', 'Compare the statement of our Sages']]],
   ],
 },
+'Likkutei Amarim 14|1|1': {
+  flow: 'bridges',
+  intro: 'Chapter 13 showed that the beinoni\'s evil stays as strong as ever; he just never lets it act. Now the Alter Rebbe says this level is open to everyone.',
+  summary: 'Anyone can be a beinoni at any moment. Not by feeling disgust for evil, but by ruling deed, speech and thought, telling yourself you refuse to be cut off from Hashem.',
+  segs: [
+    ['', [['שכל אדם יכול', 'Every person can at any time'], ['כי הבינוני אינו מואס', 'because the benoni does not'], ['שזהו דבר המסור ללב', 'for that is a feeling entrusted'], ['אלא סור מרע ועשה טוב', 'only to “Turn away from evil', 'Despising evil is a feeling of the heart, and feelings change: during davening, for example, it comes more easily, as chapter 12 showed. {{src:Translator\'s note|}}', 'What everyone can control'], ['שבהם הבחירה והיכולת', 'wherein the choice, ability'], ['גם מה שהוא נגד', 'even what is contrary'], ['כי גם בשעה שהלב חומד', 'Even when the heart craves', '', 'What to tell yourself in temptation'], ['יכול להתגבר ולהסיח', 'he can steel himself'], ['באמרו ללבו', 'declaring to himself'], ['כי אינני רוצה להיות מובדל', 'because I will not be parted'], ['כדכתיב עונותיכם', 'being mindful of the admonition'], ['רק אני רוצה לדבקה', 'Instead, my real desire'], ['בהתלבשן בשלשה לבושיו', 'through investing them in His three'], ['שהם מעשה דבור', 'namely, in action'], ['מאהבה מסותרת שבלבי', 'by virtue of the love of G–d'], ['כמו בלב כללות ישראל', 'as in the heart of all Jews'], ['ואפילו קל שבקלים', 'Even the most unworthy', '', 'Every Jew can give his life'], ['ולא נופל אנכי ממנו', 'surely, I am not inferior'], ['אלא שנכנס בו רוח שטות', 'It is only that a spirit', '', 'Sin comes from a spirit of folly'], ['ונדמה לו שבעבירה', 'and he imagines that committing'], ['ואין נשמתו מובדלת', 'and his soul will not be severed'], ['וגם שוכח אהבתו', 'forgetting also about his love'], ['אבל אני אינני רוצה', 'But as for me']], 'Anyone can be a beinoni, anytime'],
+  ],
+},
 };
