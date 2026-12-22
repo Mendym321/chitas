@@ -723,6 +723,7 @@ await check2('signing in keeps what was done signed out and adds the account\'s 
   await new Promise(r => setTimeout(r, 120)); // bootApp registers its sign-in handler once _fb exists
   openSignIn('streak');
   await window._fb._onAuthReady({ uid: 'acc1', displayName: 'Mendy C', photoURL: '' });
+  await new Promise(r => setTimeout(r, 450));   // the sheet slides away first (300ms), then it's hidden
   return [user.uid, user.name, user.rambamTrack, user.rambamTrackAsked, !!user.done.tehillim, !!user.pastDone[iso]?.chumash,
     getComputedStyle(document.getElementById('signin-sheet')).display];
 }, ['acc1', 'Mendy', '1', true, true, true, 'none']);
