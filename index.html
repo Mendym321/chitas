@@ -1519,7 +1519,7 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import { getAuth, GoogleAuthProvider, OAuthProvider, signInWithPopup, signInWithRedirect, signInWithCredential, revokeAccessToken, getRedirectResult, onAuthStateChanged, signOut as fbSignOut }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, onSnapshot, doc, setDoc, getDoc, updateDoc, deleteField, FieldPath, serverTimestamp }
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, onSnapshot, doc, setDoc, getDoc, updateDoc, deleteField, FieldPath, serverTimestamp, writeBatch, collection, query, where, getDocs, deleteDoc, arrayUnion, arrayRemove }
   from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const firebaseConfig = {
@@ -1727,8 +1727,9 @@ onAuthStateChanged(auth, user => {
 window._fsDb    = db;
 window._fsDoc   = doc;
 window._fsGetDoc = getDoc;
-// …and what a live chess game on Nittel Nacht needs (js/nittel-chess.js)
-window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp };
+// …and what a live chess game on Nittel Nacht (js/nittel-chess.js) and
+// Learning with (js/learning-with.js) need
+window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp, writeBatch, collection, query, where, getDocs, deleteDoc, arrayUnion, arrayRemove };
 </script>
 </head>
 <body>
@@ -1996,6 +1997,8 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
       <div id="dedication" hidden></div>
       <!-- Nittel Nacht evening only: a game of chess (_nittelCard) -->
       <button type="button" id="nittel-card" hidden onclick="openNittel()"></button>
+      <!-- Learning with: friends' rings for today (js/learning-with.js) -->
+      <div id="lw-row" hidden></div>
       <p id="day-readonly" style="display:none;"></p>
       <div id="omer" style="display:none;"></div>
       <div id="review-ready" style="display:none;"></div>
@@ -2038,6 +2041,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <button id="change-track-btn" onclick="changeTrack()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="ps-row-label">Rambam</span><span id="ps-track" class="ps-row-val"></span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <button onclick="_openChumashTranslationPicker()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg></span><span class="ps-row-label">Chumash translation</span><span id="ps-chumash-trans" class="ps-row-val">Metsudah</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <button onclick="_openTehillimPeopleManager()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></span><span class="ps-row-label">Tehillim names</span><span id="ps-tehillim-sub" class="ps-row-val"></span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button onclick="_lwOpen()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg></span><span class="ps-row-label">Learning with</span><span id="ps-lw-val" class="ps-row-val">Invite a friend</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
 
       <p class="ps-label" id="ps-extra-label">More learning</p>
@@ -2431,6 +2435,9 @@ function _userPayload() {
     device: (() => { try { return window.Capacitor?.isNativePlatform?.() ? (window.Capacitor.getPlatform?.() === 'android' ? 'android' : 'ios') : 'web'; } catch (e) { return 'web'; } })(),
     remindersOn: (() => { try { return Object.values(_reminderTimes() || {}).some(Boolean); } catch (e) { return false; } })(),
     tehillimCount: (user.tehillimPeople || []).length,
+    // Uses Learning with (js/learning-with.js): only ever sent as true, so a
+    // device that hasn't heard yet can't switch it off for the others
+    ...(user.lw ? { lw: true } : {}),
   };
 }
 
@@ -2471,6 +2478,7 @@ const SIGNIN_REASONS = {
   streak:      ['Keep your streak safe', 'Sign in so your progress is saved and syncs to all your devices. Everything you\'ve done so far comes with you.'],
   quiz:        ['Sign in to review', 'The review questions are written fresh for each portion, so they need an account.'],
   save:        ['Save your progress', 'Sign in so your learning is backed up and syncs to all your devices.'],
+  with:        ['Sign in to learn together', 'So you and your friend can each see when the other has finished today. Everything you\'ve done on this phone comes with you.'],
 };
 
 function isGuest() { return !user.uid; }
@@ -3634,7 +3642,7 @@ function _remAskTimes(now = new Date()) {
 var _remAskTimer = null;
 var _remShown = id => { const el = document.getElementById(id); return !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none'; };
 var _remAskFree = () => !document.hidden && !_busy() && document.getElementById('tab-learn')?.classList.contains('active')
-  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'whats-new-sheet', 'nittel-sheet', 'ch-screen', 'si-ask', 'onboarding'].some(_remShown)
+  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'whats-new-sheet', 'nittel-sheet', 'ch-screen', 'si-ask', 'lw-card', 'onboarding'].some(_remShown)
   && ![...document.querySelectorAll('.ps-modal-sheet')].some(el => el.getClientRects().length);
 // Not yet asked, or asked once on an earlier day
 function _remAskDue() { const st = _remAskState(); return st.n === 0 || (st.n === 1 && st.d < dateISO(appNow())); }
@@ -3821,6 +3829,35 @@ window.addEventListener('load', () => {
   if (!id) return;
   try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]chess=[^&]*/, '').replace(/^&/, '?') + location.hash); } catch (e) {}
   setTimeout(() => _chessMod().then(m => m.openChessLink(id)).catch(() => fire('Couldn\'t open the game. Check your connection.')), 300);
+});
+// ── Learning with ─────────────────────────────────────────────────────────────
+// Friends who learn together: each sees whether the other finished today, and
+// can send an emoji or a reminder (js/learning-with.js, loaded only for
+// someone who uses it: user.lw, or a friend's invite link ?with=<code>).
+// Home's "Learning with" row, a row in Profile, and the cards are all there.
+const _LW_V = '1';
+let _lwP = null;
+const _lwMod = () => (_lwP = _lwP || import('/js/learning-with.js?v=' + _LW_V).catch(e => { _lwP = null; throw e; }));
+function _lwPending() { try { return !!localStorage.getItem('chitas_lw_join') || !!localStorage.getItem('chitas_lw_after'); } catch (e) { return false; } }
+function _lwTick() {
+  if (!user.lw && !_lwPending() && !_lwP) { const r = document.getElementById('lw-row'); if (r) r.hidden = true; _lwProfileVal(); return; }
+  _lwMod().then(m => m.tick()).catch(() => {});
+}
+function _lwOpen(what) {
+  _lwMod().then(m => what === 'invite' ? m.invite() : m.manage()).catch(() => fire('Couldn\'t open it. Check your connection.'));
+}
+// Profile's row: how many friends, or an invitation to start
+function _lwProfileVal() {
+  const el = document.getElementById('ps-lw-val'); if (!el) return;
+  const n = (!isGuest() && window._lw?._S?.with?.length) || 0;
+  el.textContent = n ? n + (n === 1 ? ' friend' : ' friends') : 'Invite a friend';
+}
+// A friend's invite: ?with=<code> opens it on top of whatever is on screen
+window.addEventListener('load', () => {
+  const code = new URLSearchParams(location.search).get('with');
+  if (!code) return;
+  try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]with=[^&]*/, '').replace(/^&/, '?') + location.hash); } catch (e) {}
+  setTimeout(() => _lwMod().then(m => m.openLink(code)).catch(() => fire('Couldn\'t open the invite. Check your connection.')), 600);
 });
 // ── Sign-in ask ───────────────────────────────────────────────────────────────
 // Someone using the app without an account gets a couple of friendly messages
@@ -4289,6 +4326,7 @@ if (window.MutationObserver) {
 
 function renderSectionsForOffset(iso) {
   try { _nittelCard(); } catch (e) {}
+  try { _lwTick(); } catch (e) {}
   _showDedication(iso);
   document.getElementById('skeletons').style.display = 'none';
   const list = document.getElementById('sections-list');
@@ -9159,6 +9197,7 @@ function renderProfile() {
   const sp = document.getElementById('ps-sponsor-row');
   if (sp) sp.style.display = window.Capacitor?.isNativePlatform?.() ? 'none' : '';
   _updateProfileExtras();
+  try { _lwProfileVal(); } catch (e) {}
   _showThemePref();
   _showPhonePrefs();
 }

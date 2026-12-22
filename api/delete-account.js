@@ -2,7 +2,8 @@
  * POST /api/delete-account — delete the signed-in user's account and data.
  *
  * Header: Authorization: Bearer <Firebase ID token>
- * Deletes: their progress and settings (users/{uid}), their daily-limit
+ * Deletes: their progress and settings (users/{uid}), their Learning with
+ * card (lw/{uid}, what friends see), their daily-limit
  * counters (quiz_usage, tanya_usage, feedback_usage), and their sign-in itself. Shared,
  * anonymous things (saved quizzes, Tanya guides) aren't anyone's data, so stay.
  *
@@ -11,7 +12,7 @@
  */
 import { getDb, verifyUser, deleteAuthUser } from './_lib/firebase.js';
 
-const COLLECTIONS = ['users', 'quiz_usage', 'tanya_usage', 'feedback_usage'];
+const COLLECTIONS = ['users', 'quiz_usage', 'tanya_usage', 'feedback_usage', 'lw'];
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Use POST' });
