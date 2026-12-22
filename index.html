@@ -666,11 +666,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-chk-b.on { background:color-mix(in srgb, var(--c-rambam) 14%, var(--card)); border-color:transparent; color:var(--t2); font-weight:600; }
 .rb-chk-b.on svg { color:var(--c-rambam); }
 .rb-chk-s { font-size:13px; color:var(--t3); display:flex; align-items:center; gap:6px; }
-/* Rambam chapter by chapter: one quiet row on top to jump to any of the day's 3 (learned in a sefer? go to the next) */
-.rb-jump { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:8px; margin:-6px 0 20px; direction:rtl; }
-.rb-jump button { display:flex; align-items:center; gap:4px; min-height:34px; padding:0 14px; border:1px solid color-mix(in srgb, var(--c-rambam) 40%, transparent); border-radius:999px; background:none; color:var(--t1); font:600 17px 'Vilna','Frank Ruhl Libre',serif; cursor:pointer; }
-.rb-jump button.on { border-color:transparent; background:color-mix(in srgb, var(--c-rambam) 12%, var(--card)); color:var(--t3); }
-.rb-jump button.on svg { color:var(--c-rambam); }
+/* Rambam chapter by chapter: one soft row on top to jump to any of the day's 3 (learned the first in a sefer? go to the next) */
+.rb-jump { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px; margin:-6px 0 20px; direction:rtl; }
+.rb-jump-l { direction:ltr; margin-inline-start:2px; font:600 12px var(--ui-font); color:var(--t3); }
+.rb-jump button { min-height:30px; padding:0 12px; border:1px solid var(--border); border-radius:999px; background:none; color:var(--t2); font:500 16px 'Vilna','Frank Ruhl Libre',serif; cursor:pointer; }
 .stile-t p:first-child { font:800 22px/1.15 var(--ui-font); letter-spacing:-.3px; }
 .stile-t p:last-child { font:500 13px/1.3 var(--ui-font); opacity:.92; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .stile-art.lift svg { animation:glyphLift .6s cubic-bezier(.2,.7,.2,1); }
@@ -4872,12 +4871,6 @@ function _refreshRambamMarks() {
       ? '<button type="button" class="rb-chk-b on" onclick="unmarkRambamChapter(' + n + ',\'' + iso + '\')" aria-label="Learned ' + name + '. Tap to unmark">' + tick + 'Learned ' + name + '</button>'
       : '<button type="button" class="rb-chk-b" onclick="markRambamChapter(' + n + ',\'' + iso + '\',true)"><span class="rb-chk-o"></span>Mark ' + name + ' as learned</button>';
   });
-  document.querySelectorAll('#native-reader-content .rb-jump button').forEach(b => {
-    const on = rambamChapterDone(done, +b.dataset.ch), name = b.textContent;
-    b.classList.toggle('on', on);
-    b.innerHTML = (on ? tick.replace(/14/g, '12') : '') + escapeHtml(name);
-    b.setAttribute('aria-label', (on ? 'Learned. ' : '') + 'Go to ' + _rbChName(iso, +b.dataset.ch));
-  });
   const markBtn = document.getElementById('chabad-mark-btn');
   if (markBtn?.dataset.sectionId === 'rambam' && document.getElementById('reader-actions')?.style.display !== 'none') {
     _setMarkBtn(markBtn, !!done.rambam, () => showConfirm('rambam', true));
@@ -7339,9 +7332,9 @@ function _renderRambamContent() {
     + (_guideHas.rambam.length ? '<div class="tz-opts">' + _optChip('rambam', 'guide', 'Guide') + '</div>' : '')
     + (sumOn || headsOn || notesOn ? _guideTip() : '');
 
-  // Chapter by chapter: a line to jump to any of the three (_refreshRambamMarks ticks the learned ones)
-  if (_byChapter() && chapters.length === 3) t += '<nav class="rb-jump" aria-label="Jump to a chapter">' + _rbJumpNames(chapters)
-    .map((name, i) => '<button type="button" lang="he" data-ch="' + (i + 1) + '" onclick="_rbJump(' + (i + 1) + ')">' + escapeHtml(name) + '</button>').join('') + '</nav>';
+  // Chapter by chapter: a line to jump to any of the three (just a jump: it doesn't show what's learned)
+  if (_byChapter() && chapters.length === 3) t += '<nav class="rb-jump" aria-label="Jump to a chapter"><span class="rb-jump-l">Jump to</span>' + _rbJumpNames(chapters)
+    .map((name, i) => '<button type="button" lang="he" data-ch="' + (i + 1) + '" aria-label="Go to ' + escapeHtml(_rbChName(_rv.iso || _viewedISO(), i + 1)) + '" onclick="_rbJump(' + (i + 1) + ')">' + escapeHtml(name) + '</button>').join('') + '</nav>';
 
   let v = '', anyPlain = false;
 
