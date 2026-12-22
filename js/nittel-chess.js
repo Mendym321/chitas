@@ -121,10 +121,9 @@ body:has(#ch-screen) #toast { z-index:10050; }
 .ch-av.cpu { background:var(--gold); color:#1F1B16; }
 .ch-av .ch-col { position:absolute; right:-3px; bottom:-3px; width:13px; height:13px; border-radius:50%; border:2px solid #18151C; }
 .ch-pname { font:700 15px var(--ui-font); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ch-pmeta { display:flex; align-items:center; gap:1px; height:18px; margin-top:1px; }
+.ch-pmeta { display:flex; align-items:center; height:21px; margin-top:1px; }
 .ch-pmeta:empty { display:none; }
-.ch-pmeta i { width:16px; height:16px; margin-right:-5px; background-size:contain; background-repeat:no-repeat; opacity:.9; }
-.ch-pmeta b { margin-left:9px; font:700 12px var(--ui-font); color:rgba(245,239,228,.6); }
+.ch-pmeta i { width:21px; height:21px; margin-right:-6px; background-size:contain; background-repeat:no-repeat; opacity:.9; }
 .ch-turn { margin-left:auto; display:flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; font:700 12.5px var(--ui-font); color:#1F1B16; background:var(--gold); opacity:0; transform:scale(.8); transition:opacity .25s, transform .3s cubic-bezier(.3,1.5,.5,1); white-space:nowrap; }
 .ch-player.on .ch-turn { opacity:1; transform:none; }
 .ch-dots { display:inline-flex; gap:3px; } .ch-dots i { width:4px; height:4px; border-radius:50%; background:currentColor; animation:wnDot 1.2s infinite; }
@@ -155,7 +154,45 @@ body:has(#ch-screen) #toast { z-index:10050; }
 .ch-pc.drag { transition:none; z-index:9; filter:drop-shadow(0 12px 10px rgba(0,0,0,.4)); }
 .ch-pc.drag > i { transform:scale(1.18); transition:transform .12s; }
 .ch-pc.up { z-index:8; }
+/* a move: the piece is picked up, carried over and set down; a knight jumps */
+.ch-pc.lift > i { animation:chLift var(--t) ease-in-out both; }
+@keyframes chLift { 45% { transform:scale(1.2); filter:drop-shadow(0 10px 7px rgba(0,0,0,.4)); } }
+.ch-pc.hop > i { animation:chHop var(--t) cubic-bezier(.35,0,.4,1) both; }
+@keyframes chHop { 12% { transform:scale(1.08,.88); } 50% { transform:translateY(-55%) scale(1.22) rotate(-7deg); filter:drop-shadow(0 26px 8px rgba(0,0,0,.35)); } 88% { transform:scale(1.1,.9); } }
 .ch-pc.gone { opacity:0; transition:opacity .22s, transform .3s; }
+/* a new game: the pieces drop onto the board, one after another */
+.ch-pc.deal > i { animation:chDeal .5s var(--d) cubic-bezier(.3,1.25,.5,1) both; }
+@keyframes chDeal { from { opacity:0; transform:translateY(-130%) scale(1.25); } 60% { opacity:1; } }
+/* where a piece lands: a soft ring; a taken one: a burst */
+.ch-ring { position:absolute; z-index:2; width:12.5%; height:12.5%; pointer-events:none; }
+.ch-ring::after { content:''; position:absolute; inset:8%; border-radius:50%; border:2px solid rgba(255,250,235,.9); animation:chRing .5s ease-out both; }
+.ch-ring.big::after { border:4px solid #E8AE45; animation-duration:.65s; }
+@keyframes chRing { from { opacity:.9; transform:scale(.5); } to { opacity:0; transform:scale(1.7); } }
+/* a taken piece flies to the side of whoever took it */
+.ch-fly { position:fixed; z-index:20; pointer-events:none; background-size:88%; background-position:center; background-repeat:no-repeat; filter:drop-shadow(0 10px 8px rgba(0,0,0,.45)); }
+.ch-pmeta i.bk { filter:drop-shadow(0 0 1px #F5EFE4) drop-shadow(0 0 1px #F5EFE4) drop-shadow(0 0 1px #F5EFE4); }   /* a black piece on the night sky needs an edge */
+.ch-pmeta i.in { animation:chIn2 .35s var(--d) cubic-bezier(.3,1.8,.5,1) both; }
+@keyframes chIn2 { from { opacity:0; transform:scale(0); } }
+/* what the other side just did, and a hint: a gold line from square to square */
+.ch-trail { position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; animation:chTrail 1.3s ease both; }
+.ch-trail.slow { z-index:7; animation-duration:2.4s; }
+.ch-trail line { stroke:#E8AE45; stroke-width:1.7; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:chDraw .4s ease-out forwards; }
+.ch-trail circle { fill:none; stroke:#E8AE45; stroke-width:1; }
+@keyframes chDraw { to { stroke-dashoffset:0; } }
+@keyframes chTrail { 0%, 60% { opacity:.85; } 100% { opacity:0; } }
+/* check: the board gives a jolt and says so */
+.ch-board.jolt { animation:chJolt .38s ease both; }
+@keyframes chJolt { 20% { transform:translateX(-5px) rotate(-.4deg); } 45% { transform:translateX(5px) rotate(.4deg); } 70% { transform:translateX(-3px); } }
+.ch-word { position:absolute; z-index:14; inset:0; display:grid; place-items:center; pointer-events:none; }
+.ch-word b { padding:12px 28px 13px; border-radius:999px; background:#1B1721; color:#F5EFE4; font:800 30px/1 var(--title-font); letter-spacing:-.02em; box-shadow:0 16px 50px rgba(0,0,0,.5), 0 0 0 2px #E8AE45; animation:chWord 1.15s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes chWord { 0% { opacity:0; transform:scale(1.9); } 22%, 72% { opacity:1; transform:none; } 100% { opacity:0; transform:scale(.92) translateY(-14px); } }
+/* a pawn becomes a queen: a flash of gold */
+.ch-pc.crown > i { animation:chCrown .9s cubic-bezier(.3,1.3,.5,1) both; }
+@keyframes chCrown { from { transform:scale(.3); filter:brightness(3) drop-shadow(0 0 20px #E8AE45); } 45% { transform:scale(1.4); filter:drop-shadow(0 0 18px #E8AE45); } }
+/* you won: confetti over the whole screen */
+.ch-conf { position:absolute; inset:0; z-index:35; overflow:hidden; pointer-events:none; }
+.ch-conf i { position:absolute; top:-4%; width:9px; height:14px; border-radius:2px; animation:chConf var(--t) var(--d) cubic-bezier(.3,.3,.6,1) both; }
+@keyframes chConf { 0% { transform:none; opacity:1; } 85% { opacity:1; } 100% { transform:translate(var(--x), 108vh) rotate3d(1,.6,.3,var(--r)); opacity:0; } }
 .ch-pc.born > i { animation:chBorn .35s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes chBorn { from { opacity:0; transform:scale(.4); } }
 .ch-pc.fall > i { animation:chFall 1s .2s cubic-bezier(.5,0,.4,1.3) forwards; }
@@ -169,10 +206,6 @@ body:has(#ch-screen) #toast { z-index:10050; }
 .ch-promo button:active { background-color:rgba(232,174,69,.4); }
 .ch-shade { position:absolute; inset:0; z-index:15; background:rgba(0,0,0,.35); animation:chFade .2s both; }
 
-.ch-moves { width:var(--bw); height:30px; display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; align-items:center; font:600 13.5px var(--ui-font); color:rgba(245,239,228,.55); mask-image:linear-gradient(90deg, transparent, #000 18px, #000); padding-left:18px; }
-.ch-moves::-webkit-scrollbar { display:none; }
-.ch-moves span { flex:none; } .ch-moves span em { font-style:normal; color:rgba(245,239,228,.35); margin-right:4px; }
-.ch-moves span b { font-weight:700; color:#F5EFE4; }
 .ch-bar { width:var(--bw); display:flex; justify-content:space-around; gap:6px; padding:4px 0 10px; }
 .ch-act { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:64px; padding:8px 6px; border:none; border-radius:16px; background:none; color:rgba(245,239,228,.8); font:600 12px var(--ui-font); cursor:pointer; transition:transform .15s, opacity .2s; }
 .ch-act:active { transform:scale(.92); }
@@ -209,7 +242,7 @@ body:has(#ch-screen) #toast { z-index:10050; }
 .ch-menu button { display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px; border:none; border-radius:14px; background:none; color:var(--t1); font:600 15px var(--ui-font); text-align:left; cursor:pointer; }
 .ch-menu button:active { background:var(--card2); }
 .ch-menu hr { border:none; height:1px; background:var(--hi); margin:4px 10px; }
-@media (prefers-reduced-motion: reduce) { .ch-pc { transition:opacity .2s; } .ng-n, .ch-pc.fall > i, .ch-pc.win > i { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .ch-pc { transition:opacity .2s; } .ng-n, .ch-pc > i, .ch-board.jolt, .ch-word b { animation:none !important; } .ch-trail line { animation:none; stroke-dashoffset:0; } }
 `;
   const st = document.createElement('style');
   st.id = 'ch-styles'; st.textContent = css;
@@ -380,7 +413,7 @@ function buildScreen() {
     + '<div class="ch-player" id="ch-p-top"></div>'
     + '<div class="ch-board" id="ch-board"><div class="ch-sqs" id="ch-sqs"></div><div class="ch-pcs" id="ch-pcs"></div></div>'
     + '<div class="ch-player" id="ch-p-bot"></div>'
-    + '<div class="ch-moves" id="ch-moves" aria-label="Moves"></div>'
+    + '<p class="sr-only" id="ch-say" aria-live="polite"></p>'
     + '<div class="ch-bar" id="ch-bar"></div></div>';
   S.els = new Map();
   fit();
@@ -392,7 +425,7 @@ function buildScreen() {
 // The board as big as fits: the width, or the height left over
 function fit() {
   const el = $('ch-screen'); if (!el) return;
-  const w = Math.min(window.innerWidth - 20, 520), h = window.innerHeight - 330;
+  const w = Math.min(window.innerWidth - 20, 520), h = window.innerHeight - 296;
   el.style.setProperty('--bw', Math.max(240, Math.floor(Math.min(w, h) / 8) * 8) + 'px');
 }
 
@@ -416,8 +449,9 @@ const place = (el, sq) => { const [x, y] = sqXY(sq); el.style.transform = 'trans
 // Bring the pieces on screen in line with the game, sliding the ones that
 // moved (hint: the move just made, so a promoted pawn becomes its new piece
 // where it lands, and the right rook slides when castling).
-function sync(hint, instant) {
-  const box = $('ch-pcs'); if (!box) return;
+function sync(hint, instant, dropped) {
+  const box = $('ch-pcs'); if (!box) return 0;
+  let land = 0;   // how long until the moved piece lands
   const want = [];
   for (const row of S.g.board()) for (const p of row) if (p) want.push({ sq: p.square, code: p.color + p.type });
   const have = [...S.els.entries()].map(([el, v]) => ({ el, ...v }));
@@ -441,21 +475,107 @@ function sync(hint, instant) {
     }
     if (best) { take(best, w); move(best.el, w); }
   }
-  // 4. taken pieces fade; new ones (undo, a new game) pop in
-  for (const h of have) if (!used.has(h.el)) { S.els.delete(h.el); h.el.classList.add('gone'); h.el.style.transform += ' scale(.6)'; setTimeout(() => h.el.remove(), instant ? 0 : 300); }
+  // 4. a taken piece waits to be hit, then flies off; others fade; new ones
+  // (undo) pop in, and at the start of a game they drop onto the board
+  const deal = instant && !S.g.history().length && !calm();
+  for (const h of have) if (!used.has(h.el)) {
+    S.els.delete(h.el);
+    if (hint?.captured && !calm()) { setTimeout(() => flyOff(h.el, h.sq, h.code, hint.color), land * .8); continue; }
+    h.el.classList.add('gone'); h.el.style.transform += ' scale(.6)'; setTimeout(() => h.el.remove(), instant ? 0 : 300);
+  }
   for (const w of want) if (!done.has(w)) {
     const el = document.createElement('div');
-    el.className = 'ch-pc' + (instant ? '' : ' born');
+    el.className = 'ch-pc' + (deal ? ' deal' : instant ? '' : ' born');
+    el.dataset.p = w.code;
+    if (deal) { const [x, y] = sqXY(w.sq); el.style.setProperty('--d', (x * 38 + (y < 4 ? 1 - y : y - 6) * 110 + 120) + 'ms'); setTimeout(() => el.classList.remove('deal'), 1100); }
     el.innerHTML = '<i></i>'; el.firstChild.style.backgroundImage = pieceUrl(w.code);
     place(el, w.sq); box.appendChild(el); S.els.set(el, { sq: w.sq, code: w.code });
   }
   function move(el, w) {
     const v = S.els.get(el);
-    if (v.sq !== w.sq) { el.classList.add('up'); place(el, w.sq); setTimeout(() => el.classList.remove('up'), 300); }
-    if (v.code !== w.code) setTimeout(() => { el.firstChild.style.backgroundImage = pieceUrl(w.code); el.classList.remove('born'); void el.offsetWidth; el.classList.add('born'); }, instant ? 0 : 200);
+    let t = 0;
+    if (v.sq !== w.sq) {
+      if (dropped && hint && w.sq === hint.to) place(el, w.sq);   // set down by hand: it's already there
+      else {
+        const [ax, ay] = sqXY(v.sq), [bx, by] = sqXY(w.sq), how = w.code[1] === 'n' ? 'hop' : 'lift';
+        t = calm() ? 0 : Math.round(260 + 28 * Math.hypot(ax - bx, ay - by) + (how === 'hop' ? 110 : 0));   // further takes a little longer
+        el.classList.remove('lift', 'hop'); void el.offsetWidth;
+        el.style.setProperty('--t', t + 'ms'); el.style.transitionDuration = t + 'ms';
+        el.classList.add('up', how); place(el, w.sq);
+        clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove('up', how); el.style.transitionDuration = ''; }, t + 20);
+      }
+    }
+    if (hint && w.sq === hint.to) land = t;
+    el.dataset.p = w.code;
+    if (v.code !== w.code) setTimeout(() => { el.firstChild.style.backgroundImage = pieceUrl(w.code); if (hint) { el.classList.add('crown'); ring(w.sq, true); setTimeout(() => el.classList.remove('crown'), 950); } }, instant ? 0 : t);
     S.els.set(el, { sq: w.sq, code: w.code });
   }
   marks();
+  return land;
+}
+// ── Flourishes ───────────────────────────────────────────────────────────────
+// None of them hold up the game: you can make your next move while they play.
+const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function ring(sq, big) {
+  const b = $('ch-board'); if (!b || calm()) return;
+  const el = document.createElement('div'); el.className = 'ch-ring' + (big ? ' big' : ''); place(el, sq);
+  b.appendChild(el); setTimeout(() => el.remove(), 700);
+}
+// The taken piece is knocked off its square and flies to the row of whoever took it
+function flyOff(el, sq, code, by) {
+  const scr = $('ch-screen');
+  if (!scr || !el.isConnected) return el.remove();
+  const a = el.getBoundingClientRect();
+  el.remove(); burst(sq, code[0] === 'w' ? ['#FFFFFF', '#E9DDC4', '#E8AE45'] : ['#1F1B16', '#4A4038', '#E8AE45'], 14, 46); ring(sq, true);
+  const row = $((by === 'w') !== S.flipped ? 'ch-p-bot' : 'ch-p-top');
+  const to = (row?.querySelector('.ch-pmeta i.in') || row)?.getBoundingClientRect(); if (!to || !el.animate) return;
+  const f = document.createElement('div'); f.className = 'ch-fly'; f.style.backgroundImage = pieceUrl(code);
+  f.style.cssText += ';left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
+  scr.appendChild(f);
+  const dx = to.left + 8 - a.left - a.width / 2, dy = to.top + to.height / 2 - a.top - a.height / 2, spin = dx < 0 ? -1 : 1;
+  f.animate([
+    { transform: 'none', offset: 0 },
+    { transform: 'translate(' + dx * .25 + 'px,' + (dy * .25 - 46) + 'px) scale(1.3) rotate(' + spin * 70 + 'deg)', offset: .4 },
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + 16 / a.width + ') rotate(' + spin * 360 + 'deg)', offset: 1 },
+  ], { duration: FLY, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'forwards' });
+  setTimeout(() => f.remove(), FLY);
+}
+const FLY = 560;
+function burst(sq, cols, n, far) {
+  const b = $('ch-board'); if (!b || calm()) return;
+  const [x, y] = sqXY(sq);
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'), a = Math.random() * Math.PI * 2, d = far * (.5 + Math.random());
+    s.className = 'ch-spark';
+    s.style.cssText = 'left:' + (x * 12.5 + 6.25) + '%;top:' + (y * 12.5 + 6.25) + '%;background:' + cols[i % cols.length] + ';--x:' + Math.cos(a) * d + 'px;--y:' + (Math.sin(a) * d - far * .3) + 'px;--r:' + (Math.random() * 540) + 'deg;animation-delay:' + (Math.random() * .08) + 's';
+    b.appendChild(s); setTimeout(() => s.remove(), 1300);
+  }
+}
+function trail(from, to, slow) {
+  const b = $('ch-board'); if (!b) return;
+  b.querySelector('.ch-trail')?.remove();
+  const c = sq => sqXY(sq).map(v => v * 12.5 + 6.25), [x1, y1] = c(from), [x2, y2] = c(to);
+  b.insertAdjacentHTML('beforeend', '<svg class="ch-trail' + (slow ? ' slow' : '') + '" viewBox="0 0 100 100" aria-hidden="true"><line pathLength="1" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' + (slow ? '<circle cx="' + x2 + '" cy="' + y2 + '" r="5"/>' : '') + '</svg>');
+  const el = b.lastElementChild; setTimeout(() => el.remove(), slow ? 2400 : 1300);
+}
+function sayCheck() {
+  const b = $('ch-board'); if (!b) return;
+  b.classList.remove('jolt'); void b.offsetWidth; b.classList.add('jolt');
+  const w = document.createElement('div'); w.className = 'ch-word'; w.innerHTML = '<b>Check</b>';
+  b.appendChild(w); setTimeout(() => { w.remove(); b.classList.remove('jolt'); }, 1150);
+}
+const PARTY = ['#E8AE45', '#F5EFE4', 'var(--c-chumash)', 'var(--c-tehillim)', 'var(--c-tanya)', 'var(--c-rambam)'];
+function confetti() {
+  const scr = $('ch-screen'); if (!scr || calm()) return;
+  const c = document.createElement('div'); c.className = 'ch-conf';
+  c.innerHTML = Array.from({ length: 80 }, (_, i) => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + PARTY[i % 6] + ';--t:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's;--d:' + (Math.random() * .7).toFixed(2) + 's;--x:' + (Math.random() * 120 - 60).toFixed(0) + 'px;--r:' + (400 + Math.random() * 900).toFixed(0) + 'deg"></i>').join('');
+  scr.appendChild(c); setTimeout(() => c.remove(), 4300);
+}
+// The move in words, for screen readers
+const PNAME = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' };
+function say(m) {
+  const el = $('ch-say'); if (!el) return;
+  el.textContent = nameOf(m.color) + ': ' + PNAME[m.piece].toLowerCase() + ' to ' + m.to + (m.captured ? ', takes ' + PNAME[m.captured].toLowerCase() : '') + (S.g.isCheckmate() ? ', checkmate' : S.g.inCheck() ? ', check' : '');
 }
 // Last move, check, the selected piece and where it can go
 function marks() {
@@ -477,9 +597,7 @@ const kingSq = c => { for (const row of S.g.board()) for (const p of row) if (p 
 function renderChrome() {
   const g = S.g, turn = g.turn(), bottom = S.flipped ? 'b' : 'w', top = bottom === 'w' ? 'b' : 'w';
   const taken = { w: [], b: [] };   // what each side has taken
-  let mat = 0;
-  for (const m of g.history({ verbose: true })) if (m.captured) { taken[m.color].push(m.captured); mat += (m.color === 'w' ? 1 : -1) * VAL[m.captured]; }
-  for (const m of g.history({ verbose: true })) if (m.promotion) mat += (m.color === 'w' ? 1 : -1) * (VAL[m.promotion] - 1);
+  for (const m of g.history({ verbose: true })) if (m.captured) taken[m.color].push(m.captured);
   const who = c => {
     if (S.mode === 'cpu') return c === S.me ? { n: myName() || 'You', you: true } : { n: 'Computer', cpu: true };
     if (S.mode === 'two') return { n: c === 'w' ? 'White' : 'Black' };
@@ -488,29 +606,24 @@ function renderChrome() {
     const mine = c === S.me;
     return { n: mine ? (myName() || 'You') : (nm || (d.guest || c === hostC ? 'Your friend' : 'Waiting…')), you: mine };
   };
+  const fresh = (c, t) => S.fly && S.fly.by === c && S.fly.t === t && Date.now() < S.fly.at + 350;   // still on its way
   const row = (c, el) => {
-    const p = who(c), lead = (c === 'w' ? mat : -mat);
+    const p = who(c);
     const thinking = !S.over && turn === c && (S.mode === 'cpu' ? c !== S.me : S.mode === 'online' ? c !== S.me : true);
     const label = S.mode === 'cpu' && c !== S.me ? 'Thinking <span class="ch-dots"><i></i><i></i><i></i></span>'
       : S.mode === 'online' && c !== S.me ? 'Their move' : S.mode === 'two' ? 'To move' : 'Your move';
     el.innerHTML = '<span class="ch-av' + (p.cpu ? ' cpu' : '') + '">' + (p.cpu ? ICON.cpu : esc((p.n || '?')[0].toUpperCase()))
       + '<span class="ch-col" style="background:' + (c === 'w' ? '#F5EFE4' : '#2a2520') + '"></span></span>'
       + '<span style="min-width:0"><span class="ch-pname" style="display:block">' + esc(p.n) + '</span><span class="ch-pmeta">'
-      + taken[c].sort((a, b) => VAL[b] - VAL[a]).map(t => '<i style="background-image:' + pieceUrl((c === 'w' ? 'b' : 'w') + t) + '"></i>').join('')
-      + (lead > 0 ? '<b>+' + lead + '</b>' : '') + '</span></span>'
+      + taken[c].sort((a, b) => VAL[b] - VAL[a]).map((t, i, all) => '<i class="' + (c === 'w' ? 'bk' : '') + (fresh(c, t) && all.indexOf(t) === i ? ' in' : '') + '" style="--d:' + Math.max(0, S.fly?.at - Date.now() || 0) + 'ms;background-image:' + pieceUrl((c === 'w' ? 'b' : 'w') + t) + '"></i>').join('')
+      + '</span></span>'
       + '<span class="ch-turn">' + label + '</span>';
     el.classList.toggle('on', !S.over && turn === c && (thinking || S.mode !== 'online' || c === S.me));
   };
   row(top, $('ch-p-top')); row(bottom, $('ch-p-bot'));
-  // the moves so far: 1. e4 e5 2. Nf3
-  const h = g.history(), mv = $('ch-moves');
-  let s = '';
-  for (let i = 0; i < h.length; i += 2) s += '<span><em>' + (i / 2 + 1) + '.</em>' + (i + 1 === h.length ? '<b>' + esc(h[i]) + '</b>' : esc(h[i])) + (h[i + 1] ? ' ' + (i + 2 === h.length ? '<b>' + esc(h[i + 1]) + '</b>' : esc(h[i + 1])) : '') + '</span>';
-  mv.innerHTML = s || '<span>Good luck</span>';
-  mv.scrollLeft = mv.scrollWidth;
   // the buttons under the board
   const act = (ic, t, on, dis) => '<button type="button" class="ch-act" onclick="' + on + '"' + (dis ? ' disabled' : '') + '><span>' + ic + '</span>' + t + '</button>';
-  const none = !h.length;
+  const none = !g.history().length;
   $('ch-bar').innerHTML = S.mode === 'online'
     ? act(ICON.share, 'Invite link', '_chess.shareLink()') + act(ICON.hand, 'Offer draw', '_chess.offerDraw()', S.over || none || !S.online?.data?.guest) + act(ICON.flag, 'Resign', '_chess.resign()', S.over || !S.online?.data?.guest) + act(ICON.newg, 'Rematch', '_chess.rematch()', !S.over)
     : act(ICON.undo, 'Undo', '_chess.undo()', none || S.busy) + (S.mode === 'two' ? act(ICON.flip, 'Turn board', '_chess.flip()') : act(ICON.hand, 'Hint', '_chess.hint()', S.over || S.busy || S.g.turn() !== S.me)) + act(ICON.flag, 'Resign', '_chess.resign()', S.over || none) + act(ICON.newg, 'New game', '_chess.again()');
@@ -572,9 +685,9 @@ function tryMove(from, to, dropped) {
   const opts = S.g.moves({ square: from, verbose: true }).filter(m => m.to === to);
   if (!opts.length) return;
   if (opts.some(m => m.promotion)) return pickPromotion(from, to, dropped);
-  play({ from, to });
+  play({ from, to }, false, dropped);
 }
-function pickPromotion(from, to) {
+function pickPromotion(from, to, dropped) {
   const c = S.g.turn(), [x, y] = sqXY(to), b = $('ch-board');
   const sh = document.createElement('div'); sh.className = 'ch-shade'; sh.id = 'ch-promo-shade';
   const p = document.createElement('div'); p.className = 'ch-promo'; p.id = 'ch-promo';
@@ -583,7 +696,7 @@ function pickPromotion(from, to) {
   const list = ['q', 'n', 'r', 'b'];
   (y === 0 ? list : list.reverse()).forEach(t => {
     const bt = document.createElement('button'); bt.type = 'button'; bt.style.backgroundImage = pieceUrl(c + t); bt.setAttribute('aria-label', { q: 'Queen', n: 'Knight', r: 'Rook', b: 'Bishop' }[t]);
-    bt.onclick = () => { done(); play({ from, to, promotion: t }); };
+    bt.onclick = () => { done(); play({ from, to, promotion: t }, false, dropped); };
     p.appendChild(bt);
   });
   const done = () => { p.remove(); sh.remove(); };
@@ -592,13 +705,22 @@ function pickPromotion(from, to) {
 }
 
 // A move made (by you, the computer or your friend)
-function play(mv, fromRemote) {
+function play(mv, fromRemote, dropped) {
   let m;
   try { m = S.g.move(mv); } catch (e) { return false; }
   S.sel = null;
-  sync(m);
-  click(m.captured ? 'capture' : S.g.inCheck() ? 'check' : 'move');
-  buzz(m.captured ? 'medium' : 'light');
+  const theirs = fromRemote || (S.mode === 'cpu' && m.color !== S.me);
+  const land = sync(m, false, dropped), g = S.g, check = g.inCheck(), mate = g.isCheckmate();
+  S.fly = m.captured && !calm() ? { by: m.color, t: m.captured, at: Date.now() + land * .8 + FLY - 60 } : null;
+  if (theirs) trail(m.from, m.to);
+  setTimeout(() => {   // as it touches the board
+    if (S.g !== g || !$('ch-screen')) return;
+    click(m.captured ? 'capture' : check ? 'check' : 'move');
+    buzz(m.captured ? 'medium' : 'light');
+    if (!m.captured) ring(m.to);
+    if (check && !mate) sayCheck();
+  }, land * .85);
+  say(m);
   renderChrome();
   if (S.mode === 'online' && !fromRemote) sendMove(m);
   saveLocal();
@@ -629,7 +751,7 @@ async function maybeAi() {
   const fen = S.g.fen(), t0 = Date.now(), myId = S.aiId + 1;
   const mv = await think(fen, S.level);
   if (S.aiId !== myId || S.g.fen() !== fen) return;   // a new game or an undo meanwhile
-  await new Promise(r => setTimeout(r, Math.max(0, 550 + Math.random() * 350 - (Date.now() - t0))));   // never instant: it feels like a person
+  await new Promise(r => setTimeout(r, Math.max(0, (S.g.history().length ? 750 : 1300) + Math.random() * 350 - (Date.now() - t0))));   // never instant: it feels like a person
   if (S.aiId !== myId || S.g.fen() !== fen) return;
   S.busy = false;
   if (mv) play(mv); else renderChrome();
@@ -664,19 +786,12 @@ function checkEnd() {
       const lk = kingSq(r.win === 'w' ? 'b' : 'w'), wk = kingSq(r.win);
       const lose = [...S.els.entries()].find(([, v]) => v.sq === lk)?.[0], win = [...S.els.entries()].find(([, v]) => v.sq === wk)?.[0];
       lose?.classList.add('fall'); win?.classList.add('win');
-      if (wk) sparks(wk);
+      if (wk) burst(wk, PARTY, 28, 110);
+      if (S.mode === 'two' || r.win === S.me) setTimeout(confetti, 500);
     }
-    setTimeout(() => showEnd(r), r.win ? 1100 : 300);
-  }, 350);
-}
-function sparks(sq) {
-  const b = $('ch-board'), [x, y] = sqXY(sq), cols = ['#E8AE45', '#F5EFE4', 'var(--c-chumash)', 'var(--c-tehillim)', 'var(--c-tanya)', 'var(--c-rambam)'];
-  for (let i = 0; i < 28; i++) {
-    const s = document.createElement('i'); s.className = 'ch-spark';
-    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
-    s.style.cssText = 'left:' + (x * 12.5 + 6.25) + '%;top:' + (y * 12.5 + 6.25) + '%;background:' + cols[i % cols.length] + ';--x:' + Math.cos(a) * d + 'px;--y:' + (Math.sin(a) * d - 30) + 'px;--r:' + (Math.random() * 540) + 'deg;animation-delay:' + (Math.random() * .15) + 's';
-    b.appendChild(s); setTimeout(() => s.remove(), 1400);
-  }
+    const g = S.g;
+    setTimeout(() => { if (S.g === g && S.over) showEnd(r); }, r.win ? 1700 : 300);   // time to see the king go down
+  }, 650);
 }
 function card(html, id) {
   $(id || 'ch-card')?.remove();
@@ -858,7 +973,7 @@ window._chess = {
     S.busy = false; renderChrome();
     if (!mv) return;
     S.sel = mv.from; marks();
-    const t = sqEl(mv.to); t?.classList.add('over'); setTimeout(() => t?.classList.remove('over'), 1600);
+    trail(mv.from, mv.to, true);
     buzz('select');
   },
   resign() {
