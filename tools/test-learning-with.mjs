@@ -125,7 +125,7 @@ console.log('Not in the way of people who don\'t use it:');
 console.log('Inviting:');
 const ann = await open(TUE, { uid: 'ann', name: 'Ann Cohen', days: fullDays(['2026-12-19', '2026-12-20', '2026-12-21']) });
 await ann.evaluate(() => _lwOpen('invite')); await tick(ann, 800);
-ok('the invite card says what\'s shared', await text(ann, '#lw-card'), 'Learn with a friend Send a friend a link. Once they join, you\'ll each see when the other finished today\'s Chitas, and nothing else. Up to 5 friends · you can stop anytime Send invite link Not now');
+ok('the invite card says what\'s shared', await text(ann, '#lw-card'), 'Keep up Chitas with a friend See when each other finishes today Send a friend a link. Once they join, that\'s all either of you sees: whether the other finished today\'s Chitas. Up to 5 friends · you can stop anytime Send invite link Not now');
 await shot(ann, '1-invite');
 await ann.click('#lw-send'); await tick(ann, 800);
 const link = await ann.evaluate(() => window.__copied);

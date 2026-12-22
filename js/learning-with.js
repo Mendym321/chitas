@@ -313,8 +313,9 @@ async function text() { try { await navigator.share({ text: NUDGE_TEXT }); } cat
 // ── Inviting ─────────────────────────────────────────────────────────────────
 function invite() {
   if (S.with.length >= MAX) { toast('You\'re learning with ' + MAX + ' friends, the most there can be'); return; }
-  card('<h3 style="margin-top:6px">Learn with a friend</h3>'
-    + '<p class="st" style="margin:8px 6px 0">Send a friend a link. Once they join, you\'ll each see when the other finished today\'s Chitas, and nothing else.</p>'
+  card('<h3 style="margin-top:6px">Keep up Chitas with a friend</h3>'
+    + '<p class="st" style="margin:6px 6px 0">See when each other finishes today</p>'
+    + '<p class="st" style="margin:10px 6px 0;font-size:14px;color:var(--t3)">Send a friend a link. Once they join, that\'s all either of you sees: whether the other finished today\'s Chitas.</p>'
     + '<p class="tog" style="margin-top:12px">Up to ' + MAX + ' friends · you can stop anytime</p>'
     + (isGuest()
       ? '<button type="button" class="lw-btn pri" onclick="_lw.signIn(\'invite\')">Sign in to invite</button><p class="tog">You both need to be signed in, so the app knows who\'s who.</p>'
