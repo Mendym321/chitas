@@ -667,8 +667,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rb-chk-b.on svg { color:var(--c-rambam); }
 .rb-chk-s { font-size:13px; color:var(--t3); display:flex; align-items:center; gap:6px; }
 /* Rambam chapter by chapter: one soft row on top to jump to any of the day's 3 (learned the first in a sefer? go to the next) */
-.rb-jump { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px; margin:-6px 0 20px; direction:rtl; }
-.rb-jump-l { direction:ltr; margin-inline-start:2px; font:600 12px var(--ui-font); color:var(--t3); }
+.rb-jump { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:6px; margin:-6px 0 20px; }
+.rb-jump-l { margin-inline-end:2px; font:600 12px var(--ui-font); color:var(--t3); }
 .rb-jump button { min-height:30px; padding:0 12px; border:1px solid var(--border); border-radius:999px; background:none; color:var(--t2); font:500 16px 'Vilna','Frank Ruhl Libre',serif; cursor:pointer; }
 .stile-t p:first-child { font:800 22px/1.15 var(--ui-font); letter-spacing:-.3px; }
 .stile-t p:last-child { font:500 13px/1.3 var(--ui-font); opacity:.92; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
@@ -7332,9 +7332,9 @@ function _renderRambamContent() {
     + (_guideHas.rambam.length ? '<div class="tz-opts">' + _optChip('rambam', 'guide', 'Guide') + '</div>' : '')
     + (sumOn || headsOn || notesOn ? _guideTip() : '');
 
-  // Chapter by chapter: a line to jump to any of the three (just a jump: it doesn't show what's learned)
+  // Chapter by chapter: a row to jump to the 2nd or 3rd chapter (the 1st is right below it). Just a jump: it doesn't show what's learned
   if (_byChapter() && chapters.length === 3) t += '<nav class="rb-jump" aria-label="Jump to a chapter"><span class="rb-jump-l">Jump to</span>' + _rbJumpNames(chapters)
-    .map((name, i) => '<button type="button" lang="he" data-ch="' + (i + 1) + '" aria-label="Go to ' + escapeHtml(_rbChName(_rv.iso || _viewedISO(), i + 1)) + '" onclick="_rbJump(' + (i + 1) + ')">' + escapeHtml(name) + '</button>').join('') + '</nav>';
+    .map((name, i) => i ? '<button type="button" lang="he" data-ch="' + (i + 1) + '" aria-label="Go to ' + escapeHtml(_rbChName(_rv.iso || _viewedISO(), i + 1)) + '" onclick="_rbJump(' + (i + 1) + ')">' + escapeHtml(name) + '</button>' : '').join('') + '</nav>';
 
   let v = '', anyPlain = false;
 
