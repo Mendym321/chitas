@@ -549,7 +549,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-menu .ml-r { border-radius:14px; padding:10px 12px; }
 #reader-menu .ml-r + .ml-r { border-top:none; }
 #reader-menu .ml-r.rm-cur { background:color-mix(in srgb, var(--k) 12%, var(--card)); }
-#reader-menu .rm-home { margin:10px 12px 0; padding:13px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
+#reader-menu .rm-top .rm-home { flex:1; margin:0 10px 0 0; padding:9px 13px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; }
 @media (prefers-reduced-motion: reduce) { #reader-menu .rm-panel, #reader-menu .rm-shade { transition:none; } }
 .rs-rem { display:flex; align-items:center; gap:8px; min-height:36px; font-size:14px; font-weight:600; color:var(--t2); }
 .rs-rem span { flex:1; }
@@ -8731,7 +8731,7 @@ function openReaderMenu(stay) {
   m.id = 'reader-menu';
   m.innerHTML = '<div class="rm-shade" onclick="closeReaderMenu()"></div>'
     + '<div class="rm-panel" role="dialog" aria-modal="true" aria-label="' + when + '\'s learning">'
-    +   '<div class="rm-top"><button type="button" class="rm-x" onclick="closeReaderMenu()" aria-label="Close the menu"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button></div>'
+    +   '<div class="rm-top"><button type="button" class="rm-home" onclick="closeReaderMenu();_closeReaderNow()">Home</button><button type="button" class="rm-x" onclick="closeReaderMenu()" aria-label="Close the menu"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button></div>'
     +   '<div class="rm-day">'
     +     '<button type="button" class="rm-step" aria-label="The day before"' + step(dayOffset - 1) + '>' + chev(-1) + '</button>'
     +     '<div class="rm-when"><h2>' + when + '</h2><p>' + d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + ' · ' + hebMonthSpelling(new Intl.DateTimeFormat('en-u-ca-hebrew', { day: 'numeric', month: 'long' }).format(d)) + '</p></div>'
@@ -8746,7 +8746,6 @@ function openReaderMenu(stay) {
     +     (extras.length ? '<p class="rm-label">More learning</p>'
           + extras.map(id => row(id, EXTRA_TRACK_DEFS[id].label, _menuPiece(id, d), EXTRA_TRACK_DEFS[id].color, !!_trackDoneOn(id, iso))).join('') : '')
     +   '</div>'
-    +   '<button type="button" class="rm-home" onclick="closeReaderMenu();_closeReaderNow()">Home</button>'
     + '</div>';
   document.body.appendChild(m);
   if (stay === 'drag') _rmSet(m, 0);   // pulled out by the finger (_rmPull): starts shut
