@@ -3166,8 +3166,15 @@ function setGreeting() {
   if (greetEl) greetEl.textContent = tab === 'tab-stats' ? 'Progress' : tab === 'tab-profile' ? 'Profile' : dayOffset === 0 ? 'Today' : _dayName(dayOffset);
   const line = document.getElementById('heb-date-label');
   const away = Math.abs(dayOffset);
+  // At night (8 pm to 4 am) the greeting gives way to the date, so someone
+  // learning late sees which day's Chitas this is. After midnight it also
+  // says until when (the app's day switches at 4 am, appNow).
+  const night = hour >= 20 || hour < DAY_STARTS_AT;
+  // ("Sunday, Dec 20 · until 4 am": short, so it stays on one line beside the rings)
+  const tonight = hour >= 20 ? d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+    : d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) + ' · until ' + DAY_STARTS_AT + ' am';
   if (line) line.textContent = !onToday ? d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })
-    : dayOffset === 0 ? hello
+    : dayOffset === 0 ? (night ? tonight : hello)
     : away <= 6 ? d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
     : dayOffset < 0 ? away + ' days ago' : 'In ' + away + ' days';
   document.getElementById('today-rings')?.classList.toggle('hide', !onToday);
@@ -3470,7 +3477,7 @@ function _cloudIn(data) {
   if (!_busy() && schedule) renderSectionsForOffset(_viewedISO());
   try { _renderSideList(); } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) _checkNewDay(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; _checkNewDay(); if (user) setGreeting(); });   // greeting turns into the date at night
 setInterval(_checkNewDay, 60e3);
 
 // A section's reminder: a time ('HH:MM') or null for off
