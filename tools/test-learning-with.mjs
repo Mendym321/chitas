@@ -232,6 +232,55 @@ console.log('Someone signed out opens an invite:');
   await g.context().close();
 }
 
+console.log('The rare line after finishing the day:');
+{
+  const p = await open(TUE, { uid: 'gil', name: 'Gil', days: fullDays(['2026-12-19', '2026-12-20', '2026-12-21']) });
+  const shown = () => p.evaluate(() => !document.getElementById('lw-ask').hidden);
+  ok('not before the day is done', await shown(), false);
+  await markAll(p); await tick(p, 1500);
+  ok('after all four: the line, under the four', [await shown(), await text(p, '#lw-ask')], [true, 'Keep up Chitas with a friend See when each other finishes today Invite ×']);
+  await shot(p, '7-rare-line');
+  ok('counted once for today', await p.evaluate(() => user.lwAsk), { n: 1, d: '2026-12-22' });
+  await p.evaluate(() => renderSectionsForOffset(dateISO(appNow()))); await tick(p, 300);
+  ok('drawn again the same day: still there, not counted again', [await shown(), await p.evaluate(() => user.lwAsk.n)], [true, 1]);
+  const day = async iso => { await p.clock.setSystemTime(new Date(iso + 'T20:00:00')); await p.evaluate(() => { _changeDay(dateISO(appNow()), d => { d.chumash = d.tehillim = d.tanya = d.rambam = true; }); renderSectionsForOffset(dateISO(appNow())); }); await tick(p, 300); };
+  await day('2026-12-29');
+  ok('a week later: not yet (at least 2 weeks apart)', await shown(), false);
+  await day('2027-01-05');
+  ok('two weeks later: once more', [await shown(), await p.evaluate(() => user.lwAsk.n)], [true, 2]);
+  await p.click('#lw-ask .lwq-x'); await tick(p, 300);
+  ok('× hides it', await shown(), false);
+  await day('2027-02-01');
+  ok('…for good', [await shown(), await p.evaluate(() => user.lwAsk.off)], [false, true]);
+  ok('kept with the account, so other devices know', await p.evaluate(() => _userPayload().lwAsk.off), true);
+  await p.context().close();
+}
+{
+  const p = await open(TUE, { uid: 'hal', name: 'Hal', days: fullDays(['2026-12-21']) });
+  await markAll(p); await tick(p, 1500);
+  ok('not for someone new (fewer than 3 full days)', await p.evaluate(() => document.getElementById('lw-ask').hidden), true);
+  await p.context().close();
+}
+{
+  const p = await open(TUE, { uid: 'ivy', name: 'Ivy', days: fullDays(['2026-12-19', '2026-12-20', '2026-12-21']) });
+  await markAll(p); await tick(p, 1500);
+  await p.click('#lw-ask .lwq-go'); await tick(p, 800);
+  ok('Invite opens the invite card, and the line is done for good', [await text(p, '#lw-card h3'), await p.evaluate(() => [document.getElementById('lw-ask').hidden, user.lwAsk.off])], ['Keep up Chitas with a friend', [true, true]]);
+  await p.context().close();
+}
+ok('someone already using it never sees the line', await ann.evaluate(() => document.getElementById('lw-ask').hidden), true);
+
+console.log('What\'s new:');
+{
+  const p = await open(TUE, { uid: 'jo', name: 'Jo', days: fullDays(['2026-12-21']) });
+  await p.evaluate(() => { openWhatsNew(); _wnStep(1); }); await tick(p, 1200);
+  ok('a page for it, with Invite a friend', await text(p, '#whats-new-sheet .wn-pg:nth-child(2) .wn-txt'), 'NEW · 1 OF 1 Keep up Chitas with a friend See when each other finishes today, and send a 👏 or a reminder. Up to 5 friends, and only them. Invite a friend');
+  await shot(p, '8-whats-new');
+  await p.click('#whats-new-sheet .wn-go'); await tick(p, 1000);
+  ok('the button opens the invite', await text(p, '#lw-card h3'), 'Keep up Chitas with a friend');
+  await p.context().close();
+}
+
 ok('no errors on the page', pageErrors.filter(e => !/firebase|gstatic|Failed to fetch|NetworkError|Load failed/i.test(e)), []);
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nAll Learning with tests passed');
