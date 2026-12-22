@@ -26,6 +26,30 @@
     if (u && ((u.uid && u.rambamTrack) || u.started)) document.documentElement.classList.add('back');
   } catch (e) {}
 </script>
+<script>
+  // Sefaria's Tanakh puts an invisible "combining grapheme joiner" (U+034F)
+  // between two vowels under one letter, as in ירושלַ͏ִם (patach, then the
+  // hidden chirik). The app's Hebrew fonts (OT Siddur, Vilna, Heilig) have no
+  // shape for it, so the phone drew that whole letter in another font, a size
+  // bigger. Taken out of every Sefaria answer here, once, for every reader; the
+  // two vowels still show, in the reader's own font.
+  (function () {
+    var f = window.fetch;
+    if (!f) return;
+    var strip = function (s) { return s.replace(/\u034F/g, ''); };
+    window.fetch = function (input) {
+      var p = f.apply(this, arguments);
+      var url = String((input && input.url) || input || '');
+      if (url.indexOf('sefaria.org') < 0) return p;
+      return p.then(function (r) {
+        var text = r.text.bind(r);
+        r.text = function () { return text().then(strip); };
+        r.json = function () { return text().then(function (s) { return JSON.parse(strip(s)); }); };
+        return r;
+      });
+    };
+  })();
+</script>
 <meta name="theme-color" content="#1F1B16"/>
 <meta name="mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
@@ -610,7 +634,8 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .1s; }   /* the ☰ 
 .lt-body { direction:rtl; text-align:justify; text-align-last:right; font-family:'DachHeilig','Frank Ruhl Libre','Noto Serif Hebrew',serif; --rf-sz:19px; --rf-lh:1.6; color:var(--t1); margin-bottom:.15em; }
 .lt-body.lt-last { text-align-last:center; }
 .lt-sefer { font-synthesis:none; }   /* never a made-up bold: everything in the one regular Heilig face */
-.lt-sefer .lt-open { font-weight:400; font-size:1.4em; line-height:1; }   /* the opening words: the title's face, larger */
+.lt-sefer .lt-open { font-weight:400; font-size:1.1em; line-height:1; }   /* the opening words: a touch larger, as in the printed sefer (they were 1.4em); line-height:1 keeps the first line's spacing the same as the rest */
+.lt-sefer .lt-drop { float:right; font-size:1.5em; line-height:1; margin:.11em 0 .4em .35em; }   /* the first bold word, as in the sefer: its letters' top level with its row's (measured in a screenshot), a little space before the next word, and a bottom margin that always reaches into the second line, so that line is indented beside it on every phone (without it the box ended 0.1px past the first line and some phones dropped the indent) */
 .lt-sefer .lt-em { font-weight:400; font-size:1.15em; }
 .lt-sefer .lt-body small { font-size:.78em; color:var(--t2); }
 .hy-head { display:flex; align-items:baseline; justify-content:space-between; gap:10px; direction:rtl; margin:14px 0 18px; padding:9px 2px 8px; border-top:3px double var(--t1); border-bottom:1px solid var(--border); font-family:'Vilna','Frank Ruhl Libre',serif; color:var(--t1); }   /* the day's line in Vilna, like Dvar Malchus's */
@@ -980,7 +1005,23 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .1s; }   /* the ☰ 
 .th-note { font-size:13px; color:var(--t3); margin-top:4px; direction:ltr; }
 .th-wait { font-size:var(--fs-1); color:var(--t3); text-align:center; padding:6px 0 4px; direction:ltr; }
 .th-wait button { border:none; background:none; color:var(--c-tehillim); font:700 var(--fs-1) var(--ui-font); cursor:pointer; padding:0; }
+/* A birthday chapter (see _bdWatch): gold number and a "Mazal tov" line; the number rolls in once */
+.th-bd .th-ch-num { color:var(--gold); }
+.th-bd.bd-wait .th-ch-num { color:var(--t1); }
+#tehillim-personal .th-bd.th-chapter .th-day.th-who { direction:ltr; text-align:center; font:600 13px var(--ui-font); color:var(--t2); margin:2px 0 10px; }
+#tehillim-personal .th-bd .th-day.th-who b { font:800 15px var(--title-font); color:var(--gold); }
+.th-bd.bd-wait .th-who { opacity:0; transform:translateY(8px); }
+.th-bd.bd-go .th-who { transition:opacity .5s ease .45s, transform .5s ease .45s; }
+.bd-roll { display:inline-block; height:1.2em; line-height:1.2em; overflow:hidden; vertical-align:top; }
+.bd-roll i { display:block; height:1.2em; font-style:normal; transform:translateY(-100%); }
+.th-bd.bd-wait .bd-roll i { transform:none; }
+.th-bd.bd-go .bd-roll i { transition:transform .7s cubic-bezier(.34,1.56,.64,1); }
+.th-bd.bd-go .th-ch-num { transition:color .3s ease .35s; animation:bdPulse .6s ease .4s; }
+@keyframes bdPulse { 50% { transform:scale(1.12); } }
+.bd-fx { position:fixed; inset:0; width:100%; height:100%; z-index:10050; pointer-events:none; }
 .th-personal { margin-top:30px; padding-top:18px; border-top:1px solid var(--border); }
+.th-personal.th-first { margin-top:6px; padding-top:0; border-top:none; margin-bottom:26px; padding-bottom:22px; border-bottom:1px solid var(--border); }   /* on top, before the day's chapters */
+.th-day-head + .th-note { margin-bottom:4px; }
 .th-personal-head { display:flex; align-items:center; justify-content:space-between; }
 .th-personal-head p { font:800 var(--fs-3) var(--ui-font); color:var(--t1); }
 .th-personal-head button { display:flex; align-items:center; gap:5px; padding:7px 12px; border-radius:999px; border:none; background:var(--card2); color:var(--t1); font:700 13px var(--ui-font); cursor:pointer; }
@@ -1046,7 +1087,7 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .1s; }   /* the ☰ 
 .smk-n { font-size:.62em; color:var(--rc); font-weight:600; }
 .smk-he2 { font-size:.88em; }
 .smk-onk { font-size:.72em; color:var(--t2); }
-.smk-jump { position:sticky; top:0; z-index:2; display:flex; gap:6px; overflow-x:auto; direction:rtl; padding:8px 0 10px; margin:0 0 6px; background:var(--bg); scrollbar-width:none; }
+.smk-jump { position:sticky; top:0; z-index:2; display:flex; gap:6px; overflow-x:auto; overscroll-behavior-x:contain; direction:rtl; padding:8px 0 10px; margin:0 0 6px; background:var(--bg); scrollbar-width:none; }
 .smk-jump::-webkit-scrollbar { display:none; }
 .smk-jump button:first-child { margin-inline-start:auto; }
 .smk-jump button:last-child { margin-inline-end:auto; }
@@ -1070,6 +1111,8 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .1s; }   /* the ☰ 
 .sm-digest .sm-name { font:800 17px/1.3 var(--ui-font); color:var(--t1); margin-bottom:3px; }
 .sm-digest .sm-verse { font-family:var(--read-font); font-style:italic; font-size:15px; color:var(--t2); margin-bottom:8px; }
 .sm-digest .sm-where { font-size:12px; color:var(--t3); margin-top:8px; }
+.sm-where-top { font-size:12px; color:var(--t3); text-align:center; margin:2px 0 6px; }
+.sm-credit { font-size:11px; color:var(--t3); text-align:right; margin:6px 0 0; }
 .sm-same, .sm-soon { font-size:13px; color:var(--t3); text-align:center; margin:10px 0; }
 .sm-soon button { border:none; background:none; padding:0; color:var(--rc); font:700 13px var(--ui-font); cursor:pointer; }
 /* Reading the same text further on another device: a quiet offer, never a jump */
@@ -1099,6 +1142,134 @@ html.rm-on #reader-menu-btn { opacity:0; transition:opacity .1s; }   /* the ☰ 
 .rem-ask-fine { margin-top:8px; font-size:13px; line-height:1.45; color:var(--t3); text-align:center; }
 .rem-blocked { margin:4px 0 14px; padding:16px; border-radius:var(--r-s); background:var(--card2); }
 .rem-blocked p { font-size:14px; line-height:1.45; color:var(--t2); margin-top:4px; }
+/* Nittel Nacht: a card on Home that evening (_nittelCard) */
+#nittel-card { display:flex; align-items:center; gap:12px; width:100%; margin-top:16px; padding:14px 14px 14px 14px; border:none; border-radius:var(--r-m); text-align:left; cursor:pointer; font-family:var(--ui-font);
+  color:#F5EFE4; background:radial-gradient(120% 140% at 100% 0%, #3A3352 0%, #1E1A24 55%, #15120F 100%); box-shadow:0 10px 30px rgba(20,16,30,.25); }
+#nittel-card[hidden] { display:none; }
+#nittel-card:active { transform:scale(.98); }
+#nittel-card .nc-ic { flex:none; display:grid; place-items:center; width:44px; height:44px; border-radius:14px; background:var(--gold); color:#1F1B16; }
+#nittel-card .nc-t { flex:1; min-width:0; }
+#nittel-card b { display:block; font:800 17px var(--title-font); letter-spacing:-.01em; }
+#nittel-card small { display:block; font-size:13.5px; color:rgba(245,239,228,.7); margin-top:2px; }
+#nittel-card .nc-go { flex:none; padding:9px 16px; border-radius:999px; background:#F5EFE4; color:#1F1B16; font:700 14px var(--ui-font); }
+/* What's new (openWhatsNew): a floating glass card over Home, one change a page */
+.wn-back { position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center; padding:22px; background:rgba(20,16,12,.32); -webkit-backdrop-filter:blur(14px) saturate(1.2); backdrop-filter:blur(14px) saturate(1.2); animation:fadeIn .25s ease both; }
+.wn-back.out { animation:wnFade .2s ease both; }
+.wn-back.out .wn { animation:wnOut .2s ease both; }
+@keyframes wnFade { to { opacity:0; } }
+@keyframes wnOut { to { opacity:0; transform:scale(.94); } }
+.wn { width:100%; max-width:380px; border-radius:30px; overflow:hidden; font-family:var(--ui-font); color:var(--t1);
+  background:color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter:blur(30px) saturate(1.6); backdrop-filter:blur(30px) saturate(1.6);
+  box-shadow:0 30px 80px rgba(0,0,0,.3), inset 0 0 0 1px color-mix(in srgb, var(--t1) 8%, transparent);
+  animation:wnIn .5s cubic-bezier(.2,.9,.25,1.12) both; }
+@keyframes wnIn { from { opacity:0; transform:scale(.88) translateY(24px); } to { opacity:1; transform:none; } }
+.wn-track { display:flex; transition:transform .42s cubic-bezier(.25,.9,.3,1); }
+.wn-pg { flex:0 0 100%; min-width:0; }
+.wn-vis { position:relative; height:210px; margin:10px 10px 0; border-radius:22px; overflow:hidden; display:flex; align-items:center; justify-content:center; background:#1F1B16; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06); }
+.wn-vis::before { content:''; position:absolute; inset:0; background:radial-gradient(70% 70% at 50% 100%, color-mix(in srgb, var(--wc) 55%, transparent), transparent 75%); }
+.wn-vis > * { position:relative; }
+.wn-txt { padding:18px 22px 4px; text-align:center; }
+.wn-k { font:700 12px var(--ui-font); letter-spacing:.1em; text-transform:uppercase; color:var(--gold); }
+.wn-h { font:800 26px/1.1 var(--title-font); letter-spacing:-.02em; margin-top:6px; }
+.wn-s { font-size:15px; line-height:1.45; color:var(--t2); margin:8px 4px 0; }
+.wn-go { margin-top:12px; padding:9px 16px; border:none; border-radius:999px; background:color-mix(in srgb, var(--wc) 18%, transparent); color:var(--t1); font:700 14px var(--ui-font); cursor:pointer; }
+.wn-foot { padding:16px 22px 22px; }
+.wn-dots { display:flex; justify-content:center; gap:6px; margin-bottom:16px; }
+.wn-dots i { width:7px; height:7px; border-radius:4px; background:var(--hi); transition:width .3s, background .3s; }
+.wn-dots i.on { width:20px; background:var(--t1); }
+.wn-row { display:flex; gap:10px; }
+.wn-row button { flex:1; height:50px; border:none; border-radius:999px; font:700 15.5px var(--ui-font); cursor:pointer; }
+.wn-later { background:var(--card2); color:var(--t1); }
+.wn-next { background:var(--t1); color:var(--bg); }
+.wn-row button:active, .wn-go:active { transform:scale(.97); }
+/* the pictures: each plays as its page comes in (.seen) */
+.wn-page { width:82%; padding:14px 16px 16px; border-radius:16px; background:#FBF7EF; color:#1F1B16; box-shadow:0 20px 50px rgba(0,0,0,.45); transform:rotate(-2deg) translateY(18px); }
+.wn-ph { text-align:center; direction:rtl; font:700 12px 'Vilna', serif; color:#A8700F; margin-bottom:8px; }
+.wn-he { direction:rtl; text-align:justify; font:400 15px/1.65 'Vilna', serif; }
+.wn-lt { --t1:#1F1B16; font-size:15px; line-height:1.6; text-align:justify; }
+.wn-daf { --t2:#6b6152; --card2:#F1E9D8; transform:rotate(-2deg) translateY(30px); padding-top:16px; }
+.wn-dh { text-align:center; direction:rtl; font:700 17px/1.25 'Vilna', serif; }
+.wn-de { text-align:center; font:500 10px var(--ui-font); color:#8a7f6e; margin:2px 0 8px; }
+.wn-gm { direction:rtl; text-align:justify; font:400 15.5px/1.75 'Vilna', 'Shlomo', serif; }
+.wn-gm + .wn-gm { margin-top:6px; }
+.wn-gm .g-chips span { font-size:9px; line-height:14px; }
+.wn-al { transform:translateY(18px); }
+.wn-pills { direction:rtl; display:flex; gap:5px; margin-bottom:10px; overflow:hidden; }
+.wn-pills span { flex:none; padding:4px 10px; border-radius:999px; background:#F1E9D8; font:600 12px 'Vilna', serif; }
+.wn-pills span.on { background:#9C6B30; color:#fff; }
+.seen .wn-pills { animation:wnPills 1.4s .3s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes wnPills { from { transform:translateX(-40px); } }
+.wn-stack { width:80%; display:flex; flex-direction:column; gap:10px; }
+.wn-stack div { display:flex; justify-content:space-between; align-items:center; padding:16px 16px; border-radius:16px; font:600 15px var(--ui-font); color:#F5EFE4; background:rgba(255,255,255,.07); }
+.wn-stack span { width:54px; height:8px; border-radius:4px; background:rgba(255,255,255,.18); }
+.wn-row1 { background:color-mix(in srgb, var(--wc) 35%, transparent) !important; box-shadow:0 0 0 1.5px color-mix(in srgb, var(--wc) 80%, white 20%); }
+.seen .wn-row1 { animation:wnLift 1.4s .35s cubic-bezier(.3,.9,.3,1) both; }
+.seen .wn-row2 { animation:wnDrop 1.4s .35s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes wnLift { from { transform:translateY(58px); } }
+@keyframes wnDrop { from { transform:translateY(-58px); } }
+.wn-perakim { direction:rtl; display:flex; gap:10px; }
+.wn-perakim span { display:flex; flex-direction:column; align-items:center; gap:10px; padding:16px 14px 14px; border-radius:16px; background:rgba(255,255,255,.07); color:#F5EFE4; font:700 15px 'Vilna', serif; }
+.wn-perakim i { display:grid; place-items:center; width:34px; height:34px; border-radius:10px; border:2px solid rgba(255,255,255,.35); color:transparent; }
+.seen .wn-perakim i { animation:wnTick .35s calc(.5s + var(--i) * .45s) ease both; }
+@keyframes wnTick { to { background:var(--wc); border-color:var(--wc); color:#fff; } }
+.wn-chat { width:80%; display:flex; flex-direction:column; gap:8px; }
+.wn-chat p { max-width:85%; padding:11px 15px; border-radius:20px; font:500 15px var(--ui-font); }
+.wn-b1 { align-self:flex-start; background:#F5EFE4; color:#1F1B16; border-bottom-left-radius:6px; }
+.wn-b2 { align-self:flex-end; display:flex; gap:5px; background:var(--wc); border-bottom-right-radius:6px; }
+.wn-b2 i { width:8px; height:8px; border-radius:50%; background:#fff; opacity:.5; animation:wnDot 1.2s infinite; }
+.wn-b2 i:nth-child(2) { animation-delay:.15s; } .wn-b2 i:nth-child(3) { animation-delay:.3s; }
+@keyframes wnDot { 30% { opacity:1; transform:translateY(-3px); } }
+.wn-big { display:grid; place-items:center; width:92px; height:92px; border-radius:28px; background:var(--wc); color:#fff; }
+/* the opening */
+.wn-rings { transform:rotate(-90deg); }
+.wn-rings circle { animation:wnRing 1.1s calc(.25s + var(--i) * .14s) cubic-bezier(.5,0,.2,1) forwards; }
+@keyframes wnRing { to { stroke-dashoffset:0; } }
+.wn-spark { position:absolute; top:calc(50% - 15px); left:calc(50% - 15px); animation:wnSpark .6s 1.25s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes wnSpark { from { transform:scale(0) rotate(-90deg); opacity:0; } }
+.wn-intro .wn-txt > * { animation:fadeUp .5s ease both; }
+.wn-intro .wn-k { animation-delay:.9s; } .wn-intro .wn-h { animation-delay:1s; } .wn-intro .wn-s { animation-delay:1.15s; }
+.wn-big-h { font-size:30px; }
+@media (prefers-reduced-motion: reduce) { .wn, .seen .wn-row1, .seen .wn-row2, .seen .wn-pills { animation:none; } .wn-track { transition:none; } }   /* Reduce Motion: nothing slides; the rings, ticks and fades still play */
+/* Sign-in ask (openSigninAsk): a few messages from Chitas, typed in one by one */
+.si-back { position:fixed; inset:0; z-index:9998; display:flex; align-items:flex-end; justify-content:center; padding:0 10px calc(12px + env(safe-area-inset-bottom)); background:rgba(31,27,22,.38); animation:fadeIn .25s ease both; }
+.si-back.out { animation:wnFade .22s ease both; }
+.si-back.out .si-card { animation:siDown .22s ease both; }
+.si-card { width:100%; max-width:420px; background:var(--bg); border-radius:28px; padding:18px 18px 10px; font-family:var(--ui-font); box-shadow:0 20px 60px rgba(0,0,0,.25); animation:siUp .5s cubic-bezier(.2,.9,.25,1.08) both; }
+@keyframes siUp { from { opacity:0; transform:translateY(60px); } }
+@keyframes siDown { to { opacity:0; transform:translateY(40px); } }
+.dark .si-card { box-shadow:0 20px 60px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.09); }
+.si-who { display:flex; align-items:center; gap:9px; margin-bottom:12px; }
+.si-who img { width:30px; height:30px; border-radius:8px; }
+.si-who b { font:700 14px var(--ui-font); color:var(--t1); }
+.si-who span { font-size:12.5px; color:var(--t3); margin-left:auto; }
+.si-msgs { min-height:0; }
+.si-bub { background:var(--card2); color:var(--t1); font-size:15.5px; line-height:1.42; padding:10px 14px; border-radius:18px 18px 18px 6px; margin:0 0 6px; max-width:88%; width:fit-content; transform-origin:0 100%; animation:siPop .38s cubic-bezier(.2,.9,.3,1.25) both; }
+.si-bub + .si-bub { border-radius:6px 18px 18px 18px; }
+@keyframes siPop { from { opacity:0; transform:scale(.6) translateY(8px); } }
+.si-list { max-width:100%; }
+.si-list ul { list-style:none; margin:0; padding:2px 0; }
+.si-list li { display:flex; align-items:center; gap:9px; padding:4px 0; font-size:15px; opacity:0; transform:translateX(-6px); transition:opacity .3s ease, transform .3s ease; }
+.si-list li.on { opacity:1; transform:none; }
+.si-list li i { flex:none; width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--c); color:#fff; transform:scale(.4); transition:transform .35s cubic-bezier(.2,.9,.3,1.4); }
+.si-list li.on i { transform:none; }
+.si-dots { display:inline-flex; gap:4px; padding:14px 16px; }
+.si-dots i { width:7px; height:7px; border-radius:50%; background:var(--t3); animation:siDot 1s ease-in-out infinite; }
+.si-dots i:nth-child(2) { animation-delay:.15s; } .si-dots i:nth-child(3) { animation-delay:.3s; }
+@keyframes siDot { 0%, 60%, 100% { opacity:.35; transform:none; } 30% { opacity:1; transform:translateY(-3px); } }
+.si-acts { max-height:0; overflow:hidden; opacity:0; transform:translateY(8px); transition:max-height .45s cubic-bezier(.2,.8,.2,1), opacity .35s .1s ease, transform .35s .1s ease; pointer-events:none; }
+.si-acts.on { max-height:220px; opacity:1; transform:none; pointer-events:auto; }
+.si-btns { display:flex; gap:8px; margin-top:10px; }
+.si-btns button { flex:1; height:48px; border-radius:14px; border:none; font:700 15px var(--ui-font); display:flex; align-items:center; justify-content:center; gap:7px; cursor:pointer; }
+.si-btns button:active { transform:scale(.97); }
+.si-btns button:disabled { opacity:.6; }
+.si-ap { background:#000; color:#fff; }
+.dark .si-ap { background:#fff; color:#000; }
+.si-gg { background:var(--card2); color:var(--t1); }
+.si-err { font-size:13px; color:var(--red); text-align:center; margin-top:8px; }
+.si-later { display:block; margin:4px auto 0; background:none; border:none; color:var(--t3); font:600 14.5px var(--ui-font); padding:10px; cursor:pointer; }
+/* Reduce Motion: the messages still come in one by one (a fade), nothing slides, pops or bounces */
+@media (prefers-reduced-motion: reduce) { .si-card { animation:fadeIn .25s ease both; } .si-bub { animation:fadeIn .3s ease both; } .si-dots i { animation:siBlink 1s ease-in-out infinite; } .si-list li, .si-acts { transform:none; } .si-list li i { transform:none; transition:none; } }
+@keyframes siBlink { 0%, 100% { opacity:.35; } 50% { opacity:1; } }
 .rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
 .rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
@@ -1658,6 +1829,8 @@ onAuthStateChanged(auth, user => {
 window._fsDb    = db;
 window._fsDoc   = doc;
 window._fsGetDoc = getDoc;
+// …and what a live chess game on Nittel Nacht needs (js/nittel-chess.js)
+window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp };
 </script>
 </head>
 <body>
@@ -1695,6 +1868,16 @@ window._fsGetDoc = getDoc;
       message = String(message || '').slice(0, 300);
       if (!message || __errSent >= 5 || /^(localhost|127\.)/.test(location.hostname)) return;
       if (/ResizeObserver loop|^Script error\.?$|extension:\/\/|Load failed|Failed to fetch|NetworkError|AbortError|cancelled|The operation was aborted|Network request failed/i.test(message + ' ' + where)) return;
+      // iPhone storage lost (see __idbLost below): the page fixes it itself by
+      // reloading, so it isn't worth a line in the list. Only if it comes back
+      // within 10 minutes of that reload (the reload didn't help) is it sent,
+      // marked so, as that one would need a closer look.
+      if (/Indexed ?Database server lost/i.test(message)) {
+        var lastIdb = 0;
+        try { lastIdb = +(localStorage.getItem('chitas_idb_reload') || 0); } catch (e) {}
+        if (Date.now() - lastIdb >= 10 * 60e3) return;
+        message += ' (again, after the automatic reload)';
+      }
       var key = 'chitas_err_' + (message + where).replace(/\W+/g, '').slice(0, 60), today = new Date().toISOString().slice(0, 10);
       try { if (localStorage.getItem(key) === today) return; localStorage.setItem(key, today); } catch (e) {}
       __errSent++;
@@ -1915,6 +2098,8 @@ window._fsGetDoc = getDoc;
       <div id="tiles-wrap"><div id="sections-list" class="tiles4" style="display:none;"></div></div>
       <!-- The day's dedication, when someone sponsored it (/sponsor/, api/dedication.js): a plaque under the four -->
       <div id="dedication" hidden></div>
+      <!-- Nittel Nacht evening only: a game of chess (_nittelCard) -->
+      <button type="button" id="nittel-card" hidden onclick="openNittel()"></button>
       <p id="day-readonly" style="display:none;"></p>
       <div id="omer" style="display:none;"></div>
       <div id="review-ready" style="display:none;"></div>
@@ -1976,6 +2161,7 @@ window._fsGetDoc = getDoc;
       <p class="ps-label">About</p>
       <div class="ps-card">
         <button type="button" onclick="openFeedback('feedback')" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg></span><span class="ps-row-label">Send feedback</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        <button type="button" onclick="openWhatsNew()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span><span class="ps-row-label">What's new</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <a id="ps-sponsor-row" href="/sponsor/" target="_blank" rel="noopener" class="ps-row" style="text-decoration:none;"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 2.6 3.5 4.6 3.5 6.5a3.5 3.5 0 0 1-7 0C8.5 7.6 10 5.6 12 3z"/><rect x="8" y="13" width="8" height="8" rx="2"/></svg></span><span class="ps-row-label">Sponsor a day of learning</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
         <a href="/privacy.html" target="_blank" rel="noopener" class="ps-row" style="text-decoration:none;"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg></span><span class="ps-row-label">Privacy</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></a>
         <button onclick="openCredits()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg></span><span class="ps-row-label">Texts and credits</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
@@ -2437,8 +2623,9 @@ async function signInWith(provider) {
 // "Start learning": a local profile on this phone. Rambam track defaults to
 // 3 chapters and is asked the first time Rambam is opened.
 function obStartGuest() {
-  user = { ...blankUser(), started: true, rambamTrack: '3', rambamTrackAsked: false };
+  user = { ...blankUser(), started: true, since: dateISO(appNow()), rambamTrack: '3', rambamTrackAsked: false };
   saveUser();
+  _wnMark();   // new here: no What's new for this update
   _showMainApp();
   showLoaderSafe();
   init();
@@ -2465,8 +2652,14 @@ function _personalPsalms(d) {
   const opts = user.tehillimFixedOpts || {};
   const fixed = TEHILLIM_FIXED.filter(p => opts[p.label.toLowerCase()] !== false);
   return [...fixed, ...(user.tehillimPeople || [])]
-    .map(p => ({ ...p, chapter: personalTehillimChapter(p, d) }))
-    .filter(p => p.chapter);
+    .map(p => ({ ...p, chapter: personalTehillimChapter(p, d), birthday: isTehillimBirthday(p, d) }))
+    .filter(p => p.chapter)
+    .map((p, i, all) => {
+      // ?birthday (a test link): your first person, or the Rebbe, has a birthday today
+      if (!_BD_TRY || all.some(q => q.birthday)) return p;
+      const pick = all.find(q => !TEHILLIM_FIXED.some(f => f.label === q.label)) || all[0];
+      return p === pick ? { ...p, birthday: true } : p;
+    });
 }
 
 // A chapter's text, in the same translation and cleaned the same way as the
@@ -2488,12 +2681,81 @@ function _tehillimDay() {
   return iso ? new Date(iso + 'T12:00:00') : appNow();
 }
 
-// Under the day's Tehillim: each person's chapter, with their name under its
+// ── A birthday in Personal Tehillim ───────────────────────────────────────────
+// On someone's Hebrew birthday their chapter moves on. When that chapter comes
+// into view, its number rolls from last year's to the new one and turns gold,
+// a little confetti pops out of it, and "Mazal tov, Chaya!" appears under it.
+// Once a person a day; after that it just stays gold. ?birthday is a test link:
+// your first person (or the Rebbe) has a birthday today, and it plays every time.
+const _BD_TRY = /[?&]birthday\b/.test(location.search);
+const _bdKey = p => [p.label, p.heDay, p.heMonth, p.heYear].join('|');
+function _bdSeen(iso) {
+  try { const s = JSON.parse(localStorage.getItem('chitas_bd_seen') || '{}'); return s.iso === iso ? s.keys || [] : []; } catch (e) { return []; }
+}
+function _bdMarkSeen(iso, key) {
+  const keys = _bdSeen(iso); if (keys.includes(key)) return;
+  try { localStorage.setItem('chitas_bd_seen', JSON.stringify({ iso, keys: [...keys, key] })); } catch (e) {}
+}
+const _bdCalm = () => _BD_TRY ? false : matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The line under the number: the Rebbe and Rebbetzin by their day, everyone else by name
+function _bdLine(p) {
+  if (p.label === 'Rebbe') return '<b>Yud-Aleph Nissan</b> · The Rebbe\'s new chapter';
+  if (p.label === 'Rebbetzin') return '<b>Chof-Hei Adar</b> · The Rebbetzin\'s new chapter';
+  return '<b>Mazal tov, ' + escapeHtml(p.label) + '!</b> · New chapter today';
+}
+// A birthday chapter's number: waiting (last year's, plain) until it's seen, then gold
+function _bdNum(p, lang) {
+  const n = c => lang !== 'en' ? _toHebrewNumeral(c) + '.' : 'Psalm ' + c;
+  const iso = dateISO(_tehillimDay()), done = !_BD_TRY && _bdSeen(iso).includes(_bdKey(p)) || _bdCalm() || p.chapter < 2;
+  return done ? { done, html: n(p.chapter) } : { done, html: '<span class="bd-roll" aria-label="' + n(p.chapter) + '"><i>' + n(p.chapter - 1) + '</i><i>' + n(p.chapter) + '</i></span>' };
+}
+// Watch for each waiting birthday chapter to come into view
+let _bdObs = null;
+function _bdWatch() {
+  _bdObs?.disconnect();
+  const els = document.querySelectorAll('#tehillim-personal .th-bd.bd-wait');
+  if (!els.length || !('IntersectionObserver' in window)) return;
+  _bdObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { _bdObs.unobserve(e.target); _bdPlay(e.target); } }), { threshold: 0.6 });
+  els.forEach(el => _bdObs.observe(el.querySelector('.th-ch-num') || el));
+}
+function _bdPlay(numEl) {
+  const ch = numEl.closest('.th-bd'); if (!ch || !ch.classList.contains('bd-wait')) return;
+  _bdMarkSeen(dateISO(_tehillimDay()), ch.dataset.bd);
+  ch.classList.remove('bd-wait'); ch.classList.add('bd-go');
+  setTimeout(() => { const r = numEl.getBoundingClientRect(); _confetti(r.left + r.width / 2, r.top + r.height / 2, ch.dataset.gold === '1'); }, 380);
+}
+// A small burst of confetti from (x, y): the four sections' colours and gold
+// (gold only for the Rebbe and Rebbetzin). Drawn on a canvas above everything,
+// gone after three seconds.
+function _confetti(x, y, goldOnly) {
+  const cv = document.createElement('canvas'), dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.className = 'bd-fx'; cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; document.body.appendChild(cv);
+  const ctx = cv.getContext('2d'); ctx.scale(dpr, dpr);
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const colors = goldOnly ? ['#E8AE45', '#F2D488', '#C99A3A'] : [css('--gold'), css('--c-chumash'), css('--c-tehillim'), css('--c-tanya'), css('--c-rambam'), '#F2D488'];
+  const ps = Array.from({ length: 80 }, (_, i) => { const a = -Math.PI / 2 + (Math.random() - .5) * 2.5, v = 560 * (.45 + Math.random() * .75);
+    return { vx: Math.cos(a) * v, vy: Math.sin(a) * v - 90, r: Math.random() * 6, vr: (Math.random() - .5) * 14, w: 5 + Math.random() * 5, h: 8 + Math.random() * 6, c: colors[i % colors.length], round: Math.random() < .3, life: 2.2 + Math.random() * 1.2 }; });
+  const k = 2.2, g = 520, t0 = performance.now();
+  const frame = now => {
+    const t = (now - t0) / 1000; ctx.clearRect(0, 0, innerWidth, innerHeight);
+    if (t > 3.5) return cv.remove();
+    const e = 1 - Math.exp(-k * t);
+    ps.forEach(q => { if (t > q.life) return;
+      ctx.save(); ctx.globalAlpha = Math.min(1, (q.life - t) / .6);
+      ctx.translate(x + q.vx / k * e, y + q.vy / k * e + g / k * (t - e / k)); ctx.rotate(q.r + q.vr * t); ctx.scale(1, Math.cos(t * 6 + q.r)); ctx.fillStyle = q.c;
+      if (q.round) { ctx.beginPath(); ctx.arc(0, 0, q.w / 2, 0, 7); ctx.fill(); } else ctx.fillRect(-q.w / 2, -q.h / 2, q.w, q.h);
+      ctx.restore(); });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}
+
+// Above the day's Tehillim (below it when the list is empty): each person's chapter, with their name under its
 // number. Drawn with the text and again as each chapter arrives, so it never
 // waits on anything else.
 function _personalPsalmsHTML(lang) {
   const people = _personalPsalms(_tehillimDay());
-  let h = '<div class="th-personal">'
+  let h = '<div class="th-personal' + (people.length ? ' th-first' : '') + '">'
     + '<div class="th-personal-head"><p>Personal Tehillim</p>'
     +   '<button type="button" onclick="_openTehillimPeopleManager()">' + (people.length ? 'People' : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add person') + '</button>'
     + '</div>';
@@ -2501,6 +2763,14 @@ function _personalPsalmsHTML(lang) {
   people.forEach(p => {
     _loadPsalm(p.chapter);
     const t = _psalmText[p.chapter], who = lang === 'en' ? 'For ' + escapeHtml(p.label) : escapeHtml(p.label);
+    if (t && typeof t === 'object' && p.birthday) {
+      // Their birthday: the same chapter, marked (see _bdWatch)
+      const num = _bdNum(p, lang), gold = p.label === 'Rebbe' || p.label === 'Rebbetzin' ? '1' : '0';
+      h += _thChapterHTML({ psalmNum: p.chapter, startVerse: 1, he: t.he, en: t.en }, lang, _bdLine(p), true)
+        .replace('<div class="th-chapter', '<div data-bd="' + escapeHtml(_bdKey(p)) + '" data-gold="' + gold + '" class="th-bd' + (num.done ? '' : ' bd-wait') + ' th-chapter')
+        .replace(/<p class="th-ch-num">[^<]*<\/p>/, '<p class="th-ch-num">' + num.html + '</p>');
+      return;
+    }
     if (t && typeof t === 'object') { h += _thChapterHTML({ psalmNum: p.chapter, startVerse: 1, he: t.he, en: t.en }, lang, who, true); return; }
     h += '<div class="th-chapter' + (lang !== 'en' ? ' he' : '') + '"><p class="th-ch-num">' + (lang !== 'en' ? _toHebrewNumeral(p.chapter) + '.' : 'Psalm ' + p.chapter) + '</p><p class="th-day th-who">' + who + '</p>'
       + (t === 'failed'
@@ -2511,9 +2781,8 @@ function _personalPsalmsHTML(lang) {
   return h + '</div>';
 }
 
-// Personal Tehillim lives after the day's chapters, where few scroll to find it.
-// So until someone adds a person (or says not now), a small card at the top
-// says what it is, with the way in. Quiet: once, and then it's gone for good.
+// Until someone adds a person of their own (or says not now), a small card at
+// the top says what Personal Tehillim is, with the way in. Quiet: once, and then it's gone for good.
 function _thHintHTML() {
   if ((user.tehillimPeople || []).length) return '';
   try { if (localStorage.getItem('chitas_th_hint_off')) return ''; } catch (e) {}
@@ -2529,7 +2798,12 @@ function _thHintOff() {
 function _renderPersonalPsalms() {
   if ((user.tehillimPeople || []).length) document.getElementById('th-hint')?.remove();
   const el = document.getElementById('tehillim-personal');
-  if (el && _rv.sid === 'tehillim') el.innerHTML = _personalPsalmsHTML(localStorage.getItem('chitas_lang_tehillim') || 'he');
+  if (!el || _rv.sid !== 'tehillim') return;
+  // Someone turned the first one on, or the last one off: it moves (top ↔ end)
+  const onTop = !!el.querySelector('.th-first'), shouldTop = _personalPsalms(_tehillimDay()).length > 0;
+  if (onTop !== shouldTop) return _renderTehillimContent();
+  el.innerHTML = _personalPsalmsHTML(localStorage.getItem('chitas_lang_tehillim') || 'he');
+  _bdWatch();
 }
 
 // ── Tehillim people sheet ─────────────────────────────────────────────────────
@@ -2966,6 +3240,9 @@ async function init() {
     setTimeout(() => _saveAhead().catch(() => {}), 20000);
 
     hideLoader();
+    _whatsNewQueue();   // after an update: what's new, once
+    _nittelQueue();     // Nittel Nacht: a game of chess instead
+    _signinAskQueue();  // signed out: a friendly ask to sign in, on the 3rd day
     // Check if we're in Omer period → auto-show Sotah
     _checkSotahOmer().then(() => {
       const d = appNow();
@@ -2974,6 +3251,7 @@ async function init() {
   } catch(e) {
     hideLoader();
     document.getElementById('main-app')?.classList.add('ready'); // make sure the error is visible
+    try { _nittelQueue(); } catch (e2) {}   // no schedule, but chess still works
     document.getElementById('skeletons').style.display = 'none';
     document.getElementById('api-error').style.display = 'flex';
     document.getElementById('progress-title').textContent = 'Schedule unavailable';
@@ -3465,7 +3743,7 @@ function _remAskTimes(now = new Date()) {
 var _remAskTimer = null;
 var _remShown = id => { const el = document.getElementById(id); return !!el && el.getClientRects().length > 0 && getComputedStyle(el).display !== 'none'; };
 var _remAskFree = () => !document.hidden && !_busy() && document.getElementById('tab-learn')?.classList.contains('active')
-  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'onboarding'].some(_remShown)
+  && !['moment-modal', 'signin-sheet', 'reminders-modal', 'rem-ask-sheet', 'whats-new-sheet', 'nittel-sheet', 'ch-screen', 'si-ask', 'onboarding'].some(_remShown)
   && ![...document.querySelectorAll('.ps-modal-sheet')].some(el => el.getClientRects().length);
 // Not yet asked, or asked once on an earlier day
 function _remAskDue() { const st = _remAskState(); return st.n === 0 || (st.n === 1 && st.d < dateISO(appNow())); }
@@ -3504,6 +3782,274 @@ async function _remTurnOn(time) {
   if (!await _remAllow()) return;
   await _remSetAll(time);
   fire('Reminder set for ' + _fmtTime(time) + '. Change it in Profile.');
+}
+// ── What's new ────────────────────────────────────────────────────────────────
+// A short sheet, once, after an update with something worth telling. To
+// announce the next one: change WHATS_NEW (a new id, new items). Everyone who
+// was here before sees it once; people who join after it never do (they get
+// the welcome instead). Profile › What's new opens the latest any time.
+// Seen: chitas_whatsnew holds the id of the last one shown or skipped.
+const WHATS_NEW = {
+  id: '2026-12-17',
+  // Each: t title, s line; track or color+icon for its colour; vis its picture (_wnVisual);
+  // go a button; k instead of "New · 1 of 5" above the title (not counted)
+  items: [
+    { track: 'amudYomi', vis: 'daf', t: 'Amud Yomi is here', s: 'One amud of Gemara a day, with Rashi and Tosafos. Add it in More learning.', go: ['Add to my learning', '_openExtraTracksMenu()'] },
+    { track: 'likkuteiTorah', vis: 'typeset', t: 'Torah Ohr, newly typeset', s: 'Laid out to match the sefer, for a more authentic learning experience.' },
+    { color: 'var(--c-rambam)', vis: 'perakim', t: 'Rambam, perek by perek', s: 'On the 3-chapter track, mark each perek as you learn it.' },
+    { icon: 'kinor', color: 'var(--c-tehillim)', vis: 'tehillim', t: 'Your Tehillim first', s: 'Your personal chapters now come before the day\'s Tehillim.' },
+    { track: 'shnayimMikra', vis: 'aliyos', t: 'Smoother Shnayim Mikra', s: 'An improved, smoother reading experience.' },
+    { color: 'var(--gold)', vis: 'feedback', k: 'One more thing', t: 'We\'d love to hear from you', s: 'Ideas, new features, anything we could do better.', go: ['Send feedback', "openFeedback('feedback')"] },
+  ],
+};
+var _wnSeen = () => { try { return localStorage.getItem('chitas_whatsnew'); } catch (e) { return ''; } };
+var _wnMark = () => { try { localStorage.setItem('chitas_whatsnew', WHATS_NEW.id); } catch (e) {} };
+// Here before this update? Anything ever learned on this phone or account
+var _wnOldHand = () => (user.total || 0) > 0 || Object.keys(user.pastDone || {}).length > 0 || Object.keys(user.done || {}).length > 0;
+var _wnTimer = null;
+function _whatsNewQueue() {
+  const tryIt = /[?&]whatsnew\b/.test(location.search);   // a test link: ?whatsnew shows it as a returning user would see it
+  if (_wnTimer || (_wnSeen() === WHATS_NEW.id && !tryIt)) return;
+  if (!_wnOldHand() && !tryIt) { _wnMark(); return; }   // new here (judged before anything is marked today): nothing is "new" to them yet
+  let tries = 0;
+  _wnTimer = setInterval(() => {
+    if (++tries > 120) { clearInterval(_wnTimer); _wnTimer = null; return; }   // not now: the next time the app opens
+    if (tries < 3 || !_remAskFree()) return;   // Home showing, nothing else open
+    clearInterval(_wnTimer);
+    if (_wnSeen() === WHATS_NEW.id && !tryIt) return;
+    _wnMark();
+    _wnShownNow = true;
+    openWhatsNew();
+  }, 1000);
+}
+function openWhatsNew() {
+  document.getElementById('whats-new-sheet')?.remove();
+  const items = WHATS_NEW.items, mine = user.extraTracks || [];
+  const total = items.filter(it => !it.k).length;
+  let n = 0;
+  const m = document.createElement('div');
+  m.id = 'whats-new-sheet';
+  m.className = 'wn-back';
+  m.onclick = e => { if (e.target === m) _wnClose(); };
+  // First: the opening, the four rings drawing themselves
+  const ring = (r, c, i) => { const len = (2 * Math.PI * r).toFixed(1);   // its own length, not pathLength: older iPhones ignore that on circles
+    return '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="7" stroke-linecap="round" style="--i:' + i + ';stroke-dasharray:' + len + ';stroke-dashoffset:' + len + '"/>'; };
+  const intro = '<section class="wn-pg wn-intro" style="--wc:var(--gold)" aria-label="What\'s new in Chitas"><div class="wn-vis">'
+    + '<svg class="wn-rings" width="150" height="150" viewBox="0 0 120 120" aria-hidden="true">' + ring(52, 'var(--c-chumash)', 0) + ring(42, 'var(--c-tehillim)', 1) + ring(32, 'var(--c-tanya)', 2) + ring(22, 'var(--c-rambam)', 3) + '</svg>'
+    + '<svg class="wn-spark" width="30" height="30" viewBox="0 0 24 24" fill="#E8AE45" aria-hidden="true"><path d="M12 1.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z"/></svg></div>'
+    + '<div class="wn-txt"><p class="wn-k">Update</p><p class="wn-h wn-big-h">What\'s new<br>in Chitas</p><p class="wn-s">A few things we\'ve added and improved for you.</p></div></section>';
+  const pages = items.map(it => {
+    const def = it.track && EXTRA_TRACK_DEFS[it.track];
+    const color = it.color || def?.color || 'var(--gold)';
+    const go = it.go && !(it.track && mine.includes(it.track))   // already added: no button
+      ? '<button type="button" class="wn-go" onclick="_wnClose();' + it.go[1] + '">' + it.go[0] + '</button>' : '';
+    return '<section class="wn-pg" style="--wc:' + color + '" aria-label="' + escapeHtml(it.t) + '">'
+      + '<div class="wn-vis">' + _wnVisual(it, def) + '</div>'
+      + '<div class="wn-txt"><p class="wn-k">' + (it.k ? escapeHtml(it.k) : 'New · ' + (++n) + ' of ' + total) + '</p>'
+      + '<p class="wn-h">' + escapeHtml(it.t) + '</p><p class="wn-s">' + escapeHtml(it.s) + '</p>' + go + '</div></section>';
+  }).join('');
+  m.innerHTML = '<div class="wn" role="dialog" aria-modal="true" aria-label="What\'s new in Chitas">'
+    + '<div class="wn-track" id="wn-track">' + intro + pages + '</div>'
+    + '<div class="wn-foot"><div class="wn-dots" aria-hidden="true">' + [0, ...items].map((_, i) => '<i' + (i ? '' : ' class="on"') + '></i>').join('') + '</div>'
+    + '<div class="wn-row"><button type="button" class="wn-later" onclick="_wnClose()">Later</button><button type="button" class="wn-next" id="wn-next" onclick="_wnStep(1)">See what\'s new</button></div></div></div>';
+  document.body.appendChild(m);
+  m._at = 0;
+  // Swipe between pages
+  const tr = m.querySelector('#wn-track');
+  let x0 = null, y0 = 0;
+  tr.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  tr.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) _wnStep(dx < 0 ? 1 : -1, true);
+  });
+  haptic('tap');
+}
+function _wnStep(d, swiped) {
+  const m = document.getElementById('whats-new-sheet'); if (!m) return;
+  const n = WHATS_NEW.items.length + 1, at = m._at + d;   // + the opening
+  if (at >= n) { if (!swiped) _wnClose(); return; }   // Done on the last page
+  if (at < 0) return;
+  m._at = at;
+  m.querySelector('#wn-track').style.transform = 'translateX(' + (-100 * at) + '%)';
+  m.querySelectorAll('.wn-dots i').forEach((el, i) => el.classList.toggle('on', i === at));
+  m.querySelector('#wn-next').textContent = at === n - 1 ? 'Done' : at ? 'Next' : 'See what\'s new';
+  m.querySelectorAll('.wn-pg').forEach((el, i) => el.classList.toggle('seen', i === at));   // its picture plays when it comes in
+  haptic('select');
+}
+function _wnClose() {
+  const m = document.getElementById('whats-new-sheet'); if (!m) return;
+  m.classList.add('out');
+  setTimeout(() => m.remove(), 220);
+}
+// ── Nittel Nacht ──────────────────────────────────────────────────────────────
+// The night of 24 December Chabad doesn't learn Torah until midnight. From
+// noon that day until midnight, the app offers a game of chess instead: a
+// glass pop-up once (like What's new), and a card on Home to come back to it.
+// The game itself is js/nittel-chess.js, loaded only when it's opened. A link
+// to a friend's game (?chess=<id>) opens it any day.
+// Test links: ?nittel shows the pop-up and the card now; ?chess=<id> a game.
+const _nittelTry = () => /[?&]nittel\b/.test(location.search);
+function _isNittel(d) {
+  d = d || new Date();
+  return _nittelTry() || (d.getMonth() === 11 && d.getDate() === 24 && d.getHours() >= 12);
+}
+// Bump with any change to the game, so no phone keeps an older copy
+const _CHESS_V = '2';
+let _chessP = null;
+const _chessMod = () => (_chessP = _chessP || import('/js/nittel-chess.js?v=' + _CHESS_V).catch(e => { _chessP = null; throw e; }));
+function openNittel() { _chessMod().then(m => m.openNittel()).catch(() => fire('Couldn\'t open the game. Check your connection.')); }
+function _nittelCard() {
+  const el = document.getElementById('nittel-card'); if (!el) return;
+  const on = _isNittel() && dayOffset === 0;
+  el.hidden = !on;
+  if (on && !el.innerHTML) el.innerHTML = '<span class="nc-ic"><svg width="26" height="26" viewBox="0 0 45 45" aria-hidden="true"><path fill="currentColor" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z"/></svg></span>'
+    + '<span class="nc-t"><b>Nittel Nacht</b><small>No learning until midnight. Play a game of chess</small></span>'
+    + '<span class="nc-go">Play</span>';
+}
+let _ntTimer = null;
+function _nittelQueue() {
+  _nittelCard();
+  const year = String(new Date().getFullYear());
+  let seen = ''; try { seen = localStorage.getItem('chitas_nittel') || ''; } catch (e) {}
+  if (_ntTimer || !_isNittel() || (seen === year && !_nittelTry())) return;
+  _chessMod().catch(() => {});   // load it now, so the pop-up opens at once
+  let tries = 0;
+  _ntTimer = setInterval(() => {
+    if (++tries > 300) { clearInterval(_ntTimer); _ntTimer = null; return; }
+    if (tries < 2 || !_remAskFree()) return;   // Home showing, nothing else open (What's new first)
+    clearInterval(_ntTimer); _ntTimer = null;
+    try { localStorage.setItem('chitas_nittel', year); } catch (e) {}
+    openNittel();
+  }, 1000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) _nittelCard(); });
+// A friend's game: ?chess=<id> opens it on top of whatever is on screen
+window.addEventListener('load', () => {
+  const id = new URLSearchParams(location.search).get('chess');
+  if (!id) return;
+  try { history.replaceState(null, '', location.pathname + location.search.replace(/[?&]chess=[^&]*/, '').replace(/^&/, '?') + location.hash); } catch (e) {}
+  setTimeout(() => _chessMod().then(m => m.openChessLink(id)).catch(() => fire('Couldn\'t open the game. Check your connection.')), 300);
+});
+// ── Sign-in ask ───────────────────────────────────────────────────────────────
+// Someone using the app without an account gets a couple of friendly messages
+// from Chitas, typed in one by one: on the 3rd day after they started (however
+// much they learned), and once more a week after that; then never. On Home,
+// when nothing else is open, and not straight after What's new.
+// State in user.signinAsk { n: times shown, d: the day it last showed }.
+// Test link: ?signinask shows it now.
+const SIGNIN_ASK = [
+  'Hey 👋 hope you\'re enjoying Chitas so far :)',
+  'Want to keep your progress? Sign in and you\'ll get:',
+];
+// …then these, one line at a time, each with a tick in a section's colour
+const SIGNIN_PERKS = [
+  ['var(--c-chumash)', 'Your progress, backed up'],
+  ['var(--c-tehillim)', 'The same app on all your devices'],
+  ['var(--c-tanya)', 'Your Tehillim names, saved'],
+  ['var(--c-rambam)', 'Pick up where you left off reading'],
+  ['var(--gold)', 'Review questions after you learn'],
+];
+const _isoPlus = (iso, n) => { const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + n); return dateISO(d); };
+// The day they started: saved from now on; before that, the first day they learned anything
+function _siSince() {
+  if (user.since) return user.since;
+  const days = [...Object.keys(user.days || {}), ...Object.keys(user.pastDone || {})].filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+  user.since = days[0] || dateISO(appNow());
+  saveUser();
+  return user.since;
+}
+function _siDue() {
+  if (!isGuest() || !user.started) return false;
+  const today = dateISO(appNow()), st = user.signinAsk || { n: 0 };
+  if (st.n === 0) return today >= _isoPlus(_siSince(), 2);   // the 3rd day
+  if (st.n === 1) return today >= _isoPlus(st.d, 7);         // a week later
+  return false;
+}
+var _siTimer = null, _wnShownNow = false;
+function _signinAskQueue() {
+  const tryIt = /[?&]signinask\b/.test(location.search);
+  if (_siTimer || !(tryIt || _siDue())) return;
+  let tries = 0;
+  _siTimer = setInterval(() => {
+    if (++tries > 120) { clearInterval(_siTimer); _siTimer = null; return; }   // not now: the next time the app opens
+    if (tries < 4 || !_remAskFree()) return;   // Home showing, nothing else open
+    clearInterval(_siTimer); _siTimer = null;
+    if (_wnShownNow && !tryIt) return;   // one pop-up at a time: What's new had this opening
+    if (!tryIt && !_siDue()) return;
+    const st = user.signinAsk || { n: 0 };
+    user.signinAsk = { n: (st.n || 0) + 1, d: dateISO(appNow()) };
+    saveUser();
+    openSigninAsk();
+  }, 1000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('main-app')?.style.display === 'block') _signinAskQueue(); });
+function openSigninAsk() {
+  document.getElementById('si-ask')?.remove();
+  const apple = appleSignIn();
+  const m = document.createElement('div');
+  m.id = 'si-ask';
+  m.className = 'si-back';
+  m.onclick = e => { if (e.target === m) _siClose(); };
+  m.innerHTML = '<div class="si-card" role="dialog" aria-modal="true" aria-label="Sign in">'
+    + '<div class="si-who"><img src="/icons/icon-192.png" alt=""><b>Chitas</b><span>now</span></div>'
+    + '<div class="si-msgs" id="si-msgs" aria-live="polite"></div>'
+    + '<div class="si-acts" id="si-acts"><div class="si-btns">'
+    + (apple ? '<button type="button" class="si-ap" onclick="_siGo(\'apple\')"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.7 2.84-.7 1.32 0 1.7.7 2.86.68 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.29-3.52zM14.2 6.13c.6-.74 1.01-1.75.9-2.77-.87.04-1.93.58-2.55 1.31-.56.65-1.05 1.69-.92 2.69.97.07 1.96-.49 2.57-1.23z"/></svg> Apple</button>' : '')
+    + '<button type="button" class="si-gg" onclick="_siGo(\'google\')"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A23.9 23.9 0 000 24c0 3.9.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.6 2.2-7.7 2.2-6.3 0-11.6-4.2-13.6-10l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg> ' + (apple ? 'Google' : 'Continue with Google') + '</button>'
+    + '</div><p class="si-err" id="si-err" style="display:none"></p>'
+    + '<button type="button" class="si-later" onclick="_siClose()">Maybe later</button></div></div>';
+  document.body.appendChild(m);
+  const box = m.querySelector('#si-msgs'), acts = m.querySelector('#si-acts');
+  const bubble = t => { const p = document.createElement('p'); p.className = 'si-bub'; p.textContent = t; return p; };
+  const tick = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  const list = () => { const d = document.createElement('div'); d.className = 'si-bub si-list';
+    d.innerHTML = '<ul>' + SIGNIN_PERKS.map(([c, t]) => '<li style="--c:' + c + '"><i>' + tick + '</i>' + escapeHtml(t) + '</li>').join('') + '</ul>'; return d; };
+  // Typed in like a text: dots, then the message; then the list, line by line; the buttons once it's all said
+  const steps = [];
+  let at = 500;
+  SIGNIN_ASK.forEach((t, i) => {
+    steps.push(setTimeout(() => { const d = document.createElement('p'); d.className = 'si-bub si-dots'; d.innerHTML = '<i></i><i></i><i></i>'; box.appendChild(d); }, at));
+    at += i ? 1100 : 900;
+    steps.push(setTimeout(() => { box.querySelector('.si-dots')?.remove(); box.appendChild(bubble(t)); haptic('select'); }, at));
+    at += 450;
+  });
+  steps.push(setTimeout(() => box.appendChild(list()), at));
+  at += 150;
+  SIGNIN_PERKS.forEach((_, i) => { steps.push(setTimeout(() => box.querySelectorAll('.si-list li')[i]?.classList.add('on'), at)); at += 230; });
+  steps.push(setTimeout(() => acts.classList.add('on'), at + 200));
+  m._steps = steps;
+}
+async function _siGo(provider) {
+  const m = document.getElementById('si-ask'); if (!m) return;
+  const err = m.querySelector('#si-err'), btns = m.querySelectorAll('.si-btns button');
+  btns.forEach(b => b.disabled = true);
+  err.style.display = 'none';
+  await signInWith(provider);   // the same sign-in as everywhere; authHandler merges what's on this phone
+  btns.forEach(b => b.disabled = false);
+  if (!isGuest()) { _siClose(); return; }
+  const e = document.getElementById('ob-signin-error');   // signInWith writes its message there
+  if (e && e.style.display !== 'none' && e.textContent) { err.textContent = e.textContent; err.style.display = 'block'; e.style.display = 'none'; }
+}
+function _siClose() {
+  const m = document.getElementById('si-ask'); if (!m) return;
+  (m._steps || []).forEach(clearTimeout);
+  m.classList.add('out');
+  setTimeout(() => m.remove(), 230);
+}
+// Each change's picture: drawn here, in the app's own type and colours.
+// A change without one gets its icon, large, on its colour.
+function _wnVisual(it, def) {
+  // A few lines of the real texts, in the readers' own typefaces
+  if (it.vis === 'daf') return '<div class="wn-page wn-daf"><p class="wn-dh">מסכת סוכה · דף לא ע״ב</p><p class="wn-de">Sukkah 31b · Talmud Bavli</p>'
+    + '<p class="wn-gm">בִּבְנֵי כְרַכִּין, שֶׁהָיוּ מוֹרִישִׁין אֶת לוּלְבֵיהֶן לִבְנֵי בְנֵיהֶן! אָמְרוּ (לָהֶם): מִשָּׁם רְאָיָה? אֵין שְׁעַת הַדְּחָק רְאָיָה. <span class="g-chips"><span>רש״י</span></span></p>'
+    + '<p class="wn-gm">קָתָנֵי מִיהַת, רַבִּי יְהוּדָה אוֹמֵר: אַף יְבֵשִׁין כְּשֵׁרִין, מַאי לָאו, אַאֶתְרוֹג! לָא, אַלּוּלָב.</p></div>';
+  if (it.vis === 'typeset') return '<div class="wn-page"><p class="wn-ph">תורה אור · ויגש</p><div class="lt-sefer wn-lt" lang="he" dir="rtl"><span class="lt-drop">ויגש</span><span class="lt-open">אליו יהודה ויאמר בי אדוני וגו\'.</span> הנה כתיב קורות בתינו ארזים וגו\'. והנה י"ל ההפרש בין המשכן לבית עולמים שהמשכן הי\' מארזים כמ"ש עצי שטים עומדים והמכסה הי\' מיריעות עזים…</div></div>';
+  if (it.vis === 'perakim') return '<div class="wn-perakim">' + ['פרק א', 'פרק ב', 'פרק ג'].map((p, i) => '<span style="--i:' + i + '"><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></i>' + p + '</span>').join('') + '</div>';
+  if (it.vis === 'tehillim') return '<div class="wn-stack"><div class="wn-row1"><b>Your chapters</b><span></span></div><div class="wn-row2"><b>Today\'s Tehillim</b><span></span></div></div>';
+  if (it.vis === 'aliyos') return '<div class="wn-page wn-al"><p class="wn-pills"><span>ראשון</span><span>שני</span><span class="on">שלישי</span><span>רביעי</span><span>חמישי</span></p><p class="wn-he">ויגש אליו יהודה ויאמר בי אדני ידבר נא עבדך דבר באזני אדני ואל יחר אפך בעבדך כי כמוך כפרעה…</p></div>';
+  if (it.vis === 'feedback') return '<div class="wn-chat"><p class="wn-b1">What should we add next?</p><p class="wn-b2"><i></i><i></i><i></i></p></div>';
+  return '<span class="wn-big"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true">' + (it.icon ? SVG_ICONS[it.icon] : def?.iconPath || '') + '</svg></span>';
 }
 function setHaptics(on) {
   user.haptics = on;
@@ -3851,6 +4397,7 @@ if (window.MutationObserver) {
 }
 
 function renderSectionsForOffset(iso) {
+  try { _nittelCard(); } catch (e) {}
   _showDedication(iso);
   document.getElementById('skeletons').style.display = 'none';
   const list = document.getElementById('sections-list');
@@ -4495,12 +5042,6 @@ function markDone(id) {
   else if (r.streakMilestone) celebrateStreakMilestone(r.streakMilestone);
   _remAskQueue(id);   // the moment to offer a reminder, once the screen is free
 
-  // Signed out: after the first section, offer to save their progress (once)
-  if (isGuest() && !user.signinPrompted) {
-    user.signinPrompted = true;
-    saveUser();
-    setTimeout(() => openSignIn('streak'), 1800);
-  }
 }
 
 // Real learning totals for the Progress tab (verses, psalms, halachos…), from
@@ -5637,7 +6178,9 @@ const _prefSid = k => /^chitas_lang_extra_/.test(k) ? 'extra_' + k.slice(18)
 // Not inside a maamar or sicha (a piece within a piece): it's used next time.
 function _redrawForPrefs(keys) {
   const sid = String(_rv.sid || '');
-  if (!sid || sid.includes(':') || !keys.some(k => _prefSid(k) === sid)) return;
+  // (Amud Yomi uses Daf Yomi's choices: one Gemara reader)
+  const mine = k => _prefSid(k) === sid || (sid === 'extra_amudYomi' && _prefSid(k) === 'extra_dafYomi');
+  if (!sid || sid.includes(':') || !keys.some(mine)) return;
   if (document.getElementById('chabad-panel')?.style.display === 'none') return;
   if (_rv.touched) _storePlace(_readerPlace());      // keep these words
   const id = sid.replace(/^extra_/, '');
@@ -7211,10 +7754,19 @@ function _renderTehillimContent() {
     v += _thChapterHTML(ch, lang, chIdx === 0 && dayNum ? (isHe ? 'יום <span class="th-dn">' + _toHebrewNumeral(dayNum) + '</span>' : 'Day ' + dayNum) : '');
   });
 
-  el.innerHTML = t + top + _thHintHTML() + v + _elulTehillimHTML(window._tehillimData.elul, lang)
-    + '<div id="tehillim-personal">' + _personalPsalmsHTML(lang) + '</div>'
+  // Personal Tehillim (the Rebbe, the Rebbetzin, your people) comes first,
+  // before the day's chapters, as many say them. With nobody on the list it
+  // stays at the end, so an empty "add someone" box doesn't sit on top.
+  const personal = '<div id="tehillim-personal">' + _personalPsalmsHTML(lang) + '</div>';
+  const first = _personalPsalms(_tehillimDay()).length > 0;
+  // After the personal chapters, the day's start under a heading like theirs
+  const dayHead = '<div class="th-personal-head th-day-head"><p>Daily Tehillim</p></div>'
+    + '<p class="th-note">Day ' + dayNum + ' · ' + escapeHtml(psalmLabel || '') + '</p>';
+  el.innerHTML = t + _thHintHTML() + (first ? personal + dayHead : top) + v + _elulTehillimHTML(window._tehillimData.elul, lang)
+    + (first ? '' : personal)
     + '<p style="font-size:var(--fs-1);color:var(--t3);text-align:center;margin-top:12px;padding-bottom:8px;">— End of today\'s Tehillim —</p>'
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
+  _bdWatch();
 }
 
 // From 1 Elul to Yom Kippur: the day's three more chapters (on Yom Kippur the
@@ -8004,7 +8556,7 @@ function _buildSettingsSectionOpts(sectionId) {
 
   } else {
     // Extra tracks
-    const isDafType = (sectionId === 'dafYomi' || sectionId === 'sotah');
+    const isDafType = (sectionId === 'dafYomi' || sectionId === 'amudYomi' || sectionId === 'sotah');
     const langKey = isDafType ? 'chitas_lang_extra_dafYomi' : 'chitas_lang_extra_' + sectionId;
     const lang = localStorage.getItem(langKey) || (isDafType ? 'he' : 'both');
     const def = typeof EXTRA_TRACK_DEFS !== 'undefined' ? EXTRA_TRACK_DEFS[sectionId] : null;
@@ -8075,7 +8627,7 @@ function _rsLangToggleCustom(lang, id, storageKey) {
   return _rsLangRow(_langSeg(lang, "_setExtraLangInline('" + id + "','" + storageKey + "','LANG')"));
 }
 async function _setExtraLangInline(id, storageKey, lang) {
-  if (id === 'dafYomi') _setDafLang(lang);
+  if (id === 'dafYomi' || id === 'amudYomi') _setDafLang(lang);
   else { localStorage.setItem(storageKey, lang); await openExtraReader(id); }
   if (_settingsOpen) _buildSettingsSectionOpts(id);
 }
@@ -9242,6 +9794,7 @@ function openCredits() {
     + row('Tehillim', 'Hebrew text, with Rabbi Shraga Silverstein\'s The Rashi Ketuvim (CC BY) or The Koren Jerusalem Bible (CC BY-NC)')
     + row('Tanya', 'Hebrew text and English translation, Kehot Publication Society (CC BY-NC)')
     + row('Rambam', 'Mishneh Torah, translated by Rabbi Eliyahu Touger, Moznaim Publishing (CC BY-NC)')
+    + row('Sefer HaMitzvos', 'Ibn Tibbon\'s Hebrew (Warsaw 1883, public domain). English: our own where we have it; otherwise Rabbi Francis Nataf\'s translation, Sefaria (CC0, public domain)')
     + row('Daf Yomi', 'Talmud Bavli, the William Davidson Edition (CC BY-NC)')
     + row('Nach Yomi', 'Hebrew text, with The Koren Jerusalem Bible (CC BY-NC)')
     + row('Halacha Yomis', 'Kitzur Shulchan Aruch, translated by Rabbi Avrohom Davis, Metsudah Publications (CC BY)')
@@ -9250,7 +9803,7 @@ function openCredits() {
     + '<p class="cr-h">Hayom Yom</p>'
     + row('Hayom Yom', 'The Hebrew and Yiddish original, with an English translation made for Chitas from the original')
     + '<p class="cr-h">Calendar</p>'
-    + row('Hebcal', 'The Jewish calendar, the parsha, and the schedules of Tehillim, Rambam, Daf Yomi, Nach Yomi and Kitzur Shulchan Aruch Yomi (hebcal.com, CC BY 4.0)')
+    + row('Hebcal', 'The Jewish calendar, the parsha, and the schedules of Tehillim, Rambam, Daf Yomi, Amud Yomi, Nach Yomi and Kitzur Shulchan Aruch Yomi (hebcal.com, CC BY 4.0)')
     + '<p class="cr-h">Written with AI</p>'
     + row('Review and the guides', 'The Review, the Tanya guide and the Rambam guide are written with Claude (Anthropic) from the day\'s text. Every Review answer is checked against a quote from the text; the guides never change the text itself.')
     + '<p class="cr-h">Fonts</p>'
@@ -9499,6 +10052,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
   let touchCurX = 0, touchStartT = 0;
   let swiping = false;
   let swipeDir = 0; // -1 = left (prev), +1 = right (next)
+  let ignore = false;   // this touch began on a row that scrolls sideways
   const RATIO     = 1.8;  // horizontal must be this times vertical
 
   function getReader() { return document.getElementById('native-reader'); }
@@ -9508,6 +10062,12 @@ async function _saveDayAhead(d, iso, chumashLines) {
     if (!reader || reader.style.display === 'none') return;
     // Only handle touches that start on or within the reader
     if (!reader.contains(e.target)) return;
+    swiping = false; swipeDir = 0; ignore = false;
+    // A row that scrolls sideways of its own (Shnayim Mikra's aliyah bar): the finger scrolls
+    // that row, and the page stays where it is
+    for (let el = e.target; el && el !== reader; el = el.parentElement) {
+      if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) { ignore = true; return; }
+    }
     // A swipe from the left edge pulls out the menu. In the phone app the edge
     // is ours (wider, like iPhone's own back swipe); in a browser, Safari keeps
     // the very edge for its back gesture
@@ -9523,7 +10083,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
   document.addEventListener('touchmove', e => {
     const reader = getReader();
     if (!reader || reader.style.display === 'none') return;
-    if (!reader.contains(e.target)) return;
+    if (!reader.contains(e.target) || ignore) return;
 
     const dx = e.touches[0].clientX - touchStartX;
     const dy = e.touches[0].clientY - touchStartY;
@@ -9587,6 +10147,10 @@ async function _saveDayAhead(d, iso, chumashLines) {
   }
   function dragPage(reader, dx) {
     const dir = dragDir(dx), w = reader.offsetWidth;
+    // A reader for the week or a whole sefer (Shnayim Mikra, Likkutei Torah) has no other day
+    // beside it: the page stays put under your finger
+    const sec = document.getElementById('chabad-mark-btn')?.dataset?.sectionId;
+    if (sec && !_readsByDay(sec)) return;
     reader.style.transition = 'none';
     if (!canDrag(dir)) { peek?.remove(); peek = null; reader.style.transform = 'translateX(' + dx * .2 + 'px)'; return; }
     const pk = peekPage(reader, dir);
@@ -9686,7 +10250,7 @@ function _renderExtraTrackCards(iso, isToday) {
   if (!ids.length) {
     box.innerHTML = '<button type="button" class="ml-card ml-r ml-empty" onclick="_openExtraTracksMenu()">'
       + '<span class="ml-x"><span class="ml-n">More learning<span class="beta-chip">Beta</span></span>'
-      + '<span class="ml-p">Add Shnayim Mikra, Daf Yomi, Nach, Halacha or Likkutei Torah</span></span>' + _ML_CHEV + '</button>';
+      + '<span class="ml-p">Add Shnayim Mikra, Daf Yomi, Amud Yomi, Nach, Halacha or Likkutei Torah</span></span>' + _ML_CHEV + '</button>';
     return;
   }
   // Small tiles, two across, a lighter kin of Chitas's: tap one to read it;
@@ -9771,7 +10335,7 @@ function unmarkExtraDonePast(id, iso) {
 // Hayom Yom isn't one: it lives on Today, in the card on top. (Likkutei
 // Sichos, Sha'ar HaBitachon and Mishnah Yomi were here until Nov 2026; they
 // are kept in archive/likkutei-sichos/.)
-const OFFERED_TRACKS = ['shnayimMikra', 'dafYomi', 'nachYomi', 'kitzur', 'likkuteiTorah'];
+const OFFERED_TRACKS = ['shnayimMikra', 'dafYomi', 'amudYomi', 'nachYomi', 'kitzur', 'likkuteiTorah'];
 const _shownTracks = () => (user.extraTracks || []).filter(id => id !== 'hayomYom' && EXTRA_TRACK_DEFS[id]);
 function _syncMoreLearning() {
   const has = _shownTracks().length > 0 || !!window._sotahDaf;
@@ -9784,8 +10348,8 @@ function _syncMoreLearning() {
   if (psc) psc.style.display = show ? '' : 'none';
 }
 
-// The schedules, loaded once: data/cycles.json (each day's Daf Yomi, Nach
-// Yomi, Kitzur) and data/likkutei-torah.json (each parsha's maamarim)
+// The schedules, loaded once: data/cycles.json (each day's Daf Yomi, Amud
+// Yomi, Nach Yomi, Kitzur) and data/likkutei-torah.json (each parsha's maamarim)
 let _mlData = null;
 function _moreLearningData() {
   return _mlData || (_mlData = Promise.all(['/data/cycles.json', '/data/likkutei-torah.json'].map(u =>
@@ -9805,7 +10369,7 @@ async function _trackPiece(id, iso) {
     return { parsha, list, books: maamarimBooks(list) };
   }
   const day = cycleDay(cycles, iso);
-  return day ? day[{ dafYomi: 'daf', nachYomi: 'nach', kitzur: 'kitzur' }[id]] : undefined;
+  return day ? day[{ dafYomi: 'daf', amudYomi: 'amud', nachYomi: 'nach', kitzur: 'kitzur' }[id]] : undefined;
 }
 // The line under a track's name: today's piece
 // Chumash's line ("Chayei Sara · Aliya 3"), with the parsha spelled as everywhere in the app
@@ -9849,6 +10413,15 @@ const EXTRA_TRACK_DEFS = {
     duration: '~45 min',
     color: '#B4533E',
     iconPath: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" stroke="currentColor" stroke-width="1.8" fill="none"/>',
+  },
+  // Dirshu's Amud HaYomi: the same reader as Daf Yomi, half the daf
+  amudYomi: {
+    id: 'amudYomi',
+    label: 'Amud Yomi',
+    desc: 'An amud of Gemara a day',
+    duration: '~25 min',
+    color: '#7A6A2E',
+    iconPath: '<path d="M6 3h8a4 4 0 0 1 4 4v14H8a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/><path d="M9.5 8h5M9.5 12h5M9.5 16h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   },
   nachYomi: {
     id: 'nachYomi',
@@ -9929,7 +10502,7 @@ function _openExtraTracksMenu() {
     + '</div>'
     + '<div style="overflow-y:auto;flex:1;padding:14px 20px 24px;">'
     +   '<div class="ml-card">' + rows + '</div>'
-    +   '<p class="ml-foot">Daf Yomi, Nach Yomi and Kitzur Shulchan Aruch follow the standard daily schedules. Texts from Sefaria.</p>'
+    +   '<p class="ml-foot">Daf Yomi, Amud Yomi (Dirshu\'s Amud HaYomi), Nach Yomi and Kitzur Shulchan Aruch follow the standard daily schedules. Texts from Sefaria.</p>'
     + '</div>'
     + '</div>';
   document.body.appendChild(modal);
@@ -10026,7 +10599,7 @@ async function openExtraReader(id) {
   if (contEl) contEl.style.display = 'none';
 
   try {
-    if (id === 'dafYomi')            await _loadDafYomi();
+    if (id === 'dafYomi' || id === 'amudYomi') await _loadDafYomi(id);
     else if (id === 'nachYomi' || id === 'kitzur') await _loadDailyText(id);
     else if (id === 'shnayimMikra')  await _loadShnayimMikra();
     else if (id === 'sotah')         await _loadSotah();
@@ -10053,12 +10626,13 @@ function _dhBold(t) {
   return i > 0 && i < 120 ? '<b>' + t.slice(0, i) + '</b> ' + t.slice(i + 3) : t;
 }
 
-async function _loadDafYomi() {
-  const def = EXTRA_TRACK_DEFS.dafYomi;
+// Daf Yomi, or Amud Yomi (one side of the daf, the same reader)
+async function _loadDafYomi(id = 'dafYomi') {
+  const def = EXTRA_TRACK_DEFS[id], sid = 'extra_' + id, oneAmud = id === 'amudYomi';
   const iso = _viewedISO();
-  const piece = await _trackPiece('dafYomi', iso);
-  if (!_readerShows('extra_dafYomi', iso)) return;
-  if (!piece) { _readerNote(piece === undefined ? 'Daf Yomi for this day isn\'t in the app yet.' : 'No daf today.'); return; }
+  const piece = await _trackPiece(id, iso);
+  if (!_readerShows(sid, iso)) return;
+  if (!piece) { _readerNote(piece === undefined ? def.label + ' for this day isn\'t in the app yet.' : 'No ' + (oneAmud ? 'amud' : 'daf') + ' today.'); return; }
   const refs = piece.ref.split('|');                     // Me'ilah 22 is also Kinnim's first perek
   const mishnahOnly = refs.every(r => r.startsWith('Mishnah '));
   document.getElementById('chabad-panel-sub').textContent = piece.label + (mishnahOnly ? ' · Mishnah' : '');
@@ -10072,7 +10646,7 @@ async function _loadDafYomi() {
       ref.startsWith('Mishnah ') ? [] : fetch('https://www.sefaria.org/api/links/' + enc + '?with_text=1').then(r=>r.json()).catch(()=>[]),
     ]).then(([enRes, heRes, links]) => ({ ref, enRes, heRes, links }));
   }));
-  if (!_readerShows('extra_dafYomi', iso)) return;            // you moved on while it loaded
+  if (!_readerShows(sid, iso)) return;            // you moved on while it loaded
 
   // A daf's text comes per amud (35a, then 35b), and a link's anchorRef ("Bekhorot 35b:3")
   // counts lines within its amud: so a line's place is where its amud starts plus its number
@@ -10096,8 +10670,8 @@ async function _loadDafYomi() {
     if (nested && firstAmud != null) heRes.he.reduce((at, amud, k) => { starts[firstAmud + k] = at; return at + _flatHtml(amud).length; }, 0);
     else if (firstAmud != null) starts[firstAmud] = 0;
     if (!ref.startsWith('Mishnah ')) {                       // "דף לה ע״א" where each amud starts
-      heTitle = heTitle || heRes?.heTitle || '';
-      for (const [k, at] of Object.entries(starts)) amudAt[base + at] = hebNumeral(Math.floor(k / 2)) + ' ' + (k % 2 ? 'ע״ב' : 'ע״א');
+      heTitle = heTitle || heRes?.heIndexTitle || heRes?.heTitle || '';   // "בכורות" (heTitle has the daf too: "בכורות ל״ה")
+      if (!oneAmud) for (const [k, at] of Object.entries(starts)) amudAt[base + at] = hebNumeral(Math.floor(k / 2)) + ' ' + (k % 2 ? 'ע״ב' : 'ע״א');   // (one amud: the heading says it)
     }
     for (let i = 0; i < len; i++) { allHe.push(he[i] || ''); allEn.push(en[i] || ''); rashiHe.push(''); rashiEn.push(''); tosafotHe.push(''); }
     (Array.isArray(links) ? links : []).forEach(lnk => {
@@ -10125,10 +10699,13 @@ async function _loadDafYomi() {
     note: piece.note,
     color: def.color,
     allHe, allEn, rashiHe, rashiEn, tosafotHe, amudAt,
-    head: (heTitle ? 'מסכת ' + heTitle + ' · ' : '') + 'דף ' + hebNumeral(+piece.label.split(' ').pop()),
+    // "דף לה", or for one amud "דף לא ע״ב"
+    head: (heTitle ? 'מסכת ' + heTitle + ' · ' : '') + 'דף ' + (oneAmud
+      ? (([, n, side]) => hebNumeral(+n) + ' ' + (side === 'b' ? 'ע״ב' : 'ע״א'))(piece.label.match(/(\d+)([ab])$/) || [, 0, 'a'])
+      : hebNumeral(+piece.label.split(' ').pop())),
   };
   _rerenderDaf();
-  _restoreExtraScroll('dafYomi');
+  _restoreExtraScroll(id);
 }
 
 
@@ -10301,7 +10878,7 @@ function _setDafLang(l) {
   localStorage.setItem('chitas_lang_extra_dafYomi', l);
   const pos = _readerPlace();
   _rerenderDaf();
-  _putReaderAt('extra_dafYomi', pos);
+  _putReaderAt(_rv.sid, pos);       // Daf Yomi or Amud Yomi
 }
 
 function _toggleDafComm(val) {
@@ -10312,7 +10889,7 @@ function _toggleDafComm(val) {
   localStorage.setItem('chitas_daf_commentary', [...commSet].join(','));
   const pos = _readerPlace();
   _rerenderDaf();
-  _putReaderAt('extra_dafYomi', pos);
+  _putReaderAt(_rv.sid, pos);       // Daf Yomi or Amud Yomi
 }
 
 
@@ -10643,7 +11220,14 @@ function _smkJumpMark() {
   document.querySelectorAll('#native-reader-content .smk-al').forEach(h => { if (h.getBoundingClientRect().top <= top) cur = +h.id.slice(5); });
   if (bar.dataset.cur === String(cur)) return;
   bar.dataset.cur = cur;
-  bar.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === cur; b.classList.toggle('on', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
+  bar.querySelectorAll('button').forEach(b => { const on = +b.dataset.i === cur; b.classList.toggle('on', on); if (on) _smkBarShow(bar, b); });
+}
+// Bring the aliyah you're in into view on the bar, by scrolling the bar alone (scrollIntoView
+// would also nudge the page itself, and on iPhone stop it mid-scroll)
+function _smkBarShow(bar, b) {
+  const br = bar.getBoundingClientRect(), r = b.getBoundingClientRect(), pad = 12;
+  const d = r.left < br.left + pad ? r.left - br.left - pad : r.right > br.right - pad ? r.right - br.right + pad : 0;
+  if (d) bar.scrollTo({ left: bar.scrollLeft + d, behavior: 'smooth' });
 }
 function _renderShnayimMikra(piece, groups, rs, haft) {
   const loadEl = document.getElementById('native-reader-loading'), contEl = document.getElementById('native-reader-content');
@@ -10772,8 +11356,13 @@ function _ltHtml(raw) {
   t = t.replace(/^((?:<span class="lt-pg">[^<]*<\/span>\s*)?)(\([^()<]{2,60}\))/, '$1<b>$2</b>');
   // Not <b>: a bold Heilig is another font file (thin, on phones). The opening words and other
   // emphasis are the regular face, larger, styled by class
-  return t.replace(/^((?:<span class="lt-pg">[^<]*<\/span>\s*)?)<b>([\s\S]*?)<\/b>/, '$1<span class="lt-open">$2</span>')
-    .replace(/<b>/g, '<span class="lt-em">').replace(/<\/b>/g, '</span>');
+  // As in the printed sefer, the paragraph's first bold word is a drop cap two lines tall, and
+  // the lines beside it are indented; the rest of the opening words are only a touch larger
+  return t.replace(/^((?:<span class="lt-pg">[^<]*<\/span>\s*)?)<b>([\s\S]*?)<\/b>/, (_, pg, w) => {
+    const m = w.match(/^([^\s(<][^\s<]*)\s*([\s\S]*)$/);   // a first word (not a bracketed verse)
+    if (!m) return pg + '<span class="lt-open">' + w + '</span>';
+    return '<span class="lt-drop">' + m[1] + '</span>' + pg + (m[2] ? '<span class="lt-open">' + m[2] + '</span>' : '');
+  }).replace(/<b>/g, '<span class="lt-em">').replace(/<\/b>/g, '</span>');
 }
 
 async function _ltOpen(i) {
@@ -10901,7 +11490,8 @@ function _positionPopup(popup, anchor, width = 280) {
 //   Our own text where we have it (data/sefer-hamitzvos.json: the mitzvah's
 //   name, verse, a short digest, then the whole text in our English with Ibn
 //   Tibbon's Hebrew, tidied, paragraph by paragraph). For a mitzvah we
-//   haven't written yet: Ibn Tibbon's Hebrew from Sefaria.
+//   haven't written yet: Ibn Tibbon's Hebrew with Rabbi Francis Nataf's
+//   English (CC0), both from Sefaria; the Hebrew alone if the English is missing.
 // ════════════════════════════════════════════════════════════════════
 let _shmTexts = null;
 async function _loadSeferHamitzvos(sectionId, silent) {
@@ -10913,9 +11503,15 @@ async function _loadSeferHamitzvos(sectionId, silent) {
   const results = await Promise.all(reading.items.map(async item => {
     if (!item.id || own[item.id]) return { item, own: own[item.id] || null };
     const ref = 'Sefer HaMitzvot, ' + (item.positive ? 'Positive' : 'Negative') + ' Commandments ' + item.n;
-    const d = await fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(ref) + '?context=0&commentary=0&vhe=' + encodeURIComponent('Sefer HaMitzvot, Warsaw 1883'))
-      .then(r => r.json()).catch(() => null);
-    return { item, he: _shmSplit(_flatHtml(d?.he || []).join(' ')), failed: !d };
+    const d = await fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(ref) + '?context=0&commentary=0&vhe=' + encodeURIComponent('Sefer HaMitzvot, Warsaw 1883')
+      + '&ven=' + encodeURIComponent(SHM_NATAF)).then(r => r.json()).catch(() => null);
+    const en = d && d.versionTitle === SHM_NATAF ? _shmEnglish(_flatHtml(d.text || []).join(' ')) : null;
+    const he = _shmSentences(_flatHtml(d?.he || []).join(' '));
+    if (!en || !en.sentences.length) return { item, he: _shmSplit(he), failed: !d };
+    // Both texts are one long paragraph: cut each into the same number of
+    // parts, at sentence ends, so each English part sits beside its Hebrew
+    const n = Math.max(1, Math.min(Math.round(en.sentences.join(' ').length / 550), he.length || 1));
+    return { item, en: _shmChunks(en.sentences, n), he: he.length ? _shmChunks(he, n) : [], where: en.where };
   }));
   if (!_readerShows('rambam', iso)) return true;    // you've moved on
   // The same mitzvah as yesterday (the Rambam is still on its laws)?
@@ -10932,11 +11528,46 @@ async function _loadSeferHamitzvos(sectionId, silent) {
 // paragraphs at sentence ends, without the source note at the end.
 // (No look-behind "(?<=" in the pattern: iPhones before iOS 16.4 can't read
 // it, and one such pattern stops the whole app from starting there.)
-function _shmSplit(he) {
-  const s = he.replace(/\s*\([^()]*\):?\s*$/, '').trim().replace(/([.:])\s+/g, '$1\u0001').split('\u0001');
+function _shmSentences(he) {
+  return he.replace(/\s*\([^()]*\):?\s*$/, '').trim().replace(/([.:])\s+/g, '$1\u0001').split('\u0001').filter(Boolean);
+}
+function _shmSplit(s) {
   const out = [];
   for (let i = 0; i < s.length; i += 3) out.push(s.slice(i, i + 3).join(' '));
   return out.filter(Boolean);
+}
+// n parts of about the same length, each a run of whole sentences
+function _shmChunks(sentences, n) {
+  const total = sentences.reduce((a, x) => a + x.length + 1, 0), out = [];
+  let cur = [], len = 0;
+  sentences.forEach((x, i) => {
+    cur.push(x); len += x.length + 1;
+    if (out.length < n - 1 && len >= total * (out.length + 1) / n && i < sentences.length - 1) { out.push(cur.join(' ')); cur = []; }
+  });
+  if (cur.length) out.push(cur.join(' '));
+  return out;
+}
+
+// For mitzvos we haven't written ourselves: Rabbi Francis Nataf's English
+// (Sefaria, CC0), in the words a Chabad learner says (Hashem, G-d, mitzvah,
+// Shemos, Shabbos). Its closing note "(See Parashat Behar; Mishneh Torah,
+// Sales 11.)" becomes the "where" line.
+const SHM_NATAF = 'Sefaria Edition 2021, Translated by Rabbi Francis Nataf';
+const SHM_WORDS = [
+  [/\bthe Lord\b/g, 'Hashem'], [/\bThe Lord\b/g, 'Hashem'], [/\bLORD\b/g, 'Hashem'], [/\bGod\b/g, 'G-d'],
+  [/\bGenesis(?= \d)/g, 'Bereishis'], [/\bExodus(?= \d)/g, 'Shemos'], [/\bLeviticus(?= \d)/g, 'Vayikra'],
+  [/\bNumbers(?= \d)/g, 'Bamidbar'], [/\bDeuteronomy(?= \d)/g, 'Devarim'],
+  [/\bParashat\b/g, 'Parshas'], [/\bShabbat\b/g, 'Shabbos'],
+  [/\bcommandments\b/g, 'mitzvos'], [/\bcommandment\b/g, 'mitzvah'], [/\bCommandments\b/g, 'Mitzvos'], [/\bCommandment\b/g, 'Mitzvah'],
+];
+function _shmEnglish(text) {
+  let t = text.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  SHM_WORDS.forEach(([a, b]) => { t = t.replace(a, b); });
+  let where = null;
+  const m = t.match(/\s*\(See ([^()]*)\)\.?\s*$/);
+  if (m) { where = m[1].replace(/[.;:]\s*$/, '').replace(/\s*[;:]\s*/g, ' · '); t = t.slice(0, m.index); }
+  const sentences = t.replace(/([.!?]["”’)\]]*)\s+(?=["“\[(A-Z])/g, '$1\u0001').split('\u0001').map(x => x.trim()).filter(Boolean);
+  return { sentences, where };
 }
 
 function _smSetLang(l) {
@@ -10980,6 +11611,10 @@ function _renderSeferHamitzvos() {
         + '<p class="tz-gt">' + escapeHtml(o.digest) + '</p>'
         + (o.where ? '<p class="sm-where">' + escapeHtml(o.where) + '</p>' : '') + '</div>';
       o.en.forEach((en, i) => { v += row(en, escapeHtml(o.he[i] || '')); });
+    } else if (r.en && r.en.length) {
+      if (r.where) v += '<p class="sm-where sm-where-top">' + escapeHtml(r.where) + '</p>';
+      r.en.forEach((en, i) => { v += row(escapeHtml(en), r.he[i] || ''); });
+      v += '<p class="sm-credit">English: Rabbi Francis Nataf (Sefaria)</p>';
     } else if (r.he && r.he.length) {
       v += '<p class="sm-soon">Our English for this mitzvah is on its way. Here is the Hebrew.</p>';
       r.he.forEach(he => { v += row('', he); });
@@ -11544,7 +12179,8 @@ function bootApp() {
         showLoaderSafe();
         if (typeof init === 'function') init();
       }
-      // else: genuinely new user — onboarding screen stays visible
+      // else: genuinely new user — onboarding screen stays visible, and
+      else if (typeof _wnMark === 'function') _wnMark();   // and nothing is "new" to them: no What's new
     }
   };
 

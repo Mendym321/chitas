@@ -118,9 +118,9 @@ const PARSHA_ALIYOT = {
  "Vayigash": [
   "Genesis 44:18-44:30",
   "Genesis 44:31-45:7",
-  "Genesis 45:8-45:18",
-  "Genesis 45:19-45:27",
-  "Genesis 45:28-46:27",
+  "Genesis 45:8-45:27",
+  "Genesis 45:28-46:7",
+  "Genesis 46:8-46:27",
   "Genesis 46:28-47:10",
   "Genesis 47:11-47:27"
  ],
@@ -189,8 +189,8 @@ const PARSHA_ALIYOT = {
  ],
  "Terumah": [
   "Exodus 25:1-25:16",
-  "Exodus 25:17-25:40",
-  "Exodus 26:1-26:14",
+  "Exodus 25:17-25:30",
+  "Exodus 25:31-26:14",
   "Exodus 26:15-26:30",
   "Exodus 26:31-26:37",
   "Exodus 27:1-27:8",
@@ -301,8 +301,8 @@ const PARSHA_ALIYOT = {
   "Numbers 5:1-5:10",
   "Numbers 5:11-6:27",
   "Numbers 7:1-7:41",
-  "Numbers 7:42-7:71",
-  "Numbers 7:72-7:89"
+  "Numbers 7:42-7:83",
+  "Numbers 7:84-7:89"
  ],
  "Beha'alotcha": [
   "Numbers 8:1-8:14",
@@ -359,8 +359,8 @@ const PARSHA_ALIYOT = {
   "Numbers 35:9-36:13"
  ],
  "Devarim": [
-  "Deuteronomy 1:1-1:10",
-  "Deuteronomy 1:11-1:21",
+  "Deuteronomy 1:1-1:11",
+  "Deuteronomy 1:12-1:21",
   "Deuteronomy 1:22-1:38",
   "Deuteronomy 1:39-2:1",
   "Deuteronomy 2:2-2:30",

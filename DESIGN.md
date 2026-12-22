@@ -95,6 +95,12 @@ mendel, Dec 2026: the app should feel like one thing, not features added one by 
 - **Names**: the first tab is **Home** on a phone too (as on a computer and in the reader's menu). The big title on it still names the day (Today, Yesterday, Wednesday), since that's what it shows; "Today" is a day, "Home" is the screen.
 - **Motion tokens**: `--ease-out` for things that arrive, `--ease-spring` (CSS) and `_SPRING` (script) for things that answer your finger. No new curve copied in.
 
+## Nittel Nacht chess
+On Nittel Nacht (24 December, from noon until midnight) there's no learning, so the app offers a game of chess: a glass pop-up once that evening (like What's new: the night sky, a knight hopping on a board), and a dark card on Home under the tiles to come back to it. Three ways to play: the computer (Easy, Medium, Hard), a friend on another phone (a link, `?chess=<id>`, opens the game for them; the first to open it plays the other side, anyone after watches), or two people on one phone. The game is its own dark night screen: the board in warm wood, the pieces slide, a taken piece fades, the last move and your selection in gold, dots where a piece can go, check glows, and at the end the beaten king topples and the winner's glows. Quiet wooden clicks (Sound off in the ⋯ menu). No pep talk: "Checkmate · You won! · In 23 moves".
+- Code: `js/nittel-chess.js` (loaded only when opened), the computer in `js/chess-ai.js` (a Web Worker), the rules from `js/vendor/chess.js` (BSD). Pieces: Colin M.L. Burnett's set (BSD, via Wikimedia Commons).
+- Online games: `chessGames/<id>` in Firestore, checked by `firestore.rules` (the moves only grow, one at a time; sides never change; an ended game stays ended). Players needn't be signed in.
+- Test links: `?nittel` shows the pop-up and the card any day. Tests: `tools/test-nittel.mjs` (`npm run test:nittel`), and the rules in `tools/test-rules.mjs`.
+
 ## Checking the look
 `cd tools && npm run test:look` (`tools/check-look.mjs`) opens every reader's gear, Profile on a phone and Profile on a computer, in light and dark, and checks: every switch looks the same and shows one choice; Chumash and Rambam use the readers' shared pieces (heading, guide card, chips, numbers) and look the same; no home-made switch; the gear lists Language then Appearance; a new language keeps the gear open; every button has a name; Profile's two columns start on the same line; the sidebar sits beside the page. Add `-- --shots` for pictures in `tools/.look/`.
 

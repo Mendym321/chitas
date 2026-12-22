@@ -309,7 +309,7 @@ await test('the Tanya guide arriving keeps your passage', async () => {
 
 await test('Tehillim and Rambam: each keeps its own place too', async () => {
   await open('tehillim');
-  const range = await page.evaluate(() => document.querySelector('#native-reader-content .th-range')?.textContent || null);
+  const range = await page.evaluate(() => document.querySelector('#native-reader-content .th-range, #native-reader-content .th-day-head + .th-note')?.textContent || null);
   expect(/Chapters?/.test(range || ''), 'Tehillim shown', range);
   await scrollBy(1200); const t = await where();
   await open('rambam'); await scrollBy(900); const r = await where();

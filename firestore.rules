@@ -63,6 +63,49 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Nittel Nacht chess with a friend (js/nittel-chess.js) ───────────────
+    // One document per game. Players needn't be signed in: the game's id is a
+    // long random code, shared as a link, so only people with the link can
+    // open it, and games can't be listed. Every write keeps the game sane:
+    // only known fields; the moves only grow, one at a time, never rewritten;
+    // the sides and the inviter's name never change; the second player joins
+    // once; a game that has ended stays ended.
+    function chessShape(d) {
+      return d.keys().hasOnly(['v', 'moves', 'hc', 'host', 'guest', 'end', 'draw', 'next', 'created', 't'])
+        && d.moves is list && d.moves.size() <= 600
+        && d.hc in ['w', 'b']
+        && d.host is map && d.host.keys().hasOnly(['n']) && d.host.n is string && d.host.n.size() <= 24
+        && (d.guest == null || (d.guest is map && d.guest.keys().hasOnly(['n']) && d.guest.n is string && d.guest.n.size() <= 24))
+        && d.end in ['', 'rw', 'rb', 'd']
+        && d.draw in ['', 'w', 'b']
+        && d.next is string && d.next.size() <= 32
+        && d.t == request.time;
+    }
+    // The same moves, or the same with one more at the end
+    function chessMovesGrow(was, now) {
+      return now == was
+        || (now.size() == was.size() + 1 && (was.size() == 0 || now[0:was.size()] == was));
+    }
+    match /chessGames/{id} {
+      allow get: if id.size() >= 12;
+      allow list: if false;
+      allow create: if id.size() >= 12 && id.size() <= 32
+        && chessShape(request.resource.data)
+        && request.resource.data.moves.size() == 0
+        && request.resource.data.guest == null
+        && request.resource.data.end == '' && request.resource.data.next == ''
+        && request.resource.data.created == request.time;
+      allow update: if chessShape(request.resource.data)
+        && request.resource.data.hc == resource.data.hc
+        && request.resource.data.host == resource.data.host
+        && request.resource.data.created == resource.data.created
+        && (resource.data.guest == null || request.resource.data.guest == resource.data.guest)
+        && (resource.data.end == '' || request.resource.data.end == resource.data.end)
+        && (resource.data.next == '' || request.resource.data.next == resource.data.next)
+        && chessMovesGrow(resource.data.moves, request.resource.data.moves);
+      allow delete: if false;
+    }
+
     // Everything else (quiz_cache, quiz_usage, tanya_usage, tanya_enhanced, …)
     // is only for the server. Nothing in the app reads or writes it.
   }

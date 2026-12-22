@@ -29,7 +29,8 @@
     "test:stalefiles": "node test-stale-files.mjs",
     "test:sponsor": "node --experimental-test-module-mocks --no-warnings test-sponsor.mjs",
     "test:year": "node test-year.mjs",
-    "test:quickstart": "node test-quick-start.mjs"
+    "test:quickstart": "node test-quick-start.mjs",
+    "test:nittel": "node test-nittel.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

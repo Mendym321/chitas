@@ -85,5 +85,40 @@ check('nothing personal comes out: no names, emails, cities, ids or Tehillim nam
   check('…an unreadable sign-up date is left out of the weeks', t && t.accounts.signedUpByWeek.reduce((n, w) => n + w.n, 0), 1);
 }
 
+// ── Deeper numbers (insights) ──
+{
+  const T = '2026-10-23';   // a Friday
+  const day = (iso, v = ALL) => ({ [iso]: v });
+  const u3 = [
+    // started Oct 1, learned every day since: a regular, all four each day; 23-day streak going; Daf Yomi too
+    { days: Object.assign({}, ...Array.from({ length: 23 }, (_, i) => day('2026-10-' + String(i + 1).padStart(2, '0'), { ...ALL, dafYomi: i < 3 }))),
+      streak: 23, longestStreak: 23, extraTracks: ['dafYomi'], device: 'ios', lifetime: { psalmChaps: 100, tanyaChaps: 20, rambamChaps: 69 },
+      prefs: { chitas_lang_tehillim: { v: 'en', t: 5 } }, reviews: { [T]: { tanya: { quick: { r: 2, n: 4 } } } } },
+    // new today: Tehillim only
+    { days: day(T, { tehillim: true }), streak: 1, device: 'android' },
+    // learned two weeks ago, then this week again: came back
+    { days: { ...day('2026-10-05', { tehillim: true, chumash: true }), ...day('2026-10-20', { rambam_c1: true }) }, streak: 0, extraTracks: ['kitzur'] },
+    // learned last week only: slipping
+    { days: day('2026-10-14', { tanya: true }) },
+    // never learned
+    {},
+  ];
+  const x = summarize(u3, { today: T }).insights;
+  check('90 days, today: 2 learned, 1 new, 1 all four', [x.daily.length, x.daily.at(-1).learned, x.daily.at(-1).new, x.daily.at(-1).chitas], [90, 2, 1, 1]);
+  check('everyone right now', x.now, { new: 1, regular: 1, back: 1, slipping: 1, quiet: 0, gone: 0, never: 1 });
+  check('this week\'s flow: 3 active (1 new, 1 kept, 1 back), 1 lost', (({ active, new: nw, kept, back, lost }) => [active, nw, kept, back, lost])(x.flow.at(-1)), [3, 1, 1, 1, 1]);
+  check('how far people get', x.funnel.map(f => f.n), [5, 4, 1, 1, 0, 1, 1]);
+  check('how often (30 days)', x.freq, { '1 day': 2, '2–3 days': 1, '4–7 days': 0, '8–14 days': 0, '15–24 days': 1, '25–30 days': 0 });
+  check('the usual mixes', [x.mixes['All four'], x.mixes['Tehillim only'], x.mixes['Chumash + Tehillim']], [23, 1, 1]);
+  check('a Rambam day with only 1 chapter counts as part-learned', x.rambam, { days: 24, partial: 1 });
+  check('More learning: added vs actually marked', x.extra, { dafYomi: { added: 1, people: 1, days: 3 }, kitzur: { added: 1, people: 0, days: 0 } });
+  check('Review by section', [x.reviewBySection.Tanya, x.reviewers], [{ n: 1, rightPct: 50 }, 1]);
+  check('streaks going and best ever', [x.streaks.going, x.streaks.bestNow, x.streaks.bestEver], [2, 23, 23]);
+  check('everyone together', x.life, { psalmChaps: 100, tanyaChaps: 20, rambamChaps: 69, learningDays: 27, fullDays: 23 });
+  check('reading language (only accounts with synced choices)', [x.language.known, x.language.bySection.Tehillim, x.language.bySection.Chumash], [1, { Hebrew: 0, English: 1, Both: 0 }, { Hebrew: 0, English: 0, Both: 1 }]);
+  check('this week\'s learners by device', x.devicesActive, { 'iPhone app': 1, 'Android app': 1, 'Website': 0, 'Not known yet': 1 });
+  check('weekdays: 7 of them, Mondays averaged', [x.weekdays.length, x.weekdays[1].day], [7, 'Mon']);
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nAll admin-stats tests passed');
 process.exit(failed ? 1 : 0);
