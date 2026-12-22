@@ -1,7 +1,9 @@
 /**
  * Generates the schedules behind "More learning":
  *  - ../data/cycles.json: each day's Daf Yomi, Nach Yomi and Kitzur Shulchan
- *    Aruch Yomi, as Sefaria refs, from START to END
+ *    Aruch Yomi, as Sefaria refs, from START to END; and (under "amud") each
+ *    day's Amud Yomi, Dirshu's Amud HaYomi: one amud a day, from Berachos 2a
+ *    on 1 Cheshvan 5784 (16 Oct 2023), every day with no days off
  *  - ../data/likkutei-torah.json: the maamarim of Likkutei Torah / Torah Ohr
  *    for each parsha (the app's parsha names), with their opening words and
  *    about how long they take
@@ -11,7 +13,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { HDate } from '@hebcal/core';
-import { DafYomi, DafYomiEvent, NachYomiIndex, kitzurShulchanAruch } from '@hebcal/learning';
+import { DafYomi, DafYomiEvent, DirshuAmudYomiEvent, NachYomiIndex, kitzurShulchanAruch } from '@hebcal/learning';
 import AMUDIM from './node_modules/@hebcal/learning/dist/esm/amudim.json.js';
 
 const START = new Date(2026, 8, 1), END = new Date(2030, 8, 30);
@@ -53,6 +55,23 @@ function daf(d) {
   return [label, m[1] + ' ' + m[2] + 'a' + (onlyA ? '' : '-' + m[2] + 'b')];
 }
 
+// [the amud as Hebcal names it ("Sukkah 31b"), its Sefaria ref ("Sukkah 31b")].
+// Checked against Dirshu's own dates: Pesachim began Mon 25 Tammuz 5785
+// (21 Jul 2025) and Sukkah Mon 8 Cheshvan 5787 (19 Oct 2026).
+function amud(d) {
+  const ev = new DirshuAmudYomiEvent(new HDate(d)), a = ev.amud;
+  const label = a.name + ' ' + a.amud + a.side;
+  // Hebcal counts Kinnim, Tamid and Middos from daf 2, but on the Vilna page
+  // they start at 22a, 25b and 34a (and Kinnim and Middos have no Gemara):
+  // they'll need a table like MISHNAH_DAYS. Not before about 2032.
+  if (['Kinnim', 'Tamid', 'Midot'].includes(a.name)) throw new Error('Amud Yomi reaches ' + label + ': add its pages');
+  const url = ev.url();
+  if (!url.includes('sefaria.org/')) throw new Error('No Sefaria link for ' + label);
+  const ref = decodeURIComponent(url.split('sefaria.org/')[1].split('?')[0]).replace(/_/g, ' ');
+  // "Sukkah.31b" → "Sukkah 31b"; Shekalim stays a range of Yerushalmi halachos
+  return [label, ref.replace(/^([^.]+)\.(\d+[ab])$/, '$1 $2')];
+}
+
 // Typos in Hebcal's Adar II table (the days around each show what's meant)
 const ADAR_II_FIXES = {
   '{"b":"11:1","e":"17:7"}': { b: '17:1', e: '17:7' },
@@ -77,16 +96,17 @@ function kitzur(hd) {
 }
 
 const nach = new NachYomiIndex();
-const days = [];
+const days = [], amudim = [];
 for (let d = new Date(START); d <= END; d.setDate(d.getDate() + 1)) {
   const hd = new HDate(d), n = nach.lookup(d);
   const [label, ref, note] = daf(d);
   days.push([label, ref, n.k + ' ' + n.v, kitzur(hd), ...(note ? [note] : [])]);   // a note only on the odd days
+  amudim.push(amud(d));
 }
 const pad = n => String(n).padStart(2, '0');
 const iso = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 writeFileSync(new URL('../data/cycles.json', import.meta.url),
-  JSON.stringify({ start: iso(START), end: iso(END), days }));
+  JSON.stringify({ start: iso(START), end: iso(END), days, amud: amudim }));
 
 // The week's maamarim: the app's parsha name → the section of Torah Ohr or Likkutei Torah
 const TO = { Bereishit: 'Bereshit', Noach: 'Noach', 'Lech Lecha': 'Lech Lecha', Vayera: 'Vayera', 'Chayei Sara': 'Chayei Sara',

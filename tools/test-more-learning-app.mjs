@@ -1,6 +1,6 @@
 /**
  * Browser test for "More learning" (beta): the Add learning sheet, the rows on
- * Today, the readers (Daf Yomi, Nach Yomi, Halacha Yomis, the week's Likkutei
+ * Today, the readers (Daf Yomi, Amud Yomi, Nach Yomi, Halacha Yomis, the week's Likkutei
  * Torah) and marking, on a fixed day: Friday 23 October 2026, 12 Cheshvan 5787,
  * the week of Lech Lecha. Sefaria is faked (the internet is blocked) and every
  * text request is recorded, so we check the app asks for the right piece.
@@ -78,15 +78,16 @@ await page.evaluate(() => { window.__ticked = id => !!document.querySelector('#m
 await check('with nothing added yet, Today has one row that says what you can add', () => {
   const box = document.getElementById('more-learning');
   return [box.style.display, box.textContent.trim(), box.querySelectorAll('.ml-r').length, !document.getElementById('extra-tracks-list')];
-}, ['block', 'More learningBetaAdd Shnayim Mikra, Daf Yomi, Nach, Halacha or Likkutei Torah', 1, true]);
+}, ['block', 'More learningBetaAdd Shnayim Mikra, Daf Yomi, Amud Yomi, Nach, Halacha or Likkutei Torah', 1, true]);
 
-await check('the More learning sheet offers the five tracks, what each is, and today\'s piece, each with a switch', async () => {
+await check('the More learning sheet offers the six tracks, what each is, and today\'s piece, each with a switch', async () => {
   document.querySelector('#more-learning .ml-r').click();
   await new Promise(r => setTimeout(r, 300));
   return [...document.querySelectorAll('#extra-tracks-modal .ml-r')].map(r => r.querySelector('.ml-n').textContent + ' | ' + r.querySelector('.ml-p').textContent + ' | ' + r.querySelector('[role=switch]').getAttribute('aria-checked'));
 }, [
   'Shnayim Mikra | The weekly parsha. Today: Parshas Lech Lecha | false',
   'Daf Yomi | A page of Gemara a day. Today: Bechoros 35 | false',
+  'Amud Yomi | An amud of Gemara a day. Today: Sukkah 4a | false',
   'Nach Yomi | A chapter of Nach a day. Today: Yirmiyahu 41 | false',
   "Halacha Yomis | Kitzur Shulchan Aruch, a few se'ifim a day. Today: Siman 10:20–26 | false",
   "Likkutei Torah | The parsha's maamarim, once a week. Today: Parshas Lech Lecha · Torah Ohr | false",
@@ -264,6 +265,17 @@ await check('Daf Yomi opens both sides of Bechoros 35', async () => {
 }, ['Bechoros 35', true]);
 if (!asked.some(a => a.startsWith('Bekhorot 35a-35b'))) { failed++; console.log('  ✗ Daf asked for', asked); }
 
+asked.length = 0;
+await check('Amud Yomi opens the one amud, Sukkah 4a, in the Gemara reader, headed "דף ד ע״א"', async () => {
+  closeChabadPanel();
+  await openExtraReader('amudYomi');
+  const r = [document.getElementById('chabad-panel-title').textContent, document.getElementById('chabad-panel-sub').textContent,
+    document.querySelector('#native-reader-content .g-head p')?.textContent.endsWith('דף ד ע״א'), _rv.sid];
+  closeChabadPanel(); await openExtraReader('dafYomi');
+  return r;
+}, ['Amud Yomi', 'Sukkah 4a', true, 'extra_amudYomi']);
+if (!asked.some(a => a.startsWith('Sukkah 4a')) || asked.some(a => a.startsWith('Sukkah 4a-'))) { failed++; console.log('  ✗ Amud asked for', asked); }
+
 await check('Rashi on amud beis sits beside amud beis (not amud aleph)', () =>
   [_dafData.allHe.length, _dafData.rashiHe.indexOf('רש"י על ב'), _dafData.allHe[4]], [6, 4, 'ב 2']);
 
@@ -345,10 +357,10 @@ await check('Likkutei Torah opens the week\'s maamarim: Torah Ohr on Lech Lecha'
 }, ['Parshas Lech Lecha', 6, 'אנכי מגן לך', '15 min', 'פרשת לך לך', 0]);
 if (asked.length) { failed++; console.log('  ✗ the list should need no network:', asked); }
 
-await check('tapping a maamar opens it like the printed sefer (title, bold opening, Heilig), with a way back', async () => {
+await check('tapping a maamar opens it like the printed sefer (title, drop-cap first word, opening words, Heilig), with a way back', async () => {
   await _ltOpen(1);
   const c = document.getElementById('native-reader-content');
-  return [c.querySelector('.lt-title')?.textContent.startsWith('פרשת') && c.querySelector('.lt-body .lt-open')?.textContent === 'פתיחה של' && !c.querySelector('.lt-body b') && getComputedStyle(c.querySelector('.lt-open')).fontWeight === '400' ? 'אנכי מגן לך' : c.innerHTML.slice(0, 300), !!c.querySelector('.lt-back'), getComputedStyle(c.querySelector('.lt-body')).fontFamily.startsWith('DachHeilig')];
+  return [c.querySelector('.lt-title')?.textContent.startsWith('פרשת') && c.querySelector('.lt-body .lt-drop')?.textContent === 'פתיחה' && getComputedStyle(c.querySelector('.lt-drop')).float === 'right' && c.querySelector('.lt-body .lt-open')?.textContent === 'של' && !c.querySelector('.lt-body b') && getComputedStyle(c.querySelector('.lt-open')).fontWeight === '400' ? 'אנכי מגן לך' : c.innerHTML.slice(0, 300), !!c.querySelector('.lt-back'), getComputedStyle(c.querySelector('.lt-body')).fontFamily.startsWith('DachHeilig')];
 }, ['אנכי מגן לך', true, true]);
 if (!asked.some(a => a.startsWith('Torah Ohr, Lech Lecha 2'))) { failed++; console.log('  ✗ the maamar asked for', asked); }
 

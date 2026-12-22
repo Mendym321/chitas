@@ -10,7 +10,7 @@ const ctx = { Intl, Date };
 vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('../js/tehillim.js', import.meta.url), 'utf8'), ctx);
 const getTehillimForDate = vm.runInContext('getTehillimForDate', ctx);
-const [personalTehillimChapter, hebrewDateOf, hebrewMonthsOf, hebrewMonthDays, elulTehillim, elulTehillimCount] = vm.runInContext('[personalTehillimChapter, hebrewDateOf, hebrewMonthsOf, hebrewMonthDays, elulTehillim, elulTehillimCount]', ctx);
+const [personalTehillimChapter, hebrewDateOf, hebrewMonthsOf, hebrewMonthDays, elulTehillim, elulTehillimCount, isTehillimBirthday] = vm.runInContext('[personalTehillimChapter, hebrewDateOf, hebrewMonthsOf, hebrewMonthDays, elulTehillim, elulTehillimCount, isTehillimBirthday]', ctx);
 
 let failed = 0;
 function check(name, actual, expected) {
@@ -47,6 +47,16 @@ const REBBE = { heDay: 11, heMonth: 'Nissan', heYear: 5662 }, REBBETZIN = { heDa
 check('the Rebbe on 17 Cheshvan 5787 → 125', personalTehillimChapter(REBBE, day('2026-10-28')), 125);
 check('the Rebbe from 11 Nissan 5787 → 126', personalTehillimChapter(REBBE, day('2027-04-18')), 126);
 check('the Rebbe the day before → still 125', personalTehillimChapter(REBBE, day('2027-04-17')), 125);
+check('birthday: the Rebbe on 11 Nissan 5787, not the day before or after', [isTehillimBirthday(REBBE, day('2027-04-17')), isTehillimBirthday(REBBE, day('2027-04-18')), isTehillimBirthday(REBBE, day('2027-04-19'))].join(), 'false,true,false');
+check('birthday: 7 Teves 5761 on 7 Teves 5787 (17 Dec 2026)', isTehillimBirthday({ heDay: 7, heMonth: 'Tevet', heYear: 5761 }, day('2026-12-17')), true);
+check('birthday: not yet born → no', isTehillimBirthday({ heDay: 7, heMonth: 'Tevet', heYear: 5790 }, day('2026-12-17')), false);
+// Over 18 years, every person has exactly one birthday a year (one day the chapter moves on)
+const yearly = [];
+for (const b of [REBBE, REBBETZIN, { heDay: 30, heMonth: 'Cheshvan', heYear: 5750 }, { heDay: 14, heMonth: 'Adar I', heYear: 5760 }, { heDay: 1, heMonth: 'Tishrei', heYear: 5770 }]) {
+  let n = 0; for (let d = day('2026-10-01'); d < day('2044-10-01'); d.setDate(d.getDate() + 1)) if (isTehillimBirthday(b, d)) n++;
+  yearly.push(n);
+}
+check('birthday: once a year, 18 years (before the 5806 calendar bug), edge dates included', yearly.join(), '18,18,18,18,18');
 check('the Rebbetzin now → 126', personalTehillimChapter(REBBETZIN, day('2026-10-28')), 126);
 check('the Rebbetzin on 25 Adar I 5787 (leap year) → still 126', personalTehillimChapter(REBBETZIN, day('2027-03-04')), 126);
 check('the Rebbetzin on 25 Adar II 5787 → 127', personalTehillimChapter(REBBETZIN, day('2027-04-03')), 127);

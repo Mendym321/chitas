@@ -480,7 +480,7 @@ await check('Tehillim looks like a printed Tehillim: chapter "יח.", day "יו�
   window._tehillimData = { chapters: [{ psalmNum: 18, startVerse: 1, he: ['לַמְנַצֵּחַ', 'וַיֹּאמַר', 'יְהוָה'], en: [] }], psalmLabel: 'Psalms 18–22', dayNum: 3 };
   localStorage.setItem('chitas_lang_tehillim', 'he');
   (_rv.sid = 'tehillim', _renderTehillimContent());
-  const c = document.getElementById('native-reader-content');
+  const c = document.querySelector('#native-reader-content .th-chapter:not(#tehillim-personal *)');   // the day's (personal chapters come first)
   return [c.querySelector('.th-ch-num').textContent, c.querySelector('.th-day').textContent,
           [...c.querySelectorAll('.th-v')].map(e => e.textContent), getComputedStyle(c.querySelector('.th-text')).textAlign];
 }, ['יח.', 'יום ג', ['א', 'ב', 'ג'], 'justify']);
@@ -679,14 +679,32 @@ await check2('quiz while signed out → asks to sign in (not an error)', () => {
   return r;
 }, ['flex', 'Sign in to review']);
 
-await check2('after the first section, offers (once) to save progress', async () => {
+await check2('after the first section, no sign-in pop-up (that ask comes on the 3rd day)', async () => {
   schedule.tehillim = schedule.tehillim || { id: 'tehillim', label: 'Tehillim', color: '#4A9EFF', subtitle: '' };
   markDone('tehillim');
   await new Promise(r => setTimeout(r, 2100));
-  const r = [!!user.done.tehillim, document.getElementById('signin-title').textContent, user.signinPrompted];
-  closeSignIn();
+  return [!!user.done.tehillim, getComputedStyle(document.getElementById('signin-sheet')).display];
+}, [true, 'none']);
+
+await check2('sign-in ask: due on the 3rd day after starting, once more a week later, then never', () => {
+  const keep = [user.since, user.signinAsk], today = dateISO(appNow());
+  const due = (since, ask) => { user.since = since; user.signinAsk = ask; return _siDue(); };
+  const r = [due(today, undefined), due(_isoPlus(today, -1), undefined), due(_isoPlus(today, -2), undefined),
+    due(_isoPlus(today, -30), { n: 1, d: _isoPlus(today, -6) }), due(_isoPlus(today, -30), { n: 1, d: _isoPlus(today, -7) }),
+    due(_isoPlus(today, -30), { n: 2, d: '2020-01-01' })];
+  [user.since, user.signinAsk] = keep;
   return r;
-}, [true, 'Keep your streak safe', true]);
+}, [false, false, true, false, true, false]);
+
+await check2('sign-in ask: the messages type in, then the buttons; Maybe later closes it', async () => {
+  openSigninAsk();
+  await new Promise(r => setTimeout(r, 5200));
+  const m = document.getElementById('si-ask');
+  const r = [m.querySelectorAll('.si-bub:not(.si-dots)').length, m.querySelectorAll('.si-list li.on').length, m.querySelector('#si-acts').classList.contains('on'), !!m.querySelector('.si-gg')];
+  m.querySelector('.si-later').click();
+  await new Promise(r => setTimeout(r, 300));
+  return [...r, !document.getElementById('si-ask')];
+}, [3, 5, true, true, true]);
 
 await check2('profile says progress is only on this phone, no "Sign out"', () => {
   switchTab('profile');
@@ -756,6 +774,30 @@ await page.evaluate(() => { window.__sched = () => window.__calls.filter(c => c[
 await page.evaluate(() => { window.wait = ms => new Promise(r => setTimeout(r, ms)); });
 await check('the times offered: two usual ones, spread out, and around now (to the quarter hour)', () => [_remAskTimes(new Date(2026, 0, 1, 21, 10)), _remAskTimes(new Date(2026, 0, 1, 7, 20))],
   [[['Morning', '07:00'], ['Afternoon', '15:00'], ['Around now', '21:15']], [['Around now', '07:15'], ['Evening', '20:30'], ['Before bed', '22:00']]]);
+await check('What\'s new: once, on Home, to someone who learned before; Next pages through, Done closes it; not again', async () => {
+  document.getElementById('whats-new-sheet')?.remove(); clearInterval(_wnTimer); _wnTimer = null;
+  closeMoment(); closeSignIn(); switchTab('learn');
+  localStorage.removeItem('chitas_whatsnew'); const was = user.total; user.total = 5;
+  _whatsNewQueue(); await wait(3600);
+  const sheet = document.getElementById('whats-new-sheet');
+  const got = [!!sheet, sheet?.querySelectorAll('.wn-pg').length === WHATS_NEW.items.length + 1, localStorage.getItem('chitas_whatsnew') === WHATS_NEW.id];
+  const pages = WHATS_NEW.items.length + 1;   // + the opening
+  for (let i = 1; i < pages; i++) sheet?.querySelector('#wn-next').click();
+  got.push(sheet?.querySelector('#wn-next').textContent, sheet?.querySelectorAll('.wn-dots i')[pages - 1].classList.contains('on'));
+  sheet?.querySelector('#wn-next').click(); await wait(300);
+  got.push(!!document.getElementById('whats-new-sheet'));
+  _whatsNewQueue(); await wait(3600);
+  got.push(!!document.getElementById('whats-new-sheet'));
+  user.total = was; return got;
+}, [true, true, true, 'Done', true, false, false]);
+await check('What\'s new: never to someone new (nothing learned yet), even after they learn today', async () => {
+  clearInterval(_wnTimer); _wnTimer = null;
+  localStorage.removeItem('chitas_whatsnew'); const was = [user.total, user.done, user.pastDone]; user.total = 0; user.done = {}; user.pastDone = {};
+  _whatsNewQueue(); const marked = localStorage.getItem('chitas_whatsnew') === WHATS_NEW.id;
+  user.total = 3; _whatsNewQueue(); await wait(3600);
+  [user.total, user.done, user.pastDone] = was;
+  return [marked, !!document.getElementById('whats-new-sheet')];
+}, [true, false]);
 await check('the ask: after a section is marked, once the screen is free; one tap puts all four at that time, then the phone asks', async () => {
   localStorage.removeItem('chitas_reminders'); localStorage.removeItem('chitas_rem_ask'); window.__calls = [];
   closeMoment(); closeSignIn(); switchTab('learn');   // left open by the checks before

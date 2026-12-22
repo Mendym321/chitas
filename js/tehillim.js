@@ -99,6 +99,17 @@ function personalTehillimChapter(birth, d) {
   return chapter < 1 ? null : Math.min(chapter, 150);
 }
 
+// Is day `d` this person's Hebrew birthday, the day they move on to a new
+// chapter? Asked as "is today's chapter different from yesterday's", so it
+// agrees with personalTehillimChapter in every case (Adar in a leap year, a
+// 30th that this year's month doesn't have). Past 150 the chapter stays, so no.
+function isTehillimBirthday(birth, d) {
+  const now = personalTehillimChapter(birth, d);
+  if (!now) return false;
+  const before = new Date(d); before.setDate(before.getDate() - 1);
+  return now !== personalTehillimChapter(birth, before);
+}
+
 // ── Elul ─────────────────────────────────────────────────────────────────────
 // From 1 Elul to 9 Tishrei, three more chapters each day (1–3, 4–6 … 112–114),
 // and on Yom Kippur the last 36 in four nines (Hayom Yom, 1 Elul). Elul always

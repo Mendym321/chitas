@@ -32,6 +32,15 @@ check('Jun 17 2027 Nasso 5',      getChumashAliyaRef(day('2027-06-17')), 'Number
 check('Sep 7 2027  Ki Teitzei 3', getChumashAliyaRef(day('2027-09-07')), 'Deuteronomy 22:8-23:7');
 check('Jan 8 2027  Va\'eira 6',    getChumashAliyaRef(day('2027-01-08')), 'Exodus 8:19-9:16');
 
+console.log('Chabad.org verified Chabad-only divisions (Dec 2026):');
+check('Dec 15 2026 Vayigash 3', getChumashAliyaRef(day('2026-12-15')), 'Genesis 45:8-45:27');
+check('Dec 16 2026 Vayigash 4', getChumashAliyaRef(day('2026-12-16')), 'Genesis 45:28-46:7');
+check('Dec 17 2026 Vayigash 5', getChumashAliyaRef(day('2026-12-17')), 'Genesis 46:8-46:27');
+check('Feb 9 2027  Terumah 3',  getChumashAliyaRef(day('2027-02-09')), 'Exodus 25:31-26:14');
+check('Jun 12 2027 Nasso 7',    getChumashAliyaRef(day('2027-06-12')), 'Numbers 7:84-7:89');
+check('Aug 2 2027  Devarim 2',  getChumashAliyaRef(day('2027-08-02')), 'Deuteronomy 1:12-1:21');
+check('Jul 28 2027 Matot-Masei 4 (unchanged)', getChumashAliyaRef(day('2027-07-28')), 'Numbers 32:20-33:49');
+
 console.log('Chabad.org verified holiday weeks:');
 check('Sep 8 2026  Rosh Hashana week → Haazinu 3',   getChumashAliyaRef(day('2026-09-08')), 'Deuteronomy 32:13-32:18');
 check('Sep 22 2026 after Yom Kippur → Vezos 3',      getChumashAliyaRef(day('2026-09-22')), 'Deuteronomy 33:13-33:17');

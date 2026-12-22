@@ -43,6 +43,7 @@
   .cols i { display: block; border-radius: 3px 3px 0 0; min-height: 0; }
   .cols .v { display: block; text-align: center; font-size: 10px; font-weight: 700; color: var(--t2); line-height: 14px; white-space: nowrap; overflow: visible; }
   @media (max-width: 640px) { .cols.many .v { visibility: hidden; } .cols.many .v.keep { visibility: visible; } }
+  .cols.lots { gap: 1px; } .cols.lots .v { visibility: hidden; } .cols.lots .v.keep { visibility: visible; }
   .readout { margin-top: 8px; font-size: 14px; font-weight: 700; color: var(--t1); }
   .readout span { font-weight: 500; color: var(--t3); }
   .legend { display: flex; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--t3); flex-wrap: wrap; }
@@ -94,6 +95,17 @@
   .stay td.n { color: var(--t3); font-weight: 600; }
   .stay td.p { background: color-mix(in srgb, var(--c-rambam) var(--a), var(--card2)); }
   .stay td.wait { color: var(--t3); font-weight: 500; }
+  .jump { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; margin: 18px -16px 0; padding: 10px 16px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); scrollbar-width: none; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a { flex: none; padding: 7px 12px; border-radius: 999px; background: var(--card2); color: var(--t1); font-size: 13px; font-weight: 700; text-decoration: none; }
+  h2[id] { scroll-margin-top: 60px; }
+  .seg { display: inline-flex; background: var(--card2); border-radius: 999px; padding: 3px; margin-bottom: 12px; }
+  .seg button { border: none; background: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--t2); }
+  .seg button.on { background: var(--card); color: var(--t1); }
+  .stay td.lost { background: color-mix(in srgb, var(--red) var(--a), var(--card2)); }
+  .tile small { display: block; margin-top: 6px; font-size: 12px; color: var(--t2); line-height: 1.4; }
+  .big { font-size: 15px; line-height: 1.6; color: var(--t2); }
+  .big b { color: var(--t1); font-weight: 800; }
   .explain { margin-top: 10px; font-size: 13px; color: var(--t3); line-height: 1.5; }
 </style>
 </head>
@@ -243,9 +255,9 @@ window.pickCol = (id, i) => {
 function columns(rows, a, b, label, words = ['', '']) {
   const id = 'chart' + (Object.keys(charts).length + 1), max = Math.max(1, ...rows.map(r => r[a])), last = rows.length - 1;
   charts[id] = { rows, a, b, words };
-  return '<div id="' + id + '"><div class="cols' + (rows.length > 14 ? ' many' : '') + '" role="img" aria-label="' + esc(label) + '">' + rows.map((r, i) =>
+  return '<div id="' + id + '"><div class="cols' + (rows.length > 14 ? ' many' : '') + (rows.length > 45 ? ' lots' : '') + '" role="img" aria-label="' + esc(label) + '">' + rows.map((r, i) =>
     '<div onclick="pickCol(\'' + id + '\',' + i + ')"' + (i === last ? ' class="on"' : '') + ' title="' + esc(when(r) + ': ' + r[a] + (b ? ', ' + r[b] + ' ' + words[1] : '')) + '">'
-    + '<span class="v' + ((last - i) % 5 === 0 ? ' keep' : '') + '">' + (r[a] ? n(r[a]) : '') + '</span>'
+    + '<span class="v' + ((last - i) % (rows.length > 45 ? 7 : 5) === 0 ? ' keep' : '') + '">' + (r[a] ? n(r[a]) : '') + '</span>'
     + '<i style="height:' + Math.round(r[a] / max * 110) + 'px;background:var(--hi);position:relative;">'
     + (b && r[b] ? '<i style="position:absolute;left:0;right:0;bottom:0;height:' + (r[b] / Math.max(1, r[a]) * 100) + '%;background:var(--c-rambam);"></i>' : '')
     + '</i></div>').join('') + '</div>'
@@ -267,16 +279,68 @@ function trend(now, then, span) {
   return '<em class="' + (d > 0 ? 'up' : 'down') + '">' + (d > 0 ? '↑ ' : '↓ ') + n(Math.abs(d)) + ' from ' + span + '</em>';
 }
 const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '–';
+const pc = v => v == null ? '–' : v + '%';
+// The activity chart: the last 30 or 90 days, and what it shows (all, the four sections, newcomers)
+let actRange = 30, actWhat = 'learned', lastStats = null;
+const SEC_COL = { chumash: 'var(--c-chumash)', tehillim: 'var(--c-tehillim)', tanya: 'var(--c-tanya)', rambam: 'var(--c-rambam)' };
+window.setAct = (range, what) => { if (range) actRange = range; if (what) actWhat = what; drawAct(); };
+function drawAct() {
+  const box = document.getElementById('act'); if (!box || !lastStats?.insights) return;
+  const rows = lastStats.insights.daily.slice(-actRange);
+  const seg = (vals, cur, fn) => '<div class="seg">' + vals.map(([v, l]) => '<button class="' + (v === cur ? 'on' : '') + '" onclick="setAct(' + fn(v) + ')">' + l + '</button>').join('') + '</div> ';
+  let chart, legend;
+  if (actWhat === 'learned') {
+    chart = columns(rows, 'learned', 'chitas', 'People who learned each day, and how many finished all four', ['learned', 'finished all four']);
+    legend = '<span style="--k:var(--hi)">learned something</span><span style="--k:var(--c-rambam)">finished all four</span>';
+  } else if (actWhat === 'new') {
+    chart = columns(rows, 'new', null, 'People who learned for the first time each day', ['learned for the first time']);
+    legend = '<span style="--k:var(--hi)">learned in the app for the first time</span>';
+  } else {
+    chart = columns(rows, actWhat, null, 'People who learned ' + actWhat + ' each day', ['learned ' + actWhat[0].toUpperCase() + actWhat.slice(1)]);
+    legend = '<span style="--k:var(--hi)">people who learned ' + actWhat[0].toUpperCase() + actWhat.slice(1) + '</span>';
+  }
+  box.innerHTML = seg([[30, '30 days'], [90, '90 days']], actRange, v => v)
+    + seg([['learned', 'Everyone'], ['new', 'First time'], ['chumash', 'Chumash'], ['tehillim', 'Tehillim'], ['tanya', 'Tanya'], ['rambam', 'Rambam']], actWhat, v => "0,'" + v + "'")
+    + chart + '<div class="legend">' + legend + '</div>';
+}
 function render(s) {
   for (const k in charts) delete charts[k];
   const SEC = { chumash: 'Chumash', tehillim: 'Tehillim', tanya: 'Tanya', rambam: 'Rambam' };
-  const ML = { dafYomi: 'Daf Yomi', nachYomi: 'Nach Yomi', kitzur: 'Halacha Yomis', likkuteiTorah: 'Likkutei Torah', mishnahYomi: 'Mishnah Yomi', likkuteiSichos: 'Likkutei Sichos', shaarHaBitachon: "Sha'ar HaBitachon" };
+  const ML = { dafYomi: 'Daf Yomi', amudYomi: 'Amud Yomi', nachYomi: 'Nach Yomi', kitzur: 'Halacha Yomis', likkuteiTorah: 'Likkutei Torah', mishnahYomi: 'Mishnah Yomi', likkuteiSichos: 'Likkutei Sichos', shaarHaBitachon: "Sha'ar HaBitachon" };
   const sections = Object.fromEntries(Object.entries(s.sections30).map(([k, v]) => [SEC[k] || k, v]));
   const secColours = Object.fromEntries(Object.keys(SEC).map(k => [SEC[k], 'var(--c-' + k + ')']));
   const ml = Object.fromEntries(Object.entries(s.moreLearning).sort((a, b) => b[1] - a[1]).map(([k, v]) => [ML[k] || k, v]));
   const b = s.before || {}, acc = s.accounts, dep = s.depth || {}, set = s.settings || {};
   const skipped = Object.entries(s.sections30).sort((x, y) => x[1] - y[1])[0];
   needs.aiFailed = s.ai.tanyaFailed || 0;
+  lastStats = s;
+  const x = s.insights || {};
+  const NOW = [['new', 'New this week', 'learned for the first time in the last 7 days'], ['regular', 'Regulars', 'learned this week and the week before'],
+    ['back', 'Came back', 'learned this week after a break of a week or more'], ['slipping', 'Slipping', 'learned the week before, not yet this week'],
+    ['quiet', 'Gone quiet', 'last learned 2 to 8 weeks ago'], ['gone', 'Gone', 'last learned over 2 months ago'], ['never', 'Never learned', 'have an account, never marked anything']];
+  const nowTiles = x.now ? '<div class="tiles">' + NOW.map(([k, l, why]) => '<div class="tile"><b>' + n(x.now[k]) + '</b><span>' + l + '</span><small>' + why + '</small></div>').join('') + '</div>' : '';
+  const flow = (x.flow || []).slice().reverse();
+  const maxA = Math.max(1, ...flow.map(f => Math.max(f.new, f.kept, f.back, f.lost)));
+  const flowTable = flow.length ? '<table class="stay"><tr><th>7 days ending</th><th>Learned</th><th>New</th><th>Kept</th><th>Came back</th><th>Lost</th></tr>'
+    + flow.map(f => '<tr><td>' + short(f.to) + '</td><td class="n">' + n(f.active) + '</td>'
+      + ['new', 'kept', 'back'].map(k => '<td class="p" style="--a:' + Math.round(f[k] / maxA * 60) + '%">' + n(f[k]) + '</td>').join('')
+      + '<td class="lost" style="--a:' + Math.round(f.lost / maxA * 45) + '%">' + n(f.lost) + '</td></tr>').join('') + '</table>' : '';
+  const funnel = x.funnel ? Object.fromEntries(x.funnel.map(f => [f.label + ' · ' + pct(f.n, x.funnel[0].n), f.n])) : {};
+  const fi = x.firsts || {};
+  const backTile = (v, label) => '<div class="tile"><b>' + pc(v?.pct) + '</b><span>' + label + '</span><small>' + n(v?.back) + ' of ' + n(v?.people) + ' who started long enough ago</small></div>';
+  const wdMax = Math.max(1, ...(x.weekdays || []).map(w => w.avg));
+  const weekdays = (x.weekdays || []).length ? '<div class="rows">' + x.weekdays.map(w => '<p><span>' + w.day + '</span><span class="track"><i style="width:' + (w.avg / wdMax * 100) + '%;--k:var(--c-tehillim)"></i></span><b>' + w.avg + '</b></p>').join('') + '</div>' : '';
+  const ex = Object.entries(x.extra || {}).filter(([k]) => k !== 'hayomYom').sort((a, b) => b[1].added - a[1].added);
+  const extraTable = ex.length ? '<table class="stay"><tr><th>Sefer</th><th>Added it</th><th>Learned it, 30 days</th><th>Days marked</th></tr>'
+    + ex.map(([k, v]) => '<tr><td>' + esc(ML[k] || k) + '</td><td class="n">' + n(v.added) + '</td><td class="n">' + n(v.people) + '</td><td class="n">' + n(v.days) + '</td></tr>').join('') + '</table>' : '<p class="sub">No one has added one yet.</p>';
+  const hy = (x.extra || {}).hayomYom;
+  const rb = x.reviewBySection || {};
+  const revTable = '<table class="stay"><tr><th>Section</th><th>Reviews</th><th>Answers right</th></tr>'
+    + Object.entries(rb).map(([k, v]) => '<tr><td>' + k + '</td><td class="n">' + n(v.n) + '</td><td class="n">' + pc(v.rightPct) + '</td></tr>').join('') + '</table>';
+  const lang = x.language || { known: 0, bySection: {} };
+  const langTable = '<table class="stay"><tr><th>Section</th><th>Hebrew</th><th>English</th><th>Both</th></tr>'
+    + Object.entries(lang.bySection).map(([k, v]) => '<tr><td>' + k + '</td>' + ['Hebrew', 'English', 'Both'].map(l => '<td class="p" style="--a:' + Math.round(v[l] / Math.max(1, lang.known) * 60) + '%">' + pct(v[l], lang.known) + '</td>').join('') + '</tr>').join('') + '</table>';
+  const st = x.streaks || {}, life = x.life || {}, sk = x.sticky || {};
   // Do people stay: the weeks anyone started in, newest first
   const cohorts = (s.cohorts || []).filter(c => c.people).reverse();
   const stay = cohorts.length ? '<table class="stay"><tr><th>Started the week of</th><th>People</th><th>1 week on</th><th>2 weeks</th><th>3 weeks</th><th>4 weeks</th></tr>'
@@ -288,40 +352,68 @@ function render(s) {
     '<div class="bar-top"><div><h1>Chitas numbers</h1><p class="sub">Everyone counted, no one named. As of ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.</p></div>'
     + '<div style="display:flex;gap:8px;"><button class="btn quiet" onclick="load(true)">Refresh</button><button class="btn quiet" onclick="out()">Sign out</button></div></div>'
 
+    + '<nav class="jump"><a href="#glance">At a glance</a><a href="#activity">Every day</a><a href="#coming">Coming and going</a><a href="#stay">Do they stay</a><a href="#learn">How they learn</a><a href="#review">Review</a><a href="#use">What they use</a><a href="#together">Together</a><a href="#ai">AI</a><a href="#sponsors-h">Sponsors</a><a href="#feedback-h">Feedback</a><a href="#errors-h">Errors</a></nav>'
     + '<h2>Needs you</h2><div id="needs"><p class="sub">Checking…</p></div>'
 
-    + '<h2>At a glance</h2><div class="tiles">'
+    + '<h2 id="glance">At a glance</h2><div class="tiles">'
     + '<div class="tile"><b>' + n(s.active.today) + '</b><span>learned today</span>' + trend(s.active.today, b.sameDayLastWeek, 'this day last week') + '</div>'
     + '<div class="tile"><b>' + n(s.active.last7) + '</b><span>learned this week (7 days)</span>' + trend(s.active.last7, b.prev7, 'the week before') + '</div>'
     + '<div class="tile"><b>' + n(s.active.last30) + '</b><span>learned this month (30 days)</span>' + trend(s.active.last30, b.prev30, 'the month before') + '</div>'
     + '<div class="tile"><b>' + n(acc.new7) + '</b><span>new people this week · ' + n(acc.total) + ' accounts in all</span>' + trend(acc.new7, acc.newPrev7, 'the week before') + '</div></div>'
 
-    + '<h2>The last 30 days</h2><div class="card">' + columns(s.daily, 'learned', 'chitas', 'People who learned each day, and how many finished all four', ['learned', 'finished all four'])
-    + '<div class="legend"><span style="--k:var(--hi)">learned something</span><span style="--k:var(--c-rambam)">finished all four</span></div></div>'
+    + (x.sticky ? '<div class="tiles" style="margin-top:10px;">'
+      + '<div class="tile"><b>' + sk.avgDay7 + '</b><span>learn on an average day (last 7 days)</span><small>' + sk.avgDay30 + ' over the last 30 days</small></div>'
+      + '<div class="tile"><b>' + pc(sk.pct) + '</b><span>of this month\'s learners learn on any given day</span><small>The higher, the more it\'s a daily habit. Above 50% is very strong for any app.</small></div>'
+      + '<div class="tile"><b>' + n(st.going) + '</b><span>have a streak going</span><small>Middle streak ' + (st.median ?? '–') + ' days · best now ' + n(st.bestNow) + ' · best ever ' + n(st.bestEver) + '</small></div>'
+      + '<div class="tile"><b>' + pct(acc.total - (x.now?.never || 0), acc.total) + '</b><span>of accounts have learned at least once</span><small>' + n(x.now?.never) + ' signed in and never marked anything</small></div></div>' : '')
 
-    + '<h2>Do people stay?</h2><div class="card">' + stay
+    + '<h2 id="activity">Every day</h2><div class="card"><div id="act"></div></div>'
+    + '<div class="two"><div><h2>Which days of the week</h2><div class="card">' + weekdays + '<p class="explain">How many learn on each day of the week, on average over the last 8 weeks.</p></div></div>'
+    + '<div><h2>How often, 30 days</h2><div class="card">' + rowsOf(x.freq || {}, {}, Math.max(1, sk.monthly)) + '<p class="explain">Of the ' + n(sk.monthly) + ' who learned this month, on how many days.</p></div></div></div>'
+
+    + '<h2 id="coming">Coming and going</h2>' + nowTiles
+    + '<div class="card" style="margin-top:10px;">' + flowTable + '<p class="explain">Each row is 7 days. <b>New</b>: learned for the first time. <b>Kept</b>: learned the 7 days before too. <b>Came back</b>: had learned before, but not the 7 days before. <b>Lost</b>: learned the 7 days before, not these. Growing means new + came back is more than lost.</p></div>'
+    + '<div class="two"><div><h2>How far people get</h2><div class="card">' + rowsOf(funnel, {}, Math.max(1, acc.total)) + '<p class="explain">Everyone with an account, ever.</p></div></div>'
+    + '<div><h2>Their first days</h2><div class="tiles">'
+      + backTile(fi.nextDay, 'came back the next day') + backTile(fi.week, 'came back within a week') + backTile(fi.week2, 'still learning in week 2') + backTile(fi.month, 'still learning a month on')
+      + '</div><p class="explain">People who started in the last 90 days (' + n(fi.started) + '). On their first day they learned ' + (fi.sectionsFirstDay ?? '–') + ' of the 4 sections, on average.</p></div></div>'
+
+    + '<h2 id="stay">Do people stay?</h2><div class="card">' + stay
     + '<p class="explain">People grouped by the week they first learned. Each box: how many of them learned again that many weeks later. The greener, the more stayed.</p></div>'
 
-    + '<h2>How people learn, 30 days</h2><div class="tiles">'
+    + '<h2 id="learn">How people learn, 30 days</h2><div class="tiles">'
     + '<div class="tile"><b>' + (dep.fullPct == null ? '–' : dep.fullPct + '%') + '</b><span>of learning days were all four</span></div>'
     + '<div class="tile"><b>' + (dep.sectionsPerDay ?? '–') + '</b><span>sections on a learning day, on average</span></div>'
     + '<div class="tile"><b>' + (skipped && dep.learnDays ? esc(SEC[skipped[0]]) : '–') + '</b><span>skipped most often</span></div></div>'
     + '<div class="two"><div><h2>Sections learned</h2><div class="card">' + rowsOf(sections, secColours) + '</div></div>'
     + '<div><h2>Streaks now</h2><div class="card">' + rowsOf(s.streaks, {}, Math.max(1, acc.total)) + '</div></div></div>'
+    + '<div class="two"><div><h2>What a learning day holds</h2><div class="card">' + rowsOf(x.mixes || {}, { 'All four': 'var(--c-rambam)' }) + '<p class="explain">Learning days in the last 30, by which of the four were done.</p></div></div>'
+    + '<div><h2>Who learns each section</h2><div class="card">' + rowsOf(x.reach || {}, secColours, Math.max(1, sk.monthly)) + '<p class="explain">Of this month\'s ' + n(sk.monthly) + ' learners, how many learned each at least once.'
+      + (x.rambam?.days ? ' Rambam: ' + n(x.rambam.partial) + ' of ' + n(x.rambam.days) + ' Rambam days were only 1 or 2 of the 3 chapters.' : '') + '</p></div></div></div>'
+    + '<h2>Streaks going now, by length</h2><div class="card">' + rowsOf(st.now || {}, {}, Math.max(1, st.going)) + '</div>'
 
-    + '<h2>Review and sharing, 30 days</h2><div class="tiles">'
+    + '<h2 id="review">Review and sharing, 30 days</h2><div class="tiles">'
+    + '<div class="tile"><b>' + n(x.reviewers) + '</b><span>people took a Review</span><small>' + pct(x.reviewers || 0, sk.monthly) + ' of this month\'s learners</small></div>'
     + '<div class="tile"><b>' + n(s.reviews.last30) + '</b><span>reviews taken (' + n(s.reviews.quick) + ' quick · ' + n(s.reviews.deep) + ' deep)</span></div>'
     + '<div class="tile"><b>' + (s.reviews.rightPct == null ? '–' : s.reviews.rightPct + '%') + '</b><span>answers right</span></div>'
     + (s.shares ? '<div class="tile"><b>' + n(s.shares.reviews + s.shares.days) + '</b><span>links shared (' + n(s.shares.reviews) + ' reviews · ' + n(s.shares.days) + ' days)</span></div>'
       + '<div class="tile"><b>' + pct(s.shares.opened, s.shares.reviews + s.shares.days) + '</b><span>opened by a friend (' + n(s.shares.opens) + ' opens in all)</span></div>' : '')
     + '</div>'
+    + '<div class="card" style="margin-top:10px;">' + revTable + '</div>'
 
-    + '<h2>What people use</h2><div class="tiles">'
+    + '<h2 id="use">What people use</h2><div class="tiles">'
     + '<div class="tile"><b>' + pct(set.reminders, set.remindersKnown) + '</b><span>have reminders on (' + n(set.reminders) + ')</span></div>'
     + '<div class="tile"><b>' + pct(set.tehillim, set.tehillimKnown) + '</b><span>use Personal Tehillim (' + n(set.tehillim) + ')</span></div></div>'
     + '<div class="two"><div><h2>Where they learn</h2><div class="card">' + rowsOf(s.device || {}, { 'iPhone app': 'var(--c-tehillim)', 'Android app': 'var(--c-rambam)', 'Website': 'var(--c-chumash)' }, Math.max(1, set.knownOf)) + knownNote + '</div></div>'
     + '<div><h2>Rambam track</h2><div class="card">' + rowsOf(s.rambamTracks, {}, Math.max(1, acc.total)) + '</div></div></div>'
-    + '<h2>More learning (beta)</h2><div class="card">' + rowsOf(ml, { 'Daf Yomi': '#B4533E', 'Nach Yomi': '#9A5B86', 'Halacha Yomis': '#2F7F86', 'Likkutei Torah': '#4F5FA8' }, Math.max(1, acc.total)) + '</div>'
+    + '<div class="two"><div><h2>Where this week\'s learners are</h2><div class="card">' + rowsOf(x.devicesActive || {}, { 'iPhone app': 'var(--c-tehillim)', 'Android app': 'var(--c-rambam)', 'Website': 'var(--c-chumash)' }) + '</div></div>'
+    + '<div><h2>Reading language</h2><div class="card">' + (lang.known ? langTable + '<p class="explain">Of the ' + n(lang.known) + ' accounts whose reading choices have synced (anyone who never changed one reads the app\'s first choice).</p>' : '<p class="sub">No reading choices synced yet.</p>') + '</div></div></div>'
+    + '<h2>More learning (beta)</h2><div class="card">' + extraTable
+    + '<p class="explain">Added it: has it on their Home. Learned it: marked it done at least once in the last 30 days.' + (hy ? ' Hayom Yom: marked by ' + n(hy.people) + ' people, ' + n(hy.days) + ' days.' : '') + '</p></div>'
+
+    + '<h2 id="together">Everyone together, ever</h2><div class="card big">'
+    + 'Between them, everyone with an account has marked <b>' + n(life.learningDays) + '</b> days of learning, <b>' + n(life.fullDays) + '</b> of them all four. '
+    + 'That\'s <b>' + n(life.psalmChaps) + '</b> chapters of Tehillim, <b>' + n(life.rambamChaps) + '</b> chapters of Rambam and <b>' + n(life.tanyaChaps) + '</b> different chapters of Tanya (each person\'s own count, added up).</div>'
 
     + '<h2 id="ai">AI: cost and use</h2><div class="tiles">'
     + '<div class="tile"><b>$' + (s.ai.costMonth ?? 0).toFixed(2) + '</b><span>guides written by AI this month</span>' + (s.ai.costPrevMonth != null ? '<em>$' + s.ai.costPrevMonth.toFixed(2) + ' last month</em>' : '') + '</div>'
@@ -338,6 +430,7 @@ function render(s) {
     + '<p class="note">Counts only people with an account: someone using the app without signing in keeps their progress on their own phone, so it isn\'t here. '
     + 'The numbers name no one, and the server never even reads names, cities or Tehillim names to make them (Personal Tehillim is counted from a number the app saves, never the names). Feedback shows only what people chose to write (and an email if they left one).</p>'
   );
+  drawAct();
   drawNeeds();
 }
 </script>
