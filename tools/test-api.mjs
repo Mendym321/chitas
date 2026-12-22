@@ -225,6 +225,14 @@ check('…its preview: "I learned all of today\'s Chitas · 9 days in a row", an
 check('a day with a bad streak is refused', (await call({ makeShare: { day: true, d: '2026-11-25', st: -3 } }, null)).status, 400);
 check('the link page: preview tags, the picture, then on to the app', [pg.code, /og:image" content="https:\/\/chitas\.vercel\.app\/api\/quiz\?img=/.test(pg.body), /I got 3 of 4 on the Chumash review\. Can you beat it\?/.test(pg.body), pg.body.includes('/?r=' + mk.json.id), pg.body.includes('Made-up')], [200, true, true, true, false]);
 
+// An invite to a game of chess: chitas.vercel.app/c/<id>
+store.set('chessGames/abcdefghjkmnpq23', { hc: 'w', host: { n: 'Mendy <b>' }, guest: null, end: '', moves: [] });
+const chPg = await get({ chess: 'abcdefghjkmnpq23' }), chPic = await get({ chessimg: 'abcdefghjkmnpq23' }), chBad = await get({ chess: '../x' });
+check('a chess invite: "Mendy invited you…", you play Black, the picture, then on to the game', [chPg.code, /Mendy invited you to a game of chess/.test(chPg.body), /Black/.test(chPg.body), chPg.body.includes('/api/quiz?chessimg=abcdefghjkmnpq23'), chPg.body.includes('/?chess=abcdefghjkmnpq23'), chPg.body.includes('<b>')], [200, true, true, true, true, false]);
+check('…its picture is drawn', [chPic.code, chPic.headers?.['Content-Type'], Buffer.isBuffer(chPic.body) && chPic.body.readUInt32BE(16)], [200, 'image/png', 1200]);
+check('…a bad or unknown game still gets a page, with no name', [chBad.code, /You&#39;re invited to a game of chess/.test(chBad.body), chBad.body.includes('?chess=')], [200, true, false]);
+await (await import('node:fs/promises')).writeFile('/tmp/chess-card.png', chPic.body).catch(() => {});
+
 console.log('Tanya enhance:');
 // Today on the (pretend) schedule: chapter 1 from verse 2 to its end
 const todayNY = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());

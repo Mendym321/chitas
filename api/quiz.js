@@ -31,6 +31,11 @@
  * drawn here from the saved result (api/_lib/share-card.js). Everything on
  * the picture and the page is worked out here from the passage; nothing a
  * phone sends is printed on it.
+ *
+ * GET ?chess=<id> (the link chitas.vercel.app/c/<id>, by a rewrite): the same
+ * kind of page for an invite to a game of chess (js/nittel-chess.js), which
+ * sends the friend on to /?chess=<id>. GET ?chessimg=<id>: its picture, with
+ * the inviter's first name (cleaned like any shared name) and the friend's side.
  */
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
@@ -211,7 +216,49 @@ async function sharePage(req, res) {
     + '<p><a href="' + esc(go) + '">Open Chitas</a></p><script>location.replace(' + JSON.stringify(go) + ')</script></body></html>');
 }
 
+// ── An invite to a game of chess ─────────────────────────────────────────────
+const CHESS_ID = /^[a-z0-9]{12,32}$/;
+async function chessInvite(id) {
+  if (!CHESS_ID.test(String(id))) return null;
+  try {
+    const doc = await getDb().collection('chessGames').doc(String(id)).get();
+    if (!doc.exists) return null;
+    const d = doc.data();
+    return { n: cleanName(d.host?.n), side: d.hc === 'b' ? 'w' : 'b', open: !d.guest && !d.end };
+  } catch (e) { console.warn('chess invite:', e.message); return null; }
+}
+async function chessImage(req, res) {
+  try {
+    const x = await chessInvite(req.query.chessimg) || { n: '', side: 'w' };
+    const { chessCardPng } = await shareCard();
+    const png = await chessCardPng(x);
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'public, max-age=3600, s-maxage=86400');
+    return res.status(200).send(png);
+  } catch (e) { console.error('chess image:', e); return res.status(502).send('not drawn: ' + String(e?.message || e).slice(0, 300)); }
+}
+async function chessPage(req, res) {
+  const id = CHESS_ID.test(String(req.query.chess)) ? String(req.query.chess) : '';
+  const host = 'https://' + (req.headers['x-forwarded-host'] || req.headers.host || 'chitas.vercel.app');
+  const x = id ? await chessInvite(id) : null;
+  const go = host + '/' + (id ? '?chess=' + id : '');
+  const title = (x?.n ? x.n + ' invited you' : 'You\'re invited') + ' to a game of chess';
+  const desc = 'Nittel Nacht on Chitas. Tap to play' + (x ? ', you\'re ' + (x.side === 'b' ? 'Black' : 'White') : '') + '. No sign-up needed.';
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=60');
+  return res.status(200).send('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+    + '<title>' + esc(title) + '</title>'
+    + '<meta property="og:type" content="website"><meta property="og:site_name" content="Chitas">'
+    + '<meta property="og:title" content="' + esc(title) + '"><meta property="og:description" content="' + esc(desc) + '">'
+    + '<meta property="og:url" content="' + esc(host + '/c/' + id) + '">'
+    + '<meta property="og:image" content="' + esc(host + '/api/quiz?chessimg=' + id) + '"><meta property="og:image:width" content="' + SHARE_CARD_SIZE.width + '"><meta property="og:image:height" content="' + SHARE_CARD_SIZE.height + '"><meta property="og:image:alt" content="' + esc(title) + '"><meta name="twitter:card" content="summary_large_image">'
+    + '<meta http-equiv="refresh" content="0;url=' + esc(go) + '"></head><body style="font-family:sans-serif;background:#15120F;color:#F5EFE4">'
+    + '<p><a style="color:#E8AE45" href="' + esc(go) + '">Open the game</a></p><script>location.replace(' + JSON.stringify(go) + ')</script></body></html>');
+}
+
 export default async function handler(req, res) {
+  if (req.method === 'GET' && req.query?.chessimg !== undefined) return chessImage(req, res);
+  if (req.method === 'GET' && req.query?.chess !== undefined) return chessPage(req, res);
   if (req.method === 'GET' && req.query?.img) return shareImage(req, res);
   if (req.method === 'GET' && req.query?.page !== undefined) return sharePage(req, res);
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });

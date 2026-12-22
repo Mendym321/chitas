@@ -3833,7 +3833,7 @@ function _isNittel(d) {
   return _nittelTry() || (d.getMonth() === 11 && d.getDate() === 24 && d.getHours() >= 12);
 }
 // Bump with any change to the game, so no phone keeps an older copy
-const _CHESS_V = '3';
+const _CHESS_V = '4';
 let _chessP = null;
 const _chessMod = () => (_chessP = _chessP || import('/js/nittel-chess.js?v=' + _CHESS_V).catch(e => { _chessP = null; throw e; }));
 function openNittel() { _chessMod().then(m => m.openNittel()).catch(() => fire('Couldn\'t open the game. Check your connection.')); }
