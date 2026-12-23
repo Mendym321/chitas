@@ -1233,6 +1233,14 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .wn-sm i { flex:none; display:grid; place-items:center; width:24px; height:24px; border-radius:8px; border:2px solid rgba(255,255,255,.35); color:transparent; }
 .seen .wn-sm i { animation:wnTick .35s calc(.35s + var(--i) * .3s) ease both; }
 @media (prefers-reduced-motion: reduce) { .seen .wn-kn { animation:none; transform:translate(42px,-84px); } .seen .wn-pn { animation:none; opacity:0; } .seen .wn-ph1 { animation:none; } }
+/* The 24 Dec opening: four cards fan out of a stack, then the spark */
+.wn-fan { position:relative; width:80px; height:110px; transform:translateY(6px); }
+.wn-fan span { position:absolute; inset:0; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#fff; box-shadow:0 12px 28px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18);
+  transform:translateX(var(--x)) rotate(var(--r)); animation:wnFan .9s calc(.2s + var(--i) * .07s) cubic-bezier(.2,1.25,.35,1) both; }
+.wn-fan b { font:700 30px/1 'Vilna', serif; }
+.wn-fan small { font:700 13px var(--ui-font); opacity:.85; }
+@keyframes wnFan { 0% { transform:translateY(40px) scale(.7); opacity:0; } 30% { transform:none; opacity:1; } }
+.wn-intro .wn-spark { top:16px; left:calc(50% + 118px); }
 /* Learning with: the rare line under the four after finishing the day (_lwAsk) */
 #lw-ask { display:flex; align-items:center; gap:12px; margin:18px 2px 2px; font-family:var(--ui-font); }
 #lw-ask .lwq-ic { flex:none; width:34px; height:22px; position:relative; }
@@ -3842,10 +3850,10 @@ const WHATS_NEW = {
       s: () => _isNittel() ? 'No learning until midnight tonight. Play the computer, or send a friend a link to play you.'
         : 'Tomorrow night there\'s no learning until midnight. From noon, play the computer or a friend, right here in the app.',
       go: () => _isNittel() ? ['Play chess', 'openNittel()'] : null },
-    { color: 'var(--c-rambam)', vis: 'english', t: 'Sefer HaMitzvos in English', s: 'Every mitzvah now has English beside the Hebrew. Hayom Yom\'s English is also being rewritten to read more clearly.' },
+    { color: 'var(--c-rambam)', vis: 'english', t: 'Sefer HaMitzvos in English', s: 'Every mitzvah now has English beside the Hebrew.' },
     { color: 'var(--c-rambam)', vis: 'jump', t: 'Jump to the next perek', s: 'On 3 chapters a day, tap the 2nd or 3rd at the top of Rambam to go straight there.' },
     { color: 'var(--c-tehillim)', vis: 'birthday', t: 'A Mazal tov in Personal Tehillim', s: 'On someone\'s Hebrew birthday, their new chapter lights up when you reach it.' },
-    { color: 'var(--c-tanya)', vis: 'sameline', t: 'Back on the same line', s: 'Turn your phone sideways, or open it on another device you\'re signed in on. You land on the exact line you were up to.' },
+    { color: 'var(--c-tanya)', vis: 'sameline', k: 'Improved', t: 'Back on the same line', s: 'Turn your phone sideways, or open it on another device you\'re signed in on. You land on the exact line you were up to.' },
     { color: 'var(--gold)', vis: 'small', k: 'And a few smaller things', t: 'Little improvements', s: 'Plus fixes all over the app.' },
     { color: 'var(--gold)', vis: 'feedback', k: 'One more thing', t: 'We\'d love to hear from you', s: 'Ideas, new features, anything we could do better.', go: ['Send feedback', "openFeedback('feedback')"] },
   ],
@@ -3883,13 +3891,17 @@ function openWhatsNew() {
   m.id = 'whats-new-sheet';
   m.className = 'wn-back';
   m.onclick = e => { if (e.target === m) _wnClose(); };
-  // First: the opening, the four rings drawing themselves
-  const ring = (r, c, i) => { const len = (2 * Math.PI * r).toFixed(1);   // its own length, not pathLength: older iPhones ignore that on circles
-    return '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="7" stroke-linecap="round" style="--i:' + i + ';stroke-dasharray:' + len + ';stroke-dashoffset:' + len + '"/>'; };
-  const intro = '<section class="wn-pg wn-intro" style="--wc:var(--gold)" aria-label="What\'s new in Chitas"><div class="wn-vis">'
-    + '<svg class="wn-rings" width="150" height="150" viewBox="0 0 120 120" aria-hidden="true">' + ring(52, 'var(--c-chumash)', 0) + ring(42, 'var(--c-tehillim)', 1) + ring(32, 'var(--c-tanya)', 2) + ring(22, 'var(--c-rambam)', 3) + '</svg>'
-    + '<svg class="wn-spark" width="30" height="30" viewBox="0 0 24 24" fill="#E8AE45" aria-hidden="true"><path d="M12 1.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z"/></svg></div>'
-    + '<div class="wn-txt"><p class="wn-k">Update</p><p class="wn-h wn-big-h">What\'s new<br>in Chitas</p><p class="wn-s">A few things we\'ve added and improved for you.</p></div></section>';
+  // This update's opening: four cards, one for each of its main changes, fan out of a stack
+  const chess = items.some(it => it.vis === 'chess');
+  const fan = [['var(--c-tehillim)', '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/></svg>'],
+    chess ? ['#8C6A4A', '<svg width="34" height="34" viewBox="0 0 45 45"><path fill="#fff" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z"/></svg>']
+      : ['var(--c-tanya)', '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'],
+    ['var(--c-rambam)', '<b lang="he">א</b><small>A</small>'],
+    ['var(--gold)', '<b lang="he">כז</b>']];
+  const intro = '<section class="wn-pg wn-intro" style="--wc:var(--gold)" aria-label="What\'s new in Chitas"><div class="wn-vis"><div class="wn-fan" aria-hidden="true">'
+    + fan.map(([c, g], i) => '<span style="--i:' + i + ';--r:' + (i * 10 - 15) + 'deg;--x:' + (i * 64 - 96) + 'px;background:' + c + '">' + g + '</span>').join('') + '</div>'
+    + '<svg class="wn-spark" width="26" height="26" viewBox="0 0 24 24" fill="#E8AE45" aria-hidden="true"><path d="M12 1.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z"/></svg></div>'
+    + '<div class="wn-txt"><p class="wn-k">December update</p><p class="wn-h wn-big-h">What\'s new<br>in Chitas</p><p class="wn-s">' + (chess ? 'Learning with a friend, chess for Nittel Nacht, and more.' : 'Learning with a friend, and more.') + '</p></div></section>';
   const pages = items.map(it => {
     const def = it.track && EXTRA_TRACK_DEFS[it.track];
     const color = it.color || def?.color || 'var(--gold)';
