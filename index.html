@@ -3904,7 +3904,7 @@ window.addEventListener('load', () => {
 // can send an emoji or a reminder (js/learning-with.js, loaded only for
 // someone who uses it: user.lw, or a friend's invite link ?with=<code>).
 // Home's "Learning with" row, a row in Profile, and the cards are all there.
-const _LW_V = '4';
+const _LW_V = '5';
 let _lwP = null;
 const _lwMod = () => (_lwP = _lwP || import('/js/learning-with.js?v=' + _LW_V).catch(e => { _lwP = null; throw e; }));
 function _lwPending() { try { return !!localStorage.getItem('chitas_lw_join') || !!localStorage.getItem('chitas_lw_after'); } catch (e) { return false; } }

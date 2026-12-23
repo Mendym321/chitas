@@ -141,7 +141,7 @@ ok('Ann now uses it (saved with her account)', await ann.evaluate(() => [user.lw
 console.log('Accepting:');
 const ben = await open(TUE, { uid: 'ben', name: 'Ben', query: 'with/?c=' + code, days: fullDays(['2026-12-20', '2026-12-21']) });
 await tick(ben, 1500);
-ok('Ben\'s phone shows Ann\'s invite', await text(ben, '#lw-card'), 'A Ann invite Hey, want to learn Chitas together? 🙂 We\'ll each see when the other finished today, and can cheer each other on. Nothing else is shared. Learn with Ann Not now');
+ok('Ben\'s phone shows Ann\'s invite', await text(ben, '#lw-card'), 'A Ann invited you Keep up Chitas together. You\'ll each see when the other finishes today, and nothing else. Learn with Ann Not now');
 ok('the link is taken out of the address', await ben.evaluate(() => location.search), '');
 await shot(ben, '2-invite-received');
 await ben.click('#lw-join'); await tick(ben, 1500);
