@@ -7592,7 +7592,10 @@ function _renderRambamContent() {
         anyPlain = true;
         // Where a reason comes from beyond the Rambam's own words, its source, checked, opening on Sefaria
         const src = x.src && x.ref ? ' <a class="rb-src" data-ref="' + escapeHtml(x.ref) + '" href="https://www.sefaria.org/' + encodeURIComponent(x.ref.replace(/ /g, '_')).replace(/%2C/g, ',') + '" target="_blank" rel="noopener">' + escapeHtml(x.src) + '</a>' : '';
-        return '<div class="rb-pw">' + escapeHtml(x.text || '') + src + (x.term ? '<span class="rb-pw-term"' + (x.text ? '' : ' style="margin-top:0"') + '>' + escapeHtml(x.term) + '</span>' : '') + '</div>';
+        // The source closes whatever it explains: after the text, or after the term when there's no text
+        // (a term-only note once showed "— Steinsaltz" on a line of its own above the term)
+        if (!x.text) return '<div class="rb-pw"><span class="rb-pw-term" style="margin-top:0">' + escapeHtml(x.term) + src + '</span></div>';
+        return '<div class="rb-pw">' + escapeHtml(x.text) + src + (x.term ? '<span class="rb-pw-term">' + escapeHtml(x.term) + '</span>' : '') + '</div>';
       };
       let k = 0;
       pieces.forEach((piece, j) => {
