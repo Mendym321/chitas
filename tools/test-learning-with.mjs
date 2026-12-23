@@ -18,7 +18,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(req.url.split('?')[0]);
   try {
-    const body = await readFile(join(ROOT, path === '/' ? 'index.html' : path));
+    const body = await readFile(join(ROOT, path.endsWith('/') ? path + 'index.html' : path));
     res.writeHead(200, { 'Content-Type': TYPES[extname(path) || '.html'] || 'application/octet-stream' }).end(body);
   } catch { res.writeHead(404).end(); }
 }).listen(0);
@@ -130,7 +130,7 @@ ok('the invite card says what\'s shared', await text(ann, '#lw-card'), 'Keep up 
 await shot(ann, '1-invite');
 await ann.click('#lw-send'); await tick(ann, 800);
 const link = await ann.evaluate(() => window.__copied);
-const code = (link.match(/\?with=([a-z0-9]+)/) || [])[1];
+const code = (link.match(/\/with\/\?c=([a-z0-9]+)/) || [])[1];
 ok('it makes a link (copied, where there\'s no share sheet)', !!code && /^Want to learn Chitas together\? Tap to join me: http/.test(link), true);
 ok('the invite is saved, in Ann\'s first name', DB.get('lwInvites/' + code), { from: 'ann', n: 'Ann', to: null, t: 'now' });
 await tick(ann, 2000);
@@ -139,7 +139,7 @@ ok('it holds nothing but today and the full days', Object.keys(DB.get('lw/ann'))
 ok('Ann now uses it (saved with her account)', await ann.evaluate(() => [user.lw, _userPayload().lw]), [true, true]);
 
 console.log('Accepting:');
-const ben = await open(TUE, { uid: 'ben', name: 'Ben', query: '?with=' + code, days: fullDays(['2026-12-20', '2026-12-21']) });
+const ben = await open(TUE, { uid: 'ben', name: 'Ben', query: 'with/?c=' + code, days: fullDays(['2026-12-20', '2026-12-21']) });
 await tick(ben, 1500);
 ok('Ben\'s phone shows Ann\'s invite', await text(ben, '#lw-card'), 'A Ann invite Hey, want to learn Chitas together? 🙂 We\'ll each see when the other finished today, and can cheer each other on. Nothing else is shared. Learn with Ann Not now');
 ok('the link is taken out of the address', await ben.evaluate(() => location.search), '');

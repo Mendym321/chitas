@@ -385,7 +385,8 @@ async function sendInvite() {
   } catch (e) { if (b) b.disabled = false; toast('Couldn\'t make an invite. Check your connection.'); return; }
   if (!user.lw) { user.lw = true; saveUser(); }
   watch();
-  const url = SITE() + '?with=' + code, txt = 'Want to learn Chitas together? Tap to join me:';
+  // with/index.html gives the link its picture, then opens ?with=<code>
+  const url = SITE() + 'with/?c=' + code, txt = 'Want to learn Chitas together? Tap to join me:';
   let shared = false;
   try { if (navigator.share) { await navigator.share({ text: txt, url }); shared = true; } } catch (e) { /* closed the share sheet */ }
   if (!shared && !navigator.share) {
