@@ -68,8 +68,15 @@ const SHELL_URLS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then(cache =>
-      // Use individual adds so one failure doesn't break everything
-      Promise.allSettled(SHELL_URLS.map(url => cache.add(url)))
+      // Use individual adds so one failure doesn't break everything. A file
+      // that doesn't arrive (a weak connection) keeps the copy the phone
+      // already had: the older caches are deleted on activate, and without
+      // this the phone had NO copy of that file, so offline it was missing
+      // altogether ("dayNote is not defined", Dec 2026).
+      Promise.allSettled(SHELL_URLS.map(url => cache.add(url).catch(async () => {
+        const old = await caches.match(url);
+        if (old) await cache.put(url, old);
+      })))
     ).then(() => self.skipWaiting())
   );
 });
@@ -190,6 +197,12 @@ async function trimCache(cache, max) {
 async function networkFirstWithCache(request, cacheName, maxAgeSeconds) {
   try {
     const response = await fetch(request);
+    // The app's own files: an error page (the server busy for a moment, or a
+    // Wi-Fi sign-in page) is no good as a script, so the saved copy is used.
+    if (!response.ok && cacheName === SHELL_CACHE) {
+      const cached = await caches.match(request);
+      if (cached) return cached;
+    }
     if (response.ok) {
       const cache = await caches.open(cacheName);
       await cache.put(request, response.clone());

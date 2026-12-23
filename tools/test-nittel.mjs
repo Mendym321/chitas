@@ -74,6 +74,8 @@ const clickSq = async (page, sq) => {
 const move = async (page, from, to) => { await clickSq(page, from); await clickSq(page, to); };
 const has = (page, id) => page.evaluate(id => !!document.getElementById(id), id);
 
+const on = (page, sq) => page.evaluate(sq => document.querySelector('.ch-pc[data-sq="' + sq + '"]:not(.gone)')?.dataset.p || '', sq);
+
 console.log('When it shows:');
 {
   const page = await open(new Date('2026-12-24T19:30:00'));
@@ -106,8 +108,9 @@ console.log('Against the computer:');
   ok('the board opens with 32 pieces', await page.evaluate(() => document.querySelectorAll('.ch-pc').length), 32);
   await move(page, 'e2', 'e4');
   let replied = false;
-  for (let i = 0; i < 40 && !replied; i++) { await tick(page, 300); replied = await page.evaluate(() => (document.getElementById('ch-moves').textContent.match(/1\.\S+ \S+/) || [])[0]); }
-  ok('you move, the computer answers', !!replied && /^1\.e4 /.test(replied), true);
+  for (let i = 0; i < 40 && !replied; i++) { await tick(page, 300); replied = await page.evaluate(() => /^The computer: /.test(document.getElementById('ch-say').textContent)); }
+  ok('you move, the computer answers', [replied, await on(page, 'e4')], [true, 'wp']);
+  ok('no chess notation on the screen', await page.evaluate(() => /\d\.\s*[a-hNBRQK]/.test(document.getElementById('ch-screen').innerText)), false);
   ok('the game is kept if you close it', await page.evaluate(() => { _chess.close(); return JSON.parse(localStorage.getItem('chitas_chess_game')).moves.length; }), 2);
   await tick(page, 400);
   await page.evaluate(() => openNittel()); await tick(page, 400);
@@ -121,20 +124,27 @@ console.log('Two players, one phone:');
   await tick(page, 1500);
   await page.evaluate(() => openNittel()); await tick(page, 400);
   await page.evaluate(() => _ng.start('two')); await tick(page, 500);
-  ok('a wrong move is refused', await (async () => { await move(page, 'e2', 'e5'); return page.evaluate(() => document.getElementById('ch-moves').textContent); })(), 'Good luck');
+  ok('a wrong move is refused', await (async () => { await move(page, 'e2', 'e5'); return on(page, 'e2'); })(), 'wp');
   for (const [a, b] of [['e2', 'e4'], ['e7', 'e5'], ['f1', 'c4'], ['b8', 'c6'], ['d1', 'h5'], ['g8', 'f6'], ['h5', 'f7']]) await move(page, a, b);
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(3300);
   ok('checkmate ends the game', await page.evaluate(() => [document.querySelector('.ch-card .k')?.textContent, document.querySelector('.ch-card .h')?.textContent]), ['Checkmate', 'White wins']);
   ok('the beaten king topples', await page.evaluate(() => [...document.querySelectorAll('.ch-pc.fall')].map(e => e.dataset.sq)), ['e8']);
   await page.evaluate(() => _chess.undo()); await page.waitForTimeout(400);
   ok('undo takes it back', await page.evaluate(() => [!!document.querySelector('.ch-card'), document.querySelectorAll('.ch-pc.fall').length]), [false, 0]);
+  // dragging a piece onto another takes it
+  {
+    const box = sq => page.locator(`#ch-sqs [data-sq="${sq}"]`).boundingBox(), a = await box('c4'), b = await box('f7');
+    await page.mouse.move(a.x + 20, a.y + 20); await page.mouse.down(); await page.mouse.move(b.x + 20, b.y + 10, { steps: 5 }); await page.mouse.move(b.x + 20, b.y + 20); await page.mouse.up(); await page.waitForTimeout(900);
+    ok('a piece can be dragged onto another, which joins the taken ones', await page.evaluate(() => [document.querySelectorAll('#ch-p-bot .ch-pmeta i').length, document.querySelectorAll('.ch-pc').length, document.querySelectorAll('.ch-fly').length]), [1, 31, 0]);
+    ok('…and lands there', await on(page, 'f7'), 'wb');
+  }
   // a pawn reaches the far side: choose what it becomes
   await page.evaluate(() => _chess.again()); await page.waitForTimeout(300);
   await page.evaluate(() => document.getElementById('ch-yes')?.click()); await page.waitForTimeout(400);
   for (const [a, b] of [['h2', 'h4'], ['g7', 'g5'], ['h4', 'g5'], ['h7', 'h6'], ['g5', 'h6'], ['g8', 'f6'], ['h6', 'h7'], ['f6', 'g8'], ['h7', 'g8']]) await move(page, a, b);
   ok('a pawn on the last rank asks what it becomes', await page.evaluate(() => document.querySelectorAll('#ch-promo button').length), 4);
   await page.evaluate(() => document.querySelector('#ch-promo [aria-label="Knight"]').click()); await page.waitForTimeout(500);
-  ok('…and becomes it', await page.evaluate(() => document.getElementById('ch-moves').textContent.trim().endsWith('hxg8=N')), true);
+  ok('…and becomes it', await on(page, 'g8'), 'wn');
   await page.context().close();
 }
 
@@ -155,11 +165,11 @@ console.log('With a friend, on two phones:');
   await move(K, 'e7', 'e5');
   ok('it isn\'t your move until it is', DB.get('chessGames/' + id).moves, []);
   await move(W, 'e2', 'e4'); await tick(W, 300); await tick(K, 300);
-  ok('a move reaches the other phone', await K.evaluate(() => document.getElementById('ch-moves').textContent), '1.e4');
+  ok('a move reaches the other phone', await on(K, 'e4'), 'wp');
   await move(K, 'e7', 'e5'); await tick(K, 300); await tick(W, 300);
-  ok('…and the answer comes back', [DB.get('chessGames/' + id).moves, await W.evaluate(() => document.getElementById('ch-moves').textContent)], [['e2e4', 'e7e5'], '1.e4 e5']);
+  ok('…and the answer comes back', [DB.get('chessGames/' + id).moves, await on(W, 'e5')], [['e2e4', 'e7e5'], 'bp']);
   await W.evaluate(() => { _chess.resign(); document.getElementById('ch-yes').click(); });
-  await tick(W, 300); await K.waitForTimeout(1800);
+  await tick(W, 300); await K.waitForTimeout(3000);
   ok('resigning ends it on both phones', [await K.evaluate(() => document.querySelector('.ch-card .h')?.textContent), await W.evaluate(() => document.querySelector('.ch-card .k')?.textContent)], ['You won!', 'Resigned']);
   await K.evaluate(() => _chess.rematch()); await tick(K, 600); await W.waitForTimeout(1500);
   const next = DB.get('chessGames/' + id).next;

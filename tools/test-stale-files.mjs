@@ -112,6 +112,38 @@ function check(name, actual, expected) {
   await b2.close();
 }
 
+// 4. A file that doesn't arrive (Dec 2026: "dayNote is not defined"): the
+//    page fetches it once more before the app starts; if that fails too,
+//    the report names the file.
+{
+  const html = await readFile(join(ROOT, 'index.html'), 'utf8');
+  const tags = [...html.matchAll(/<script src="\/js\/([\w-]+)\.js"><\/script>/g)].map(m => m[1]);
+  const listed = Object.keys(eval('(' + html.match(/window\.__jsFiles = (\{[\s\S]*?\});/)[1] + ')'));
+  check('every <script src="/js/…"> has a line in __jsFiles', tags.filter(t => !listed.includes(t)), []);
+
+  for (const always of [false, true]) {
+    const port = server.address().port, testUrl = `http://chitas.test:${port}/`;
+    const b2 = await chromium.launch({ executablePath, args: [`--host-resolver-rules=MAP chitas.test 127.0.0.1`] });
+    const page = await b2.newPage();
+    const errors = [], sent = [];
+    let tries = 0;
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route(u => !u.href.startsWith(testUrl) || u.pathname === '/sw.js', r => r.abort());
+    await page.route('**/api/error-report', r => { sent.push(JSON.parse(r.request().postData()).message); r.fulfill({ status: 204 }); });
+    await page.route('**/js/day-note.js*', r => (tries++ === 0 || always) ? r.abort() : r.continue());
+    await page.goto(testUrl);
+    await page.waitForTimeout(4000);
+    if (!always) {
+      check('day-note.js lost once: fetched again', tries, 2);
+      check('…and no "not defined" errors', errors.filter(e => /not defined/.test(e)), []);
+      check('…and the day line is drawn', await page.evaluate(() => typeof dayNote), 'function');
+    } else {
+      check('day-note.js never arrives: the report names the file', sent.filter(m => /Could not load/.test(m)), ['Could not load js/day-note.js']);
+    }
+    await b2.close();
+  }
+}
+
 await browser.close();
 server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nAll stale-files tests passed');

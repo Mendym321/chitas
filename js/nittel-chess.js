@@ -7,28 +7,12 @@
 //     Firestore (chessGames/<id>, see firestore.rules) and live on both
 //   · two players on one phone
 // The rules of chess come from chess.js (js/vendor/chess.js, BSD licence).
-// The pieces are Colin M.L. Burnett's classic set (BSD licence, via Wikimedia
-// Commons, the same set Lichess and Wikipedia use), with a plain ball on top of
-// the king and no mark on the bishop, in place of the usual crosses.
+// The pieces: js/chess-pieces.js.
 //
 // Loaded only when needed (import('/js/nittel-chess.js')), so it costs the
 // app nothing on every other night of the year.
 import { Chess } from './vendor/chess.js';
-
-const PIECE_SVG = {
- "wk": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\"><g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><circle cx=\"22.5\" cy=\"9\" r=\"2.6\" fill=\"#fff\"/><path fill=\"#fff\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5\"/><path fill=\"#fff\" d=\"M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z\"/><path d=\"M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0\"/></g></svg>",
- "wq": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><g fill=\"#fff\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path d=\"M8 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0m16.5-4.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M41 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M16 8.5a2 2 0 1 1-4 0 2 2 0 1 1 4 0M33 9a2 2 0 1 1-4 0 2 2 0 1 1 4 0\"/><path stroke-linecap=\"butt\" d=\"M9 26c8.5-1.5 21-1.5 27 0l2-12-7 11V11l-5.5 13.5-3-15-3 15-5.5-14V25L7 14z\"/><path stroke-linecap=\"butt\" d=\"M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z\"/><path fill=\"none\" d=\"M11.5 30c3.5-1 18.5-1 22 0M12 33.5c6-1 15-1 21 0\"/></g></svg>",
- "wr": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><g fill=\"#fff\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path stroke-linecap=\"butt\" d=\"M9 39h27v-3H9zm3-3v-4h21v4zm-1-22V9h4v2h5V9h5v2h5V9h4v5\"/><path d=\"m34 14-3 3H14l-3-3\"/><path stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M31 17v12.5H14V17\"/><path d=\"m31 29.5 1.5 2.5h-20l1.5-2.5\"/><path fill=\"none\" stroke-linejoin=\"miter\" d=\"M11 14h23\"/></g></svg>",
- "wb": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><g fill=\"#fff\" stroke-linecap=\"butt\"><path d=\"M9 36c3.39-.97 10.11.43 13.5-2 3.39 2.43 10.11 1.03 13.5 2 0 0 1.65.54 3 2-.68.97-1.65.99-3 .5-3.39-.97-10.11.46-13.5-1-3.39 1.46-10.11.03-13.5 1-1.35.49-2.32.47-3-.5 1.35-1.94 3-2 3-2z\"/><path d=\"M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z\"/><path d=\"M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z\"/></g><path stroke-linejoin=\"miter\" d=\"M17.5 26h10M15 30h15\"/></g></svg>",
- "wn": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path fill=\"#fff\" d=\"M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21\"/><path fill=\"#fff\" d=\"M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3\"/><path fill=\"#000\" d=\"M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5\"/></g></svg>",
- "wp": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><path fill=\"#fff\" stroke=\"#000\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z\"/></svg>",
- "bk": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\"><g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><circle cx=\"22.5\" cy=\"9\" r=\"2.6\" fill=\"#000\"/><path fill=\"#000\" stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5\"/><path fill=\"#000\" d=\"M11.5 37a22.3 22.3 0 0 0 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z\"/><path stroke=\"#ececec\" d=\"M32 29.5s8.5-4 6-9.7C34.1 14 25 18 22.5 24.6v2.1-2.1C20 18 9.9 14 7 19.9c-2.5 5.6 4.8 9 4.8 9\"/><path stroke=\"#ececec\" d=\"M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0\"/></g></svg>",
- "bq": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><g fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><g stroke=\"none\"><circle cx=\"6\" cy=\"12\" r=\"2.75\"/><circle cx=\"14\" cy=\"9\" r=\"2.75\"/><circle cx=\"22.5\" cy=\"8\" r=\"2.75\"/><circle cx=\"31\" cy=\"9\" r=\"2.75\"/><circle cx=\"39\" cy=\"12\" r=\"2.75\"/></g><path stroke-linecap=\"butt\" d=\"M9 26c8.5-1.5 21-1.5 27 0l2.5-12.5L31 25l-.3-14.1-5.2 13.6-3-14.5-3 14.5-5.2-13.6L14 25 6.5 13.5z\"/><path stroke-linecap=\"butt\" d=\"M9 26c0 2 1.5 2 2.5 4 1 1.5 1 1 .5 3.5-1.5 1-1.5 2.5-1.5 2.5-1.5 1.5.5 2.5.5 2.5 6.5 1 16.5 1 23 0 0 0 1.5-1 0-2.5 0 0 .5-1.5-1-2.5-.5-2.5-.5-2 .5-3.5 1-2 2.5-2 2.5-4-8.5-1.5-18.5-1.5-27 0z\"/><path fill=\"none\" stroke-linecap=\"butt\" d=\"M11 38.5a35 35 1 0 0 23 0\"/><path fill=\"none\" stroke=\"#ececec\" d=\"M11 29a35 35 1 0 1 23 0m-21.5 2.5h20m-21 3a35 35 1 0 0 22 0m-23 3a35 35 1 0 0 24 0\"/></g></svg>",
- "br": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><g fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path stroke-linecap=\"butt\" d=\"M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z\"/><path stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M14 29.5v-13h17v13z\"/><path stroke-linecap=\"butt\" d=\"M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z\"/><path fill=\"none\" stroke=\"#ececec\" stroke-linejoin=\"miter\" stroke-width=\"1\" d=\"M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23\"/></g></svg>",
- "bb": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><g fill=\"#000\" stroke-linecap=\"butt\"><path d=\"M9 36c3.4-1 10.1.4 13.5-2 3.4 2.4 10.1 1 13.5 2 0 0 1.6.5 3 2-.7 1-1.6 1-3 .5-3.4-1-10.1.5-13.5-1-3.4 1.5-10.1 0-13.5 1-1.4.5-2.3.5-3-.5 1.4-2 3-2 3-2z\"/><path d=\"M15 32c2.5 2.5 12.5 2.5 15 0 .5-1.5 0-2 0-2 0-2.5-2.5-4-2.5-4 5.5-1.5 6-11.5-5-15.5-11 4-10.5 14-5 15.5 0 0-2.5 1.5-2.5 4 0 0-.5.5 0 2z\"/><path d=\"M25 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0z\"/></g><path stroke=\"#ececec\" stroke-linejoin=\"miter\" d=\"M17.5 26h10M15 30h15\"/></g></svg>",
- "bn": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path fill=\"#000\" d=\"M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21\"/><path fill=\"#000\" d=\"M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.04-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-2 2.5-3c1 0 1 3 1 3\"/><path fill=\"#ececec\" stroke=\"#ececec\" d=\"M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.43-9.75a.5 1.5 30 1 1-.86-.5.5 1.5 30 1 1 .86.5\"/><path fill=\"#ececec\" stroke=\"none\" d=\"m24.55 10.4-.45 1.45.5.15c3.15 1 5.65 2.49 7.9 6.75S35.75 29.06 35.25 39l-.05.5h2.25l.05-.5c.5-10.06-.88-16.85-3.25-21.34s-5.79-6.64-9.19-7.16z\"/></g></svg>",
- "bp": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"45\" height=\"45\" viewBox=\"0 0 45 45\"><path stroke=\"#000\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M22.5 9a4 4 0 0 0-3.22 6.38 6.48 6.48 0 0 0-.87 10.65c-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47a6.46 6.46 0 0 0-.87-10.65A4.01 4.01 0 0 0 22.5 9z\"/></svg>"
-};
+import { PIECE_SVG } from './chess-pieces.js';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -121,10 +105,9 @@ body:has(#ch-screen) #toast { z-index:10050; }
 .ch-av.cpu { background:var(--gold); color:#1F1B16; }
 .ch-av .ch-col { position:absolute; right:-3px; bottom:-3px; width:13px; height:13px; border-radius:50%; border:2px solid #18151C; }
 .ch-pname { font:700 15px var(--ui-font); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.ch-pmeta { display:flex; align-items:center; gap:1px; height:18px; margin-top:1px; }
+.ch-pmeta { display:flex; align-items:center; height:21px; margin-top:1px; }
 .ch-pmeta:empty { display:none; }
-.ch-pmeta i { width:16px; height:16px; margin-right:-5px; background-size:contain; background-repeat:no-repeat; opacity:.9; }
-.ch-pmeta b { margin-left:9px; font:700 12px var(--ui-font); color:rgba(245,239,228,.6); }
+.ch-pmeta i { width:21px; height:21px; margin-right:-6px; background-size:contain; background-repeat:no-repeat; opacity:.9; }
 .ch-turn { margin-left:auto; display:flex; align-items:center; gap:6px; padding:6px 11px; border-radius:999px; font:700 12.5px var(--ui-font); color:#1F1B16; background:var(--gold); opacity:0; transform:scale(.8); transition:opacity .25s, transform .3s cubic-bezier(.3,1.5,.5,1); white-space:nowrap; }
 .ch-player.on .ch-turn { opacity:1; transform:none; }
 .ch-dots { display:inline-flex; gap:3px; } .ch-dots i { width:4px; height:4px; border-radius:50%; background:currentColor; animation:wnDot 1.2s infinite; }
@@ -155,7 +138,45 @@ body:has(#ch-screen) #toast { z-index:10050; }
 .ch-pc.drag { transition:none; z-index:9; filter:drop-shadow(0 12px 10px rgba(0,0,0,.4)); }
 .ch-pc.drag > i { transform:scale(1.18); transition:transform .12s; }
 .ch-pc.up { z-index:8; }
+/* a move: the piece is picked up, carried over and set down; a knight jumps */
+.ch-pc.lift > i { animation:chLift var(--t) ease-in-out both; }
+@keyframes chLift { 45% { transform:scale(1.2); filter:drop-shadow(0 10px 7px rgba(0,0,0,.4)); } }
+.ch-pc.hop > i { animation:chHop var(--t) cubic-bezier(.35,0,.4,1) both; }
+@keyframes chHop { 12% { transform:scale(1.08,.88); } 50% { transform:translateY(-55%) scale(1.22) rotate(-7deg); filter:drop-shadow(0 26px 8px rgba(0,0,0,.35)); } 88% { transform:scale(1.1,.9); } }
 .ch-pc.gone { opacity:0; transition:opacity .22s, transform .3s; }
+/* a new game: the pieces drop onto the board, one after another */
+.ch-pc.deal > i { animation:chDeal .5s var(--d) cubic-bezier(.3,1.25,.5,1) both; }
+@keyframes chDeal { from { opacity:0; transform:translateY(-130%) scale(1.25); } 60% { opacity:1; } }
+/* where a piece lands: a soft ring; a taken one: a burst */
+.ch-ring { position:absolute; z-index:2; width:12.5%; height:12.5%; pointer-events:none; }
+.ch-ring::after { content:''; position:absolute; inset:8%; border-radius:50%; border:2px solid rgba(255,250,235,.9); animation:chRing .5s ease-out both; }
+.ch-ring.big::after { border:4px solid #E8AE45; animation-duration:.65s; }
+@keyframes chRing { from { opacity:.9; transform:scale(.5); } to { opacity:0; transform:scale(1.7); } }
+/* a taken piece flies to the side of whoever took it */
+.ch-fly { position:fixed; z-index:20; pointer-events:none; background-size:88%; background-position:center; background-repeat:no-repeat; filter:drop-shadow(0 10px 8px rgba(0,0,0,.45)); }
+.ch-pmeta i.bk { filter:drop-shadow(0 0 1px #F5EFE4) drop-shadow(0 0 1px #F5EFE4) drop-shadow(0 0 1px #F5EFE4); }   /* a black piece on the night sky needs an edge */
+.ch-pmeta i.in { animation:chIn2 .35s var(--d) cubic-bezier(.3,1.8,.5,1) both; }
+@keyframes chIn2 { from { opacity:0; transform:scale(0); } }
+/* what the other side just did, and a hint: a gold line from square to square */
+.ch-trail { position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; animation:chTrail 1.3s ease both; }
+.ch-trail.slow { z-index:7; animation-duration:2.4s; }
+.ch-trail line { stroke:#E8AE45; stroke-width:1.7; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:chDraw .4s ease-out forwards; }
+.ch-trail circle { fill:none; stroke:#E8AE45; stroke-width:1; }
+@keyframes chDraw { to { stroke-dashoffset:0; } }
+@keyframes chTrail { 0%, 60% { opacity:.85; } 100% { opacity:0; } }
+/* check: the board gives a jolt and says so */
+.ch-board.jolt { animation:chJolt .38s ease both; }
+@keyframes chJolt { 20% { transform:translateX(-5px) rotate(-.4deg); } 45% { transform:translateX(5px) rotate(.4deg); } 70% { transform:translateX(-3px); } }
+.ch-word { position:absolute; z-index:14; inset:0; display:grid; place-items:center; pointer-events:none; }
+.ch-word b { padding:12px 28px 13px; border-radius:999px; background:#1B1721; color:#F5EFE4; font:800 30px/1 var(--title-font); letter-spacing:-.02em; box-shadow:0 16px 50px rgba(0,0,0,.5), 0 0 0 2px #E8AE45; animation:chWord 1.15s cubic-bezier(.2,1.3,.4,1) both; }
+@keyframes chWord { 0% { opacity:0; transform:scale(1.9); } 22%, 72% { opacity:1; transform:none; } 100% { opacity:0; transform:scale(.92) translateY(-14px); } }
+/* a pawn becomes a queen: a flash of gold */
+.ch-pc.crown > i { animation:chCrown .9s cubic-bezier(.3,1.3,.5,1) both; }
+@keyframes chCrown { from { transform:scale(.3); filter:brightness(3) drop-shadow(0 0 20px #E8AE45); } 45% { transform:scale(1.4); filter:drop-shadow(0 0 18px #E8AE45); } }
+/* you won: confetti over the whole screen */
+.ch-conf { position:absolute; inset:0; z-index:35; overflow:hidden; pointer-events:none; }
+.ch-conf i { position:absolute; top:-4%; width:9px; height:14px; border-radius:2px; animation:chConf var(--t) var(--d) cubic-bezier(.3,.3,.6,1) both; }
+@keyframes chConf { 0% { transform:none; opacity:1; } 85% { opacity:1; } 100% { transform:translate(var(--x), 108vh) rotate3d(1,.6,.3,var(--r)); opacity:0; } }
 .ch-pc.born > i { animation:chBorn .35s cubic-bezier(.3,1.5,.5,1) both; }
 @keyframes chBorn { from { opacity:0; transform:scale(.4); } }
 .ch-pc.fall > i { animation:chFall 1s .2s cubic-bezier(.5,0,.4,1.3) forwards; }
@@ -169,10 +190,6 @@ body:has(#ch-screen) #toast { z-index:10050; }
 .ch-promo button:active { background-color:rgba(232,174,69,.4); }
 .ch-shade { position:absolute; inset:0; z-index:15; background:rgba(0,0,0,.35); animation:chFade .2s both; }
 
-.ch-moves { width:var(--bw); height:30px; display:flex; gap:12px; overflow-x:auto; scrollbar-width:none; align-items:center; font:600 13.5px var(--ui-font); color:rgba(245,239,228,.55); mask-image:linear-gradient(90deg, transparent, #000 18px, #000); padding-left:18px; }
-.ch-moves::-webkit-scrollbar { display:none; }
-.ch-moves span { flex:none; } .ch-moves span em { font-style:normal; color:rgba(245,239,228,.35); margin-right:4px; }
-.ch-moves span b { font-weight:700; color:#F5EFE4; }
 .ch-bar { width:var(--bw); display:flex; justify-content:space-around; gap:6px; padding:4px 0 10px; }
 .ch-act { display:flex; flex-direction:column; align-items:center; gap:4px; min-width:64px; padding:8px 6px; border:none; border-radius:16px; background:none; color:rgba(245,239,228,.8); font:600 12px var(--ui-font); cursor:pointer; transition:transform .15s, opacity .2s; }
 .ch-act:active { transform:scale(.92); }
@@ -209,7 +226,7 @@ body:has(#ch-screen) #toast { z-index:10050; }
 .ch-menu button { display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px; border:none; border-radius:14px; background:none; color:var(--t1); font:600 15px var(--ui-font); text-align:left; cursor:pointer; }
 .ch-menu button:active { background:var(--card2); }
 .ch-menu hr { border:none; height:1px; background:var(--hi); margin:4px 10px; }
-@media (prefers-reduced-motion: reduce) { .ch-pc { transition:opacity .2s; } .ng-n, .ch-pc.fall > i, .ch-pc.win > i { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .ch-pc { transition:opacity .2s; } .ng-n, .ch-pc > i, .ch-board.jolt, .ch-word b { animation:none !important; } .ch-trail line { animation:none; stroke-dashoffset:0; } }
 `;
   const st = document.createElement('style');
   st.id = 'ch-styles'; st.textContent = css;
@@ -380,7 +397,7 @@ function buildScreen() {
     + '<div class="ch-player" id="ch-p-top"></div>'
     + '<div class="ch-board" id="ch-board"><div class="ch-sqs" id="ch-sqs"></div><div class="ch-pcs" id="ch-pcs"></div></div>'
     + '<div class="ch-player" id="ch-p-bot"></div>'
-    + '<div class="ch-moves" id="ch-moves" aria-label="Moves"></div>'
+    + '<p class="sr-only" id="ch-say" aria-live="polite"></p>'
     + '<div class="ch-bar" id="ch-bar"></div></div>';
   S.els = new Map();
   fit();
@@ -392,7 +409,7 @@ function buildScreen() {
 // The board as big as fits: the width, or the height left over
 function fit() {
   const el = $('ch-screen'); if (!el) return;
-  const w = Math.min(window.innerWidth - 20, 520), h = window.innerHeight - 330;
+  const w = Math.min(window.innerWidth - 20, 520), h = window.innerHeight - 296;
   el.style.setProperty('--bw', Math.max(240, Math.floor(Math.min(w, h) / 8) * 8) + 'px');
 }
 
@@ -416,8 +433,9 @@ const place = (el, sq) => { const [x, y] = sqXY(sq); el.style.transform = 'trans
 // Bring the pieces on screen in line with the game, sliding the ones that
 // moved (hint: the move just made, so a promoted pawn becomes its new piece
 // where it lands, and the right rook slides when castling).
-function sync(hint, instant) {
-  const box = $('ch-pcs'); if (!box) return;
+function sync(hint, instant, dropped) {
+  const box = $('ch-pcs'); if (!box) return 0;
+  let land = 0;   // how long until the moved piece lands
   const want = [];
   for (const row of S.g.board()) for (const p of row) if (p) want.push({ sq: p.square, code: p.color + p.type });
   const have = [...S.els.entries()].map(([el, v]) => ({ el, ...v }));
@@ -441,21 +459,107 @@ function sync(hint, instant) {
     }
     if (best) { take(best, w); move(best.el, w); }
   }
-  // 4. taken pieces fade; new ones (undo, a new game) pop in
-  for (const h of have) if (!used.has(h.el)) { S.els.delete(h.el); h.el.classList.add('gone'); h.el.style.transform += ' scale(.6)'; setTimeout(() => h.el.remove(), instant ? 0 : 300); }
+  // 4. a taken piece waits to be hit, then flies off; others fade; new ones
+  // (undo) pop in, and at the start of a game they drop onto the board
+  const deal = instant && !S.g.history().length && !calm();
+  for (const h of have) if (!used.has(h.el)) {
+    S.els.delete(h.el);
+    if (hint?.captured && !calm()) { setTimeout(() => flyOff(h.el, h.sq, h.code, hint.color), land * .8); continue; }
+    h.el.classList.add('gone'); h.el.style.transform += ' scale(.6)'; setTimeout(() => h.el.remove(), instant ? 0 : 300);
+  }
   for (const w of want) if (!done.has(w)) {
     const el = document.createElement('div');
-    el.className = 'ch-pc' + (instant ? '' : ' born');
+    el.className = 'ch-pc' + (deal ? ' deal' : instant ? '' : ' born');
+    el.dataset.p = w.code;
+    if (deal) { const [x, y] = sqXY(w.sq); el.style.setProperty('--d', (x * 38 + (y < 4 ? 1 - y : y - 6) * 110 + 120) + 'ms'); setTimeout(() => el.classList.remove('deal'), 1100); }
     el.innerHTML = '<i></i>'; el.firstChild.style.backgroundImage = pieceUrl(w.code);
     place(el, w.sq); box.appendChild(el); S.els.set(el, { sq: w.sq, code: w.code });
   }
   function move(el, w) {
     const v = S.els.get(el);
-    if (v.sq !== w.sq) { el.classList.add('up'); place(el, w.sq); setTimeout(() => el.classList.remove('up'), 300); }
-    if (v.code !== w.code) setTimeout(() => { el.firstChild.style.backgroundImage = pieceUrl(w.code); el.classList.remove('born'); void el.offsetWidth; el.classList.add('born'); }, instant ? 0 : 200);
+    let t = 0;
+    if (v.sq !== w.sq) {
+      if (dropped && hint && w.sq === hint.to) place(el, w.sq);   // set down by hand: it's already there
+      else {
+        const [ax, ay] = sqXY(v.sq), [bx, by] = sqXY(w.sq), how = w.code[1] === 'n' ? 'hop' : 'lift';
+        t = calm() ? 0 : Math.round(260 + 28 * Math.hypot(ax - bx, ay - by) + (how === 'hop' ? 110 : 0));   // further takes a little longer
+        el.classList.remove('lift', 'hop'); void el.offsetWidth;
+        el.style.setProperty('--t', t + 'ms'); el.style.transitionDuration = t + 'ms';
+        el.classList.add('up', how); place(el, w.sq);
+        clearTimeout(el._t); el._t = setTimeout(() => { el.classList.remove('up', how); el.style.transitionDuration = ''; }, t + 20);
+      }
+    }
+    if (hint && w.sq === hint.to) land = t;
+    el.dataset.p = w.code;
+    if (v.code !== w.code) setTimeout(() => { el.firstChild.style.backgroundImage = pieceUrl(w.code); if (hint) { el.classList.add('crown'); ring(w.sq, true); setTimeout(() => el.classList.remove('crown'), 950); } }, instant ? 0 : t);
     S.els.set(el, { sq: w.sq, code: w.code });
   }
   marks();
+  return land;
+}
+// ── Flourishes ───────────────────────────────────────────────────────────────
+// None of them hold up the game: you can make your next move while they play.
+const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function ring(sq, big) {
+  const b = $('ch-board'); if (!b || calm()) return;
+  const el = document.createElement('div'); el.className = 'ch-ring' + (big ? ' big' : ''); place(el, sq);
+  b.appendChild(el); setTimeout(() => el.remove(), 700);
+}
+// The taken piece is knocked off its square and flies to the row of whoever took it
+function flyOff(el, sq, code, by) {
+  const scr = $('ch-screen');
+  if (!scr || !el.isConnected) return el.remove();
+  const a = el.getBoundingClientRect();
+  el.remove(); burst(sq, code[0] === 'w' ? ['#FFFFFF', '#E9DDC4', '#E8AE45'] : ['#1F1B16', '#4A4038', '#E8AE45'], 14, 46); ring(sq, true);
+  const row = $((by === 'w') !== S.flipped ? 'ch-p-bot' : 'ch-p-top');
+  const to = (row?.querySelector('.ch-pmeta i.in') || row)?.getBoundingClientRect(); if (!to || !el.animate) return;
+  const f = document.createElement('div'); f.className = 'ch-fly'; f.style.backgroundImage = pieceUrl(code);
+  f.style.cssText += ';left:' + a.left + 'px;top:' + a.top + 'px;width:' + a.width + 'px;height:' + a.height + 'px';
+  scr.appendChild(f);
+  const dx = to.left + 8 - a.left - a.width / 2, dy = to.top + to.height / 2 - a.top - a.height / 2, spin = dx < 0 ? -1 : 1;
+  f.animate([
+    { transform: 'none', offset: 0 },
+    { transform: 'translate(' + dx * .25 + 'px,' + (dy * .25 - 46) + 'px) scale(1.3) rotate(' + spin * 70 + 'deg)', offset: .4 },
+    { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + 16 / a.width + ') rotate(' + spin * 360 + 'deg)', offset: 1 },
+  ], { duration: FLY, easing: 'cubic-bezier(.4,0,.5,1)', fill: 'forwards' });
+  setTimeout(() => f.remove(), FLY);
+}
+const FLY = 560;
+function burst(sq, cols, n, far) {
+  const b = $('ch-board'); if (!b || calm()) return;
+  const [x, y] = sqXY(sq);
+  for (let i = 0; i < n; i++) {
+    const s = document.createElement('i'), a = Math.random() * Math.PI * 2, d = far * (.5 + Math.random());
+    s.className = 'ch-spark';
+    s.style.cssText = 'left:' + (x * 12.5 + 6.25) + '%;top:' + (y * 12.5 + 6.25) + '%;background:' + cols[i % cols.length] + ';--x:' + Math.cos(a) * d + 'px;--y:' + (Math.sin(a) * d - far * .3) + 'px;--r:' + (Math.random() * 540) + 'deg;animation-delay:' + (Math.random() * .08) + 's';
+    b.appendChild(s); setTimeout(() => s.remove(), 1300);
+  }
+}
+function trail(from, to, slow) {
+  const b = $('ch-board'); if (!b) return;
+  b.querySelector('.ch-trail')?.remove();
+  const c = sq => sqXY(sq).map(v => v * 12.5 + 6.25), [x1, y1] = c(from), [x2, y2] = c(to);
+  b.insertAdjacentHTML('beforeend', '<svg class="ch-trail' + (slow ? ' slow' : '') + '" viewBox="0 0 100 100" aria-hidden="true"><line pathLength="1" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '"/>' + (slow ? '<circle cx="' + x2 + '" cy="' + y2 + '" r="5"/>' : '') + '</svg>');
+  const el = b.lastElementChild; setTimeout(() => el.remove(), slow ? 2400 : 1300);
+}
+function sayCheck() {
+  const b = $('ch-board'); if (!b) return;
+  b.classList.remove('jolt'); void b.offsetWidth; b.classList.add('jolt');
+  const w = document.createElement('div'); w.className = 'ch-word'; w.innerHTML = '<b>Check</b>';
+  b.appendChild(w); setTimeout(() => { w.remove(); b.classList.remove('jolt'); }, 1150);
+}
+const PARTY = ['#E8AE45', '#F5EFE4', 'var(--c-chumash)', 'var(--c-tehillim)', 'var(--c-tanya)', 'var(--c-rambam)'];
+function confetti() {
+  const scr = $('ch-screen'); if (!scr || calm()) return;
+  const c = document.createElement('div'); c.className = 'ch-conf';
+  c.innerHTML = Array.from({ length: 80 }, (_, i) => '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + PARTY[i % 6] + ';--t:' + (1.8 + Math.random() * 1.6).toFixed(2) + 's;--d:' + (Math.random() * .7).toFixed(2) + 's;--x:' + (Math.random() * 120 - 60).toFixed(0) + 'px;--r:' + (400 + Math.random() * 900).toFixed(0) + 'deg"></i>').join('');
+  scr.appendChild(c); setTimeout(() => c.remove(), 4300);
+}
+// The move in words, for screen readers
+const PNAME = { p: 'Pawn', n: 'Knight', b: 'Bishop', r: 'Rook', q: 'Queen', k: 'King' };
+function say(m) {
+  const el = $('ch-say'); if (!el) return;
+  el.textContent = nameOf(m.color) + ': ' + PNAME[m.piece].toLowerCase() + ' to ' + m.to + (m.captured ? ', takes ' + PNAME[m.captured].toLowerCase() : '') + (S.g.isCheckmate() ? ', checkmate' : S.g.inCheck() ? ', check' : '');
 }
 // Last move, check, the selected piece and where it can go
 function marks() {
@@ -477,9 +581,7 @@ const kingSq = c => { for (const row of S.g.board()) for (const p of row) if (p 
 function renderChrome() {
   const g = S.g, turn = g.turn(), bottom = S.flipped ? 'b' : 'w', top = bottom === 'w' ? 'b' : 'w';
   const taken = { w: [], b: [] };   // what each side has taken
-  let mat = 0;
-  for (const m of g.history({ verbose: true })) if (m.captured) { taken[m.color].push(m.captured); mat += (m.color === 'w' ? 1 : -1) * VAL[m.captured]; }
-  for (const m of g.history({ verbose: true })) if (m.promotion) mat += (m.color === 'w' ? 1 : -1) * (VAL[m.promotion] - 1);
+  for (const m of g.history({ verbose: true })) if (m.captured) taken[m.color].push(m.captured);
   const who = c => {
     if (S.mode === 'cpu') return c === S.me ? { n: myName() || 'You', you: true } : { n: 'Computer', cpu: true };
     if (S.mode === 'two') return { n: c === 'w' ? 'White' : 'Black' };
@@ -488,29 +590,24 @@ function renderChrome() {
     const mine = c === S.me;
     return { n: mine ? (myName() || 'You') : (nm || (d.guest || c === hostC ? 'Your friend' : 'Waiting…')), you: mine };
   };
+  const fresh = (c, t) => S.fly && S.fly.by === c && S.fly.t === t && Date.now() < S.fly.at + 350;   // still on its way
   const row = (c, el) => {
-    const p = who(c), lead = (c === 'w' ? mat : -mat);
+    const p = who(c);
     const thinking = !S.over && turn === c && (S.mode === 'cpu' ? c !== S.me : S.mode === 'online' ? c !== S.me : true);
     const label = S.mode === 'cpu' && c !== S.me ? 'Thinking <span class="ch-dots"><i></i><i></i><i></i></span>'
       : S.mode === 'online' && c !== S.me ? 'Their move' : S.mode === 'two' ? 'To move' : 'Your move';
     el.innerHTML = '<span class="ch-av' + (p.cpu ? ' cpu' : '') + '">' + (p.cpu ? ICON.cpu : esc((p.n || '?')[0].toUpperCase()))
       + '<span class="ch-col" style="background:' + (c === 'w' ? '#F5EFE4' : '#2a2520') + '"></span></span>'
       + '<span style="min-width:0"><span class="ch-pname" style="display:block">' + esc(p.n) + '</span><span class="ch-pmeta">'
-      + taken[c].sort((a, b) => VAL[b] - VAL[a]).map(t => '<i style="background-image:' + pieceUrl((c === 'w' ? 'b' : 'w') + t) + '"></i>').join('')
-      + (lead > 0 ? '<b>+' + lead + '</b>' : '') + '</span></span>'
+      + taken[c].sort((a, b) => VAL[b] - VAL[a]).map((t, i, all) => '<i class="' + (c === 'w' ? 'bk' : '') + (fresh(c, t) && all.indexOf(t) === i ? ' in' : '') + '" style="--d:' + Math.max(0, S.fly?.at - Date.now() || 0) + 'ms;background-image:' + pieceUrl((c === 'w' ? 'b' : 'w') + t) + '"></i>').join('')
+      + '</span></span>'
       + '<span class="ch-turn">' + label + '</span>';
     el.classList.toggle('on', !S.over && turn === c && (thinking || S.mode !== 'online' || c === S.me));
   };
   row(top, $('ch-p-top')); row(bottom, $('ch-p-bot'));
-  // the moves so far: 1. e4 e5 2. Nf3
-  const h = g.history(), mv = $('ch-moves');
-  let s = '';
-  for (let i = 0; i < h.length; i += 2) s += '<span><em>' + (i / 2 + 1) + '.</em>' + (i + 1 === h.length ? '<b>' + esc(h[i]) + '</b>' : esc(h[i])) + (h[i + 1] ? ' ' + (i + 2 === h.length ? '<b>' + esc(h[i + 1]) + '</b>' : esc(h[i + 1])) : '') + '</span>';
-  mv.innerHTML = s || '<span>Good luck</span>';
-  mv.scrollLeft = mv.scrollWidth;
   // the buttons under the board
   const act = (ic, t, on, dis) => '<button type="button" class="ch-act" onclick="' + on + '"' + (dis ? ' disabled' : '') + '><span>' + ic + '</span>' + t + '</button>';
-  const none = !h.length;
+  const none = !g.history().length;
   $('ch-bar').innerHTML = S.mode === 'online'
     ? act(ICON.share, 'Invite link', '_chess.shareLink()') + act(ICON.hand, 'Offer draw', '_chess.offerDraw()', S.over || none || !S.online?.data?.guest) + act(ICON.flag, 'Resign', '_chess.resign()', S.over || !S.online?.data?.guest) + act(ICON.newg, 'Rematch', '_chess.rematch()', !S.over)
     : act(ICON.undo, 'Undo', '_chess.undo()', none || S.busy) + (S.mode === 'two' ? act(ICON.flip, 'Turn board', '_chess.flip()') : act(ICON.hand, 'Hint', '_chess.hint()', S.over || S.busy || S.g.turn() !== S.me)) + act(ICON.flag, 'Resign', '_chess.resign()', S.over || none) + act(ICON.newg, 'New game', '_chess.again()');
@@ -572,9 +669,9 @@ function tryMove(from, to, dropped) {
   const opts = S.g.moves({ square: from, verbose: true }).filter(m => m.to === to);
   if (!opts.length) return;
   if (opts.some(m => m.promotion)) return pickPromotion(from, to, dropped);
-  play({ from, to });
+  play({ from, to }, false, dropped);
 }
-function pickPromotion(from, to) {
+function pickPromotion(from, to, dropped) {
   const c = S.g.turn(), [x, y] = sqXY(to), b = $('ch-board');
   const sh = document.createElement('div'); sh.className = 'ch-shade'; sh.id = 'ch-promo-shade';
   const p = document.createElement('div'); p.className = 'ch-promo'; p.id = 'ch-promo';
@@ -583,7 +680,7 @@ function pickPromotion(from, to) {
   const list = ['q', 'n', 'r', 'b'];
   (y === 0 ? list : list.reverse()).forEach(t => {
     const bt = document.createElement('button'); bt.type = 'button'; bt.style.backgroundImage = pieceUrl(c + t); bt.setAttribute('aria-label', { q: 'Queen', n: 'Knight', r: 'Rook', b: 'Bishop' }[t]);
-    bt.onclick = () => { done(); play({ from, to, promotion: t }); };
+    bt.onclick = () => { done(); play({ from, to, promotion: t }, false, dropped); };
     p.appendChild(bt);
   });
   const done = () => { p.remove(); sh.remove(); };
@@ -592,13 +689,22 @@ function pickPromotion(from, to) {
 }
 
 // A move made (by you, the computer or your friend)
-function play(mv, fromRemote) {
+function play(mv, fromRemote, dropped) {
   let m;
   try { m = S.g.move(mv); } catch (e) { return false; }
   S.sel = null;
-  sync(m);
-  click(m.captured ? 'capture' : S.g.inCheck() ? 'check' : 'move');
-  buzz(m.captured ? 'medium' : 'light');
+  const theirs = fromRemote || (S.mode === 'cpu' && m.color !== S.me);
+  const land = sync(m, false, dropped), g = S.g, check = g.inCheck(), mate = g.isCheckmate();
+  S.fly = m.captured && !calm() ? { by: m.color, t: m.captured, at: Date.now() + land * .8 + FLY - 60 } : null;
+  if (theirs) trail(m.from, m.to);
+  setTimeout(() => {   // as it touches the board
+    if (S.g !== g || !$('ch-screen')) return;
+    click(m.captured ? 'capture' : check ? 'check' : 'move');
+    buzz(m.captured ? 'medium' : 'light');
+    if (!m.captured) ring(m.to);
+    if (check && !mate) sayCheck();
+  }, land * .85);
+  say(m);
   renderChrome();
   if (S.mode === 'online' && !fromRemote) sendMove(m);
   saveLocal();
@@ -629,7 +735,7 @@ async function maybeAi() {
   const fen = S.g.fen(), t0 = Date.now(), myId = S.aiId + 1;
   const mv = await think(fen, S.level);
   if (S.aiId !== myId || S.g.fen() !== fen) return;   // a new game or an undo meanwhile
-  await new Promise(r => setTimeout(r, Math.max(0, 550 + Math.random() * 350 - (Date.now() - t0))));   // never instant: it feels like a person
+  await new Promise(r => setTimeout(r, Math.max(0, (S.g.history().length ? 750 : 1300) + Math.random() * 350 - (Date.now() - t0))));   // never instant: it feels like a person
   if (S.aiId !== myId || S.g.fen() !== fen) return;
   S.busy = false;
   if (mv) play(mv); else renderChrome();
@@ -664,19 +770,12 @@ function checkEnd() {
       const lk = kingSq(r.win === 'w' ? 'b' : 'w'), wk = kingSq(r.win);
       const lose = [...S.els.entries()].find(([, v]) => v.sq === lk)?.[0], win = [...S.els.entries()].find(([, v]) => v.sq === wk)?.[0];
       lose?.classList.add('fall'); win?.classList.add('win');
-      if (wk) sparks(wk);
+      if (wk) burst(wk, PARTY, 28, 110);
+      if (S.mode === 'two' || r.win === S.me) setTimeout(confetti, 500);
     }
-    setTimeout(() => showEnd(r), r.win ? 1100 : 300);
-  }, 350);
-}
-function sparks(sq) {
-  const b = $('ch-board'), [x, y] = sqXY(sq), cols = ['#E8AE45', '#F5EFE4', 'var(--c-chumash)', 'var(--c-tehillim)', 'var(--c-tanya)', 'var(--c-rambam)'];
-  for (let i = 0; i < 28; i++) {
-    const s = document.createElement('i'); s.className = 'ch-spark';
-    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 110;
-    s.style.cssText = 'left:' + (x * 12.5 + 6.25) + '%;top:' + (y * 12.5 + 6.25) + '%;background:' + cols[i % cols.length] + ';--x:' + Math.cos(a) * d + 'px;--y:' + (Math.sin(a) * d - 30) + 'px;--r:' + (Math.random() * 540) + 'deg;animation-delay:' + (Math.random() * .15) + 's';
-    b.appendChild(s); setTimeout(() => s.remove(), 1400);
-  }
+    const g = S.g;
+    setTimeout(() => { if (S.g === g && S.over) showEnd(r); }, r.win ? 1700 : 300);   // time to see the king go down
+  }, 650);
 }
 function card(html, id) {
   $(id || 'ch-card')?.remove();
@@ -700,7 +799,9 @@ function showEnd(r) {
 // to open it plays the other side. firestore.rules checks every write.
 const fs = () => window._fsLive || null;
 const newId = () => { const a = 'abcdefghijkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(16)); return [...r].map(x => a[x % a.length]).join(''); };
-const linkFor = id => LINK_BASE() + '?chess=' + id;
+// chitas.vercel.app/c/<id>: a page with a picture for the link preview
+// (api/quiz.js chessPage), which sends the friend on to /?chess=<id>
+const linkFor = id => /^(localhost|127\.)/.test(location.hostname) ? LINK_BASE() + '?chess=' + id : LINK_BASE() + 'c/' + id;
 async function invite(hc, quiet) {
   styles();
   const F = fs();
@@ -858,7 +959,7 @@ window._chess = {
     S.busy = false; renderChrome();
     if (!mv) return;
     S.sel = mv.from; marks();
-    const t = sqEl(mv.to); t?.classList.add('over'); setTimeout(() => t?.classList.remove('over'), 1600);
+    trail(mv.from, mv.to, true);
     buzz('select');
   },
   resign() {

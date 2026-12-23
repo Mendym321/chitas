@@ -20,6 +20,7 @@
     "test:rashi": "node test-chumash-rashi.mjs",
     "test:markdays": "node test-mark-days.mjs",
     "test:placesync": "node test-place-sync.mjs",
+    "test:exactplace": "node test-exact-place.mjs",
     "test:prefsync": "node test-prefs-sync.mjs",
     "test:rescue": "node test-rescue.mjs",
     "test:offline": "node test-offline.mjs",

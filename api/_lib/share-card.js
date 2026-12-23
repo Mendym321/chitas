@@ -8,6 +8,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { PIECE_SVG } from '../../js/chess-pieces.js';
 
 const W = 1200, H = 630;
 const SECTION = {
@@ -112,6 +113,50 @@ function layout(x, todayISO) {
       h('div', { alignItems: 'flex-end', gap: 16 }, t({ fontFamily: 'Bricolage', fontSize: 170, lineHeight: 0.86, letterSpacing: -5 }, x.r + '/' + x.n), t({ fontFamily: 'Bricolage', fontSize: 34, color: '#6B5428', paddingBottom: 8 }, all ? 'all right' : 'right')),
       h('div', { marginTop: 30, gap: 12 }, ...bars),
       x.q ? t({ marginTop: 30, fontFamily: 'Crimson', fontStyle: 'italic', fontSize: 34, lineHeight: 1.3, color: '#4A3A1C' }, x.q.length > 110 ? x.q.slice(0, 108).replace(/\s+\S*$/, '') + '…' : x.q) : t({}, '')));
+}
+
+// An invite to a game of chess on Nittel Nacht: the night sky, a board just
+// opened (1. e4 e5 2. Nf3 Nc6, the knight's move in gold), and who's asking.
+// x: { n: the inviter's first name or '', side: 'w' | 'b', the friend's side (the board is turned to it) }
+const piece = c => 'data:image/svg+xml;base64,' + Buffer.from(PIECE_SVG[c]).toString('base64');
+const START = ['br', 'bn', 'bb', 'bq', 'bk', 'bb', 'bn', 'br'];
+function chessBoard(size, side) {
+  const sq = size / 8, at = {};
+  START.forEach((c, f) => { at[f + ',0'] = c; at[f + ',1'] = 'bp'; at[f + ',6'] = 'wp'; at[f + ',7'] = 'w' + c[1]; });
+  for (const [a, b] of [['4,6', '4,4'], ['4,1', '4,3'], ['6,7', '5,5'], ['1,0', '2,2']]) { at[b] = at[a]; delete at[a]; }
+  const gold = new Set(['1,0', '2,2']), flip = side === 'b';   // seen from the friend's side
+  const rows = [];
+  for (let r = 0; r < 8; r++) {
+    const y = flip ? 7 - r : r, cells = [];
+    for (let c = 0; c < 8; c++) {
+      const x = flip ? 7 - c : c, k = x + ',' + y, dark = (x + y) % 2 === 1;
+      cells.push(h('div', { width: sq, height: sq, alignItems: 'center', justifyContent: 'center', background: gold.has(k) ? (dark ? '#D29A3E' : '#F0CB7A') : dark ? '#B98B5D' : '#EFE3C8' },
+        at[k] ? { type: 'img', props: { src: piece(at[k]), width: sq * .88, height: sq * .88 } } : t({}, '')));
+    }
+    rows.push(h('div', { width: size, height: sq }, ...cells));
+  }
+  return h('div', { width: size, height: size, flexDirection: 'column', borderRadius: 22, overflow: 'hidden', boxShadow: '0 30px 70px rgba(0,0,0,.55), 0 0 0 2px rgba(255,255,255,.12)' }, ...rows);
+}
+const STARS = Array.from({ length: 36 }, (_, i) => [(i * 137.5) % 100, (i * 61.8 + i * i * 3.7) % 62, i % 5 === 0 ? 4 : 2.5]);
+function chessLayout(x) {
+  const GOLD = '#E8AE45', NIGHT = '#F5EFE4';
+  return h('div', { position: 'relative', width: W, height: H, padding: '50px 60px', gap: 54, alignItems: 'center', fontFamily: 'DM', color: NIGHT,
+    backgroundImage: 'radial-gradient(circle at 70% 0%, #3A3352 0%, #1E1A24 50%, #120F0D 100%)' },
+    ...STARS.map(([l, tp, s]) => h('div', { position: 'absolute', left: l + '%', top: tp + '%', width: s, height: s, borderRadius: 9, background: '#FFFFFF', opacity: s > 3 ? .5 : .25 })),
+    h('div', { position: 'absolute', top: 18, right: 30, width: 34, height: 34, borderRadius: 30, boxShadow: '-9px 5px 0 0 #F3E2B8' }),
+    h('div', { flex: 1, flexDirection: 'column', height: '100%' },
+      h('div', { alignItems: 'center', gap: 14 }, { type: 'img', props: { src: LOGO, width: 54, height: 54 } }, t({ fontFamily: 'Bricolage', fontSize: 34 }, 'Chitas')),
+      t({ marginTop: 'auto', fontSize: 24, fontWeight: 700, letterSpacing: 3, color: GOLD }, 'NITTEL NACHT'),
+      t({ marginTop: 12, fontFamily: 'Bricolage', fontSize: x.n ? 64 : 70, lineHeight: 1.04, letterSpacing: -1.5 }, (x.n ? x.n + ' invited you' : 'You\'re invited') + ' to a game of chess'),
+      t({ marginTop: 16, fontSize: 28, fontWeight: 600, color: 'rgba(245,239,228,.72)' }, 'Free, no sign-up needed.'),
+      h('div', { marginTop: 'auto', alignItems: 'center', gap: 16 },
+        h('div', { alignItems: 'center', gap: 12, background: GOLD, color: '#1F1B16', borderRadius: 999, padding: '14px 30px', fontSize: 28, fontWeight: 700 },
+          { type: 'img', props: { src: piece('bn'), width: 34, height: 34 } }, t({}, 'Tap to play')))),
+    chessBoard(456, x.side));
+}
+export async function chessCardPng(x) {
+  const svg = await satori(chessLayout(x), { width: W, height: H, fonts: await fonts() });
+  return new Resvg(svg).render().asPng();
 }
 
 export async function shareCardPng(share, todayISO) {
