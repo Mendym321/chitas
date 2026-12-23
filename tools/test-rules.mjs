@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, getDocs, collection, deleteDoc, updateDoc, deleteField, FieldPath, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, getDocs, collection, deleteDoc, updateDoc, deleteField, FieldPath, serverTimestamp, writeBatch, arrayUnion, arrayRemove, query, where } from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-chitas',
@@ -134,6 +134,55 @@ console.log('Nittel Nacht chess with a friend:');
   await check('a game that ended stays ended', assertFails(updateDoc(g1, { end: '', t: serverTimestamp() })));
   await check('a rematch is linked', assertSucceeds(updateDoc(g1, { next: 'qqqqqqqqqqqqqqqq', t: serverTimestamp() })));
   await check('nobody can delete a game', assertFails(deleteDoc(g1)));
+}
+
+console.log('Learning with (friends):');
+{
+  const fs = uid => env.authenticatedContext(uid).firestore();
+  const A = fs('ann'), B = fs('ben'), C = fs('cal'), G = env.unauthenticatedContext().firestore();
+  const card = (n, w = []) => ({ n, d: '2026-12-22', p: { chumash: true, tehillim: false, tanya: false, rambam: false }, full: ['2026-12-21'], with: w, t: serverTimestamp() });
+  const code = 'abcdefghjkmnpqrs';
+  await check('you can make your own card', assertSucceeds(setDoc(doc(A, 'lw/ann'), card('Ann'))));
+  await check('only the card\'s fields', assertFails(setDoc(doc(A, 'lw/ann'), { ...card('Ann'), days: {} })));
+  await check('not someone else\'s card', assertFails(setDoc(doc(B, 'lw/ann'), card('Ben'))));
+  await check('nobody else can read your card yet', assertFails(getDoc(doc(B, 'lw/ann'))));
+  await check('you can make an invite', assertSucceeds(setDoc(doc(A, 'lwInvites/' + code), { from: 'ann', n: 'Ann', to: null, t: serverTimestamp() })));
+  await check('not in someone else\'s name', assertFails(setDoc(doc(B, 'lwInvites/zzzzzzzzzzzzzzzz'), { from: 'ann', n: 'Ann', to: null, t: serverTimestamp() })));
+  await check('anyone with the link can open the invite, signed out too', assertSucceeds(getDoc(doc(G, 'lwInvites/' + code))));
+  await check('invites can\'t be listed', assertFails(getDocs(collection(B, 'lwInvites'))));
+  await check('joining without using the invite is refused', assertFails(updateDoc(doc(B, 'lw/ann'), { with: arrayUnion('ben'), j: code })));
+  {
+    const b = writeBatch(B);
+    b.update(doc(B, 'lwInvites/' + code), { to: 'ben' });
+    b.update(doc(B, 'lw/ann'), { with: arrayUnion('ben'), j: code });
+    b.set(doc(B, 'lw/ben'), card('Ben', ['ann']));
+    await check('accepting an invite: used, added to Ann\'s card, Ben\'s card made', assertSucceeds(b.commit()));
+  }
+  await check('now Ben can read Ann\'s card', assertSucceeds(getDoc(doc(B, 'lw/ann'))));
+  await check('and Ann can read Ben\'s', assertSucceeds(getDoc(doc(A, 'lw/ben'))));
+  await check('Cal still can\'t read either', assertFails(getDoc(doc(C, 'lw/ann'))));
+  {
+    const b = writeBatch(C);
+    b.update(doc(C, 'lwInvites/' + code), { to: 'cal' });
+    b.update(doc(C, 'lw/ann'), { with: arrayUnion('cal'), j: code });
+    await check('an invite works only once', assertFails(b.commit()));
+  }
+  await check('Ben can\'t add Cal to Ann\'s card', assertFails(updateDoc(doc(B, 'lw/ann'), { with: arrayUnion('cal') })));
+  await check('Ben can\'t change Ann\'s progress', assertFails(updateDoc(doc(B, 'lw/ann'), { p: { chumash: true, tehillim: true, tanya: true, rambam: true } })));
+  const cheer = (from, to, k) => ({ from, to, n: 'X', k, d: '2026-12-22', t: serverTimestamp() });
+  await check('Ben can send Ann an emoji', assertSucceeds(setDoc(doc(B, 'lwCheers/ben_ann_2026-12-22_fire'), cheer('ben', 'ann', 'fire'))));
+  await check('…but the same one twice a day is refused', assertFails(setDoc(doc(B, 'lwCheers/ben_ann_2026-12-22_fire'), cheer('ben', 'ann', 'fire'))));
+  await check('a reminder, once', assertSucceeds(setDoc(doc(B, 'lwCheers/ben_ann_2026-12-22_nudge'), cheer('ben', 'ann', 'nudge'))));
+  await check('only set kinds (no typed messages)', assertFails(setDoc(doc(B, 'lwCheers/ben_ann_2026-12-22_hello'), cheer('ben', 'ann', 'hello'))));
+  await check('Cal (not a friend) can\'t send Ann anything', assertFails(setDoc(doc(C, 'lwCheers/cal_ann_2026-12-22_fire'), cheer('cal', 'ann', 'fire'))));
+  await check('can\'t send in someone else\'s name', assertFails(setDoc(doc(C, 'lwCheers/ben_ann_2026-12-22_clap'), cheer('ben', 'ann', 'clap'))));
+  await check('Ann sees her cheers', assertSucceeds(getDocs(query(collection(A, 'lwCheers'), where('to', '==', 'ann')))));
+  await check('nobody else can see them', assertFails(getDocs(query(collection(C, 'lwCheers'), where('to', '==', 'ann')))));
+  await check('Ann clears a cheer once seen', assertSucceeds(deleteDoc(doc(A, 'lwCheers/ben_ann_2026-12-22_fire'))));
+  await check('Ben takes himself off Ann\'s card when he stops', assertSucceeds(updateDoc(doc(B, 'lw/ann'), { with: arrayRemove('ben') })));
+  await check('then he can\'t read it', assertFails(getDoc(doc(B, 'lw/ann'))));
+  await check('or send her anything', assertFails(setDoc(doc(B, 'lwCheers/ben_ann_2026-12-22_heart'), cheer('ben', 'ann', 'heart'))));
+  await check('at most 5 friends', assertFails(setDoc(doc(A, 'lw/ann'), card('Ann', ['a', 'b', 'c', 'd', 'e', 'f']))));
 }
 
 await env.cleanup();

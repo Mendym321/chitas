@@ -106,6 +106,82 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ── Learning with (js/learning-with.js) ─────────────────────────────────
+    // Friends who learn Chitas together, up to 5, invited by link only.
+    // Each person has ONE small card, lw/<uid>: their first name, today's date
+    // and which of the four they've finished, and the recent days they finished
+    // all four (for "days in a row together"). Nothing else from their account.
+    // Only they, and the friends listed in their card's `with`, can read it.
+    function lwSections(p) {
+      return p is map && p.keys().hasOnly(['chumash', 'tehillim', 'tanya', 'rambam']);
+    }
+    function lwShape(d) {
+      return d.keys().hasOnly(['n', 'd', 'p', 'full', 'with', 'j', 't'])
+        && d.n is string && d.n.size() <= 24
+        && d.d is string && d.d.size() == 10
+        && lwSections(d.p)
+        && d.full is list && d.full.size() <= 60
+        && d.with is list && d.with.size() <= 5
+        && d.t == request.time;
+    }
+    match /lw/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || request.auth.uid in resource.data.with);
+      // Your own card: yours to write
+      allow create, update: if signedIn() && request.auth.uid == uid && lwShape(request.resource.data);
+      // A friend joining with your invite adds only themselves (and the
+      // invite's code, j), in the same write that marks the invite used by them
+      allow update: if signedIn() && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['with', 'j'])
+        && !(request.auth.uid in resource.data.with)
+        && resource.data.with.size() < 5
+        && request.resource.data.with == resource.data.with.concat([request.auth.uid])
+        && request.resource.data.j is string
+        && getAfter(/databases/$(database)/documents/lwInvites/$(request.resource.data.j)).data.from == uid
+        && getAfter(/databases/$(database)/documents/lwInvites/$(request.resource.data.j)).data.to == request.auth.uid;
+      // …and a friend who stops learning with you takes only themselves out
+      allow update: if signedIn() && request.auth.uid != uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['with'])
+        && request.auth.uid in resource.data.with
+        && request.resource.data.with == resource.data.with.removeAll([request.auth.uid]);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+    // An invite: a long random code, shared as a link. Anyone with the link
+    // can open it (to see who invited them, before signing in); it can't be
+    // listed. Used once: the friend who accepts writes their own id into `to`.
+    match /lwInvites/{code} {
+      allow get: if code.size() >= 16;
+      allow list: if false;
+      allow create: if signedIn() && code.size() >= 16 && code.size() <= 32
+        && request.resource.data.keys().hasOnly(['from', 'n', 'to', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24
+        && request.resource.data.to == null
+        && request.resource.data.t == request.time;
+      allow update: if signedIn() && resource.data.to == null
+        && request.auth.uid != resource.data.from
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['to'])
+        && request.resource.data.to == request.auth.uid;
+      allow delete: if signedIn() && resource.data.from == request.auth.uid;
+    }
+    // A cheer between friends: an emoji, or "Don't forget Chitas today".
+    // Its id is sender_receiver_date_kind, so each kind goes at most once a
+    // day to each friend, and only to someone who has you in their `with`.
+    // Only the one it's for can read it, and they delete it once seen.
+    match /lwCheers/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['from', 'to', 'n', 'k', 'd', 't'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+        && request.resource.data.n is string && request.resource.data.n.size() <= 24
+        && request.resource.data.k in ['clap', 'fire', 'muscle', 'heart', 'nudge']
+        && request.resource.data.d is string && request.resource.data.d.size() == 10
+        && request.resource.data.t == request.time
+        && id == request.auth.uid + '_' + request.resource.data.to + '_' + request.resource.data.d + '_' + request.resource.data.k
+        && request.auth.uid in get(/databases/$(database)/documents/lw/$(request.resource.data.to)).data.with;
+      allow read, delete: if signedIn() && resource.data.to == request.auth.uid;
+      allow update: if false;
+    }
+
     // Everything else (quiz_cache, quiz_usage, tanya_usage, tanya_enhanced, …)
     // is only for the server. Nothing in the app reads or writes it.
   }
