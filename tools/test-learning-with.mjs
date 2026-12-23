@@ -53,7 +53,7 @@ function notify(paths) {
   for (const w of watchers) if (paths.includes(w.path))
     w.page.evaluate(([p, d]) => window.__fsPush(p, d), [w.path, DB.get(w.path) || null]).catch(() => {});
 }
-async function open(time, { uid = 'ann', name = 'Ann Cohen', lw = false, query = '', guest = false, days = {} } = {}) {
+async function open(time, { uid = 'ann', name = 'Ann Cohen', lw = false, query = '', guest = false, days = {}, stopped = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 3 : 1 });
   const page = await ctx.newPage();
   await page.clock.install({ time });
@@ -70,12 +70,13 @@ async function open(time, { uid = 'ann', name = 'Ann Cohen', lw = false, query =
     if (op === 'set') { write(a, b, c); notify([a]); }
     if (op === 'update') { if (!DB.has(a)) throw new Error('no document'); write(a, b, true); notify([a]); }
     if (op === 'delete') { DB.delete(a); notify([a]); }
-    if (op === 'query') return [...DB.entries()].filter(([p, d]) => p.startsWith(a + '/') && d[b] === c).map(([p, d]) => [p.split('/')[1], d]);
+    if (op === 'query') return [...DB.entries()].filter(([p, d]) => p.startsWith(a + '/') && (Array.isArray(d[b]) ? d[b].includes(c) : d[b] === c)).map(([p, d]) => [p.split('/')[1], d]);
     if (op === 'batch') { for (const o of a) { if (o.t === 'update' && !DB.has(o.p)) throw new Error('no document'); } for (const o of a) write(o.p, o.d, o.t === 'update' || o.m); notify(a.map(o => o.p)); }
     if (op === 'watch') { watchers.push({ page: src.page, path: a }); return DB.get(a) || null; }
     return null;
   });
-  await page.addInitScript(([uid, name, lw, guest, days, WN]) => {
+  await page.addInitScript(([uid, name, lw, guest, days, WN, stopped]) => {
+    if (stopped) localStorage.setItem('chitas_lw_stopped', JSON.stringify(stopped));
     if (!localStorage.getItem('chitas_v78')) localStorage.setItem('chitas_v78', JSON.stringify({ uid: guest ? '' : uid, name: guest ? '' : name, rambamTrack: '3', rambamTrackAsked: true, started: true, total: 5, done: {}, days, signinPrompted: true, signinAsk: { n: 9, d: '2026-12-01' }, ...(lw ? { lw: true } : {}) }));
     localStorage.setItem('chitas_whatsnew', WN);
     localStorage.setItem('chitas_nittel', '2026');
@@ -101,7 +102,7 @@ async function open(time, { uid = 'ann', name = 'Ann Cohen', lw = false, query =
     Object.defineProperty(navigator, 'share', { value: undefined });
     window.__copied = '';
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async t => { window.__copied = t; } } });
-  }, [uid, name, lw, guest, days, WN]);
+  }, [uid, name, lw, guest, days, WN, stopped]);
   await page.goto(url + query, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof schedule !== 'undefined' && schedule && schedule.chumash, null, { timeout: 8000 }).catch(() => {});
   await tick(page, 2500);
@@ -216,6 +217,37 @@ ok('More → stop', await text(ann, '#lw-card .lw-link.red'), 'Stop learning wit
 await ann.click('#lw-card .lw-link.red'); await tick(ann, 1500); await tick(ben, 1500);
 ok('both are off each other\'s card', [DB.get('lw/ann').with, DB.get('lw/ben').with], [[], []]);
 ok('the row is gone on both', [await ann.evaluate(() => document.getElementById('lw-row').hidden), await ben.evaluate(() => document.getElementById('lw-row').hidden)], [true, true]);
+
+console.log('A friend is never lost by a look that failed:');
+{
+  // Gil and Hal learn together; Hal's phone can't read Gil's card for a moment
+  // (no connection, storage hiccup, signing in late): nothing changes
+  DB.set('lw/gil', { n: 'Gil', d: '2026-12-22', p: {}, full: [], with: ['hal'], t: 'now' });
+  DB.set('lw/hal', { n: 'Hal', d: '2026-12-22', p: {}, full: [], with: ['gil'], t: 'now' });
+  const hal = await open(TUE, { uid: 'hal', name: 'Hal', lw: true });
+  ok('Hal sees Gil', await text(hal, '#lw-row .lw-f b'), 'Gil');
+  await hal.evaluate(() => { const S = _lw._S; S.unsubs.cal?.(); delete S.unsubs.cal; delete S.friends.cal;
+    const real = window._fsLive.onSnapshot; window._fsLive.onSnapshot = (r, cb, er) => r.path === 'lw/gil' ? (setTimeout(() => er({ code: 'unavailable' }), 10), () => {}) : real(r, cb, er); _lw.tick(); });
+  await tick(hal, 1500);
+  ok('a failed look leaves Gil on Hal\'s card', DB.get('lw/hal').with, ['gil']);
+  // …and an old copy on the phone saying Gil's card isn't there doesn't either
+  await hal.evaluate(() => { const S = _lw._S; window._fsLive.onSnapshot = (r, cb) => { if (r.path === 'lw/gil') { setTimeout(() => cb({ exists: () => false, data: () => null, metadata: { fromCache: true } }), 10); return () => {}; } return () => {}; }; S.retryAt = 0; _lw.tick(); });
+  await tick(hal, 6500); await hal.evaluate(() => { _lw._S.retryAt = 0; _lw.tick(); }); await tick(hal, 1500);
+  ok('nor does this phone\'s old copy', DB.get('lw/hal').with, ['gil']);
+  await hal.context().close();
+  // A friend an older version took off (both cards: Gil lists Hal, Hal lost Gil) comes back
+  DB.set('lw/hal', { n: 'Hal', d: '2026-12-22', p: {}, full: [], with: [], t: 'now' });
+  const hal2 = await open(TUE, { uid: 'hal', name: 'Hal', lw: true });
+  await tick(hal2, 1500);
+  ok('Hal gets Gil back on opening the app', [DB.get('lw/hal').with, await text(hal2, '#lw-row .lw-f b')], [['gil'], 'Gil']);
+  await hal2.context().close();
+  // …but someone Hal chose to stop learning with stays off, even if their card still lists him
+  DB.set('lw/hal', { n: 'Hal', d: '2026-12-22', p: {}, full: [], with: [], t: 'now' });
+  const hal3 = await open(TUE, { uid: 'hal', name: 'Hal', lw: true, stopped: ['gil'] });
+  await tick(hal3, 1500);
+  ok('a friend Hal stopped isn\'t put back (and he\'s taken off theirs)', [DB.get('lw/hal').with, DB.get('lw/gil').with], [[], []]);
+  await hal3.context().close();
+}
 
 console.log('Someone signed out opens an invite:');
 {
