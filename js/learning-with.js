@@ -82,6 +82,10 @@ function styles() {
 .lw-btn:disabled { opacity:.55; }
 .lw-link { display:block; margin:8px auto 0; background:none; border:none; color:var(--t2); font:600 14.5px var(--ui-font); text-decoration:underline; text-underline-offset:3px; padding:6px; cursor:pointer; }
 .lw-link.red { color:var(--red, #c0392b); text-decoration:none; }
+.lw-inv { padding:8px 0 18px; }
+.lw-inv .ini { width:72px; height:72px; margin:0 auto 14px; border-radius:50%; background:var(--card2); display:flex; align-items:center; justify-content:center; font:800 28px var(--ui-font); color:var(--t2); }
+.lw-card .lw-inv h3 { font-size:22px; }
+.lw-card .lw-inv .st { margin-top:8px; }
 .lw-card .si-who .ini { margin-left:0; width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:var(--card2); font:800 12px var(--ui-font); color:var(--t2); }
 .lw-big { font-size:54px; text-align:center; margin:4px 0 2px; line-height:1.2; }
 .lw-man { margin:8px 0 2px; }
@@ -385,7 +389,8 @@ async function sendInvite() {
   } catch (e) { if (b) b.disabled = false; toast('Couldn\'t make an invite. Check your connection.'); return; }
   if (!user.lw) { user.lw = true; saveUser(); }
   watch();
-  const url = SITE() + '?with=' + code, txt = 'Want to learn Chitas together? Tap to join me:';
+  // with/index.html gives the link its picture, then opens ?with=<code>
+  const url = SITE() + 'with/?c=' + code, txt = 'Want to learn Chitas together? Tap to join me:';
   let shared = false;
   try { if (navigator.share) { await navigator.share({ text: txt, url }); shared = true; } } catch (e) { /* closed the share sheet */ }
   if (!shared && !navigator.share) {
@@ -407,9 +412,10 @@ async function openLink(code) {
   if (inv.from === me()) { store.set('chitas_lw_join', null); toast('That\'s your own invite. Send it to a friend.'); return; }
   if (S.with.includes(inv.from)) { store.set('chitas_lw_join', null); toast('You\'re already learning with ' + inv.n); return; }
   if (inv.to && inv.to !== me()) { store.set('chitas_lw_join', null); toast('That invite was already used. Ask ' + inv.n + ' for a new one.'); return; }
-  card('<div class="si-who"><span class="ini">' + esc((inv.n || '?')[0].toUpperCase()) + '</span><b>' + esc(inv.n) + '</b><span>invite</span></div>'
-    + '<div class="si-msgs"><p class="si-bub">Hey, want to learn Chitas together? 🙂</p>'
-    + '<p class="si-bub">We\'ll each see when the other finished today, and can cheer each other on. Nothing else is shared.</p></div>'
+  // Plain, not a made-up text in the friend's voice (they just sent a real one with the link)
+  card('<div class="lw-inv"><span class="ini">' + esc((inv.n || '?')[0].toUpperCase()) + '</span>'
+    + '<h3>' + esc(inv.n) + ' invited you</h3>'
+    + '<p class="st">Keep up Chitas together. You\'ll each see when the other finishes today, and nothing else.</p></div>'
     + '<button type="button" class="lw-btn pri" id="lw-join" onclick="_lw.join(\'' + code + '\')">Learn with ' + esc(inv.n) + '</button>'
     + '<button type="button" class="si-later" onclick="_lw.notNow()">Not now</button>');
   S.inv = { code, ...inv };

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keep up Chitas with a friend</title>
+<!-- A "Learning with" invite: chitas.vercel.app/with/?c=<code>. This page is
+     only here for the link's picture in WhatsApp, Messages and the rest (drawn
+     by tools/og-invite.mjs); it opens the invite in the app straight away. -->
+<meta property="og:title" content="Keep up Chitas with a friend">
+<meta property="og:description" content="See when each other finishes today's Chitas.">
+<meta property="og:image" content="https://chitas.vercel.app/icons/og-invite.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F3ECDD">
+<style>
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#F3ECDD; color:#1F1B16; font:600 17px/1.4 -apple-system, system-ui, sans-serif; text-align:center; }
+  a { color:#A9781D; }
+</style>
+<script>
+  var c = (new URLSearchParams(location.search).get('c') || '').replace(/[^a-z0-9]/g, '');
+  var to = '/' + (c ? '?with=' + c : '');
+  location.replace(to);
+</script>
+</head>
+<body>
+<p>Opening Chitas… <a href="/" id="go">Tap here</a> if nothing happens.</p>
+<script>document.getElementById('go').href = to;</script>
+</body>
+</html>
