@@ -3758,11 +3758,16 @@ async function _remTurnOn(time) {
 // the welcome instead). Profile › What's new opens the latest any time.
 // Seen: chitas_whatsnew holds the id of the last one shown or skipped.
 const WHATS_NEW = {
-  id: '2026-12-22',
+  id: '2026-12-17',
   // Each: t title, s line; track or color+icon for its colour; vis its picture (_wnVisual);
   // go a button; k instead of "New · 1 of 5" above the title (not counted)
   items: [
-    { color: 'var(--c-tehillim)', vis: 'friends', t: 'Keep up Chitas with a friend', s: 'See when each other finishes today, and send a 👏 or a reminder. Up to 5 friends, and only them.', go: ['Invite a friend', "_lwOpen('invite')"] },
+    { track: 'amudYomi', vis: 'daf', t: 'Amud Yomi is here', s: 'One amud of Gemara a day, with Rashi and Tosafos. Add it in More learning.', go: ['Add to my learning', '_openExtraTracksMenu()'] },
+    { track: 'likkuteiTorah', vis: 'typeset', t: 'Torah Ohr, newly typeset', s: 'Laid out to match the sefer, for a more authentic learning experience.' },
+    { color: 'var(--c-rambam)', vis: 'perakim', t: 'Rambam, perek by perek', s: 'On the 3-chapter track, mark each perek as you learn it.' },
+    { icon: 'kinor', color: 'var(--c-tehillim)', vis: 'tehillim', t: 'Your Tehillim first', s: 'Your personal chapters now come before the day\'s Tehillim.' },
+    { track: 'shnayimMikra', vis: 'aliyos', t: 'Smoother Shnayim Mikra', s: 'An improved, smoother reading experience.' },
+    { color: 'var(--gold)', vis: 'feedback', k: 'One more thing', t: 'We\'d love to hear from you', s: 'Ideas, new features, anything we could do better.', go: ['Send feedback', "openFeedback('feedback')"] },
   ],
 };
 var _wnSeen = () => { try { return localStorage.getItem('chitas_whatsnew'); } catch (e) { return ''; } };
@@ -4072,7 +4077,9 @@ function _siClose() {
 // Each change's picture: drawn here, in the app's own type and colours.
 // A change without one gets its icon, large, on its colour.
 function _wnVisual(it, def) {
-  // Learning with: your ring and a friend's, a 👏 between them
+  // Learning with: your ring and a friend's, a 👏 between them. Ready for the
+  // next update's page: { color: 'var(--c-tehillim)', vis: 'friends', t: 'Keep up Chitas
+  // with a friend', s: '…', go: ['Invite a friend', "_lwOpen('invite')"] }
   if (it.vis === 'friends') {
     const ring = f => { const r = 39, c = 2 * Math.PI * r, seg = c / 4, gap = 3.5;
       return '<svg viewBox="0 0 86 86" aria-hidden="true">' + ['chumash', 'tehillim', 'tanya', 'rambam'].map((k, i) => '<circle cx="43" cy="43" r="' + r + '" fill="none" style="stroke:var(--c-' + k + ')" stroke-opacity="' + (i / 4 < f ? 1 : .25) + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (seg - gap - 5.4) + ' ' + c + '" stroke-dashoffset="' + (-(i * seg) - gap / 2) + '"/>').join('') + '</svg>'; };

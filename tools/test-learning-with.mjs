@@ -276,10 +276,10 @@ console.log('The rare line after finishing the day:');
 }
 ok('someone already using it never sees the line', await ann.evaluate(() => document.getElementById('lw-ask').hidden), true);
 
-console.log('What\'s new:');
+console.log('What\'s new (the page is ready for the next update):');
 {
   const p = await open(TUE, { uid: 'jo', name: 'Jo', days: fullDays(['2026-12-21']) });
-  await p.evaluate(() => { openWhatsNew(); _wnStep(1); }); await tick(p, 1200);
+  await p.evaluate(() => { WHATS_NEW.items = [{ color: 'var(--c-tehillim)', vis: 'friends', t: 'Keep up Chitas with a friend', s: 'See when each other finishes today, and send a 👏 or a reminder. Up to 5 friends, and only them.', go: ['Invite a friend', "_lwOpen('invite')"] }]; openWhatsNew(); _wnStep(1); }); await tick(p, 1200);
   ok('a page for it, with Invite a friend', await text(p, '#whats-new-sheet .wn-pg:nth-child(2) .wn-txt'), 'NEW · 1 OF 1 Keep up Chitas with a friend See when each other finishes today, and send a 👏 or a reminder. Up to 5 friends, and only them. Invite a friend');
   await shot(p, '8-whats-new');
   await p.click('#whats-new-sheet .wn-go'); await tick(p, 1000);
