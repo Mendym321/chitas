@@ -160,6 +160,9 @@ console.log('Learning with (friends):');
   }
   await check('now Ben can read Ann\'s card', assertSucceeds(getDoc(doc(B, 'lw/ann'))));
   await check('and Ann can read Ben\'s', assertSucceeds(getDoc(doc(A, 'lw/ben'))));
+  await check('Ben can find the cards that list him (to put back a friend he lost)', assertSucceeds(getDocs(query(collection(B, 'lw'), where('with', 'array-contains', 'ben')))));
+  await check('…but not look through everyone\'s cards', assertFails(getDocs(collection(B, 'lw'))));
+  await check('…or the cards that list someone else', assertFails(getDocs(query(collection(C, 'lw'), where('with', 'array-contains', 'ben')))));
   await check('Cal still can\'t read either', assertFails(getDoc(doc(C, 'lw/ann'))));
   {
     const b = writeBatch(C);

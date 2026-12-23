@@ -43,7 +43,7 @@ const SITE = () => /^https?:$/.test(location.protocol) ? location.origin + '/' :
 const newCode = () => { const a = 'abcdefghijkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(20)); return [...r].map(x => a[x % a.length]).join(''); };
 
 // What we know: my card's friend list, and each friend's card
-const S = { uid: '', with: [], friends: {}, unsubs: {}, mine: null, loaded: false, inv: null, cheersAt: 0, pubTimer: null };
+const S = { uid: '', with: [], friends: {}, unsubs: {}, mine: null, loaded: false, inv: null, cheersAt: 0, pubTimer: null, retryAt: 0 };
 
 // ── Look ─────────────────────────────────────────────────────────────────────
 function styles() {
@@ -172,12 +172,26 @@ function publish(now) {
 }
 
 // ── Watching: my card (who my friends are) and each friend's card ────────────
+// Firestore's sign-in on this phone is ready, for the account the app shows
+// (the app knows who you are from this phone's copy before Firebase does; a
+// look before then is refused and would be read as "not friends")
+const authOk = () => { const fb = window._fb; return !fb || !('_authUser' in fb) || fb._authUser?.uid === me(); };
+// A look that failed (no connection, the phone's storage hiccupped, signed in
+// a moment late) is tried again on the next tick, at most every 5 seconds.
+// It never changes anyone's friends: only the server's answer does that.
+function lost(key, e) {
+  console.warn('learning with:', e?.code || e?.message);
+  try { S.unsubs[key]?.(); } catch (x) {}
+  delete S.unsubs[key];
+  // "Not allowed" is a friend whose card doesn't list me (yet): look less often
+  S.retryAt = Date.now() + (e?.code === 'permission-denied' && key !== 'mine' ? 60000 : 5000);
+}
 function watch() {
   const fs = F(); if (!fs || !me()) return;
-  if (S.uid === me() && S.unsubs.mine) return;
-  stop();
+  if (S.uid && S.uid !== me()) stop();
+  if (!authOk()) { clearTimeout(S.authTimer); S.authTimer = setTimeout(() => { if (me()) { watch(); render(); } }, 1500); return; }
   S.uid = me();
-  S.unsubs.mine = fs.onSnapshot(fs.doc(fs.db, 'lw', S.uid), snap => {
+  if (!S.unsubs.mine) S.unsubs.mine = fs.onSnapshot(fs.doc(fs.db, 'lw', S.uid), snap => {
     // Only the server's answer counts for "no card yet" (a phone's own copy may just not have it)
     if (!snap.exists() && snap.metadata?.fromCache) return;
     S.mine = snap.exists() ? snap.data() : null;
@@ -187,33 +201,71 @@ function watch() {
     S.with = list;
     // friends who've gone: stop watching them
     for (const uid in S.unsubs) if (uid !== 'mine' && !list.includes(uid)) { try { S.unsubs[uid](); } catch (e) {} delete S.unsubs[uid]; delete S.friends[uid]; }
-    list.forEach(uid => {
-      if (S.unsubs[uid]) return;
-      S.unsubs[uid] = fs.onSnapshot(fs.doc(fs.db, 'lw', uid), s => {
-        const d = s.exists() ? s.data() : null;
-        // They stopped learning with me (or deleted their account): take them off my card too
-        if (!d || !(d.with || []).includes(S.uid)) { drop(uid, true); return; }
-        const was = S.friends[uid];
-        S.friends[uid] = d;
-        if (!was && known && !known.includes(uid)) { toast(d.n + ' joined you in Learning with 🎉', 'done'); buzz('done'); }
-        if (!was) store.set('chitas_lw_known', [...new Set([...(store.get('chitas_lw_known', []) || []), uid])]);
-        render();
-      }, () => drop(uid, true));
-    });
     if (!known) store.set('chitas_lw_known', list);
+    watchFriends();
+    if (!S.healed && !snap.metadata?.fromCache) { S.healed = true; heal(); }
     publish(!S.mine);
     render();
-  }, e => console.warn('learning with:', e?.message));
+  }, e => lost('mine', e));
+  else watchFriends();
+}
+function watchFriends() {
+  const fs = F(); if (!fs) return;
+  const known = store.get('chitas_lw_known', null);
+  S.with.forEach(uid => {
+    if (S.unsubs[uid]) return;
+    S.unsubs[uid] = fs.onSnapshot(fs.doc(fs.db, 'lw', uid), s => {
+      const d = s.exists() ? s.data() : null;
+      // Only the server's word counts, never this phone's old copy.
+      // Their card is gone (they deleted their account): off my card too.
+      if (!d) { if (!s.metadata?.fromCache) drop(uid, true); return; }
+      // Their card doesn't list me: not shown, but kept. Someone who stops takes
+      // themselves off my card (see drop), so this is a slip on their side,
+      // which their phone puts right (heal) the next time it opens.
+      if (!(d.with || []).includes(S.uid)) { if (S.friends[uid]) { delete S.friends[uid]; render(); } return; }
+      const was = S.friends[uid];
+      S.friends[uid] = d;
+      if (!was && known && !known.includes(uid)) { toast(d.n + ' joined you in Learning with 🎉', 'done'); buzz('done'); }
+      if (!was) store.set('chitas_lw_known', [...new Set([...(store.get('chitas_lw_known', []) || []), uid])]);
+      render();
+    }, e => lost(uid, e));
+  });
+}
+// Friends whose card lists me, but mine lost them (an older version of this
+// file took a friend off when a look failed): put them back. Someone I chose
+// to stop learning with isn't, even if taking me off their card didn't go through.
+async function heal() {
+  const fs = F(); if (!fs || !me() || !fs.query) return;
+  try {
+    const res = await fs.getDocs(fs.query(fs.collection(fs.db, 'lw'), fs.where('with', 'array-contains', me())));
+    const stopped = store.get('chitas_lw_stopped', []) || [], back = [];
+    S.with.filter(u => stopped.includes(u)).forEach(u => drop(u, false));   // a stop that didn't finish
+    res.forEach(d => {
+      if (d.id === me() || (S.with.includes(d.id) && !stopped.includes(d.id))) return;
+      if (stopped.includes(d.id)) drop(d.id, false);   // taking me off their card didn't go through: again
+      else back.push(d.id);
+    });
+    const room = back.slice(0, Math.max(0, MAX - S.with.length));
+    if (room.length) await fs.updateDoc(fs.doc(fs.db, 'lw', me()), { with: fs.arrayUnion(...room), t: fs.serverTimestamp() });
+  } catch (e) { console.warn('learning with, heal:', e?.code || e?.message); }
 }
 function stop() {
   for (const k in S.unsubs) { try { S.unsubs[k](); } catch (e) {} }
-  S.unsubs = {}; S.friends = {}; S.with = []; S.mine = null; S.uid = ''; S.loaded = false;
+  S.unsubs = {}; S.friends = {}; S.with = []; S.mine = null; S.uid = ''; S.loaded = false; S.healed = false;
 }
-// Off my card (and, unless they already left, me off theirs)
+// Stopping (theyLeft false): me off their card first, then them off mine, so
+// a stop cut short never looks like a slip that heal would undo. theyLeft:
+// their account is gone, so only my card changes.
 async function drop(uid, theyLeft) {
   const fs = F(); if (!fs || !me()) return;
-  try { await fs.updateDoc(fs.doc(fs.db, 'lw', me()), { with: fs.arrayRemove(uid), t: fs.serverTimestamp() }); } catch (e) {}
-  if (!theyLeft) { try { await fs.updateDoc(fs.doc(fs.db, 'lw', uid), { with: fs.arrayRemove(me()) }); } catch (e) {} }
+  const K = 'chitas_lw_stopped', list = () => store.get(K, []) || [];
+  let done = true;
+  if (!theyLeft) {
+    store.set(K, [...new Set([...list(), uid])]);   // until both writes are through
+    try { await fs.updateDoc(fs.doc(fs.db, 'lw', uid), { with: fs.arrayRemove(me()) }); } catch (e) { done = e?.code === 'permission-denied'; }   // denied: already off it
+  }
+  try { await fs.updateDoc(fs.doc(fs.db, 'lw', me()), { with: fs.arrayRemove(uid), t: fs.serverTimestamp() }); } catch (e) { done = false; }
+  if (!theyLeft && done) store.set(K, list().filter(u => u !== uid));
 }
 
 // ── Home: the "Learning with" row under the four ─────────────────────────────
@@ -385,11 +437,13 @@ async function join(code) {
     return;
   }
   store.set('chitas_lw_known', [...new Set([...(store.get('chitas_lw_known', []) || []), inv.from])]);
+  store.set('chitas_lw_stopped', (store.get('chitas_lw_stopped', []) || []).filter(u => u !== inv.from));
+  if (!S.with.includes(inv.from)) S.with = [...S.with, inv.from];
   if (!user.lw) { user.lw = true; saveUser(); }
   closeCard();
   buzz('done');
   toast('You\'re learning with ' + inv.n + ' 🎉', 'done');
-  watch();
+  watch(); watchFriends(); render();
 }
 function signIn(next) {
   if (next === 'invite') store.set('chitas_lw_after', 'invite');
@@ -473,7 +527,7 @@ export function tick() {
   const join = store.get('chitas_lw_join', null);
   if (join) { store.set('chitas_lw_join', null); openLink(join); }
   if (store.get('chitas_lw_after', null) === 'invite') { store.set('chitas_lw_after', null); setTimeout(invite, 600); }
-  watch();
+  if (Date.now() >= S.retryAt) watch();
   publish();
   render();
   cheers();
