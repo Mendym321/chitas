@@ -807,4 +807,13 @@ export const WRITTEN = {
     ['', [['שכל אדם יכול', 'Every person can at any time'], ['כי הבינוני אינו מואס', 'because the benoni does not'], ['שזהו דבר המסור ללב', 'for that is a feeling entrusted'], ['אלא סור מרע ועשה טוב', 'only to “Turn away from evil', 'Despising evil is a feeling of the heart, and feelings change: during davening, for example, it comes more easily, as chapter 12 showed. {{src:Translator\'s note|}}', 'What everyone can control'], ['שבהם הבחירה והיכולת', 'wherein the choice, ability'], ['גם מה שהוא נגד', 'even what is contrary'], ['כי גם בשעה שהלב חומד', 'Even when the heart craves', '', 'What to tell yourself in temptation'], ['יכול להתגבר ולהסיח', 'he can steel himself'], ['באמרו ללבו', 'declaring to himself'], ['כי אינני רוצה להיות מובדל', 'because I will not be parted'], ['כדכתיב עונותיכם', 'being mindful of the admonition'], ['רק אני רוצה לדבקה', 'Instead, my real desire'], ['בהתלבשן בשלשה לבושיו', 'through investing them in His three'], ['שהם מעשה דבור', 'namely, in action'], ['מאהבה מסותרת שבלבי', 'by virtue of the love of G–d'], ['כמו בלב כללות ישראל', 'as in the heart of all Jews'], ['ואפילו קל שבקלים', 'Even the most unworthy', '', 'Every Jew can give his life'], ['ולא נופל אנכי ממנו', 'surely, I am not inferior'], ['אלא שנכנס בו רוח שטות', 'It is only that a spirit', '', 'Sin comes from a spirit of folly'], ['ונדמה לו שבעבירה', 'and he imagines that committing'], ['ואין נשמתו מובדלת', 'and his soul will not be severed'], ['וגם שוכח אהבתו', 'forgetting also about his love'], ['אבל אני אינני רוצה', 'But as for me']], 'Anyone can be a beinoni, anytime'],
   ],
 },
+'Likkutei Amarim 14|2|3': {
+  flow: 'bridges',
+  recap: 'Yesterday: anyone can be a beinoni, since deed, speech and thought are in our control. Today: why truly hating evil in the heart is different.',
+  summary: 'Truly despising evil comes only from a great, delighted love of Hashem. That love is a gift from Above, so not everyone reaches it: Hashem creates tzaddikim.',
+  segs: [
+    ['', [['או אפילו שלא בתכלית', 'or even not quite so'], ['הנה זה אי אפשר', 'This cannot be attained'], ['ועל זה אמרו', 'Of this experience the Rabbis'], ['ואין כל אדם זוכה', 'and not every man can attain', '', 'Not everyone reaches this love'], ['וכדכתיב עבודת מתנה', 'as is written, “I will make']], 'Only great love makes evil hateful'],
+    ['In that verse Hashem calls the kohanim\'s service a gift. So too, the love that makes a tzaddik is given from Above, not reached by effort alone. {{src:Translator\'s note|}}', [['וכדאיתא בתיקונים', 'It is also found in Tikkunei']], 'Hashem creates the tzaddikim'],
+  ],
+},
 };
