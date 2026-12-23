@@ -24,6 +24,9 @@
   "functions": {
     "api/quiz.js": {
       "includeFiles": "{fonts/*.ttf,data/quizzes/*.json}"
+    },
+    "api/tanya-enhance.js": {
+      "includeFiles": "data/guides/rambam-ai.json"
     }
   }
 }

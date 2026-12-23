@@ -382,6 +382,9 @@ check('a written guide with a cut that isn\'t in the text → the AI prepares it
   store.delete('rambam_paras_usage/all');
   const ah = await (async () => { const res = fakeRes(); await tanyaHandler({ method: 'GET', query: { kind: 'rambam-paras', ref: 'Mishneh Torah, Test Laws 1' }, headers: AHEAD }, res); return res; })();
   check('saving days ahead: a split already made → given (200)', [ah.code, JSON.stringify(ah.body.halachot) === JSON.stringify(p1.json.halachot)], [200, true]);
+  const c3 = claudeCalls, wr = await run('Mishneh Torah, Testimony 5');
+  check('a chapter the daily batch wrote (data/guides/rambam-ai.json) → 200, nothing in it, no AI call', [wr.status, wr.json.written, Object.keys(wr.json.halachot).length, wr.json.guide, claudeCalls - c3], [200, true, 0, null, 0]);
+  check('…and data/guides/rambam-ai.json goes with the function on Vercel', /rambam-ai\.json/.test(vj.functions?.['api/tanya-enhance.js']?.includeFiles || ''), true);
   const { cutHalacha } = await import('../api/_lib/rambam-paras.js');
   check('no start found → no cut at all', cutHalacha('אבג דהו', 3, ['', 'לא כאן']), null);
 
