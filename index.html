@@ -4160,7 +4160,9 @@ function _nittelQueue() {
   let seen = ''; try { seen = localStorage.getItem('chitas_nittel') || ''; } catch (e) {}
   // Not by itself under a test browser (navigator.webdriver): the other browser tests run on the real
   // date and the pop-up would cover Home every 24 Dec. tools/test-nittel.mjs turns that flag off.
-  if (navigator.webdriver && !_nittelTry()) return;
+  // mendel, 24 Dec: no pop-up by itself (the What's new leads with chess). The Home card opens it;
+  // ?nittel still shows it, for testing.
+  if (!_nittelTry()) return;
   if (_ntTimer || !_isNittel() || (seen === year && !_nittelTry())) return;
   _chessMod().catch(() => {});   // load it now, so the pop-up opens at once
   let tries = 0;
