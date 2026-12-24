@@ -816,4 +816,16 @@ export const WRITTEN = {
     ['In that verse Hashem calls the kohanim\'s service a gift. So too, the love that makes a tzaddik is given from Above, not reached by effort alone. {{src:Translator\'s note|}}', [['וכדאיתא בתיקונים', 'It is also found in Tikkunei'], ['שיש בנשמות ישראל', 'that in the souls'], ['חסידים', 'pious men'], ['נביאים', 'prophets']], 'Hashem creates the tzaddikim'],
   ],
 },
+'Likkutei Amarim 14|4|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: truly despising evil takes a great love of Hashem, a gift not everyone receives. Today: what that means for the oath every soul takes before birth.',
+  summary: 'Not everyone can become a tzaddik, but anyone can choose never to be wicked. Still, by training himself to despise evil and delight in Hashem, he may be helped from Above to become one.',
+  segs: [
+    ['', [['דלכאורה תמוה', 'which is unintelligible at first'], ['כי מאחר שמשביעים', 'Since he is warned']], 'Why the oath says it twice'],
+    ['', [['ואין לאדם משפט', 'nor has a person the full'], ['להתענג על ה׳', 'to experience true delight'], ['ולכן משביעים שנית', 'he is consequently adjured'], ['שבזה משפט הבחירה', 'Here the right of choice', '', 'Anyone can choose not to be wicked'], ['למשול ברוח תאותו', 'to check the drive'], ['שלא יהיה רשע', 'so that he shall not'], ['בין בבחינת סור', 'whether in the realm'], ['ואין טוב אלא תורה', 'there being no']]],
+    ['So the second oath, not to be wicked, is in everyone\'s hands. Still, he now adds, a person should work toward the first one too.', [['להיות מואס ברע', 'in order to cultivate'], ['אשה חמת מלאה', 'a woman is a vessel'], ['וכן כל מיני', 'So, too, all dainties'], ['וכן כל תענוגי', 'Likewise in regard to all'], ['החכם רואה הנולד', 'the wise man foresees']], 'Train yourself to despise evil'],
+    ['', [['על ידי התבוננות', 'by reflection on the greatness'], ['אף שיודע בנפשו', 'He may well realize'], ['הוא יעשה את שלו', 'he should do his part'], ['וה׳ יעשה הטוב', 'and G–d will do']], 'And to delight in Hashem'],
+    ['', [['וכשירגיל למאס', 'Therefore if he accustoms'], ['וכשירגיל לשמח', 'similarly, when he accustoms'], ['הרי באתערותא', 'for self-impulsion induces'], ['וכולי האי ואולי', 'With all that, perhaps', 'Literally, “an awakening below brings an awakening above”: when a person stirs himself toward Hashem, help is stirred for him from Above.'], ['ויזכה לבחינת רוח', 'and he will merit'], ['לעבוד ה׳ בשמחה', 'so that he may serve'], ['כדכתיב שמחו צדיקים', 'as is written'], ['ותתקיים בו באמת', 'Then will in truth']], 'Habit becomes second nature'],
+  ],
+},
 };
