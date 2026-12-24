@@ -50,6 +50,7 @@ async function open(time, { name = 'Mendel', seenNittel = false, query = '' } = 
     return null;
   });
   await page.addInitScript(([nm, seen]) => {
+    Object.defineProperty(navigator, 'webdriver', { get: () => false });   // the app skips the pop-up for test browsers
     localStorage.setItem('chitas_v78', JSON.stringify({ uid: nm, name: nm, rambamTrack: '1', started: true, total: 5, done: {} }));
     localStorage.setItem('chitas_whatsnew', 'seen');
     if (seen) localStorage.setItem('chitas_nittel', '2026');
