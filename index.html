@@ -1033,11 +1033,11 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .kp-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
 .kp-pills button { border:1px solid var(--border); background:var(--card); border-radius:999px; padding:6px 11px; font:600 12.5px var(--ui-font); color:var(--t2); cursor:pointer; }
 .kp-pills button.on { background:var(--c-tehillim); border-color:transparent; color:#fff; }
-.kp-page { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
-.kp-box { background:var(--card); border-radius:14px; padding:10px 12px; }
-.kp-box.wide { grid-column:1 / -1; }
-.kp-box .kp-mef-n { display:block; direction:ltr; text-align:right; margin:0 0 3px; }
-.kp-mef-t { font:400 calc(15.5px * var(--rf-scale, 1))/1.6 'Frank Ruhl Libre','Noto Serif Hebrew',serif; text-align:justify; color:var(--t1); margin-top:2px; }
+.kp-page { background:var(--card); border-radius:14px; padding:10px 14px; margin-top:10px; }
+.kp-page.two { column-count:2; column-gap:22px; column-rule:1px solid var(--border); }
+.kp-src + .kp-src { margin-top:8px; }
+.kp-src .kp-mef-n { display:block; direction:ltr; text-align:right; margin:0 0 1px; break-after:avoid; }
+.kp-mef-t { font:400 calc(15.5px * var(--rf-scale, 1))/1.6 'Frank Ruhl Libre','Noto Serif Hebrew',serif; text-align:right; color:var(--t1); margin:0; orphans:2; widows:2; }
 .kp-credit { font:500 12px/1.45 var(--ui-font); color:var(--t3); margin-top:18px; text-align:center; }
 .kp-wait { font:500 var(--fs-2) var(--ui-font); color:var(--t2); margin:12px 0; }
 .kp-wait button { border:none; background:none; color:var(--c-tehillim); font:inherit; font-weight:700; cursor:pointer; }

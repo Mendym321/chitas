@@ -191,11 +191,11 @@ async function _kpRenderMef(keepV) {
     if (!has.length) return _kpVerse(t, i);
     const pills = '<div class="kp-pills">' + has.map(k => '<button type="button" class="' + (on.includes(k) ? 'on' : '') + '" aria-pressed="' + on.includes(k) + '" onclick="_kpToggle(\'' + k + '\',' + (i + 1) + ')">' + KP_NAMES[k] + '</button>').join('') + '</div>';
     const open = has.filter(k => on.includes(k));
-    // Open ones side by side, as on a page of Mikraos Gedolos; a long one takes the whole width
-    const boxes = open.length ? '<div class="kp-page" dir="rtl">' + open.map(k => {
-      const list = got[keys.indexOf(k)][i], long = list.join(' ').length > 220 || open.length === 1;
-      return '<div class="kp-box' + (long ? ' wide' : '') + '"><p class="kp-mef-n">' + KP_NAMES[k] + '</p>' + list.map(x => '<p class="kp-mef-t">' + _kpDH(x) + '</p>').join('') + '</div>';
-    }).join('') + '</div>' : '';
+    // Open ones flow together in one block, in two columns when there's enough text,
+    // the way the meforshim run around a page of Mikraos Gedolos
+    const total = open.reduce((n, k) => n + got[keys.indexOf(k)][i].join(' ').length, 0);
+    const boxes = open.length ? '<div class="kp-page' + (total > 260 ? ' two' : '') + '" dir="rtl">' + open.map(k =>
+      '<div class="kp-src"><p class="kp-mef-n">' + KP_NAMES[k] + '</p><p class="kp-mef-t">' + got[keys.indexOf(k)][i].map(_kpDH).join(' ') + '</p></div>').join('') + '</div>' : '';
     return _kpVerse(t, i, pills + boxes);
   }).join('');
   h += '<p class="kp-credit">The meforshim as Sefaria has them, unedited.</p>';
