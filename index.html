@@ -7145,8 +7145,10 @@ async function _fetchSingleRef(ref, keyword, { emptyOk = false, sameHe = false }
       if (Array.isArray(item)) {
         // Rashi: each element in the array is a SEPARATE comment on this verse.
         // Keep them as an array so the renderer can show each as its own block.
-        const comments = item.map(s => typeof s === 'string' ? _cleanHtml(s) : '').filter(Boolean);
-        return comments.length ? comments : null;
+        // Blank ones keep their place: the English and Hebrew are paired by place, so
+        // a comment with no English (Bereishis 21:30) mustn't pull the next one up beside it
+        const comments = item.map(s => typeof s === 'string' ? _cleanHtml(s) : '');
+        return comments.some(Boolean) ? comments : null;
       }
       if (typeof item === 'string') {
         const s = _cleanHtml(item);
@@ -7170,6 +7172,65 @@ const RASHI_ADDED = {
       en: '(Another explanation: <b>Binyomin.</b> בֶּן יָמִים, “son of [old] days,” for he was born in his [father’s] old age. It is written with a נ, as in: “At the end of the days (הַיָּמִין).”)' }],
   },
 };
+
+// Pesukim where Sefaria's Metsudah English and Hebrew don't line up one for one (out of
+// order, or one side split in two), found by checking all of Chumash (Dec 2026). Each
+// verse lists its comments as boxes: [Hebrew openings, English openings], shown in that
+// order; a box with several holds them together. (2:8: the English for והגישה is blank and
+// the next one covers both.) drop: Hebrew that Sefaria added twice
+// (49:24's "ורבותינו דרשו…" is printed, with Metsudah's English, at 49:26). A Hebrew
+// opening is its first letters (no vowels); an English one, its first words; "#2" = the
+// second that starts so. Every comment must be found and used, or the verse is left as
+// Sefaria sends it: so a fix of Sefaria's own never gets scrambled by this.
+const RASHI_PAIRS = {
+  Genesis: {
+    '26:35': { boxes: [[['מורת רוח', 'ליצחק ולרבקה'], ['Rebellious of spirit']]] },
+    '49:24': { boxes: [[['ותשב באיתן'], ['His bow remained']], [['ויפזו זרעי'], ['His arms were bedecked']], [['אבן ישראל'], ['The stone of Israel']]],
+      drop: ['ורבותינו דרשו', 'ויפזו זרועי', 'מידי אביר יעקב'] },
+    '49:26': { boxes: [[['ברכת אביך'], ['The blessings that your father']], [['עד תאות גבעת'], ['Even to the boundaries of']], [['הורי'], ['My forebears']],
+      [['עד תאות עד קצות'], ['Even to the boundaries.']], [['תאות אשמול'], ['To the boundaries.']], [['תהיין'], ['They shall']], [['נזיר אחיו'], ['Who is a Nazirite']]] },
+  },
+  Exodus: {
+    '6:12': { boxes: [[['ערל שפתים'], ['[Whose] lips are covered']], [['ואיך ישמעני'], ['How then will Pharaoh']]] },
+    '10:22': { boxes: [[['ויהי חשך'], ['There was total darkness']], [['שלשת ימים'], ['Three days']]] },
+  },
+  Leviticus: {
+    '2:8': { boxes: [[['אשר יעשה'], ['That will be made']], [['והקריבה'], ['[And] he']], [['והגישה', 'אל המזבח'], ['And he [the kohein] will present']]] },
+    '19:19': { boxes: [[['את חקתי', 'ובגד כלאים'], ['Keep My statutes', 'Do not cross-breed']]] },
+    '26:25': { boxes: [[['נקם ברית'], ['Avenging the covenant. There', 'Avenging the covenant —']], [['ונאספתם', 'ושלחתי דבר'], ['You will huddle']]] },
+  },
+  Numbers: {
+    '22:35': { boxes: [[['לך עם האנשים בדרך'], ['Go with the men. A man']], [['ואפס'], ['But.']], [['לך עם האנשים כי'], ['Go with the men. Since']], [['עם שרי בלק'], ['With Balak']]] },
+  },
+  Deuteronomy: {
+    // The English splits these three differently from the Hebrew: one box for all three
+    '31:2': { boxes: [[['וילך משה', 'וה אמר אלי', 'לא אוכל'], ['Moshe went', 'For Adonoy has said', 'I am']]] },
+  },
+};
+const _rPlain = x => String(x || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+// enArr / heArr: the verse's comments, by place ('' where a side has none)
+function _pairRashi(fix, enArr, heArr) {
+  const plain = { en: enArr.map(_rPlain), he: heArr.map(x => _heKey(_rPlain(x))) };
+  const used = { en: new Set(), he: new Set() };
+  // The nth comment on this side that starts so
+  const find = (side, key) => {
+    const [k, n] = String(key).split('#'), want = side === 'he' ? _heKey(k) : k;
+    let seen = 0;
+    for (let i = 0; i < plain[side].length; i++) if (want && plain[side][i].startsWith(want) && ++seen === (+n || 1)) return i;
+    return -1;
+  };
+  const take = (side, key) => { const i = find(side, key); if (i < 0 || used[side].has(i)) throw 0; used[side].add(i); return i; };
+  try {
+    (fix.drop || []).forEach(k => take('he', k));
+    const out = fix.boxes.map(([he, en]) => ({
+      he: he.map(k => heArr[take('he', k)]).filter(Boolean).join('<br>'),
+      en: en.map(k => enArr[take('en', k)]).filter(Boolean).join('<br>'),
+    }));
+    // Every comment accounted for, or Sefaria's text has changed: then leave it be
+    if (enArr.some((x, i) => _rPlain(x) && !used.en.has(i)) || heArr.some((x, i) => _rPlain(x) && !used.he.has(i))) return null;
+    return out;
+  } catch (e) { return null; }
+}
 
 // Rashi's vowels. Our Rashi (Metsudah) has Hebrew and English that match comment for comment,
 // but vowels only on the verses it quotes; the 1929 edition (Rosenbaum–Silbermann) has every
@@ -7551,6 +7612,7 @@ async function _loadChumashNative(sectionId, silent, forISO) {
     // Multiple comments on one verse each get their own rendered block.
     const rashiMap = {};
     rashi.chunks.forEach(chunk => {
+      const bookOfRef = String(chunk.ref || '').replace(/^Rashi on /, '').replace(/\s+\d+:.*$/, '');
       const maxLen = Math.max(chunk.en.length, chunk.he.length);
       for (let i = 0; i < maxLen; i++) {
         const enArr = chunk.en[i] || null;  // string[] or null
@@ -7558,13 +7620,22 @@ async function _loadChumashNative(sectionId, silent, forISO) {
         if (enArr || heArr) {
           const enComments = Array.isArray(enArr) ? enArr : (enArr ? [enArr] : []);
           const heComments = Array.isArray(heArr) ? heArr : (heArr ? [heArr] : []);
-          // Pair up comments by index — if one side has more, pad with ''
-          const count = Math.max(enComments.length, heComments.length);
-          const comments = [];
-          for (let j = 0; j < count; j++) {
-            comments.push({ en: enComments[j] || '', he: heComments[j] || '' });
+          const cv = chunk.chapter + ':' + (chunk.startVerse + i);
+          // Paired by place (blanks keep theirs), except where the two are known not to line up
+          const fix = RASHI_PAIRS[bookOfRef]?.[cv], fixed = fix && _pairRashi(fix, enComments, heComments);
+          let comments = fixed;
+          if (!comments) {
+            const count = Math.max(enComments.length, heComments.length);
+            comments = [];
+            for (let j = 0; j < count; j++) {
+              if (_rPlain(enComments[j]) || _rPlain(heComments[j])) comments.push({ en: enComments[j] || '', he: heComments[j] || '' });
+            }
+            // One side has more comments and nothing says which goes with which: never side by
+            // side as if they matched. All of the verse's Rashi in one box instead.
+            if (enComments.filter(_rPlain).length && heComments.filter(_rPlain).length && enComments.length !== heComments.length)
+              comments = [{ en: enComments.filter(_rPlain).join('<br>'), he: heComments.filter(_rPlain).join('<br>') }];
           }
-          rashiMap[chunk.chapter + ':' + (chunk.startVerse + i)] = comments;
+          rashiMap[cv] = comments;
         }
       }
       // Lines our edition leaves out but many printed Rashis carry (in brackets): added after its comments
