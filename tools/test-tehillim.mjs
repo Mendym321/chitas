@@ -2,7 +2,7 @@
  * Tests for the daily Tehillim cycle. Loads the SAME js/tehillim.js the app uses.
  * Run:  cd tools && npm test
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import vm from 'node:vm';
 import { HDate, HebrewCalendar } from '@hebcal/core';
 
@@ -108,6 +108,40 @@ for (let y = 5787; y <= 5805; y++) {
 }
 check('5787–5805: each season says 1–150 once, in order, and nothing outside it', wrongSeason.join(), '');
 check('counted: 3 a day, 36 on Yom Kippur', [elulTehillimCount(day('2027-09-04')), elulTehillimCount(day('2027-10-11')), elulTehillimCount(day('2027-11-01'))].join(), '3,36,0');
+
+// Your chapter a little each Rosh Chodesh (Rebbe Rayatz, Igros Kodesh vol. 10 p. 53): over the
+// year from one birthday to the next, every verse once, in order; fewer verses than months: again
+console.log('Your chapter through the year (Rosh Chodesh):');
+const kapitelMonthPortion = vm.runInContext('kapitelMonthPortion', ctx);
+const me = { heDay: 13, heMonth: 'Teves', heYear: 5761 };   // 27 from 13 Teves 5787 (a leap year: 13 Rosh Chodesh)
+const rc = s => JSON.stringify(kapitelMonthPortion(me, day(s), 14));
+check('1 Shvat 5787 → Shvat, verses 1–2', rc('2027-01-09'), '{"month":"Shvat","from":1,"to":2}');
+check('30 Shvat (first day of Rosh Chodesh Adar I) → verse 3', rc('2027-02-07'), '{"month":"Adar I","from":3,"to":3}');
+check('1 Adar I → the same verse 3', rc('2027-02-08'), '{"month":"Adar I","from":3,"to":3}');
+check('the birthday itself and a plain day → nothing', [rc('2026-12-23'), rc('2027-01-10')].join(), 'null,null');
+const year = [];
+for (let d = day('2026-12-24'); d < day('2028-01-15'); d.setDate(d.getDate() + 1)) {
+  if (new HDate(d).getDate() !== 1) continue;
+  const p = kapitelMonthPortion(me, new Date(d), 14);
+  if (p) for (let v = p.from; v <= p.to; v++) year.push(v);
+}
+check('the whole year: verses 1–14 once each, in order', year.join(), Array.from({ length: 14 }, (_, i) => i + 1).join());
+check('a 3-verse chapter over 13 months: verses come round again', [kapitelMonthPortion(me, day('2027-01-09'), 3).from, kapitelMonthPortion(me, day('2027-04-08'), 3).from].join(), '1,1');
+check('born on the 1st: their birthday is not a month\'s part', kapitelMonthPortion({ heDay: 1, heMonth: 'Shevat', heYear: 5761 }, day('2027-01-09'), 14), null);
+
+// The written explanations (data/kapitel/<n>.json): what the page expects, and each
+// note and word note named by one of the meforshim the page knows
+console.log('Written chapter explanations:');
+const KNOWN = ['Rashi', 'Metzudas David', 'Metzudas Tziyon', 'Radak', 'Ibn Ezra', 'Malbim'];
+const dir = new URL('../data/kapitel/', import.meta.url);
+const bad = [];
+for (const f of readdirSync(dir)) {
+  const d = JSON.parse(readFileSync(new URL(f, dir), 'utf8')), n = +f.replace('.json', '');
+  if (d.chapter !== n || typeof d.about !== 'string' || !d.about) bad.push(f + ': chapter/about');
+  (d.notes || []).forEach(x => { if (!(x.v >= 1) || !KNOWN.includes(x.src) || !x.text) bad.push(f + ': note on ' + x.v); });
+  (d.words || []).forEach(x => { if (!(x.v >= 1) || !x.en || !x.he || !x.note || !(x.src || []).length || x.src.some(s => !KNOWN.includes(s))) bad.push(f + ': word ' + x.en); });
+}
+check('every file is complete and names its sources', bad.join('; '), '');
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll Tehillim tests passed');
 process.exit(failed ? 1 : 0);

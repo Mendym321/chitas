@@ -281,6 +281,14 @@ Rewrite the `en` field:
 - **Check every sentence against the original.** Nothing left out, nothing added. Anything added to help the reader
   goes in [square brackets], short ("[the Rebbe Rashab]"). A term the reader needs may be explained in a few words
   where it first appears ("at a yechidus, a private meeting with the Rebbe").
+- **True to the text's form and wording, while still understandable** (the owner, 24 Dec 2026). A statement stays a
+  statement: never turn it into a question and answer ("Why is it the custom…? …" for "As for the custom…, the reason
+  is…"). Keep the original's order of sentences and ideas; don't add a framing line the original doesn't have. Follow
+  the original's own words where plain English allows; smooth only what would be stiff or unclear.
+- **Add nothing unless you're sure it's right** (the owner, 24 Dec 2026). A bracketed name, explanation or reason goes
+  in only when it is certain (e.g. the speaker named by the text itself, a standard meaning of a term). If unsure, leave
+  it out and list it in the PR for the owner. Check who is speaking in nested stories: the voice is the Frierdiker
+  Rebbe's, so "אאמו"ר" / "דער טאטע" = the Rebbe Rashab, "אאזמו"ר" = the Rebbe Maharash (2 Shvat was once wrong).
 - **Plain, smooth English**, the way it would be said, not word for word: "people versed in Torah", never "those who
   know books" (yodei sefer). Short sentences where the original allows.
 - The words a Chabad learner says: Hashem, davening, Chassidus, mitzvos, the Rebbe, the Alter Rebbe, the Tzemach Tzedek;
@@ -410,6 +418,9 @@ from the runs (it blocks automated access, and we never get around that), so the
 ### Lessons
 
 - Explain jargon plainly, and give the halachic conditions in the summary (Sefer HaMitzvos, from N195 and P37, Dec 2026).
+- Hayom Yom: keep the original's form (17 Teves had a statement made into a question; the owner flagged it, Dec 2026).
+  Yiddish "האלט האבן" = to be fond of / love ("האב איך ניט האלט" = "I am not fond of them", not "I don't think much
+  of them").
 - Hayom Yom: smooth meaning over word-for-word ("people versed in Torah", not "those who know books"); no notes about the
   text itself (Dec 2026).
 

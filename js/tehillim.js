@@ -110,6 +110,50 @@ function isTehillimBirthday(birth, d) {
   return now !== personalTehillimChapter(birth, before);
 }
 
+// ── Your chapter, a little each Rosh Chodesh ─────────────────────────────────
+// The Rebbe Rayatz (Igros Kodesh vol. 10, p. 53): on your birthday learn your new
+// chapter, and each Rosh Chodesh learn part of it, so that by the next birthday
+// you have learned all of it. A long chapter: two or more verses a month; fewer
+// verses than months: some verses again.
+// Is day `d` Rosh Chodesh for this person's chapter? If so, which verses:
+// → null, or { month, from, to } (month as the app spells it, e.g. 'Shvat').
+// The 30th of a month is the first day of a two-day Rosh Chodesh, so it gives
+// the next month's verses. A birthday on the 1st is the birthday, not a month's part.
+const _RC_SPELLING = { Tevet: 'Teves', Shevat: 'Shvat' };
+const _rcMemo = {};
+function kapitelMonthPortion(birth, d, verses) {
+  const h = hebrewDateOf(d);
+  if ((h.day !== 1 && h.day !== 30) || !verses) return null;
+  const first = new Date(d); first.setHours(12, 0, 0, 0);
+  if (h.day === 30) first.setDate(first.getDate() + 1);
+  const ch = personalTehillimChapter(birth, first);
+  if (!ch || ch >= 150 || isTehillimBirthday(birth, first)) return null;
+  const key = [birth.heDay, birth.heMonth, birth.heYear, first.toDateString(), verses].join('|');
+  if (key in _rcMemo) return _rcMemo[key];
+  // Back to the birthday that began this chapter, then forward through its year,
+  // noting the first of each month
+  const s = new Date(first);
+  for (let i = 0; i < 400 && !isTehillimBirthday(birth, s); i++) s.setDate(s.getDate() - 1);
+  const firsts = [];
+  for (let t = new Date(s), i = 0; i < 400; i++) {
+    t.setDate(t.getDate() + 1);
+    if (personalTehillimChapter(birth, t) !== ch) break;
+    if (hebrewDateOf(t).day === 1) firsts.push(t.toDateString());
+  }
+  const i = firsts.indexOf(first.toDateString()), n = firsts.length;
+  let out = null;
+  if (i >= 0) {
+    let from, to;
+    if (verses >= n) {
+      const base = Math.floor(verses / n), extra = verses % n;
+      from = 1 + i * base + Math.min(i, extra); to = from + base + (i < extra ? 1 : 0) - 1;
+    } else from = to = i % verses + 1;
+    const m = hebrewDateOf(first).month;
+    out = { month: _RC_SPELLING[m] || m, from, to };
+  }
+  return _rcMemo[key] = out;
+}
+
 // ── Elul ─────────────────────────────────────────────────────────────────────
 // From 1 Elul to 9 Tishrei, three more chapters each day (1–3, 4–6 … 112–114),
 // and on Yom Kippur the last 36 in four nines (Hayom Yom, 1 Elul). Elul always
