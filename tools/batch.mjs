@@ -441,8 +441,12 @@ if (cmd === 'plan') {
     if (!titles.length) warn(`${iso} ${key}: no titles (usually 3 to 6)`);
     titles.filter(b => words(b.title) < 3 || words(b.title) > 7).forEach(b => warn(`${iso} ${key}: the title "${b.title}" (3 to 7 words that say something, not a label)`));
     if (!w.summary || !(w.intro || w.recap)) err(`${iso} ${key}: needs an intro (chapter start) or recap, and a summary`);
-    const long = blocks.filter(b => words(withoutNotes(b.en)) > 22).length;
-    if (long) warn(`${iso} ${key}: ${long} pieces over 22 words: cut them at a break both languages share`);
+    // Over 28 words (the app's own "too long on a phone", LONG_PIECE in tanya-guide.js) stops the batch;
+    // 23 to 28 is only a warning
+    const tooLong = blocks.filter(b => words(withoutNotes(b.en)) > 28);
+    tooLong.forEach(b => err(`${iso} ${key}: a piece of ${words(withoutNotes(b.en))} words, over 28 ("${withoutNotes(b.en).split(/\s+/).slice(0, 6).join(' ')}…"): cut it at a break both languages share`));
+    const long = blocks.filter(b => words(withoutNotes(b.en)) > 22).length - tooLong.length;
+    if (long) warn(`${iso} ${key}: ${long} pieces of 23 to 28 words: cut them at a break both languages share`);
     console.log(`  ✓ ${iso} ${key}: ${blocks.length} pieces, ${bridges.length} bridges, ${titles.length} titles`);
   }
   const refOk = new Set();   // sources already opened in this run

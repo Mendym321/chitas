@@ -79,7 +79,9 @@ a new step ("therefore", "for", "however", "as is written", a quoted verse),
 wherever both languages have a matching break. Each cut is the first 3 to 6
 words of the new piece, copied exactly from the text, in Hebrew and in the
 English that translates it (vowels and punctuation don't matter). A segment
-marked GLOSS gets no bridge.
+marked GLOSS gets no bridge. `check` warns about a piece of 23 to 28 English
+words and fails (stops the batch) on one over 28: a long run of "as well as…
+so that…" phrases still has commas and clause starts both languages share.
 
 **The voice (Nov 2026, the owner's direction).** Write what a helpful chavrusa
 sitting next to the reader would say out loud: full, natural sentences, warm and
