@@ -50,6 +50,7 @@ async function open(width, scheme) {
   await page.addInitScript(extras => {
     const d = new Date(), iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
     localStorage.setItem('chitas_v78', JSON.stringify({ uid: 'look', name: 'Look Check', rambamTrack: '3', started: true, lastDate: iso, extraTracks: ['hayomYom', ...extras], done: {} }));
+    localStorage.setItem('chitas_nittel', String(d.getFullYear()));   // the Nittel Nacht chess pop-up (24 Dec, from noon) would cover what's being checked
   }, EXTRAS);
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction(() => typeof schedule !== 'undefined' && schedule && schedule.chumash, null, { timeout: 8000 }).catch(() => {});
