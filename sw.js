@@ -14,7 +14,7 @@
  *   (index.html, _saveAhead) and the answers are kept here like any other
  */
 
-const VERSION     = 'v166';
+const VERSION     = 'v167';
 const SHELL_CACHE = `chitas-shell-${VERSION}`;
 const DATA_CACHE  = `chitas-data-${VERSION}`;
 
@@ -194,24 +194,34 @@ async function trimCache(cache, max) {
   } catch {} finally { _trimming = false; }
 }
 
+// The app's files are saved under their plain address: the page's second
+// try for a file that didn't arrive asks for /js/x.js?retry=… (index.html,
+// __jsFiles), and that should find, and refresh, the same saved copy.
+function savedKey(request) {
+  const url = new URL(request.url);
+  return url.origin === self.location.origin && url.pathname.startsWith('/js/') && url.search
+    ? url.origin + url.pathname : request;
+}
+
 // Network first, fall back to cache, store successful responses
 async function networkFirstWithCache(request, cacheName, maxAgeSeconds) {
+  const key = cacheName === SHELL_CACHE ? savedKey(request) : request;
   try {
     const response = await fetch(request);
     // The app's own files: an error page (the server busy for a moment, or a
     // Wi-Fi sign-in page) is no good as a script, so the saved copy is used.
     if (!response.ok && cacheName === SHELL_CACHE) {
-      const cached = await caches.match(request);
+      const cached = await caches.match(key);
       if (cached) return cached;
     }
     if (response.ok) {
       const cache = await caches.open(cacheName);
-      await cache.put(request, response.clone());
+      await cache.put(key, response.clone());
       if (cacheName === DATA_CACHE) trimCache(cache, DATA_MAX);
     }
     return response;
   } catch {
-    const cached = await caches.match(request);
+    const cached = await caches.match(key);
     if (cached) return cached;
     return new Response(JSON.stringify({ error: 'offline' }), {
       status: 503,
