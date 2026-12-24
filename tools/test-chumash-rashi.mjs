@@ -84,6 +84,20 @@ down = '';
 await page.click('#ch-missing button');
 await page.waitForFunction(() => !document.getElementById('ch-missing') && document.querySelectorAll('#native-reader-content .rd-comm').length === 58, null, { timeout: 8000 }).catch(() => {});
 ok('Try again brings all 58', await page.evaluate(() => [!!document.getElementById('ch-missing'), document.querySelectorAll('#native-reader-content .rd-comm').length]), [false, 58]);
+
+console.log('Rashi\'s English beside the right Hebrew:');
+// A comment with no English (Bereishis 21:30's first) keeps its place, so the next English isn't pulled up beside it
+const r30 = await page.evaluate(() => _fetchRashi('Genesis 21:30').then(x => x.chunks[0].en[0]));
+ok('21:30: the blank English keeps its place', r30.map(x => x.replace(/<[^>]+>/g, '').slice(0, 18)), ['', 'So that it will be', 'That I dug this we']);
+// Sefaria's real 49:24 and 49:26 (tools/fixtures): out of order, and Hebrew added twice
+const G49 = JSON.parse(await readFile(new URL('./fixtures/rashi-genesis-49.json', import.meta.url), 'utf8'));
+const pairs = await page.evaluate(G => ['24', '26'].map(v => (_pairRashi(RASHI_PAIRS.Genesis['49:' + v], G[v].en, G[v].he) || [])
+  .map(c => [_heKey(c.he.replace(/<[^>]+>/g, ' ').split('.')[0]), c.en.replace(/<[^>]+>/g, '').split('.')[0]])), G49);
+ok('49:24: three comments, as Metsudah prints them (the Sages\' explanation is at 49:26)', pairs[0], [['ותשבבאיתןקשתו', 'His bow remained in strength'], ['ויפזוזרעיידיו', 'His arms were bedecked with gold'], ['אבןישראל', 'The stone of Israel']]);
+ok('49:26: each English beside its own Hebrew', pairs[1].slice(2, 5), [['הורי', 'My forebears'], ['עדתאות', 'Even to the boundaries'], ['תאות', 'To the boundaries']]);
+ok('49:26: the Sages\' explanation of 49:24 is there, with its English', await page.evaluate(G => /ורבותינו דרשו/.test(G['26'].he[6]) && /Our Sages expounded/.test(G['26'].en[6]), G49), true);
+// Sefaria fixes its text one day: the list no longer fits, so the verse is left as it comes
+ok('a list that no longer fits is not used', await page.evaluate(G => _pairRashi(RASHI_PAIRS.Genesis['49:26'], G['26'].en.slice(0, 6), G['26'].he.slice(0, 6)), G49), null);
 ok('no errors', errors, []);
 
 await browser.close(); server.close();
