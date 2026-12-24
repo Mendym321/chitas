@@ -1224,7 +1224,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .wn-intro .wn-k { animation-delay:.9s; } .wn-intro .wn-h { animation-delay:1s; } .wn-intro .wn-s { animation-delay:1.15s; }
 .wn-big-h { font-size:30px; }
 @media (prefers-reduced-motion: reduce) { .wn, .seen .wn-row1, .seen .wn-row2, .seen .wn-pills { animation:none; } .wn-track { transition:none; } }   /* Reduce Motion: nothing slides; the rings, ticks and fades still play */
-/* What's new 24 Dec: each picture keeps moving while its page shows (.seen); Reduce Motion = still and complete */
+/* What's new 24 Dec: each picture plays while its page shows (.seen); Reduce Motion too (it only stops sliding, as above) */
 .wn-vis { height:232px; }
 /* Opening: cards drop in, fan, float; sparks twinkle */
 .wn-glow { position:absolute; left:50%; top:55%; width:260px; height:200px; margin:-100px 0 0 -130px; border-radius:50%; background:radial-gradient(closest-side, rgba(232,174,69,.45), transparent); animation:wnGlowP 3.2s ease-in-out infinite; }
@@ -1249,16 +1249,21 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .wnf-a { position:relative; width:92px; height:92px; }
 .wnf-a svg { position:absolute; inset:0; transform:rotate(-90deg); }
 .wnf-a b { position:absolute; inset:14px; border-radius:50%; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font:800 27px var(--ui-font); color:#fff; }
-.wnf-a em { position:absolute; right:-2px; bottom:2px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--ok); color:#fff; box-shadow:0 0 0 3px #1F1B16; }
 .wnf-n { font:700 13px var(--ui-font); color:rgba(255,255,255,.85); }
-.seen .wnf-seg { animation:wnSeg 5s calc(var(--i) * .35s) ease infinite; }
-@keyframes wnSeg { 0%, 4% { stroke-opacity:.18; } 12%, 92% { stroke-opacity:1; } 100% { stroke-opacity:.18; } }
-.seen .wnf-a em { animation:wnEm 5s ease infinite; }
-@keyframes wnEm { 0%, 34% { transform:scale(0); } 42% { transform:scale(1.25); } 48%, 92% { transform:scale(1); } 100% { transform:scale(0); } }
-.wnf-fly { position:relative; width:0; height:92px; align-self:flex-start; margin-top:8px; }
-.wnf-fly i { position:absolute; left:-15px; bottom:0; font-size:28px; font-style:normal; opacity:0; }
-.seen .wnf-fly i { animation:wnFly 5s calc(2.3s + var(--i) * .3s) ease-out infinite; }
-@keyframes wnFly { 0% { opacity:0; transform:translate(0, 40px) scale(.4); } 8% { opacity:1; transform:translate(calc(var(--x) * .4), 20px) scale(1.15); } 40% { opacity:0; transform:translate(var(--x), -70px) scale(.9); } 100% { opacity:0; } }
+.wnf-p { position:relative; }
+.wnf-ok { position:absolute; top:100%; left:50%; margin-left:-50px; width:100px; justify-content:center; white-space:nowrap; display:flex; align-items:center; gap:4px; margin-top:4px; font:700 12px var(--ui-font); color:#8FCB62; }
+.seen .wnf-seg { animation:wnSeg .35s calc(.4s + var(--i) * .3s) ease both; }
+@keyframes wnSeg { from { stroke-opacity:.15; } }
+.seen .wnf-ok { animation:fadeUp .4s 1.75s ease both; }
+.seen .wnf-a b { animation:wnPress .3s 2.3s ease; }
+.wnf-p:first-child .wnf-a b { animation:none; }
+.seen .wnf-p:first-child .wnf-a b { animation:wnPress .3s 2.2s ease; }
+@keyframes wnPress { 50% { transform:scale(.86); } }
+.seen .wnf-p:last-child .wnf-a b { animation:wnPress .3s 3.05s ease; }
+.wnf-fly { position:relative; width:0; height:92px; align-self:flex-start; }
+.wnf-fly i { position:absolute; left:-17px; top:44px; font-size:30px; font-style:normal; transform:translate(46px, -30px) scale(.8); }
+.seen .wnf-fly i { animation:wnFly2 .85s 2.3s cubic-bezier(.4,0,.3,1) both; }
+@keyframes wnFly2 { 0% { opacity:0; transform:translate(-56px, 4px) scale(.4); } 15% { opacity:1; transform:translate(-50px, -8px) scale(1); } 60% { transform:translate(0, -34px) scale(1.25); } 100% { opacity:1; transform:translate(46px, -30px) scale(.8); } }
 /* Chess */
 .wn-chess { position:relative; width:184px; height:184px; transform:perspective(600px) rotateX(24deg) translateY(12px); }
 .seen .wn-chess { animation:wnSway 8s ease-in-out infinite; }
@@ -1272,20 +1277,22 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .wn-p2 { left:138px; top:0; }
 .wn-p3 { left:92px; top:138px; }
 .seen .wn-kn { animation:wnKn2 4.6s cubic-bezier(.5,0,.3,1) infinite; }
-@keyframes wnKn2 { 0%, 14% { transform:translate(-46px, 92px); opacity:1; } 30% { transform:translate(-46px, 20px) scale(1.25); } 44%, 84% { transform:none; opacity:1; } 90% { transform:none; opacity:0; } 94% { transform:translate(-46px, 92px); opacity:0; } 100% { transform:translate(-46px, 92px); opacity:1; } }
+@keyframes wnKn2 { 0%, 14% { transform:translate(-46px, 92px); opacity:1; } 18% { transform:translate(-46px, 92px) scale(1.12); } 32% { transform:translate(-46px, 0) scale(1.12); } 42% { transform:translate(0, 0) scale(1.12); } 46%, 84% { transform:none; opacity:1; } 90% { transform:none; opacity:0; } 94% { transform:translate(-46px, 92px); opacity:0; } 100% { transform:translate(-46px, 92px); opacity:1; } }
 .seen .wn-p1 { animation:wnTake2 4.6s ease infinite; }
-@keyframes wnTake2 { 0%, 42% { opacity:1; transform:none; } 50%, 92% { opacity:0; transform:translate(30px, -26px) rotate(40deg) scale(.6); } 100% { opacity:1; transform:none; } }
+@keyframes wnTake2 { 0%, 43% { opacity:1; transform:none; } 52%, 92% { opacity:0; transform:translate(30px, -26px) rotate(40deg) scale(.6); } 100% { opacity:1; transform:none; } }
 /* Sefer HaMitzvos */
 .wn-en { transform:rotate(-1.5deg) translateY(26px); padding-top:10px; }
 .wn-en .wn-he { font-size:14px; line-height:1.55; }
 .wn-seg { position:relative; display:flex; width:180px; margin:0 auto 9px; padding:2px; border-radius:999px; background:#F1E9D8; }
 .wn-seg span { position:relative; z-index:1; flex:1; text-align:center; font:700 11px/22px var(--ui-font); color:#6b6152; }
 .wn-seg i { position:absolute; top:2px; bottom:2px; left:calc(33.3% + 1px); width:calc(33.3% - 2px); border-radius:999px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.15); }
-.seen .wn-seg i { animation:wnSegI 5s ease infinite; }
-@keyframes wnSegI { 0%, 10% { left:2px; } 22%, 94% { left:calc(33.3% + 1px); } 100% { left:2px; } }
+.seen .wn-seg i { animation:wnSegI .45s .35s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes wnSegI { from { left:2px; } }
 .wn-et { margin-top:7px; padding-top:7px; border-top:1px solid #E6DCC7; font:500 13.5px/1.5 var(--ui-font); color:#3a3328; }
-.seen .wn-et span { animation:wnWord 5s calc(var(--i) * .07s) ease infinite; }
-@keyframes wnWord { 0%, 20% { opacity:0; } 24%, 92% { opacity:1; } 97%, 100% { opacity:0; } }
+.seen .wn-et span { animation:wnChar .01s calc(.9s + var(--i) * .035s) both; }
+@keyframes wnChar { from { opacity:0; } }
+.wn-caret { display:inline-block; width:2px; height:1.05em; margin-inline-start:1px; vertical-align:-2px; background:var(--wc); animation:wnBlink 1s steps(1) infinite; }
+@keyframes wnBlink { 50% { opacity:0; } }
 /* Rambam jump */
 .wn-jp { width:76%; padding:12px 14px 0; transform:translateY(20px); }
 .wn-jr { display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:10px; }
@@ -1356,7 +1363,6 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 @keyframes wnBook { 50% { transform:scaleX(.82); } }
 .seen .ic-wifi .w1 { animation:wnWifi 1.8s ease infinite; } .seen .ic-wifi .w2 { animation:wnWifi 1.8s .2s ease infinite; } .seen .ic-wifi .w3 { animation:wnWifi 1.8s .4s ease infinite; }
 @keyframes wnWifi { 0%, 20% { opacity:.25; } 40%, 100% { opacity:1; } }
-@media (prefers-reduced-motion: reduce) { .wn-vis *, .wn-vis *::before, .wn-vis *::after { animation:none !important; } .wn-fan > span > span::after { display:none; } .wn-tw { display:none; } .wnf-fly i:first-child { opacity:1; bottom:28px; } }
 /* Sign-in ask (openSigninAsk): a few messages from Chitas, typed in one by one */
 .si-back { position:fixed; inset:0; z-index:9998; display:flex; align-items:flex-end; justify-content:center; padding:0 10px calc(12px + env(safe-area-inset-bottom)); background:rgba(31,27,22,.38); animation:fadeIn .25s ease both; }
 .si-back.out { animation:wnFade .22s ease both; }
@@ -4230,8 +4236,8 @@ function _wnVisual(it, def) {
       return '<svg viewBox="0 0 86 86" aria-hidden="true">' + ['chumash', 'tehillim', 'tanya', 'rambam'].map((k, i) => '<circle cx="43" cy="43" r="' + r + '"' + (mine ? '' : ' class="wnf-seg" style="--i:' + i + ';stroke:var(--c-' + k + ')"') + (mine ? ' style="stroke:var(--c-' + k + ')"' : '') + ' fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (seg - gap - 5.4) + ' ' + c + '" stroke-dashoffset="' + (-(i * seg) - gap / 2) + '"/>').join('') + '</svg>'; };
     const me = escapeHtml(((typeof _myFirstName === 'function' && _myFirstName()) || 'Y')[0].toUpperCase());
     return '<div class="wnf"><div class="wnf-p"><span class="wnf-a">' + ring(true) + '<b>' + me + '</b></span><span class="wnf-n">You</span></div>'
-      + '<div class="wnf-fly" aria-hidden="true">' + ['👏', '🔥', '💪', '❤️', '👏'].map((e, i) => '<i style="--i:' + i + ';--x:' + [-14, 10, -4, 16, -10][i] + 'px">' + e + '</i>').join('') + '</div>'
-      + '<div class="wnf-p"><span class="wnf-a">' + ring(false) + '<b>D</b><em>' + tick + '</em></span><span class="wnf-n">A friend</span></div></div>';
+      + '<div class="wnf-fly" aria-hidden="true"><i>👏</i></div>'
+      + '<div class="wnf-p"><span class="wnf-a">' + ring(false) + '<b>D</b></span><span class="wnf-n">A friend</span><span class="wnf-ok">' + tick + 'Done today</span></div></div>';
   }
   // Chess: a tilted corner of the board; the knight jumps and takes a pawn, again and again
   if (it.vis === 'chess') {
@@ -4246,7 +4252,7 @@ function _wnVisual(it, def) {
   if (it.vis === 'english') return '<div class="wn-page wn-en"><p class="wn-seg"><span>עברית</span><span>English</span><span>Both</span><i></i></p>'
     + '<p class="wn-ph">ספר המצוות · ל״ת רנא</p>'
     + '<p class="wn-he">הזהירנו מהונות קצתנו את קצתנו בדברים. והוא שנאמר לו מאמרים יכעיסוהו ויבהילוהו…</p>'
-    + '<p class="wn-et">' + 'We are forbidden to hurt one another with words. This means saying things that upset or anger a person…'.split(' ').map((w, i) => '<span style="--i:' + i + '">' + w + '</span>').join(' ') + '</p></div>';
+    + '<p class="wn-et">' + [...'We are forbidden to hurt one another with words. This means saying things that upset or anger a person…'].map((ch, i) => '<span style="--i:' + i + '">' + escapeHtml(ch) + '</span>').join('') + '</p></div>';
   // Rambam: a finger taps the 3rd chapter on top, and the page moves to it
   if (it.vis === 'jump') {
     const bars = n => Array.from({ length: n }, (_, i) => '<i style="width:' + [100, 94, 100, 88, 97, 70][i % 6] + '%"></i>').join('');
@@ -4273,7 +4279,7 @@ function _wnVisual(it, def) {
       jump: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
       book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>',
       wifi: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="w3" d="M2.5 9a14 14 0 0 1 19 0"/><path class="w2" d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path class="w1" d="M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>' };
-    return '<div class="wn-sm">' + [['moon', 'var(--c-tanya)', 'The date on Home late at night'], ['jump', 'var(--c-tehillim)', 'Jump to Daily Tehillim from your chapters'], ['book', 'var(--c-chumash)', 'Chumash split to match Chabad.org'], ['wifi', 'var(--c-rambam)', 'Steadier on a weak connection']]
+    return '<div class="wn-sm">' + [['moon', 'var(--c-tanya)', 'The date on Home late at night'], ['jump', 'var(--c-tehillim)', 'Jump to Daily Tehillim from your chapters'], ['wifi', 'var(--c-rambam)', 'Steadier on a weak connection']]
       .map(([k, c, l], i) => '<p style="--i:' + i + ';--ic:' + c + '"><i class="ic-' + k + '">' + ic[k] + '</i>' + l + '</p>').join('') + '</div>';
   }
   // A few lines of the real texts, in the readers' own typefaces
