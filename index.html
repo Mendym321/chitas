@@ -1153,94 +1153,6 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .wn-vis::before { content:''; position:absolute; inset:0; background:radial-gradient(70% 70% at 50% 100%, color-mix(in srgb, var(--wc) 55%, transparent), transparent 75%); }
 .wn-vis > * { position:relative; }
 .wn-txt { padding:18px 22px 4px; text-align:center; }
-/* What's new: Learning with's picture (_wnVisual 'friends') */
-.wnf { display:flex; align-items:center; justify-content:center; gap:18px; height:100%; }
-.wnf-p { display:flex; flex-direction:column; align-items:center; gap:8px; }
-.wnf-a { position:relative; width:86px; height:86px; }
-.wnf-a svg { position:absolute; inset:0; transform:rotate(-90deg); }
-.wnf-a b { position:absolute; inset:13px; border-radius:50%; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font:800 26px var(--ui-font); color:#fff; }
-.wnf-n { font:700 13px var(--ui-font); color:rgba(255,255,255,.85); }
-.wnf-b { font-size:30px; background:rgba(255,255,255,.14); width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; margin-bottom:22px; }
-.wnf-fill { transition:none; }
-.seen .wnf-fill { animation:wnFill .5s .7s ease both; }
-@keyframes wnFill { to { stroke-opacity:1; } }
-.seen .wnf-b { animation:wnPop .55s 1.2s cubic-bezier(.2,1.6,.4,1) both; }
-@keyframes wnPop { from { transform:scale(0); opacity:0; } }
-/* What's new 24 Dec: chess, Sefer HaMitzvos English, Rambam jump, birthday, same line, small things */
-.wn-chess { position:relative; width:168px; height:168px; transform:perspective(500px) rotateX(18deg) translateY(10px); }
-.wn-bd { display:grid; grid-template-columns:repeat(4, 1fr); width:100%; height:100%; border-radius:10px; overflow:hidden; box-shadow:0 18px 40px rgba(0,0,0,.5); }
-.wn-bd i { background:#E9D6B4; } .wn-bd i.d { background:#9C7650; }
-.wn-kn, .wn-pn { position:absolute; width:42px; height:42px; }
-.wn-kn { left:0; top:126px; }
-.wn-pn { left:42px; top:42px; }
-.wn-kn svg, .wn-pn svg { width:100%; height:100%; filter:drop-shadow(0 3px 3px rgba(0,0,0,.4)); }
-.seen .wn-kn { animation:wnKn 1.3s .5s cubic-bezier(.5,0,.3,1) both; }
-@keyframes wnKn { 0% { transform:none; } 45% { transform:translate(0,-84px) scale(1.18); } 75%, 100% { transform:translate(42px,-84px); } }
-.seen .wn-pn { animation:wnTake .3s 1.45s ease both; }
-@keyframes wnTake { to { opacity:0; transform:scale(.5) translateY(-10px); } }
-.wn-en { transform:rotate(-1.5deg) translateY(22px); padding-top:12px; }
-.wn-en .wn-he { font-size:14px; line-height:1.55; }
-.wn-et { margin-top:7px; padding-top:7px; border-top:1px solid #E6DCC7; font:500 13.5px/1.5 var(--ui-font); color:#3a3328; }
-.wn-et span { display:block; clip-path:inset(0 0 0 0); }
-.seen .wn-et span { animation:wnType 1.6s .45s steps(24) both; }
-@keyframes wnType { from { clip-path:inset(0 100% 0 0); } }
-.wn-jp { width:76%; padding:12px 14px 0; transform:translateY(16px); }
-.wn-jr { display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:10px; }
-.wn-jr span { font:600 11px var(--ui-font); color:#8a7f6e; margin-inline-end:2px; }
-.wn-jr b { position:relative; padding:3px 11px; border:1px solid #E1D5BE; border-radius:999px; font:500 14px 'Vilna', serif; color:#4a4236; }
-.seen .wn-jr b.t { animation:wnTap .5s .7s ease both; }
-.seen .wn-jr b.t::after { content:''; position:absolute; inset:-1px; border-radius:inherit; border:2px solid var(--wc); animation:wnRip .6s .7s ease-out both; }
-@keyframes wnTap { 40% { transform:scale(.9); background:color-mix(in srgb, var(--wc) 20%, transparent); } 100% { background:color-mix(in srgb, var(--wc) 12%, transparent); border-color:var(--wc); } }
-@keyframes wnRip { from { transform:scale(.8); opacity:1; } to { transform:scale(1.6); opacity:0; } }
-.wn-jv { height:132px; overflow:hidden; }
-.wn-js > div { height:132px; display:flex; flex-direction:column; align-items:flex-end; gap:7px; overflow:hidden; }
-.seen .wn-js { animation:wnJs .8s 1.05s cubic-bezier(.3,.9,.3,1) both; }
-@keyframes wnJs { to { transform:translateY(-132px); } }
-.wn-js i { height:7px; border-radius:4px; background:#E6DCC7; }
-.wn-jh { align-self:center; font:700 15px 'Vilna', serif; color:#1F1B16; margin:4px 0 2px; }
-.wn-bd2 { position:relative; text-align:center; color:#F5EFE4; }
-.wn-bl { font:600 12px var(--ui-font); color:rgba(255,255,255,.6); letter-spacing:.06em; text-transform:uppercase; }
-.wn-bn { font:700 64px/1.1 'Vilna', serif; margin:4px 0 6px; }
-.wn-bn span { display:inline-block; height:1.1em; overflow:hidden; vertical-align:top; }
-.wn-bn i { display:block; height:1.1em; font-style:normal; }
-.seen .wn-bn i { animation:wnRoll .7s .5s cubic-bezier(.34,1.56,.64,1) both; }
-@keyframes wnRoll { to { transform:translateY(-100%); } }
-.seen .wn-bn { animation:wnGold .3s .85s ease both; }
-@keyframes wnGold { to { color:#E8AE45; } }
-.wn-bm { font:600 14px var(--ui-font); opacity:0; }
-.seen .wn-bm { animation:fadeUp .5s 1.2s ease both; opacity:1; }
-.wn-cf { position:absolute; left:50%; top:58px; }
-.wn-cf i { position:absolute; width:7px; height:10px; border-radius:2px; opacity:0; }
-.seen .wn-cf i { animation:wnCf 1.4s .85s cubic-bezier(.15,.7,.4,1) both; }
-@keyframes wnCf { 0% { opacity:1; transform:rotate(var(--a)) translateY(0); } 70% { opacity:1; } 100% { opacity:0; transform:rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(200deg); } }
-.wn-sl { display:flex; align-items:center; gap:4px; }
-.wn-ph1, .wn-scr { display:flex; flex-direction:column; gap:7px; padding:14px 9px; background:#FBF7EF; }
-.wn-ph1 { width:62px; height:116px; border-radius:14px; box-shadow:0 0 0 4px #3a342b, 0 14px 30px rgba(0,0,0,.45); }
-.wn-ph1 i, .wn-scr i { display:block; height:6px; border-radius:3px; background:#E1D5BE; }
-.wn-ph1 i.on, .wn-scr i.on { background:var(--wc); }
-.seen .wn-ph1 { animation:wnTurn 1.4s .3s cubic-bezier(.5,0,.3,1) both; }
-@keyframes wnTurn { 35%, 55% { transform:rotate(-90deg); } }
-.wn-arc { color:rgba(255,255,255,.55); margin-bottom:34px; }
-.wn-arc path:first-child { stroke-dashoffset:0; }
-.seen .wn-arc { animation:fadeIn .5s 1.5s ease both; }
-.wn-lap { display:flex; flex-direction:column; align-items:center; }
-.wn-scr { width:120px; height:80px; padding:10px 12px; gap:6px; border-radius:8px 8px 0 0; box-shadow:0 0 0 4px #3a342b; }
-.wn-lap b { width:148px; height:7px; border-radius:0 0 7px 7px; background:#4a4338; margin-top:4px; }
-.seen .wn-scr i.on { animation:wnGlow 1s 1.8s ease both; }
-@keyframes wnGlow { 0%, 100% { box-shadow:none; } 50% { box-shadow:0 0 0 3px color-mix(in srgb, var(--wc) 40%, transparent); } }
-.wn-sm { width:84%; display:flex; flex-direction:column; gap:9px; }
-.wn-sm p { display:flex; align-items:center; gap:11px; font:600 14px var(--ui-font); color:#F5EFE4; text-align:start; }
-.wn-sm i { flex:none; display:grid; place-items:center; width:24px; height:24px; border-radius:8px; border:2px solid rgba(255,255,255,.35); color:transparent; }
-.seen .wn-sm i { animation:wnTick .35s calc(.35s + var(--i) * .3s) ease both; }
-@media (prefers-reduced-motion: reduce) { .seen .wn-kn { animation:none; transform:translate(42px,-84px); } .seen .wn-pn { animation:none; opacity:0; } .seen .wn-ph1 { animation:none; } }
-/* The 24 Dec opening: four cards fan out of a stack, then the spark */
-.wn-fan { position:relative; width:80px; height:110px; transform:translateY(6px); }
-.wn-fan span { position:absolute; inset:0; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#fff; box-shadow:0 12px 28px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.18);
-  transform:translateX(var(--x)) rotate(var(--r)); animation:wnFan .9s calc(.2s + var(--i) * .07s) cubic-bezier(.2,1.25,.35,1) both; }
-.wn-fan b { font:700 30px/1 'Vilna', serif; }
-.wn-fan small { font:700 13px var(--ui-font); opacity:.85; }
-@keyframes wnFan { 0% { transform:translateY(40px) scale(.7); opacity:0; } 30% { transform:none; opacity:1; } }
-.wn-intro .wn-spark { top:16px; left:calc(50% + 118px); }
 /* Learning with: the rare line under the four after finishing the day (_lwAsk) */
 #lw-ask { display:flex; align-items:center; gap:12px; margin:18px 2px 2px; font-family:var(--ui-font); }
 #lw-ask .lwq-ic { flex:none; width:34px; height:22px; position:relative; }
@@ -1312,6 +1224,139 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .wn-intro .wn-k { animation-delay:.9s; } .wn-intro .wn-h { animation-delay:1s; } .wn-intro .wn-s { animation-delay:1.15s; }
 .wn-big-h { font-size:30px; }
 @media (prefers-reduced-motion: reduce) { .wn, .seen .wn-row1, .seen .wn-row2, .seen .wn-pills { animation:none; } .wn-track { transition:none; } }   /* Reduce Motion: nothing slides; the rings, ticks and fades still play */
+/* What's new 24 Dec: each picture keeps moving while its page shows (.seen); Reduce Motion = still and complete */
+.wn-vis { height:232px; }
+/* Opening: cards drop in, fan, float; sparks twinkle */
+.wn-glow { position:absolute; left:50%; top:55%; width:260px; height:200px; margin:-100px 0 0 -130px; border-radius:50%; background:radial-gradient(closest-side, rgba(232,174,69,.45), transparent); animation:wnGlowP 3.2s ease-in-out infinite; }
+@keyframes wnGlowP { 50% { transform:scale(1.15); opacity:.7; } }
+.wn-fan { position:relative; width:84px; height:116px; }
+.wn-fan > span { position:absolute; inset:0; transform:translate(var(--x), var(--y)) rotate(var(--r)); animation:wnDrop2 .75s calc(.15s + var(--i) * .16s) cubic-bezier(.2,1.3,.4,1) both; }
+.wn-fan > span > span { position:absolute; inset:0; border-radius:17px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#fff; box-shadow:0 14px 30px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.2); overflow:hidden;
+  animation:wnBob 3s calc(1.2s + var(--i) * .35s) ease-in-out infinite; }
+.wn-fan > span > span::after { content:''; position:absolute; inset:-40% -60%; background:linear-gradient(105deg, transparent 40%, rgba(255,255,255,.35) 50%, transparent 60%); transform:translateX(-100%); animation:wnShine 4s calc(1.4s + var(--i) * .2s) ease-in-out infinite; }
+.wn-fan b { font:700 32px/1 'Vilna', serif; }
+.wn-fan small { font:700 13px var(--ui-font); opacity:.85; }
+@keyframes wnDrop2 { from { transform:translate(0, -190px) rotate(calc(var(--r) * -3)); opacity:0; } 60% { opacity:1; } }
+@keyframes wnBob { 50% { transform:translateY(-7px) rotate(1.5deg); } }
+@keyframes wnShine { 0%, 55% { transform:translateX(-100%); } 85%, 100% { transform:translateX(100%); } }
+.wn-tw { position:absolute; animation:wnTw 2.4s calc(1.1s + var(--d)) ease-in-out infinite both; }
+@keyframes wnTw { 0%, 100% { transform:scale(0) rotate(0); opacity:0; } 40% { transform:scale(1) rotate(90deg); opacity:1; } 70% { transform:scale(.6) rotate(140deg); opacity:.6; } }
+.wn-intro .wn-txt > * { animation:fadeUp .5s ease both; }
+.wn-intro .wn-k { animation-delay:.85s; } .wn-intro .wn-h { animation-delay:.95s; } .wn-intro .wn-s { animation-delay:1.1s; }
+/* Learning with */
+.wnf { display:flex; align-items:center; justify-content:center; gap:26px; height:100%; }
+.wnf-p { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.wnf-a { position:relative; width:92px; height:92px; }
+.wnf-a svg { position:absolute; inset:0; transform:rotate(-90deg); }
+.wnf-a b { position:absolute; inset:14px; border-radius:50%; background:rgba(255,255,255,.14); display:flex; align-items:center; justify-content:center; font:800 27px var(--ui-font); color:#fff; }
+.wnf-a em { position:absolute; right:-2px; bottom:2px; width:28px; height:28px; border-radius:50%; display:grid; place-items:center; background:var(--ok); color:#fff; box-shadow:0 0 0 3px #1F1B16; }
+.wnf-n { font:700 13px var(--ui-font); color:rgba(255,255,255,.85); }
+.seen .wnf-seg { animation:wnSeg 5s calc(var(--i) * .35s) ease infinite; }
+@keyframes wnSeg { 0%, 4% { stroke-opacity:.18; } 12%, 92% { stroke-opacity:1; } 100% { stroke-opacity:.18; } }
+.seen .wnf-a em { animation:wnEm 5s ease infinite; }
+@keyframes wnEm { 0%, 34% { transform:scale(0); } 42% { transform:scale(1.25); } 48%, 92% { transform:scale(1); } 100% { transform:scale(0); } }
+.wnf-fly { position:relative; width:0; height:92px; align-self:flex-start; margin-top:8px; }
+.wnf-fly i { position:absolute; left:-15px; bottom:0; font-size:28px; font-style:normal; opacity:0; }
+.seen .wnf-fly i { animation:wnFly 5s calc(2.3s + var(--i) * .3s) ease-out infinite; }
+@keyframes wnFly { 0% { opacity:0; transform:translate(0, 40px) scale(.4); } 8% { opacity:1; transform:translate(calc(var(--x) * .4), 20px) scale(1.15); } 40% { opacity:0; transform:translate(var(--x), -70px) scale(.9); } 100% { opacity:0; } }
+/* Chess */
+.wn-chess { position:relative; width:184px; height:184px; transform:perspective(600px) rotateX(24deg) translateY(12px); }
+.seen .wn-chess { animation:wnSway 8s ease-in-out infinite; }
+@keyframes wnSway { 0%, 100% { transform:perspective(600px) rotateX(24deg) rotateZ(-4deg) translateY(12px); } 50% { transform:perspective(600px) rotateX(24deg) rotateZ(4deg) translateY(12px); } }
+.wn-bd { display:grid; grid-template-columns:repeat(4, 1fr); width:100%; height:100%; border-radius:12px; overflow:hidden; box-shadow:0 22px 46px rgba(0,0,0,.55), 0 0 0 5px #5a412a; }
+.wn-bd i { background:#E9D6B4; } .wn-bd i.d { background:#9C7650; }
+.wn-chess > span { position:absolute; width:46px; height:46px; }
+.wn-chess > span svg { width:100%; height:100%; filter:drop-shadow(0 4px 3px rgba(0,0,0,.45)); }
+.wn-kn { left:46px; top:46px; }   /* where it lands; it starts two down, one left */
+.wn-p1 { left:46px; top:46px; opacity:0; }
+.wn-p2 { left:138px; top:0; }
+.wn-p3 { left:92px; top:138px; }
+.seen .wn-kn { animation:wnKn2 4.6s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes wnKn2 { 0%, 14% { transform:translate(-46px, 92px); opacity:1; } 30% { transform:translate(-46px, 20px) scale(1.25); } 44%, 84% { transform:none; opacity:1; } 90% { transform:none; opacity:0; } 94% { transform:translate(-46px, 92px); opacity:0; } 100% { transform:translate(-46px, 92px); opacity:1; } }
+.seen .wn-p1 { animation:wnTake2 4.6s ease infinite; }
+@keyframes wnTake2 { 0%, 42% { opacity:1; transform:none; } 50%, 92% { opacity:0; transform:translate(30px, -26px) rotate(40deg) scale(.6); } 100% { opacity:1; transform:none; } }
+/* Sefer HaMitzvos */
+.wn-en { transform:rotate(-1.5deg) translateY(26px); padding-top:10px; }
+.wn-en .wn-he { font-size:14px; line-height:1.55; }
+.wn-seg { position:relative; display:flex; width:180px; margin:0 auto 9px; padding:2px; border-radius:999px; background:#F1E9D8; }
+.wn-seg span { position:relative; z-index:1; flex:1; text-align:center; font:700 11px/22px var(--ui-font); color:#6b6152; }
+.wn-seg i { position:absolute; top:2px; bottom:2px; left:calc(33.3% + 1px); width:calc(33.3% - 2px); border-radius:999px; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.15); }
+.seen .wn-seg i { animation:wnSegI 5s ease infinite; }
+@keyframes wnSegI { 0%, 10% { left:2px; } 22%, 94% { left:calc(33.3% + 1px); } 100% { left:2px; } }
+.wn-et { margin-top:7px; padding-top:7px; border-top:1px solid #E6DCC7; font:500 13.5px/1.5 var(--ui-font); color:#3a3328; }
+.seen .wn-et span { animation:wnWord 5s calc(var(--i) * .07s) ease infinite; }
+@keyframes wnWord { 0%, 20% { opacity:0; } 24%, 92% { opacity:1; } 97%, 100% { opacity:0; } }
+/* Rambam jump */
+.wn-jp { width:76%; padding:12px 14px 0; transform:translateY(20px); }
+.wn-jr { display:flex; justify-content:center; align-items:center; gap:6px; margin-bottom:10px; }
+.wn-jr span { font:600 11px var(--ui-font); color:#8a7f6e; margin-inline-end:2px; }
+.wn-jr b { position:relative; padding:3px 11px; border:1px solid #E1D5BE; border-radius:999px; font:500 14px 'Vilna', serif; color:#4a4236; }
+.wn-jr b.t { border-color:var(--wc); background:color-mix(in srgb, var(--wc) 12%, transparent); }
+.seen .wn-jr b.t { animation:wnTap2 5s ease infinite; }
+@keyframes wnTap2 { 0%, 30% { transform:none; background:none; border-color:#E1D5BE; } 34% { transform:scale(.88); } 40%, 94% { transform:none; background:color-mix(in srgb, var(--wc) 14%, transparent); border-color:var(--wc); } 100% { background:none; border-color:#E1D5BE; } }
+.wn-jv { height:140px; overflow:hidden; }
+.wn-js { transform:translateY(-140px); }
+.wn-js > div { height:140px; display:flex; flex-direction:column; align-items:flex-end; gap:7px; overflow:hidden; }
+.seen .wn-js { animation:wnJs2 5s cubic-bezier(.3,.9,.3,1) infinite; }
+@keyframes wnJs2 { 0%, 38% { transform:none; } 52%, 92% { transform:translateY(-140px); } 98%, 100% { transform:none; } }
+.wn-js i { height:7px; border-radius:4px; background:#E6DCC7; }
+.wn-jh { align-self:center; font:700 15px 'Vilna', serif; color:#1F1B16; margin:4px 0 2px; }
+.wn-fing { position:absolute; left:calc(50% + 34px); top:52px; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.35); box-shadow:0 0 0 2px rgba(255,255,255,.8), 0 6px 14px rgba(0,0,0,.35); opacity:0; }
+.seen .wn-fing { animation:wnFing 5s ease infinite; }
+@keyframes wnFing { 0% { opacity:0; transform:translate(40px, 90px); } 12% { opacity:1; } 30% { opacity:1; transform:none; } 34% { transform:scale(.8); } 40% { opacity:1; transform:none; } 48%, 100% { opacity:0; transform:translate(10px, 20px); } }
+/* Birthday */
+.wn-bd2 { position:relative; text-align:center; color:#F5EFE4; }
+.wn-bd2::before { content:''; position:absolute; left:50%; top:64px; width:150px; height:150px; margin:-75px 0 0 -75px; border-radius:50%; background:radial-gradient(closest-side, rgba(232,174,69,.5), transparent); animation:wnGlowP 2.4s ease-in-out infinite; }
+.wn-bd2 > * { position:relative; }
+.wn-bl { font:600 12px var(--ui-font); color:rgba(255,255,255,.6); letter-spacing:.06em; text-transform:uppercase; }
+.wn-bn { font:700 72px/1.1 'Vilna', serif; margin:4px 0 6px; color:#E8AE45; }
+.wn-bn span { display:inline-block; height:1.1em; overflow:hidden; vertical-align:top; }
+.wn-bn i { display:block; height:1.1em; font-style:normal; transform:translateY(-100%); }
+.seen .wn-bn i { animation:wnRoll2 4.5s cubic-bezier(.34,1.56,.64,1) infinite; }
+@keyframes wnRoll2 { 0%, 12% { transform:none; } 28%, 94% { transform:translateY(-100%); } 100% { transform:none; } }
+.seen .wn-bn { animation:wnGold2 4.5s ease infinite; }
+@keyframes wnGold2 { 0%, 18% { color:#F5EFE4; } 28%, 94% { color:#E8AE45; } 100% { color:#F5EFE4; } }
+.wn-bm { font:600 14px var(--ui-font); }
+.seen .wn-bm { animation:wnBm 4.5s ease infinite; }
+@keyframes wnBm { 0%, 26% { opacity:0; transform:translateY(8px); } 36%, 92% { opacity:1; transform:none; } 100% { opacity:0; } }
+.wn-cf { position:absolute; left:50%; top:66px; }
+.wn-cf i { position:absolute; width:7px; height:10px; border-radius:2px; opacity:0; }
+.seen .wn-cf i { animation:wnCf2 4.5s cubic-bezier(.15,.7,.4,1) infinite; }
+@keyframes wnCf2 { 0%, 25% { opacity:0; transform:rotate(var(--a)) translateY(0) scale(var(--s)); } 27% { opacity:1; } 55% { opacity:1; } 70%, 100% { opacity:0; transform:rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(260deg) scale(var(--s)); } }
+/* Same line */
+.wn-sl { display:flex; align-items:center; gap:4px; }
+.wn-ph1, .wn-scr { display:flex; flex-direction:column; gap:7px; padding:14px 9px; background:#FBF7EF; }
+.wn-ph1 { width:64px; height:120px; border-radius:14px; box-shadow:0 0 0 4px #3a342b, 0 14px 30px rgba(0,0,0,.45); }
+.wn-ph1 i, .wn-scr i { display:block; height:6px; border-radius:3px; background:#E1D5BE; }
+.wn-ph1 i.on, .wn-scr i.on { background:var(--wc); }
+.seen .wn-ph1 { animation:wnTurn2 5s cubic-bezier(.5,0,.3,1) infinite; }
+@keyframes wnTurn2 { 0%, 6% { transform:none; } 18%, 30% { transform:rotate(-90deg); } 42%, 100% { transform:none; } }
+.wn-arc { position:relative; color:rgba(255,255,255,.5); margin-bottom:34px; }
+.wn-arc path { animation:wnDash 1s linear infinite; }
+@keyframes wnDash { to { stroke-dashoffset:-10; } }
+.wn-arc i { position:absolute; left:0; top:26px; width:16px; height:6px; border-radius:3px; background:var(--wc); opacity:0; box-shadow:0 0 10px var(--wc); }
+.seen .wn-arc i { animation:wnHop 5s ease-in-out infinite; }
+@keyframes wnHop { 0%, 44% { opacity:0; transform:none; } 48% { opacity:1; transform:none; } 56% { transform:translate(22px, -24px); } 64% { opacity:1; transform:translate(46px, -4px); } 68%, 100% { opacity:0; transform:translate(46px, -4px); } }
+.wn-lap { display:flex; flex-direction:column; align-items:center; }
+.wn-scr { width:124px; height:82px; padding:10px 12px; gap:6px; border-radius:8px 8px 0 0; box-shadow:0 0 0 4px #3a342b; }
+.wn-lap b { width:152px; height:7px; border-radius:0 0 7px 7px; background:#4a4338; margin-top:4px; }
+.seen .wn-scr i.on { animation:wnLand 5s ease infinite; }
+@keyframes wnLand { 0%, 62% { background:#E1D5BE; box-shadow:none; } 68% { background:var(--wc); box-shadow:0 0 0 4px color-mix(in srgb, var(--wc) 35%, transparent); } 80%, 96% { background:var(--wc); box-shadow:none; } 100% { background:#E1D5BE; } }
+/* Smaller things */
+.wn-sm { width:86%; display:flex; flex-direction:column; gap:10px; }
+.wn-sm p { display:flex; align-items:center; gap:12px; font:600 14px var(--ui-font); color:#F5EFE4; text-align:start; }
+.seen .wn-sm p { animation:wnIn2 .5s calc(.15s + var(--i) * .15s) cubic-bezier(.2,1.2,.4,1) both; }
+@keyframes wnIn2 { from { opacity:0; transform:translateX(-24px); } }
+.wn-sm i { flex:none; display:grid; place-items:center; width:30px; height:30px; border-radius:10px; background:color-mix(in srgb, var(--ic) 28%, transparent); color:var(--ic); box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--ic) 55%, transparent); filter:brightness(1.35); }
+.seen .ic-moon svg { animation:wnMoon 3s ease-in-out infinite; }
+@keyframes wnMoon { 50% { transform:rotate(-22deg) scale(1.1); } }
+.seen .ic-jump svg { animation:wnArrow 1.6s ease-in-out infinite; }
+@keyframes wnArrow { 50% { transform:translateY(3px); } }
+.seen .ic-book svg { animation:wnBook 2.6s ease-in-out infinite; }
+@keyframes wnBook { 50% { transform:scaleX(.82); } }
+.seen .ic-wifi .w1 { animation:wnWifi 1.8s ease infinite; } .seen .ic-wifi .w2 { animation:wnWifi 1.8s .2s ease infinite; } .seen .ic-wifi .w3 { animation:wnWifi 1.8s .4s ease infinite; }
+@keyframes wnWifi { 0%, 20% { opacity:.25; } 40%, 100% { opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .wn-vis *, .wn-vis *::before, .wn-vis *::after { animation:none !important; } .wn-fan > span > span::after { display:none; } .wn-tw { display:none; } .wnf-fly i:first-child { opacity:1; bottom:28px; } }
 /* Sign-in ask (openSigninAsk): a few messages from Chitas, typed in one by one */
 .si-back { position:fixed; inset:0; z-index:9998; display:flex; align-items:flex-end; justify-content:center; padding:0 10px calc(12px + env(safe-area-inset-bottom)); background:rgba(31,27,22,.38); animation:fadeIn .25s ease both; }
 .si-back.out { animation:wnFade .22s ease both; }
@@ -3891,16 +3936,18 @@ function openWhatsNew() {
   m.id = 'whats-new-sheet';
   m.className = 'wn-back';
   m.onclick = e => { if (e.target === m) _wnClose(); };
-  // This update's opening: four cards, one for each of its main changes, fan out of a stack
+  // This update's opening: four cards, one for each of its main changes, drop in one by one,
+  // fan out and float, with sparks twinkling around them
   const chess = items.some(it => it.vis === 'chess');
-  const fan = [['var(--c-tehillim)', '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/></svg>'],
-    chess ? ['#8C6A4A', '<svg width="34" height="34" viewBox="0 0 45 45"><path fill="#fff" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z"/></svg>']
-      : ['var(--c-tanya)', '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'],
+  const fan = [['var(--c-tehillim)', '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/></svg>'],
+    chess ? ['#8C6A4A', '<svg width="40" height="40" viewBox="0 0 45 45"><path fill="#fff" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z"/></svg>']
+      : ['var(--c-tanya)', '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'],
     ['var(--c-rambam)', '<b lang="he">א</b><small>A</small>'],
     ['var(--gold)', '<b lang="he">כז</b>']];
-  const intro = '<section class="wn-pg wn-intro" style="--wc:var(--gold)" aria-label="What\'s new in Chitas"><div class="wn-vis"><div class="wn-fan" aria-hidden="true">'
-    + fan.map(([c, g], i) => '<span style="--i:' + i + ';--r:' + (i * 10 - 15) + 'deg;--x:' + (i * 64 - 96) + 'px;background:' + c + '">' + g + '</span>').join('') + '</div>'
-    + '<svg class="wn-spark" width="26" height="26" viewBox="0 0 24 24" fill="#E8AE45" aria-hidden="true"><path d="M12 1.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z"/></svg></div>'
+  const sparks = [[14, 22, 18, 0], [84, 16, 14, .6], [90, 70, 20, 1.2], [8, 74, 12, 1.8], [50, 8, 10, .9], [30, 88, 9, 2.1]];
+  const intro = '<section class="wn-pg wn-intro" style="--wc:var(--gold)" aria-label="What\'s new in Chitas"><div class="wn-vis"><i class="wn-glow"></i><div class="wn-fan" aria-hidden="true">'
+    + fan.map(([c, g], i) => '<span style="--i:' + i + ';--r:' + (i * 10 - 15) + 'deg;--x:' + (i * 66 - 99) + 'px;--y:' + [6, -4, -4, 6][i] + 'px"><span style="background:' + c + '">' + g + '</span></span>').join('') + '</div>'
+    + sparks.map(([x, y, s, d]) => '<svg class="wn-tw" style="left:' + x + '%;top:' + y + '%;--d:' + d + 's" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="#E8AE45" aria-hidden="true"><path d="M12 1.5l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z"/></svg>').join('') + '</div>'
     + '<div class="wn-txt"><p class="wn-k">December update</p><p class="wn-h wn-big-h">What\'s new<br>in Chitas</p><p class="wn-s">' + (chess ? 'Learning with a friend, chess for Nittel Nacht, and more.' : 'Learning with a friend, and more.') + '</p></div></section>';
   const pages = items.map(it => {
     const def = it.track && EXTRA_TRACK_DEFS[it.track];
@@ -4175,47 +4222,60 @@ function _siClose() {
 // A change without one gets its icon, large, on its colour.
 function _wnVisual(it, def) {
   const tick = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-  // Learning with: your ring, full, and a friend's; the friend's last part
-  // fills in, then a 👏 pops up between you
+  // This update's pictures (24 Dec). Each keeps moving while its page is
+  // showing (.seen); with Reduce Motion each stands still, complete.
+  // Learning with: your ring, full; a friend's fills part by part, a tick, then cheers float up
   if (it.vis === 'friends') {
-    const ring = f => { const r = 39, c = 2 * Math.PI * r, seg = c / 4, gap = 3.5;
-      return '<svg viewBox="0 0 86 86" aria-hidden="true">' + ['chumash', 'tehillim', 'tanya', 'rambam'].map((k, i) => '<circle cx="43" cy="43" r="' + r + '"' + (i / 4 < f ? '' : ' class="wnf-fill"') + ' fill="none" style="stroke:var(--c-' + k + ')" stroke-opacity="' + (i / 4 < f ? 1 : .25) + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (seg - gap - 5.4) + ' ' + c + '" stroke-dashoffset="' + (-(i * seg) - gap / 2) + '"/>').join('') + '</svg>'; };
+    const ring = mine => { const r = 39, c = 2 * Math.PI * r, seg = c / 4, gap = 3.5;
+      return '<svg viewBox="0 0 86 86" aria-hidden="true">' + ['chumash', 'tehillim', 'tanya', 'rambam'].map((k, i) => '<circle cx="43" cy="43" r="' + r + '"' + (mine ? '' : ' class="wnf-seg" style="--i:' + i + ';stroke:var(--c-' + k + ')"') + (mine ? ' style="stroke:var(--c-' + k + ')"' : '') + ' fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + (seg - gap - 5.4) + ' ' + c + '" stroke-dashoffset="' + (-(i * seg) - gap / 2) + '"/>').join('') + '</svg>'; };
     const me = escapeHtml(((typeof _myFirstName === 'function' && _myFirstName()) || 'Y')[0].toUpperCase());
-    return '<div class="wnf"><div class="wnf-p"><span class="wnf-a">' + ring(1) + '<b>' + me + '</b></span><span class="wnf-n">You</span></div><div class="wnf-b">👏</div>'
-      + '<div class="wnf-p"><span class="wnf-a">' + ring(.75) + '<b>D</b></span><span class="wnf-n">A friend</span></div></div>';
+    return '<div class="wnf"><div class="wnf-p"><span class="wnf-a">' + ring(true) + '<b>' + me + '</b></span><span class="wnf-n">You</span></div>'
+      + '<div class="wnf-fly" aria-hidden="true">' + ['👏', '🔥', '💪', '❤️', '👏'].map((e, i) => '<i style="--i:' + i + ';--x:' + [-14, 10, -4, 16, -10][i] + 'px">' + e + '</i>').join('') + '</div>'
+      + '<div class="wnf-p"><span class="wnf-a">' + ring(false) + '<b>D</b><em>' + tick + '</em></span><span class="wnf-n">A friend</span></div></div>';
   }
-  // Chess: a corner of the board, a knight making its move
+  // Chess: a tilted corner of the board; the knight jumps and takes a pawn, again and again
   if (it.vis === 'chess') {
     const sq = Array.from({ length: 16 }, (_, i) => '<i' + ((i + (i >> 2)) % 2 ? ' class="d"' : '') + '></i>').join('');
-    return '<div class="wn-chess"><div class="wn-bd">' + sq + '</div><span class="wn-kn"><svg viewBox="0 0 45 45" aria-hidden="true"><path fill="#FBF7EF" stroke="#1F1B16" stroke-width="1.5" stroke-linejoin="round" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z"/></svg></span>'
-      + '<span class="wn-pn"><svg viewBox="0 0 45 45" aria-hidden="true"><path fill="#1F1B16" stroke="#FBF7EF" stroke-width="1.2" d="M22.5 9a4 4 0 0 0-3.2 6.4A6.5 6.5 0 0 0 17 24c0 2 .9 3.8 2.4 5-3 1-7.4 5.5-7.4 13.5h21c0-8-4.4-12.5-7.4-13.5a6.5 6.5 0 0 0 .1-13.6A4 4 0 0 0 22.5 9z"/></svg></span></div>';
+    const pc = (cls, path, light) => '<span class="' + cls + '"><svg viewBox="0 0 45 45" aria-hidden="true"><path fill="' + (light ? '#FBF7EF' : '#1F1B16') + '" stroke="' + (light ? '#1F1B16' : '#FBF7EF') + '" stroke-width="1.4" stroke-linejoin="round" d="' + path + '"/></svg></span>';
+    const knight = 'M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z';
+    const pawn = 'M22.5 9a4 4 0 0 0-3.2 6.4A6.5 6.5 0 0 0 17 24c0 2 .9 3.8 2.4 5-3 1-7.4 5.5-7.4 13.5h21c0-8-4.4-12.5-7.4-13.5a6.5 6.5 0 0 0 .1-13.6A4 4 0 0 0 22.5 9z';
+    const rook = 'M11 39h23v-3H11zM14 36v-4h17v4M14 29.5V17h17v12.5M14 17l-3-3V9h4v2h5V9h5v2h5V9h4v5l-3 3M12 32h21';
+    return '<div class="wn-chess"><div class="wn-bd">' + sq + '</div>' + pc('wn-p1', pawn, false) + pc('wn-p2', rook, false) + pc('wn-p3', pawn, true) + pc('wn-kn', knight, true) + '</div>';
   }
-  // Sefer HaMitzvos: the Hebrew, then its English writing itself in under it
-  if (it.vis === 'english') return '<div class="wn-page wn-en"><p class="wn-ph">ספר המצוות · ל״ת רנא</p>'
+  // Sefer HaMitzvos: the language switch slides to English, and the English writes itself in under the Hebrew
+  if (it.vis === 'english') return '<div class="wn-page wn-en"><p class="wn-seg"><span>עברית</span><span>English</span><span>Both</span><i></i></p>'
+    + '<p class="wn-ph">ספר המצוות · ל״ת רנא</p>'
     + '<p class="wn-he">הזהירנו מהונות קצתנו את קצתנו בדברים. והוא שנאמר לו מאמרים יכעיסוהו ויבהילוהו…</p>'
-    + '<p class="wn-et"><span>We are forbidden to hurt one another with words. This means saying things that upset or anger a person…</span></p></div>';
-  // Rambam: the row on top; a tap on the 3rd chapter, and the page moves to it
+    + '<p class="wn-et">' + 'We are forbidden to hurt one another with words. This means saying things that upset or anger a person…'.split(' ').map((w, i) => '<span style="--i:' + i + '">' + w + '</span>').join(' ') + '</p></div>';
+  // Rambam: a finger taps the 3rd chapter on top, and the page moves to it
   if (it.vis === 'jump') {
     const bars = n => Array.from({ length: n }, (_, i) => '<i style="width:' + [100, 94, 100, 88, 97, 70][i % 6] + '%"></i>').join('');
     return '<div class="wn-page wn-jp"><p class="wn-jr" lang="he"><span>Jump to</span><b>כו</b><b class="t">עדות א</b></p>'
-      + '<div class="wn-jv"><div class="wn-js"><div><p class="wn-jh">פרק כה</p>' + bars(7) + '</div><div><p class="wn-jh">הלכות עדות · פרק א</p>' + bars(6) + '</div></div></div></div>';
+      + '<div class="wn-jv"><div class="wn-js"><div><p class="wn-jh">פרק כה</p>' + bars(7) + '</div><div><p class="wn-jh">הלכות עדות · פרק א</p>' + bars(6) + '</div></div></div></div><span class="wn-fing" aria-hidden="true"></span>';
   }
-  // Personal Tehillim: last year's chapter rolls to this year's, in gold, with confetti
+  // Personal Tehillim: last year's chapter rolls to this year's, turns gold, confetti bursts; again
   if (it.vis === 'birthday') {
     const bits = ['--c-chumash', '--c-tehillim', '--c-tanya', '--c-rambam', '--gold', '--gold'];
     return '<div class="wn-bd2"><p class="wn-bl">Personal Tehillim</p><p class="wn-bn" lang="he"><span><i>כו</i><i>כז</i></span></p>'
-      + '<span class="wn-cf" aria-hidden="true">' + Array.from({ length: 18 }, (_, i) => '<i style="--a:' + (i * 20 + (i % 3) * 7) + 'deg;--d:' + (54 + (i % 4) * 14) + 'px;background:var(' + bits[i % 6] + ')"></i>').join('') + '</span>'
+      + '<span class="wn-cf" aria-hidden="true">' + Array.from({ length: 26 }, (_, i) => '<i style="--a:' + (i * 13.8 + (i % 3) * 5) + 'deg;--d:' + (60 + (i % 5) * 16) + 'px;--s:' + (.7 + (i % 3) * .25) + ';background:var(' + bits[i % 6] + ')"></i>').join('') + '</span>'
       + '<p class="wn-bm">Mazal tov, Chaya! · New chapter today</p></div>';
   }
-  // The same line on a phone, then on a computer
+  // The same line: the phone turns sideways and back, then the line flies to a computer
   if (it.vis === 'sameline') {
     const lines = '<i></i><i class="on"></i><i></i><i></i><i></i><i></i>';
-    return '<div class="wn-sl"><div class="wn-ph1">' + lines + '</div><svg class="wn-arc" width="52" height="30" viewBox="0 0 70 40" aria-hidden="true"><path d="M4 34C20 4 50 4 64 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="5 6"/><path d="M57 27l7 4 1-8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    return '<div class="wn-sl"><div class="wn-ph1">' + lines + '</div><div class="wn-arc"><svg width="60" height="34" viewBox="0 0 60 34" aria-hidden="true"><path d="M4 30C18 2 44 2 56 26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4 6"/></svg><i></i></div>'
       + '<div class="wn-lap"><div class="wn-scr">' + lines + '</div><b></b></div></div>';
   }
-  // The smaller things, each ticked off in turn
-  if (it.vis === 'small') return '<div class="wn-sm">' + ['The date on Home late at night', 'Jump to Daily Tehillim from your chapters', 'Chumash split to match Chabad.org', 'Steadier on a weak connection']
-    .map((l, i) => '<p style="--i:' + i + '"><i>' + tick + '</i>' + l + '</p>').join('') + '</div>';
+  // The smaller things: each slides in with its own little moving icon
+  if (it.vis === 'small') {
+    const ic = {
+      moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+      jump: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+      book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>',
+      wifi: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="w3" d="M2.5 9a14 14 0 0 1 19 0"/><path class="w2" d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path class="w1" d="M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>' };
+    return '<div class="wn-sm">' + [['moon', 'var(--c-tanya)', 'The date on Home late at night'], ['jump', 'var(--c-tehillim)', 'Jump to Daily Tehillim from your chapters'], ['book', 'var(--c-chumash)', 'Chumash split to match Chabad.org'], ['wifi', 'var(--c-rambam)', 'Steadier on a weak connection']]
+      .map(([k, c, l], i) => '<p style="--i:' + i + ';--ic:' + c + '"><i class="ic-' + k + '">' + ic[k] + '</i>' + l + '</p>').join('') + '</div>';
+  }
   // A few lines of the real texts, in the readers' own typefaces
   if (it.vis === 'daf') return '<div class="wn-page wn-daf"><p class="wn-dh">מסכת סוכה · דף לא ע״ב</p><p class="wn-de">Sukkah 31b · Talmud Bavli</p>'
     + '<p class="wn-gm">בִּבְנֵי כְרַכִּין, שֶׁהָיוּ מוֹרִישִׁין אֶת לוּלְבֵיהֶן לִבְנֵי בְנֵיהֶן! אָמְרוּ (לָהֶם): מִשָּׁם רְאָיָה? אֵין שְׁעַת הַדְּחָק רְאָיָה. <span class="g-chips"><span>רש״י</span></span></p>'
