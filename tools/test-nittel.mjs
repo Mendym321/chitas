@@ -1,6 +1,6 @@
 /**
  * Nittel Nacht chess (js/nittel-chess.js, index.html _nittelQueue):
- * the pop-up comes once, only on the evening of 24 December; a game against
+ * no pop-up by itself, only a Home card on the evening of 24 December; a game against
  * the computer, two players on one phone (checkmate, a pawn promoted), and a
  * game with a friend on two phones (with a stand-in for Firestore that passes
  * writes between the two, as the real one would).
@@ -84,12 +84,12 @@ console.log('When it shows:');
     _isNittel(new Date('2026-12-24T19:30:00')), _isNittel(new Date('2026-12-24T09:00:00')),
     _isNittel(new Date('2026-12-25T00:30:00')), _isNittel(new Date('2026-12-23T20:00:00'))]), [true, false, false, false]);
   await tick(page, 6000);
-  ok('the pop-up comes by itself that evening', await has(page, 'nittel-sheet'), true);
-  ok('…with a card on Home to come back to it', await page.evaluate(() => !document.getElementById('nittel-card').hidden), true);
+  ok('no pop-up by itself (the What\'s new leads with chess)', await has(page, 'nittel-sheet'), false);
+  ok('…but a card on Home', await page.evaluate(() => !document.getElementById('nittel-card').hidden), true);
+  await page.evaluate(() => document.getElementById('nittel-card').click()); await tick(page, 800);
+  ok('tapping the card opens it', await has(page, 'nittel-sheet'), true);
   ok('it offers the computer, a friend and one phone', await page.evaluate(() => [...document.querySelectorAll('.ng-opt b')].map(b => b.textContent)), ['Play the computer', 'Invite a friend', 'Two players, one phone']);
   await page.evaluate(() => _ng.close()); await tick(page, 400);
-  await page.reload({ waitUntil: 'load' }); await tick(page, 6000);
-  ok('only once a year', await has(page, 'nittel-sheet'), false);
   await page.context().close();
 }
 {
