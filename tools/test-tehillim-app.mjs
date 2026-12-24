@@ -283,7 +283,7 @@ console.log('Learning a personal chapter (birthday, Rosh Chodesh, any day):');
   await p.close();
 
   p = await openOn('2027-01-10'); await setUp(p);
-  ok('any other day: a quiet link under her name', await p.evaluate(() => document.querySelector('#tehillim-personal .kp-more')?.textContent), 'Learn this chapter ›');
+  ok('any other day: nothing to learn under her name (only birthdays and Rosh Chodesh)', await p.evaluate(() => [!!document.querySelector('#tehillim-personal .th-who'), document.querySelectorAll('#tehillim-personal .kp-in, #tehillim-personal .kp-rc, #tehillim-personal .kp-more').length]), [true, 0]);
   ok('no errors', p.__errors, []);
   await p.close();
 }

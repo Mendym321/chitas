@@ -1052,10 +1052,6 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .kp-rc { direction:ltr; display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:9px 12px; border-radius:14px; background:color-mix(in srgb, var(--c-tehillim) 8%, var(--card)); font:500 13px/1.35 var(--ui-font); color:var(--t2); text-align:left; }
 .kp-rc b { color:var(--t1); font-weight:700; }
 .kp-rc button { margin-left:auto; flex-shrink:0; min-height:30px; padding:0 14px; border-radius:999px; border:none; background:var(--c-tehillim); color:#fff; font:700 13px var(--ui-font); cursor:pointer; }
-.kp-more { direction:ltr; text-align:center; margin:-4px 0 6px; }
-.th-chapter.he .kp-more { text-align:right; }
-.th-chapter.he .kp-more button { padding-right:0; }
-.kp-more button { border:none; background:none; color:var(--t3); font:600 12px var(--ui-font); padding:6px 8px; cursor:pointer; }
 @keyframes bdPulse { 50% { transform:scale(1.12); } }
 .bd-fx { position:fixed; inset:0; width:100%; height:100%; z-index:10050; pointer-events:none; }
 .th-personal { margin-top:30px; padding-top:18px; border-top:1px solid var(--border); }
@@ -2789,7 +2785,7 @@ function _kpWays(p, t, html) {
         + '<button type="button" ' + data + ' data-from="' + rc.from + '" data-to="' + rc.to + '" data-month="Rosh Chodesh ' + escapeHtml(rc.month) + '" onclick="_kpFrom(this)">Learn</button></div>';
     }
   }
-  if (!top) top = '<div class="kp-more"><button type="button" ' + data + ' onclick="_kpFrom(this)">Learn this chapter ›</button></div>';
+  if (!top) return html;   // only on the birthday and Rosh Chodesh (mendel: not all the time)
   return html.replace(/(<p class="th-day th-who">[\s\S]*?<\/p>)/, '$1' + top);
 }
 
