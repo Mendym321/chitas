@@ -1393,6 +1393,10 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .wn-bm { font:600 14px var(--ui-font); }
 .seen .wn-bm { animation:wnBm 4.5s ease infinite; }
 @keyframes wnBm { 0%, 26% { opacity:0; transform:translateY(8px); } 36%, 92% { opacity:1; transform:none; } 100% { opacity:0; } }
+.wn-bk { margin-top:10px; }
+.wn-bk span { display:inline-block; padding:7px 16px; border-radius:999px; background:#E8AE45; color:#fff; font:700 13px var(--ui-font); }
+.seen .wn-bk span { animation:wnBk 4.5s ease infinite; }
+@keyframes wnBk { 0%, 38% { opacity:0; transform:scale(.8); } 46% { opacity:1; transform:scale(1.06); } 50%, 92% { opacity:1; transform:none; } 100% { opacity:0; } }
 .wn-cf { position:absolute; left:50%; top:66px; }
 .wn-cf i { position:absolute; width:7px; height:10px; border-radius:2px; opacity:0; }
 .seen .wn-cf i { animation:wnCf2 4.5s cubic-bezier(.15,.7,.4,1) infinite; }
@@ -1426,6 +1430,8 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 @keyframes wnMoon { 50% { transform:rotate(-22deg) scale(1.1); } }
 .seen .ic-jump svg { animation:wnArrow 1.6s ease-in-out infinite; }
 @keyframes wnArrow { 50% { transform:translateY(3px); } }
+.seen .ic-lines svg { animation:wnLines 2.4s ease-in-out infinite; }
+@keyframes wnLines { 50% { transform:translateX(2px); } }
 .seen .ic-book svg { animation:wnBook 2.6s ease-in-out infinite; }
 @keyframes wnBook { 50% { transform:scaleX(.82); } }
 .seen .ic-wifi .w1 { animation:wnWifi 1.8s ease infinite; } .seen .ic-wifi .w2 { animation:wnWifi 1.8s .2s ease infinite; } .seen .ic-wifi .w3 { animation:wnWifi 1.8s .4s ease infinite; }
@@ -3997,7 +4003,7 @@ const WHATS_NEW = {
       go: () => _isNittel() ? ['Play chess', 'openNittel()'] : null },
     { color: 'var(--c-rambam)', vis: 'english', t: 'Sefer HaMitzvos in English', s: 'Every mitzvah now has English beside the Hebrew.' },
     { color: 'var(--c-rambam)', vis: 'jump', t: 'Jump between Rambam chapters', s: 'On 3 chapters a day, the top bar shows which chapter you\'re in. Tap it, or the row on top, to jump straight to another.' },
-    { color: 'var(--c-tehillim)', vis: 'birthday', t: 'A Mazal tov in Personal Tehillim', s: 'On someone\'s Hebrew birthday, their new chapter lights up when you reach it.' },
+    { color: 'var(--c-tehillim)', vis: 'birthday', t: 'Learn your birthday kapitel', s: 'On a Hebrew birthday the new chapter lights up in Personal Tehillim. Learn it with the meforshim, and a few verses each Rosh Chodesh.' },
     { color: 'var(--c-tanya)', vis: 'sameline', k: 'Improved', t: 'Back on the same line', s: 'Turn your phone sideways, or open it on another device you\'re signed in on. You land on the exact line you were up to.' },
     { color: 'var(--gold)', vis: 'small', k: 'And a few smaller things', t: 'Little improvements', s: 'Plus fixes all over the app.' },
     { color: 'var(--gold)', vis: 'feedback', k: 'One more thing', t: 'We\'d love to hear from you', s: 'Ideas, new features, anything we could do better.', go: ['Send feedback', "openFeedback('feedback')"] },
@@ -4361,7 +4367,7 @@ function _wnVisual(it, def) {
     const bits = ['--c-chumash', '--c-tehillim', '--c-tanya', '--c-rambam', '--gold', '--gold'];
     return '<div class="wn-bd2"><p class="wn-bl">Personal Tehillim</p><p class="wn-bn" lang="he"><span><i>כו</i><i>כז</i></span></p>'
       + '<span class="wn-cf" aria-hidden="true">' + Array.from({ length: 26 }, (_, i) => '<i style="--a:' + (i * 13.8 + (i % 3) * 5) + 'deg;--d:' + (60 + (i % 5) * 16) + 'px;--s:' + (.7 + (i % 3) * .25) + ';background:var(' + bits[i % 6] + ')"></i>').join('') + '</span>'
-      + '<p class="wn-bm">Mazal tov, Chaya! · New chapter today</p></div>';
+      + '<p class="wn-bm">Mazal tov, Chaya! · New chapter today</p><p class="wn-bk"><span>Learn this chapter</span></p></div>';
   }
   // The same line: the phone turns sideways and back, then the line flies to a computer
   if (it.vis === 'sameline') {
@@ -4375,8 +4381,9 @@ function _wnVisual(it, def) {
       moon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
       jump: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
       book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>',
+      lines: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h16M8 18h12"/></svg>',
       wifi: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="w3" d="M2.5 9a14 14 0 0 1 19 0"/><path class="w2" d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path class="w1" d="M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>' };
-    return '<div class="wn-sm">' + [['moon', 'var(--c-tanya)', 'The date on Home late at night'], ['jump', 'var(--c-tehillim)', 'Jump to Daily Tehillim from your chapters'], ['wifi', 'var(--c-rambam)', 'Steadier on a weak connection']]
+    return '<div class="wn-sm">' + [['moon', 'var(--c-tanya)', 'The date on Home late at night'], ['jump', 'var(--c-tehillim)', 'Jump to Daily Tehillim from your chapters'], ['lines', 'var(--c-chumash)', 'Tehillim lines reach the edge evenly on iPhone'], ['wifi', 'var(--c-rambam)', 'Steadier on a weak connection']]
       .map(([k, c, l], i) => '<p style="--i:' + i + ';--ic:' + c + '"><i class="ic-' + k + '">' + ic[k] + '</i>' + l + '</p>').join('') + '</div>';
   }
   // A few lines of the real texts, in the readers' own typefaces
