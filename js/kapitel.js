@@ -1,0 +1,223 @@
+// ── Learning a chapter of Tehillim (your birthday kapitel) ────────────────────
+// On your birthday you start saying a new chapter, and the Rebbe Rayatz wrote
+// that you should learn it too (Igros Kodesh vol. 10, p. 53). This page helps:
+//
+//   Explained  The whole chapter, each verse in Hebrew and English. Above it a
+//              few plain sentences on what the chapter is about; under some
+//              verses short ideas from the meforshim, each with its name; and
+//              dotted words in the English that open what the Hebrew word means.
+//              All of it is written ahead (data/kapitel/<n>.json), only from
+//              what the meforshim say, and checked against the Hebrew. A chapter
+//              not written yet still has its verses, and the Meforshim tab.
+//   Meforshim  The meforshim themselves, untouched, as Sefaria has them: pick
+//              which ones show. Rashi can also show in English.
+//
+// No AI runs here: what isn't written ahead simply isn't shown.
+// Opened from Personal Tehillim (index.html, _kpExtras). Same names everywhere:
+// KP_NAMES is how each meforash is called on every label, chip and note.
+
+const KP_NAMES = {
+  rashi: 'Rashi', md: 'Metzudas David', mt: 'Metzudas Tziyon', radak: 'Radak', ie: 'Ibn Ezra', malbim: 'Malbim',
+};
+const KP_SEFARIA = {
+  rashi: 'Rashi on Psalms', md: 'Metzudat David on Psalms', mt: 'Metzudat Zion on Psalms',
+  radak: 'Radak on Psalms', ie: 'Ibn Ezra on Psalms', malbim: 'Malbim on Psalms',
+};
+const KP_DEFAULT_ON = ['rashi', 'md', 'mt'];   // Hayom Yom: the careful learned Tehillim "with Rashi and the Metzudos"
+
+const _kp = { n: 0, tab: 'explained', data: {}, mef: {}, text: {}, from: 0, to: 0 };
+
+function _kpPrefs() {
+  try { return JSON.parse(localStorage.getItem('chitas_kp_prefs') || 'null') || { on: KP_DEFAULT_ON, rashiEn: false }; }
+  catch (e) { return { on: KP_DEFAULT_ON, rashiEn: false }; }
+}
+function _kpSavePrefs(p) { try { localStorage.setItem('chitas_kp_prefs', JSON.stringify(p)); } catch (e) {} }
+
+// Hebrew inside English text gets the Hebrew font
+function _kpHe(s) {
+  return escapeHtml(s).replace(/[\u0590-\u05FF][\u0590-\u05FF\u05F3\u05F4"'־ ]*[\u0590-\u05FF]|[\u0590-\u05FF]/g, m => '<span class="kp-he" dir="rtl">' + m + '</span>');
+}
+
+// ── Loading ──
+function _kpLoadData(n) {
+  if (_kp.data[n] !== undefined) return Promise.resolve(_kp.data[n]);
+  return fetch('/data/kapitel/' + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)
+    .then(d => (_kp.data[n] = d && d.chapter === n ? d : null));
+}
+function _kpLoadText(n) {
+  const have = typeof _psalmText !== 'undefined' && _psalmText[n];
+  if (have && typeof have === 'object') return Promise.resolve(have);
+  if (_kp.text[n]) return Promise.resolve(_kp.text[n]);
+  return _fetchTehillim('Psalms.' + n).then(d => {
+    const he = _thChapters(d.he)[0] || [], en = _thChapters(d.text)[0] || [];
+    return (_kp.text[n] = he.length ? { he, en } : null);
+  }).catch(() => null);
+}
+// One meforash on the whole chapter: an array, a verse each, of its comments
+function _kpLoadMef(n, key, lang) {
+  const id = n + '|' + key + '|' + lang;
+  if (_kp.mef[id]) return _kp.mef[id];
+  const url = 'https://www.sefaria.org/api/v3/texts/' + encodeURIComponent(KP_SEFARIA[key] + '.' + n) + '?version=' + (lang === 'en' ? 'english' : 'hebrew');
+  return (_kp.mef[id] = fetch(url).then(r => r.json()).then(d => {
+    const t = d && d.versions && d.versions[0] && d.versions[0].text;
+    if (!Array.isArray(t)) return [];
+    return t.map(v => (Array.isArray(v) ? v : [v]).map(s => String(s || '').replace(/<b>/g, '\u0001').replace(/<\/b>/g, '\u0002').replace(/<[^>]*>/g, '').replace(/&nbsp;|&thinsp;/g, ' ').replace(/\u200e/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean));
+  }).catch(() => { delete _kp.mef[id]; return null; }));
+}
+
+// ── The page ──
+function openKapitel(n, who, from, to, month) {
+  n = +n; if (!n) return;
+  Object.assign(_kp, { n, who: who || '', from: +from || 0, to: +to || +from || 0, month: month || '' });
+  let el = document.getElementById('kp-panel');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'kp-panel';
+    el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+    document.body.appendChild(el);
+  }
+  el.innerHTML = '<div class="kp-head"><button type="button" class="kp-x" onclick="closeKapitel()" aria-label="Close">'
+    + '<svg width="18" height="18" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg></button>'
+    + '<div><p class="kp-title">Chapter ' + n + '</p><p class="kp-sub">' + escapeHtml('Tehillim' + (who ? ' · ' + who : '')) + '</p></div></div>'
+    + '<div class="kp-body"><div class="tz-seg kp-tabs">'
+    + '<button type="button" data-t="explained" onclick="_kpTab(\'explained\')">Explained</button>'
+    + '<button type="button" data-t="meforshim" onclick="_kpTab(\'meforshim\')">Meforshim</button></div>'
+    + '<div id="kp-content"><div class="rd-sk" role="status" aria-label="Loading"><u></u><u></u><u></u></div></div></div>';
+  el.style.display = 'block'; el.scrollTop = 0;
+  document.documentElement.classList.add('kp-open');
+  _kpTab(_kp.tab);
+}
+// From a button in Personal Tehillim (its data-…)
+function _kpFrom(b) { const d = b.dataset; openKapitel(d.n, d.who, d.from, d.to, d.month); }
+function closeKapitel() {
+  const el = document.getElementById('kp-panel'); if (el) el.style.display = 'none';
+  document.documentElement.classList.remove('kp-open');
+  _kpCloseWord();
+}
+function _kpTab(t) {
+  _kp.tab = t;
+  document.querySelectorAll('#kp-panel .kp-tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  _kpCloseWord();
+  (t === 'meforshim' ? _kpRenderMef : _kpRenderExplained)();
+}
+const _kpVerseNum = (v, he) => '<span class="kp-n">' + (he ? _toHebrewNumeral(v) : v) + '</span>';
+function _kpVerse(t, i, extra) {
+  const v = i + 1, mark = _kp.from && v >= _kp.from && v <= _kp.to ? ' kp-mark' : '';
+  return '<div class="kp-v' + mark + '" data-v="' + v + '"><p class="kp-vh" dir="rtl">' + _kpVerseNum(v, true) + (t.he[i] || '') + '</p>'
+    + (t.en[i] ? '<p class="kp-ve">' + _kpVerseNum(v) + _thNotes(t.en[i]) + '</p>' : '') + (extra || '') + '</div>';
+}
+function _kpScrollToMark() {
+  const m = document.querySelector('#kp-panel .kp-mark');
+  const el = document.getElementById('kp-panel');
+  if (m && el) el.scrollTop = m.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 120;
+}
+function _kpFailed(again) {
+  return '<p class="kp-wait">Couldn\'t load this chapter. <button type="button" onclick="' + again + '">Try again</button></p>';
+}
+
+async function _kpRenderExplained() {
+  const n = _kp.n, box = document.getElementById('kp-content');
+  const [d, t] = await Promise.all([_kpLoadData(n), _kpLoadText(n)]);
+  if (_kp.n !== n || _kp.tab !== 'explained' || !box.isConnected) return;
+  if (!t) { box.innerHTML = _kpFailed('_kpTab(\'explained\')'); return; }
+  let h = '';
+  if (_kp.from) h += _kpMonthLine();
+  if (d) h += '<p class="lbl">About this chapter</p><div class="kp-about">' + _kpHe(d.about) + '</div>';
+  else h += '<p class="kp-soon">This chapter\'s explanation isn\'t written yet. Here are its verses, and the Meforshim tab has the meforshim on each one.</p>';
+  h += t.he.map((_, i) => {
+    const notes = d ? (d.notes || []).filter(x => x.v === i + 1) : [];
+    return _kpVerse(t, i, notes.map(x => '<div class="kp-note"><b>' + escapeHtml(x.src) + '</b> ' + _kpHe(x.text) + '</div>').join(''));
+  }).join('');
+  if (d) h += '<p class="kp-credit">Every note names the meforash it comes from. The English of the verses is ' + escapeHtml(_tehillimTrans().label) + '\'s.</p>';
+  box.innerHTML = h;
+  if (d) _kpMarkWords(d);
+  _kpScrollToMark();
+}
+
+// The month's verses (opened from Rosh Chodesh)
+function _kpMonthLine() {
+  const v = _kp.from === _kp.to ? 'verse ' + _kp.from : 'verses ' + _kp.from + '–' + _kp.to;
+  return '<p class="kp-month"><b>' + escapeHtml(_kp.month || 'This month') + '</b> · ' + v + ' of this chapter, marked below</p>';
+}
+
+// Dotted words in the English: the first place each word appears in its verse
+function _kpMarkWords(d) {
+  (d.words || []).forEach((w, k) => {
+    const p = document.querySelector('#kp-content .kp-v[data-v="' + w.v + '"] .kp-ve');
+    if (!p || !w.en) return;
+    const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+    for (let node; (node = walk.nextNode());) {
+      const at = node.nodeValue.indexOf(w.en);
+      if (at < 0) continue;
+      const rest = node.splitText(at); rest.splitText(w.en.length);
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'kp-w'; b.dataset.k = k;
+      b.textContent = w.en; b.onclick = e => { e.stopPropagation(); _kpOpenWord(b, w); };
+      rest.parentNode.replaceChild(b, rest);
+      return;
+    }
+  });
+}
+function _kpOpenWord(btn, w) {
+  const was = btn.classList.contains('open');
+  _kpCloseWord(); if (was) return;
+  btn.classList.add('open');
+  const pop = document.createElement('div'); pop.className = 'kp-pop'; pop.id = 'kp-pop';
+  pop.innerHTML = '<p class="kp-pop-he" dir="rtl">' + escapeHtml(w.he || '') + '</p><p class="kp-pop-t">' + _kpHe(w.note) + '</p><p class="kp-pop-s">' + escapeHtml((w.src || []).join(' · ')) + '</p>';
+  const panel = document.getElementById('kp-panel'); panel.appendChild(pop);
+  const r = btn.getBoundingClientRect(), pr = panel.getBoundingClientRect();
+  pop.style.top = (r.bottom - pr.top + panel.scrollTop + 8) + 'px';
+}
+function _kpCloseWord() {
+  document.getElementById('kp-pop')?.remove();
+  document.querySelectorAll('#kp-panel .kp-w.open').forEach(b => b.classList.remove('open'));
+}
+
+async function _kpRenderMef() {
+  const n = _kp.n, box = document.getElementById('kp-content'), prefs = _kpPrefs();
+  const keys = Object.keys(KP_NAMES).filter(k => prefs.on.includes(k));
+  const chips = '<div class="kp-chips">' + Object.keys(KP_NAMES).map(k => '<button type="button" class="tz-opt' + (prefs.on.includes(k) ? ' on' : '') + '" aria-pressed="' + prefs.on.includes(k) + '" onclick="_kpToggle(\'' + k + '\')">' + KP_NAMES[k] + '</button>').join('')
+    + '<button type="button" class="tz-opt' + (prefs.rashiEn ? ' on' : '') + '" aria-pressed="' + !!prefs.rashiEn + '" onclick="_kpToggle(\'rashiEn\')">Rashi in English</button></div>';
+  box.innerHTML = chips + '<div class="rd-sk" role="status" aria-label="Loading"><u></u><u></u><u></u></div>';
+  const wantEn = prefs.rashiEn;
+  const [t, ...got] = await Promise.all([_kpLoadText(n), ...keys.map(k => _kpLoadMef(n, k, 'he')), wantEn ? _kpLoadMef(n, 'rashi', 'en') : null]);
+  if (_kp.n !== n || _kp.tab !== 'meforshim' || !box.isConnected) return;
+  if (!t) { box.innerHTML = chips + _kpFailed('_kpTab(\'meforshim\')'); return; }
+  const rashiEn = wantEn ? got.pop() : null;
+  const failed = keys.filter((k, j) => got[j] === null).map(k => KP_NAMES[k]);
+  let h = chips;
+  if (failed.length) h += '<p class="kp-wait">Couldn\'t load ' + failed.join(', ') + '. <button type="button" onclick="_kpTab(\'meforshim\')">Try again</button></p>';
+  h += t.he.map((_, i) => {
+    let c = '';
+    keys.forEach((k, j) => {
+      const list = got[j] && got[j][i];
+      if (!list || !list.length) return;
+      c += '<div class="kp-mef"><p class="kp-mef-n">' + KP_NAMES[k] + '</p>' + list.map(s => '<p class="kp-mef-t" dir="rtl">' + _kpDH(s) + '</p>').join('');
+      if (k === 'rashi' && rashiEn && rashiEn[i]) c += rashiEn[i].map(s => '<p class="kp-mef-en">' + _kpBold(s) + '</p>').join('');
+      c += '</div>';
+    });
+    return _kpVerse(t, i, c);
+  }).join('');
+  h += '<p class="kp-credit">The meforshim as Sefaria has them, unedited.' + (wantEn ? ' Rashi in English: The Judaica Press Complete Tanach with Rashi, translated by A. J. Rosenberg (CC BY).' : '') + '</p>';
+  box.innerHTML = h;
+  _kpScrollToMark();
+}
+// The words a comment is on in bold: where Sefaria marks them, else up to its
+// first full stop when that's short (Rashi and the Metzudos open that way)
+const _kpBold = s => escapeHtml(s).replace(/\u0001/g, '<b>').replace(/\u0002/g, '</b>');
+function _kpDH(s) {
+  if (s.includes('\u0001')) return _kpBold(s);
+  const m = s.match(/^([^.:]{1,40}?)\.\s/);
+  return m && m[1].split(' ').length <= 7 ? '<b>' + escapeHtml(m[1]) + '.</b> ' + escapeHtml(s.slice(m[0].length)) : escapeHtml(s);
+}
+function _kpToggle(k) {
+  const p = _kpPrefs();
+  if (k === 'rashiEn') p.rashiEn = !p.rashiEn;
+  else p.on = p.on.includes(k) ? p.on.filter(x => x !== k) : [...p.on, k];
+  _kpSavePrefs(p); _kpRenderMef();
+}
+
+document.addEventListener('click', e => { if (!e.target.closest?.('.kp-pop, .kp-w')) _kpCloseWord(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || !document.documentElement.classList.contains('kp-open')) return;
+  e.preventDefault();
+  if (document.getElementById('kp-pop')) _kpCloseWord(); else closeKapitel();
+});

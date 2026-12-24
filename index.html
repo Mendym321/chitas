@@ -1001,6 +1001,53 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .th-bd.bd-wait .bd-roll i { transform:none; }
 .th-bd.bd-go .bd-roll i { transition:transform .7s cubic-bezier(.34,1.56,.64,1); }
 .th-bd.bd-go .th-ch-num { transition:color .3s ease .35s; animation:bdPulse .6s ease .4s; }
+/* Learning a chapter of Tehillim (js/kapitel.js): a full page over the reader, in Tehillim's colour */
+#kp-panel { position:fixed; inset:0; z-index:1001; background:var(--bg); overflow-y:auto; display:none; --rc:var(--c-tehillim); -webkit-overflow-scrolling:touch; }
+html.kp-open, html.kp-open body { overflow:hidden; }
+.kp-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:14px; padding:calc(14px + env(safe-area-inset-top, 0px)) 18px 16px; background:var(--c-tehillim); color:var(--on-tehillim, #fff); border-radius:0 0 26px 26px; }
+.kp-x { width:40px; height:40px; flex-shrink:0; border-radius:50%; border:none; background:rgba(255,255,255,.18); color:inherit; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.kp-title { font:800 var(--fs-5)/1.1 var(--title-font); letter-spacing:-.3px; }
+.kp-sub { font:500 13px var(--ui-font); opacity:.85; margin-top:2px; }
+.kp-body { max-width:560px; margin:0 auto; padding:16px 18px calc(40px + env(safe-area-inset-bottom, 0px)); }
+.kp-tabs { margin-bottom:18px; }
+.kp-tabs button.on { background:var(--card); color:var(--t1); box-shadow:0 1px 3px rgba(0,0,0,.08); }
+.kp-about { background:var(--card); border-radius:var(--r-m); padding:14px 16px; font:400 17px/1.55 var(--read-font); color:var(--t1); margin-bottom:6px; }
+.kp-soon, .kp-month { font:500 var(--fs-2)/1.45 var(--ui-font); color:var(--t2); background:color-mix(in srgb, var(--c-tehillim) 8%, var(--card)); border-radius:14px; padding:10px 12px; margin-bottom:8px; }
+.kp-month b { color:var(--t1); }
+.kp-v { padding:16px 0; border-bottom:1px solid var(--border); }
+.kp-v:last-of-type { border-bottom:none; }
+.kp-v.kp-mark { background:color-mix(in srgb, var(--c-tehillim) 9%, var(--bg)); margin:0 -18px; padding:16px 18px; }
+.kp-vh { font-family:'OTSiddur','Shlomo','Noto Serif Hebrew',serif; font-size:calc(23px * var(--rf-scale, 1)); line-height:1.55; text-align:right; color:var(--t1); }
+.kp-ve { font:400 calc(17px * var(--rf-scale, 1))/1.5 var(--read-font); color:var(--t1); margin-top:6px; }
+.kp-n { font:700 12px var(--ui-font); color:var(--c-tehillim); margin-inline-end:6px; vertical-align:3px; }
+.kp-w { font:inherit; color:inherit; background:none; border:none; padding:0; border-bottom:1.5px dotted var(--c-tehillim); cursor:pointer; border-radius:2px; }
+.kp-w.open { background:color-mix(in srgb, var(--c-tehillim) 16%, transparent); }
+.kp-pop { position:absolute; left:18px; right:18px; max-width:524px; margin:0 auto; z-index:3; background:var(--ink); color:var(--on-ink); border-radius:16px; padding:12px 14px; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+.kp-pop-he { font:400 21px 'OTSiddur','Shlomo',serif; text-align:right; }
+.kp-pop-t { font:400 16px/1.45 var(--read-font); margin-top:2px; }
+.kp-pop-s { font:600 12px var(--ui-font); opacity:.65; margin-top:6px; }
+.kp-note { margin-top:10px; padding-left:12px; border-left:3px solid color-mix(in srgb, var(--c-tehillim) 45%, transparent); font:400 calc(15.5px * var(--rf-scale, 1))/1.5 var(--read-font); color:var(--t2); }
+.kp-note b, .kp-mef-n { font:800 11px var(--ui-font); letter-spacing:.04em; text-transform:uppercase; color:var(--c-tehillim); margin-right:4px; }
+.kp-he { font-family:'Frank Ruhl Libre','Noto Serif Hebrew',serif; }
+.kp-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+.kp-mef { margin-top:12px; }
+.kp-mef-t { font:400 calc(17px * var(--rf-scale, 1))/1.65 'Frank Ruhl Libre','Noto Serif Hebrew',serif; text-align:right; color:var(--t1); margin-top:2px; }
+.kp-mef-en { font:400 calc(15.5px * var(--rf-scale, 1))/1.5 var(--read-font); color:var(--t2); margin-top:4px; }
+.kp-credit { font:500 12px/1.45 var(--ui-font); color:var(--t3); margin-top:18px; text-align:center; }
+.kp-wait { font:500 var(--fs-2) var(--ui-font); color:var(--t2); margin:12px 0; }
+.kp-wait button { border:none; background:none; color:var(--c-tehillim); font:inherit; font-weight:700; cursor:pointer; }
+/* In Personal Tehillim: the way in. On a birthday a gold button under "Mazal tov"; on Rosh Chodesh the month's verses; else a quiet link under the name */
+.kp-in { direction:ltr; text-align:center; margin:2px 0 14px; }
+.kp-in button { min-height:34px; padding:0 16px; border-radius:999px; border:none; background:var(--gold); color:#fff; font:700 14px var(--ui-font); cursor:pointer; }
+.th-bd.bd-wait .kp-in { opacity:0; }
+.th-bd.bd-go .kp-in { transition:opacity .5s ease .7s; }
+.kp-rc { direction:ltr; display:flex; align-items:center; gap:10px; margin:0 0 12px; padding:9px 12px; border-radius:14px; background:color-mix(in srgb, var(--c-tehillim) 8%, var(--card)); font:500 13px/1.35 var(--ui-font); color:var(--t2); text-align:left; }
+.kp-rc b { color:var(--t1); font-weight:700; }
+.kp-rc button { margin-left:auto; flex-shrink:0; min-height:30px; padding:0 14px; border-radius:999px; border:none; background:var(--c-tehillim); color:#fff; font:700 13px var(--ui-font); cursor:pointer; }
+.kp-more { direction:ltr; text-align:center; margin:-4px 0 6px; }
+.th-chapter.he .kp-more { text-align:right; }
+.th-chapter.he .kp-more button { padding-right:0; }
+.kp-more button { border:none; background:none; color:var(--t3); font:600 12px var(--ui-font); padding:6px 8px; cursor:pointer; }
 @keyframes bdPulse { 50% { transform:scale(1.12); } }
 .bd-fx { position:fixed; inset:0; width:100%; height:100%; z-index:10050; pointer-events:none; }
 .th-personal { margin-top:30px; padding-top:18px; border-top:1px solid var(--border); }
@@ -2252,6 +2299,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
 <script src="/js/chumash-data.js"></script>
 <script src="/js/chumash.js"></script>
 <script src="/js/tehillim.js"></script>
+<script src="/js/kapitel.js"></script>
 <script src="/js/omer-data.js"></script>
 <script src="/js/omer.js"></script>
 <script src="/js/sefer-hamitzvos-data.js"></script>
@@ -2711,6 +2759,31 @@ function _confetti(x, y, goldOnly) {
   requestAnimationFrame(frame);
 }
 
+// Learning a chapter (js/kapitel.js): the ways in, on a personal chapter. On a
+// birthday, a gold "Learn this chapter" under "Mazal tov"; on Rosh Chodesh, the
+// month's verses of it (kapitelMonthPortion, js/tehillim.js); any other day, a
+// quiet link under their name. ?roshchodesh is a test link: the line as it
+// will be on the next Rosh Chodesh.
+const _RC_TRY = /[?&]roshchodesh\b/.test(location.search);
+function _kpWays(p, t, html) {
+  if (typeof openKapitel !== 'function') return html;   // an older saved copy of the page's files
+  const data = 'data-n="' + p.chapter + '" data-who="' + escapeHtml(p.label) + '"';
+  let top = '';
+  if (p.birthday) top = '<div class="kp-in"><button type="button" ' + data + ' onclick="_kpFrom(this)">Learn this chapter</button></div>';
+  else if (typeof kapitelMonthPortion === 'function') {
+    let d = _tehillimDay();
+    if (_RC_TRY) { d = new Date(d); for (let i = 0; i < 31 && hebrewDateOf(d).day !== 1; i++) d.setDate(d.getDate() + 1); }
+    const rc = kapitelMonthPortion(p, d, t.he.length);
+    if (rc) {
+      const v = rc.from === rc.to ? 'verse ' + rc.from : 'verses ' + rc.from + '–' + rc.to;
+      top = '<div class="kp-rc"><span><b>Rosh Chodesh ' + escapeHtml(rc.month) + '</b> · this month, ' + v + ' of this chapter</span>'
+        + '<button type="button" ' + data + ' data-from="' + rc.from + '" data-to="' + rc.to + '" data-month="Rosh Chodesh ' + escapeHtml(rc.month) + '" onclick="_kpFrom(this)">Learn</button></div>';
+    }
+  }
+  if (!top) top = '<div class="kp-more"><button type="button" ' + data + ' onclick="_kpFrom(this)">Learn this chapter ›</button></div>';
+  return html.replace(/(<p class="th-day th-who">[\s\S]*?<\/p>)/, '$1' + top);
+}
+
 // Above the day's Tehillim (below it when the list is empty): each person's chapter, with their name under its
 // number. Drawn with the text and again as each chapter arrives, so it never
 // waits on anything else.
@@ -2727,12 +2800,12 @@ function _personalPsalmsHTML(lang) {
     if (t && typeof t === 'object' && p.birthday) {
       // Their birthday: the same chapter, marked (see _bdWatch)
       const num = _bdNum(p, lang), gold = p.label === 'Rebbe' || p.label === 'Rebbetzin' ? '1' : '0';
-      h += _thChapterHTML({ psalmNum: p.chapter, startVerse: 1, he: t.he, en: t.en }, lang, _bdLine(p), true)
+      h += _kpWays(p, t, _thChapterHTML({ psalmNum: p.chapter, startVerse: 1, he: t.he, en: t.en }, lang, _bdLine(p), true)
         .replace('<div class="th-chapter', '<div data-bd="' + escapeHtml(_bdKey(p)) + '" data-gold="' + gold + '" class="th-bd' + (num.done ? '' : ' bd-wait') + ' th-chapter')
-        .replace(/<p class="th-ch-num">[^<]*<\/p>/, '<p class="th-ch-num">' + num.html + '</p>');
+        .replace(/<p class="th-ch-num">[^<]*<\/p>/, '<p class="th-ch-num">' + num.html + '</p>'));
       return;
     }
-    if (t && typeof t === 'object') { h += _thChapterHTML({ psalmNum: p.chapter, startVerse: 1, he: t.he, en: t.en }, lang, who, true); return; }
+    if (t && typeof t === 'object') { h += _kpWays(p, t, _thChapterHTML({ psalmNum: p.chapter, startVerse: 1, he: t.he, en: t.en }, lang, who, true)); return; }
     h += '<div class="th-chapter' + (lang !== 'en' ? ' he' : '') + '"><p class="th-ch-num">' + (lang !== 'en' ? _toHebrewNumeral(p.chapter) + '.' : 'Psalm ' + p.chapter) + '</p><p class="th-day th-who">' + who + '</p>'
       + (t === 'failed'
         ? '<p class="th-wait">Couldn\'t load this chapter. <button type="button" onclick="_loadPsalm(' + p.chapter + ', true);_renderPersonalPsalms()">Try again</button></p>'
@@ -9213,7 +9286,7 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || e.defaultPrevented || !window.matchMedia?.('(min-width:1000px)').matches) return;
   if (document.getElementById('chabad-panel')?.style.display === 'none' || document.getElementById('reader-menu')) return;
   if (_settingsOpen) { closeReaderSettings(); return; }
-  if ([...document.querySelectorAll('#day-picker, #review-sheet, [id$="-modal"], .rn-popup, #quiz-panel')].some(el => el.getClientRects().length)) return;   // a pop-up on screen
+  if ([...document.querySelectorAll('#day-picker, #review-sheet, [id$="-modal"], .rn-popup, #quiz-panel, #kp-panel')].some(el => el.getClientRects().length)) return;   // a pop-up on screen
   closeChabadPanel();
 });
 
@@ -9694,6 +9767,7 @@ function openCredits() {
     + row('Chumash', 'Hebrew text, with the translation you choose: the Metsudah Chumash (Metsudah Publications, CC BY), Rabbi Shraga Silverstein\'s Rashi Chumash (CC BY) or The Koren Jerusalem Bible (CC BY-NC)')
     + row('Rashi', 'The Metsudah Rashi Chumash, Metsudah Publications (CC BY)')
     + row('Tehillim', 'Hebrew text, with Rabbi Shraga Silverstein\'s The Rashi Ketuvim (CC BY) or The Koren Jerusalem Bible (CC BY-NC)')
+    + row('Learning a chapter of Tehillim', 'Rashi, Metzudas David, Metzudas Tziyon, Radak, Ibn Ezra and Malbim in Hebrew (public domain); Rashi in English from The Judaica Press Complete Tanach with Rashi, translated by A. J. Rosenberg (CC BY). The explanations are written for Chitas from these meforshim.')
     + row('Tanya', 'Hebrew text and English translation, Kehot Publication Society (CC BY-NC)')
     + row('Rambam', 'Mishneh Torah, translated by Rabbi Eliyahu Touger, Moznaim Publishing (CC BY-NC)')
     + row('Sefer HaMitzvos', 'Ibn Tibbon\'s Hebrew (Warsaw 1883, public domain). English: our own where we have it; otherwise Rabbi Francis Nataf\'s translation, Sefaria (CC0, public domain)')

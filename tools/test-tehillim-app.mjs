@@ -245,6 +245,43 @@ console.log('The Personal Tehillim card:');
   await p.close();
 }
 
+console.log('Learning a personal chapter (birthday, Rosh Chodesh, any day):');
+{
+  const chaya = [{ label: 'Chaya', heDay: 13, heMonth: 'Teves', heYear: 5761 }];   // 27 from 13 Teves 5787 (23 Dec 2026)
+  const setUp = async p => { await p.evaluate(ps => { user.tehillimPeople = ps; _renderPersonalPsalms(); }, chaya);
+    await p.waitForFunction(() => document.querySelector('#tehillim-personal .kp-in, #tehillim-personal .kp-rc, #tehillim-personal .kp-more'), null, { timeout: 5000 }).catch(() => {}); };
+  let p = await openOn('2026-12-23'); await setUp(p);
+  ok('her birthday: "Learn this chapter" under Mazal tov', await p.evaluate(() => [...document.querySelectorAll('#tehillim-personal .th-bd .kp-in button')].map(b => b.textContent + ' ' + b.dataset.n)), ['Learn this chapter 27']);
+  await p.evaluate(() => document.querySelector('#tehillim-personal .kp-in button').click());
+  await p.waitForFunction(() => document.querySelector('#kp-content .kp-v'), null, { timeout: 5000 }).catch(() => {});
+  ok('the page: Chapter 27, Explained, what it is about, each verse in Hebrew and English',
+    await p.evaluate(() => [document.querySelector('.kp-title').textContent, document.querySelector('.kp-tabs .on').textContent, !!document.querySelector('.kp-about'), document.querySelectorAll('.kp-v .kp-vh').length, document.querySelectorAll('.kp-v .kp-ve').length]),
+    ['Chapter 27', 'Explained', true, 2, 2]);
+  ok('notes under the verses, each named', await p.evaluate(() => [...document.querySelectorAll('.kp-note b')].map(b => b.textContent)), ['Malbim', 'Radak']);
+  await p.evaluate(() => _kpTab('meforshim'));
+  await p.waitForFunction(() => document.querySelector('#kp-content .kp-wait, #kp-content .kp-v'), null, { timeout: 5000 }).catch(() => {});
+  ok('Meforshim: the same names on the chips; offline, it says what didn\'t load and the verses stay',
+    await p.evaluate(() => [[...document.querySelectorAll('.kp-chips .tz-opt.on')].map(b => b.textContent).join(', '), /Couldn't load Rashi, Metzudas David, Metzudas Tziyon/.test(document.getElementById('kp-content').textContent), document.querySelectorAll('.kp-v').length]),
+    ['Rashi, Metzudas David, Metzudas Tziyon', true, 2]);
+  await p.keyboard.press('Escape');
+  ok('Esc closes it, back in the reader', await p.evaluate(() => [getComputedStyle(document.getElementById('kp-panel')).display, document.getElementById('chabad-panel').style.display !== 'none']), ['none', true]);
+  ok('no errors', p.__errors, []);
+  await p.close();
+
+  p = await openOn('2027-01-09'); await setUp(p);   // 1 Shvat 5787
+  ok('Rosh Chodesh: this month\'s verse of her chapter', await p.evaluate(() => document.querySelector('#tehillim-personal .kp-rc')?.textContent), 'Rosh Chodesh Shvat · this month, verse 1 of this chapterLearn');
+  await p.evaluate(() => document.querySelector('#tehillim-personal .kp-rc button').click());
+  await p.waitForFunction(() => document.querySelector('#kp-content .kp-v'), null, { timeout: 5000 }).catch(() => {});
+  ok('…opens with that verse marked', await p.evaluate(() => [document.querySelector('.kp-month')?.textContent, [...document.querySelectorAll('.kp-v.kp-mark')].map(v => v.dataset.v)]), ['Rosh Chodesh Shvat · verse 1 of this chapter, marked below', ['1']]);
+  ok('no errors', p.__errors, []);
+  await p.close();
+
+  p = await openOn('2027-01-10'); await setUp(p);
+  ok('any other day: a quiet link under her name', await p.evaluate(() => document.querySelector('#tehillim-personal .kp-more')?.textContent), 'Learn this chapter ›');
+  ok('no errors', p.__errors, []);
+  await p.close();
+}
+
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nAll Tehillim app tests passed');
 process.exit(failed ? 1 : 0);
