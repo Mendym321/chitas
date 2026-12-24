@@ -125,8 +125,8 @@ ok('with nobody left on the list, Personal Tehillim moves to the end', await pag
 ok('no errors', errors, []);
 
 // Elul: a fresh page on 2 Elul 5787 (Sat 4 Sep 2027), then on Yom Kippur (Mon 11 Oct 2027)
-async function openOn(iso, q = '') {
-  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+async function openOn(iso, q = '', vp = { width: 390, height: 844 }) {
+  const p = await browser.newPage({ viewport: vp, serviceWorkers: 'block' });
   p.__errors = []; p.on('pageerror', e => p.__errors.push(e.message.split('\n')[0]));
   await p.clock.install({ time: new Date(iso + 'T10:00:00') });
   await p.route(u => !u.href.startsWith(url), r => {
@@ -297,6 +297,19 @@ console.log('A link straight to a chapter (?kapitel=N):');
   const q = await openOn('2027-01-10', '?kapitel=151');
   ok('a chapter that doesn\'t exist opens nothing', await q.evaluate(() => !document.getElementById('kp-panel') || !document.documentElement.classList.contains('kp-open')), true);
   await q.close();
+}
+
+console.log('On a computer, beside the day pane:');
+{
+  const p = await openOn('2027-01-10', '?kapitel=24', { width: 1290, height: 800 });
+  await p.waitForFunction(() => document.querySelector('#kp-panel .kp-about'), null, { timeout: 8000 }).catch(() => {});
+  const box = s => p.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width)]; }, s);
+  ok('the page sits beside the pane, with its X and title in view', [(await box('#kp-panel'))[0], (await box('.kp-x'))[0] > 280, (await box('.kp-title'))[1] > 0], [280, true, true]);
+  ok('the verses are as wide as the reader (900px)', (await box('.kp-v'))[1], 900);
+  await p.click('.tabbar >> text=Chumash');
+  await p.waitForTimeout(400);
+  ok('tapping a section in the pane closes the chapter', await p.evaluate(() => document.documentElement.classList.contains('kp-open')), false);
+  await p.close();
 }
 
 await browser.close(); server.close();

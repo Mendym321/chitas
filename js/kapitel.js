@@ -232,3 +232,9 @@ window.addEventListener('load', () => {
   if (!(n >= 1 && n <= 150 && n % 1 === 0)) return;
   setTimeout(() => openKapitel(n, ''), 300);
 });
+
+// On a computer the day pane stays beside the page: anything tapped there
+// (a section, Home, the day) closes the chapter first, then does its own thing
+document.addEventListener('click', e => {
+  if (document.documentElement.classList.contains('kp-open') && e.target.closest && e.target.closest('.tabbar, #side-unfold')) closeKapitel();
+}, true);

@@ -1734,6 +1734,11 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
   #tab-profile > .ps-label:first-of-type { margin-top:0; }
   /* The reader: a column about as wide as a printed page */
   #reader-head, #reader-daybar { padding-left:max(24px, calc((100% - 900px) / 2)) !important; padding-right:max(24px, calc((100% - 900px) / 2)) !important; }
+  /* Learning a chapter: beside the pane, the same column as the reader */
+  #kp-panel { left:280px; }
+  html.reader-open.pane-folded #kp-panel { left:0; }
+  .kp-head { border-radius:0; padding-left:max(24px, calc((100% - 900px) / 2)); padding-right:max(24px, calc((100% - 900px) / 2)); }
+  .kp-body { max-width:936px; }
   #native-reader > div { max-width:936px; margin:0 auto; }   /* 900 of text inside its 18px sides: lines up with the header and buttons */
   #reader-progress-wrap { max-width:900px; margin:8px auto 0 !important; width:calc(100% - 48px); }
   #reader-bottom-bar > * { max-width:900px; margin-left:auto; margin-right:auto; }
