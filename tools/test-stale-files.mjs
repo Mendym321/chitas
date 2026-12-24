@@ -126,19 +126,22 @@ function check(name, actual, expected) {
     const b2 = await chromium.launch({ executablePath, args: [`--host-resolver-rules=MAP chitas.test 127.0.0.1`] });
     const page = await b2.newPage();
     const errors = [], sent = [];
-    let tries = 0;
+    let tries = 0, loads = 0;
+    page.on('load', () => loads++);
     page.on('pageerror', e => errors.push(e.message));
     await page.route(u => !u.href.startsWith(testUrl) || u.pathname === '/sw.js', r => r.abort());
     await page.route('**/api/error-report', r => { sent.push(JSON.parse(r.request().postData()).message); r.fulfill({ status: 204 }); });
     await page.route('**/js/day-note.js*', r => (tries++ === 0 || always) ? r.abort() : r.continue());
     await page.goto(testUrl);
-    await page.waitForTimeout(4000);
+    await page.waitForTimeout(always ? 7000 : 4000);
     if (!always) {
       check('day-note.js lost once: fetched again', tries, 2);
       check('…and no "not defined" errors', errors.filter(e => /not defined/.test(e)), []);
       check('…and the day line is drawn', await page.evaluate(() => typeof dayNote), 'function');
     } else {
-      check('day-note.js never arrives: the report names the file', sent.filter(m => /Could not load/.test(m)), ['Could not load js/day-note.js']);
+      check('day-note.js never arrives: the page reloads once, quietly', loads, 2);
+      check('…then the report names the file, marked as after the reload', sent.filter(m => /Could not load|not defined/.test(m)),
+        ['Could not load js/day-note.js (again, after the automatic reload)']);
     }
     await b2.close();
   }

@@ -99,8 +99,11 @@
   .jump::-webkit-scrollbar { display: none; }
   .jump a { flex: none; padding: 7px 12px; border-radius: 999px; background: var(--card2); color: var(--t1); font-size: 13px; font-weight: 700; text-decoration: none; }
   h2[id] { scroll-margin-top: 60px; }
-  .seg { display: inline-flex; background: var(--card2); border-radius: 999px; padding: 3px; margin-bottom: 12px; }
-  .seg button { border: none; background: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--t2); }
+  /* On a phone the choices don't all fit: they scroll sideways rather than
+     making the whole page wider (Safari then shrank the page to fit) */
+  .seg { display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none; background: var(--card2); border-radius: 999px; padding: 3px; margin-bottom: 12px; }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button { flex: none; white-space: nowrap; border: none; background: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--t2); }
   .seg button.on { background: var(--card); color: var(--t1); }
   .stay td.lost { background: color-mix(in srgb, var(--red) var(--a), var(--card2)); }
   .tile small { display: block; margin-top: 6px; font-size: 12px; color: var(--t2); line-height: 1.4; }

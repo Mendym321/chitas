@@ -2020,7 +2020,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
   function __reportError(message, where) {
     try {
       message = String(message || '').slice(0, 300);
-      if (!message || __errSent >= 5 || /^(localhost|127\.)/.test(location.hostname)) return;
+      if (!message || window.__jsReloading || __errSent >= 5 || /^(localhost|127\.)/.test(location.hostname)) return;
       if (/ResizeObserver loop|^Script error\.?$|extension:\/\/|Load failed|Failed to fetch|NetworkError|AbortError|cancelled|The operation was aborted|Network request failed/i.test(message + ' ' + where)) return;
       // iPhone storage lost (see __idbLost below): the page fixes it itself by
       // reloading, so it isn't worth a line in the list. Only if it comes back
@@ -2525,13 +2525,26 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
   });
 </script>
 <script>
-  // Still missing after the second try (no connection at all): say which
-  // file, so the error list names the real cause, and reload once the phone
-  // is back online.
+  // Still missing after the second try. Seen right after a new version goes
+  // live (Dec 2026, mostly within minutes of a release), when the phone's
+  // offline copy is being swapped for the new one: a moment later every file
+  // loads. So the page reloads once, quietly, before the app starts; the
+  // errors the half-loaded page would throw meanwhile aren't sent
+  // (__jsReloading). Only if a file is missing again within 10 minutes of
+  // that reload is it sent, marked so, as that one needs a closer look.
+  // With no connection at all, the page reloads when the phone is back online.
   (function () {
     var still = window.__jsMissing();
     if (!still.length) return;
-    __reportError('Could not load ' + still.map(function (f) { return 'js/' + f + '.js'; }).join(', '), 'index.html');
+    var last = 0;
+    try { last = +(localStorage.getItem('chitas_js_reload') || 0); } catch (e) {}
+    if (Date.now() - last >= 10 * 60e3) {
+      try { localStorage.setItem('chitas_js_reload', String(Date.now())); } catch (e) {}
+      window.__jsReloading = true;
+      setTimeout(function () { location.reload(); }, 1500);
+      return;
+    }
+    __reportError('Could not load ' + still.map(function (f) { return 'js/' + f + '.js'; }).join(', ') + ' (again, after the automatic reload)', 'index.html');
     window.addEventListener('online', function () { location.reload(); }, { once: true });
   })();
 </script>
