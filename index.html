@@ -879,6 +879,8 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-head .rb-where { display:inline-flex; align-items:center; gap:5px; max-width:100%; margin:3px 0 0; padding:2px 10px; border:none; border-radius:999px; background:color-mix(in srgb, var(--rc-on, #fff) 18%, transparent); color:inherit; font:600 13px var(--ui-font); cursor:pointer; }
 #reader-head .rb-where span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #reader-head .rb-where svg { flex-shrink:0; }
+/* Rambam, 3 chapters: the progress line in three parts, each as long as its chapter (_rbProgressParts) */
+#reader-progress-wrap.rb-parts { --gm:linear-gradient(90deg, #000 calc(var(--g1) - 2px), transparent 0 calc(var(--g1) + 2px), #000 0 calc(var(--g2) - 2px), transparent 0 calc(var(--g2) + 2px), #000 0); -webkit-mask:var(--gm); mask:var(--gm); }
 #rb-ch-pop { position:fixed; z-index:1003; min-width:220px; padding:6px; border-radius:18px; background:color-mix(in srgb, var(--card) 88%, transparent); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border:1px solid var(--border); box-shadow:0 12px 34px rgba(0,0,0,.2); }
 #rb-ch-pop button { display:flex; align-items:center; justify-content:space-between; gap:14px; width:100%; padding:11px 12px; border:none; border-radius:12px; background:none; color:var(--t1); font:600 15px var(--ui-font); text-align:left; cursor:pointer; }
 #rb-ch-pop button small { font-size:12px; font-weight:600; color:var(--t3); }
@@ -5013,9 +5015,11 @@ function _rbJumpNames(chapters) {
   });
 }
 // Jump to one of the day's chapters: its heading at the top. From here on it's your place
+let _rbJumping = false;
 function _rbJump(n) {
   const el = document.getElementById('rb-ch-' + n), reader = document.getElementById('native-reader');
   if (!el || !reader) return;
+  _rbJumping = true; setTimeout(() => { _rbJumping = false; }, 300);
   _rv.touched = true; _rv.placing = false; _rv.place = null;
   reader.scrollTop += el.getBoundingClientRect().top - reader.getBoundingClientRect().top - 12;
 }
@@ -5032,6 +5036,8 @@ function _rbWhere(force) {
   let n = 1;
   for (let i = 2; i <= 3; i++) if (document.getElementById('rb-ch-' + i).getBoundingClientRect().top <= line) n = i;
   if (!force && sub.dataset.rbCh === String(n) && sub.querySelector('.rb-where')) return;
+  // Scrolling from one chapter into the next: a light tap on the phone (not on a jump, or when the text is drawn)
+  if (!force && sub.dataset.rbCh && sub.dataset.rbCh !== String(n) && !_rbJumping) haptic('select');
   sub.dataset.rbCh = n;
   sub.innerHTML = '<button type="button" class="rb-where" onclick="_rbChPop(event)" aria-haspopup="menu" aria-label="' + escapeHtml(_rbChLabel(chs[n - 1], n - 1)) + ', chapter ' + n + ' of 3 today. Choose a chapter">'
     + '<span>' + escapeHtml(_rbChLabel(chs[n - 1], n - 1)) + ' · ' + n + ' of 3</span>'
@@ -6084,6 +6090,18 @@ function _readerProgress(jump) {
   const pct = !shown ? 0 : max > 0 ? Math.min(100, Math.round(reader.scrollTop / max * 100)) : 100;
   if (jump) { bar.style.transition = 'none'; bar.style.width = pct + '%'; bar.offsetWidth; bar.style.transition = 'width .15s linear'; }
   else bar.style.width = pct + '%';
+  _rbProgressParts(shown && max > 0 ? max : 0);
+}
+// Rambam, 3 chapters: two small gaps in the progress line where chapters 2 and 3 begin
+function _rbProgressParts(max) {
+  const wrap = document.getElementById('reader-progress-wrap'), reader = document.getElementById('native-reader');
+  const h2 = document.getElementById('rb-ch-2'), h3 = document.getElementById('rb-ch-3');
+  if (!wrap) return;
+  if (!max || _rv.sid !== 'rambam' || !h2 || !h3 || !reader) { wrap.classList.remove('rb-parts'); return; }
+  const at = el => Math.min(100, Math.max(0, (el.getBoundingClientRect().top - reader.getBoundingClientRect().top + reader.scrollTop) / max * 100));
+  wrap.style.setProperty('--g1', at(h2).toFixed(2) + '%');
+  wrap.style.setProperty('--g2', at(h3).toFixed(2) + '%');
+  wrap.classList.add('rb-parts');
 }
 
 // Scroll handler: the progress bar, unlocking Mark Done, and saving your place
