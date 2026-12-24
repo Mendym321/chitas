@@ -4129,7 +4129,7 @@ function _wnClose() {
   setTimeout(() => m.remove(), 220);
 }
 // ── Nittel Nacht ──────────────────────────────────────────────────────────────
-// The night of 24 December Chabad doesn't learn Torah until midnight. From
+// The night of 24 December Chabad doesn't learn Torah from sundown until midnight. From
 // noon that day until midnight, the app offers a game of chess instead: a
 // glass pop-up once (like What's new), and a card on Home to come back to it.
 // The game itself is js/nittel-chess.js, loaded only when it's opened. A link
@@ -4141,7 +4141,7 @@ function _isNittel(d) {
   return _nittelTry() || (d.getMonth() === 11 && d.getDate() === 24 && d.getHours() >= 12);
 }
 // Bump with any change to the game, so no phone keeps an older copy
-const _CHESS_V = '4';
+const _CHESS_V = '6';
 let _chessP = null;
 const _chessMod = () => (_chessP = _chessP || import('/js/nittel-chess.js?v=' + _CHESS_V).catch(e => { _chessP = null; throw e; }));
 function openNittel() { _chessMod().then(m => m.openNittel()).catch(() => fire('Couldn\'t open the game. Check your connection.')); }
@@ -4150,7 +4150,7 @@ function _nittelCard() {
   const on = _isNittel() && dayOffset === 0;
   el.hidden = !on;
   if (on && !el.innerHTML) el.innerHTML = '<span class="nc-ic"><svg width="26" height="26" viewBox="0 0 45 45" aria-hidden="true"><path fill="currentColor" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z"/></svg></span>'
-    + '<span class="nc-t"><b>Nittel Nacht</b><small>No learning until midnight. Play a game of chess</small></span>'
+    + '<span class="nc-t"><b>Nittel Nacht</b><small>Play a game of chess</small></span>'
     + '<span class="nc-go">Play</span>';
 }
 let _ntTimer = null;
