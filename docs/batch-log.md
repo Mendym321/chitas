@@ -7,3 +7,4 @@ Claude plan) is noticed early.
 | Run date | Days written | Items | Second checks | Minutes | Result |
 |---|---|---|---|---|---|
 | 2026-12-22 | 5 Jan | Tanya 1, Rambam 4, Chumash 1, quizzes 8 | 0 (before the second check began) | about 75 | merged by the owner (PR #207) |
+| 2026-12-23 | 5–6 Jan (Hayom Yom 5 Jan; all of 6 Jan) | Tanya 1, Rambam 4, Chumash 1, reminders 4, quizzes 8, Hayom Yom 2, mitzvos 0 | 1 | 44 | merged |

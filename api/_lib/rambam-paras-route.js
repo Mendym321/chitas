@@ -14,11 +14,29 @@
  *   400/404/502 with { error }
  *
  * Saving days ahead for offline (header x-chitas-ahead: 1): only a saved one, else 404; never the AI.
+ *
+ * A chapter the daily batch wrote (data/guides/rambam-ai.json): 200 with nothing in it,
+ * { written: true }, and never the AI. The app reads that file itself and cuts the
+ * Hebrew at the written starts (index.html, _rambamWritten), so an AI answer here
+ * was paid for and then not shown.
  */
 import { getDb } from './firebase.js';
 import { prepareParas, parasDocId } from './rambam-paras.js';
 import { takeDailyQuota } from './quota.js';
 import { isAhead, notMadeYet } from './ahead.js';
+import { readFileSync } from 'node:fs';
+
+// The chapters written ahead by the daily batch, by title ("Testimony 5"). Read once per
+// function start; data/guides/rambam-ai.json goes with the function (vercel.json, includeFiles)
+let written = null;
+export function writtenRambam() {
+  if (!written) {
+    try { written = JSON.parse(readFileSync(new URL('../../data/guides/rambam-ai.json', import.meta.url), 'utf8')); }
+    catch (e) { console.error('rambam-paras: written guides not read:', e.message); written = {}; }
+  }
+  return written;
+}
+const isWritten = ref => !!writtenRambam()[ref.replace(/^Mishneh Torah,\s*/, '')];
 
 const REF = /^Mishneh Torah, [A-Za-z' ,\-]{2,60} \d{1,3}$/;   // one chapter
 const NEW_PER_DAY = 120;              // new chapters a day, for everyone (a few dollars at most)
@@ -31,6 +49,8 @@ export async function rambamParasHandler(req, res) {
   if (req.method !== 'GET') return send(res, 405, { error: 'GET only' });
   const ref = String(req.query.ref || '');
   if (!REF.test(ref)) return send(res, 400, { error: 'one Mishneh Torah chapter needed, e.g. "Mishneh Torah, Sales 4"' });
+  // Written ahead: the app has its split and guide already, so no AI call (and no saved copy needed)
+  if (isWritten(ref)) return send(res, 200, { ref, halachot: {}, guide: null, written: true });
   try {
     const db = getDb();
     const doc = db.collection('rambam_paras').doc(parasDocId(ref));

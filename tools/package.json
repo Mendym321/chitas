@@ -31,7 +31,8 @@
     "test:sponsor": "node --experimental-test-module-mocks --no-warnings test-sponsor.mjs",
     "test:year": "node test-year.mjs",
     "test:quickstart": "node test-quick-start.mjs",
-    "test:nittel": "node test-nittel.mjs"
+    "test:nittel": "node test-nittel.mjs",
+    "test:with": "node test-learning-with.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

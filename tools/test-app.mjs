@@ -439,6 +439,18 @@ await check('Rambam "Both": the Hebrew split to match the English paragraphs, ea
   return r;
 }, [['0'], ['כְּלָל.', 'כֵּיצַד? מַעֲשֶׂה. וְעוֹד.', 'אחת. שתים.'], 2, 'AI line', 'AI heading', 'Plain words.A term: its meaning.', true]);
 
+await check('Rambam note with only a term and a source: the source comes after the term, not on a line above it', () => {
+  localStorage.setItem('chitas_lang_rambam', 'en');
+  const notes = { 1: { text: '', term: 'A protest: told beforehand.', src: 'Steinsaltz', ref: 'Steinsaltz on Mishneh Torah, Testimony 3:8:1' },
+                  2: { text: 'Plain words.', term: '', src: 'Steinsaltz', ref: 'Steinsaltz on Mishneh Torah, Testimony 3:7:3' } };
+  window._rambamData = { chapters: [{ title: 'No Written Guide 9', chapter: 9, en: ['One.', 'Two.'], he: ['אחת.', 'שתים.'], notes: [], aiGuide: { notes } }] };
+  _rv.sid = 'rambam'; _renderRambamContent();
+  const el = document.getElementById('native-reader-content');
+  const r = [...el.querySelectorAll('.rb-pw')].map(b => b.textContent);
+  el.innerHTML = '';
+  return r;
+}, ['A protest: told beforehand. Steinsaltz', 'Plain words. Steinsaltz']);
+
 await check('Chumash: a day with no line written ahead → the line made on the spot (/api/chumash-guide), kept on the phone, asked for once', async () => {
   const iso = '2026-12-28', day = getChumashDay(new Date(iso + 'T12:00:00'));
   localStorage.removeItem('chitas_chguide_' + day.ref);
