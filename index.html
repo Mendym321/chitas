@@ -1401,6 +1401,32 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .wn-cf i { position:absolute; width:7px; height:10px; border-radius:2px; opacity:0; }
 .seen .wn-cf i { animation:wnCf2 4.5s cubic-bezier(.15,.7,.4,1) infinite; }
 @keyframes wnCf2 { 0%, 25% { opacity:0; transform:rotate(var(--a)) translateY(0) scale(var(--s)); } 27% { opacity:1; } 55% { opacity:1; } 70%, 100% { opacity:0; transform:rotate(var(--a)) translateY(calc(-1 * var(--d))) rotate(260deg) scale(var(--s)); } }
+/* Learning a kapitel */
+.wn-kp { width:84%; height:210px; overflow:hidden; padding:10px 14px 12px; transform:translateY(22px); position:relative; }
+.wn-kin { position:relative; }
+.seen .wn-kin { animation:wnKin .7s 3.2s cubic-bezier(.3,.9,.3,1) both; }
+@keyframes wnKin { to { transform:translateY(-58px); } }
+.wn-kh { text-align:center; font:800 12px var(--ui-font); color:var(--wc); letter-spacing:.04em; }
+.wn-kt { width:170px; margin:5px auto 8px; }
+.wn-kt span { font-size:10.5px; line-height:20px; }
+.wn-kt i { left:2px; width:calc(50% - 2px); }
+.wn-kv { direction:rtl; text-align:right; font:400 16px/1.5 'OTSiddur','Shlomo','Noto Serif Hebrew',serif; }
+.wn-ke { font:400 12.5px/1.45 var(--read-font); color:#3a3328; margin-top:3px; }
+.wn-ke u { text-decoration:none; border-bottom:1.5px dotted var(--wc); border-radius:2px; }
+.seen .wn-ke u { animation:wnKu .4s 1s ease both; }
+@keyframes wnKu { to { background:color-mix(in srgb, var(--wc) 18%, transparent); } }
+.wn-kpop { position:absolute; left:14px; right:14px; top:64px; z-index:2; padding:8px 11px; border-radius:12px; background:#1F1B16; color:#F5EFE4; font:400 13px/1.35 var(--read-font); box-shadow:0 8px 20px rgba(0,0,0,.35); opacity:0; }
+.wn-kpop b { font:400 16px 'OTSiddur','Shlomo',serif; margin-right:4px; }
+.wn-kpop small { display:block; font:600 10.5px var(--ui-font); opacity:.6; margin-top:2px; }
+.seen .wn-kpop { animation:wnKpop 2.1s 1.15s ease both; }
+@keyframes wnKpop { 0% { opacity:0; transform:translateY(6px) scale(.96); } 12%, 80% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-4px); } }
+.wn-kn { margin-top:8px; padding-left:9px; border-left:3px solid color-mix(in srgb, var(--wc) 45%, transparent); font:400 12px/1.45 var(--read-font); color:#3a3328; }
+.wn-kn b { font:800 10px var(--ui-font); letter-spacing:.04em; text-transform:uppercase; color:var(--wc); margin-right:3px; }
+.wn-kn i { font-style:normal; font-family:'Frank Ruhl Libre','Noto Serif Hebrew',serif; }
+.seen .wn-kn { animation:fadeUp .5s 3.4s ease both; }
+.wn-kf { left:calc(50% - 30px); top:130px; }
+.seen .wn-kf { animation:wnKf 1.4s .2s ease both; }
+@keyframes wnKf { 0% { opacity:0; transform:translate(50px, 60px); } 40% { opacity:1; transform:none; } 60% { transform:scale(.8); } 75% { opacity:1; transform:none; } 100% { opacity:0; transform:translate(20px, 30px); } }
 /* Same line */
 .wn-sl { display:flex; align-items:center; gap:4px; }
 .wn-ph1, .wn-scr { display:flex; flex-direction:column; gap:7px; padding:14px 9px; background:#FBF7EF; }
@@ -4003,7 +4029,8 @@ const WHATS_NEW = {
       go: () => _isNittel() ? ['Play chess', 'openNittel()'] : null },
     { color: 'var(--c-rambam)', vis: 'english', t: 'Sefer HaMitzvos in English', s: 'Every mitzvah now has English beside the Hebrew.' },
     { color: 'var(--c-rambam)', vis: 'jump', t: 'Jump between Rambam chapters', s: 'On 3 chapters a day, the top bar shows which chapter you\'re in. Tap it, or the row on top, to jump straight to another.' },
-    { color: 'var(--c-tehillim)', vis: 'birthday', t: 'Learn your birthday kapitel', s: 'On a Hebrew birthday the new chapter lights up in Personal Tehillim. Learn it with the meforshim, and a few verses each Rosh Chodesh.' },
+    { color: 'var(--c-tehillim)', vis: 'birthday', t: 'A Mazal tov in Personal Tehillim', s: 'On someone\'s Hebrew birthday, their new chapter lights up, ready to learn.' },
+    { color: 'var(--c-tehillim)', vis: 'kapitel', t: 'Learn your kapitel in depth', s: 'Tap Learn this chapter in Personal Tehillim. The meforshim side by side, more chapters explained in plain English, and a few verses each Rosh Chodesh.' },
     { color: 'var(--c-tanya)', vis: 'sameline', k: 'Improved', t: 'Back on the same line', s: 'Turn your phone sideways, or open it on another device you\'re signed in on. You land on the exact line you were up to.' },
     { color: 'var(--gold)', vis: 'small', k: 'And a few smaller things', t: 'Little improvements', s: 'Plus fixes all over the app.' },
     { color: 'var(--gold)', vis: 'feedback', k: 'One more thing', t: 'We\'d love to hear from you', s: 'Ideas, new features, anything we could do better.', go: ['Send feedback', "openFeedback('feedback')"] },
@@ -4369,6 +4396,12 @@ function _wnVisual(it, def) {
       + '<span class="wn-cf" aria-hidden="true">' + Array.from({ length: 26 }, (_, i) => '<i style="--a:' + (i * 13.8 + (i % 3) * 5) + 'deg;--d:' + (60 + (i % 5) * 16) + 'px;--s:' + (.7 + (i % 3) * .25) + ';background:var(' + bits[i % 6] + ')"></i>').join('') + '</span>'
       + '<p class="wn-bm">Mazal tov, Chaya! · New chapter today</p><p class="wn-bk"><span>Learn this chapter</span></p></div>';
   }
+  // Learning a kapitel: a verse, a tap on a dotted word opens what it means, then a note from the meforshim
+  if (it.vis === 'kapitel') return '<div class="wn-page wn-kp"><div class="wn-kin"><p class="wn-kh">Tehillim 27</p><p class="wn-seg wn-kt"><span>Explained</span><span>Meforshim</span><i></i></p>'
+    + '<p class="wn-kv" lang="he">לְדָוִד ה׳ אוֹרִי וְיִשְׁעִי מִמִּי אִירָא ה׳ מָעוֹז חַיַּי מִמִּי אֶפְחָד</p>'
+    + '<p class="wn-ke">The L-rd is my light and my help. Whom shall I fear? The L-rd is the <u>strength</u> of my life.</p>'
+    + '<div class="wn-kpop"><b lang="he">מָעוֹז</b> Strength.<small>Metzudas Tziyon</small></div>'
+    + '<p class="wn-kn"><b>Malbim</b> Two kinds of fear: <i lang="he">אִירָא</i>, of an enemy you know about; <i lang="he">אֶפְחָד</i>, of harm plotted in secret.</p></div></div><span class="wn-fing wn-kf" aria-hidden="true"></span>';
   // The same line: the phone turns sideways and back, then the line flies to a computer
   if (it.vis === 'sameline') {
     const lines = '<i></i><i class="on"></i><i></i><i></i><i></i><i></i>';
@@ -4383,7 +4416,7 @@ function _wnVisual(it, def) {
       book: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>',
       lines: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 10h16M4 14h16M8 18h12"/></svg>',
       wifi: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path class="w3" d="M2.5 9a14 14 0 0 1 19 0"/><path class="w2" d="M5.5 12.5a9.5 9.5 0 0 1 13 0"/><path class="w1" d="M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1.2" fill="currentColor"/></svg>' };
-    return '<div class="wn-sm">' + [['moon', 'var(--c-tanya)', 'The date on Home late at night'], ['jump', 'var(--c-tehillim)', 'Jump to Daily Tehillim from your chapters'], ['lines', 'var(--c-chumash)', 'Tehillim lines reach the edge evenly on iPhone'], ['wifi', 'var(--c-rambam)', 'Steadier on a weak connection']]
+    return '<div class="wn-sm">' + [['moon', 'var(--c-tanya)', 'The date on Home late at night'], ['jump', 'var(--c-tehillim)', 'Jump to Daily Tehillim from your chapters'], ['lines', 'var(--c-chumash)', 'General improvements to Tehillim'], ['wifi', 'var(--c-rambam)', 'Steadier on a weak connection']]
       .map(([k, c, l], i) => '<p style="--i:' + i + ';--ic:' + c + '"><i class="ic-' + k + '">' + ic[k] + '</i>' + l + '</p>').join('') + '</div>';
   }
   // A few lines of the real texts, in the readers' own typefaces
