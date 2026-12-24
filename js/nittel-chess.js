@@ -313,7 +313,7 @@ export function openNittel() {
     + '<section class="ng-pg"><div class="wn-vis"><div class="ng-stars">' + stars(26) + '</div><span class="ng-moon"></span>'
     + '<div class="ng-scene"><div class="ng-plane">' + '<i></i>'.repeat(15) + '</div>'
     + '<span class="ng-pc ng-p2" ' + pc('bp') + '></span><span class="ng-pc ng-p1" ' + pc('bp') + '></span><span class="ng-pc ng-k" ' + pc('bk') + '></span><span class="ng-pc ng-n" ' + pc('wn') + '></span></div></div>'
-    + '<div class="wn-txt"><p class="wn-k">Tonight</p><p class="wn-h">Nittel Nacht</p><p class="wn-s">No learning until midnight. A good night for a game of chess.</p></div>'
+    + '<div class="wn-txt"><p class="wn-k">Tonight</p><p class="wn-h">Nittel Nacht</p><p class="wn-s">No learning from sundown until midnight. A good night for a game of chess.</p></div>'
     + '<div class="ng-opts">' + opts + '</div>'
     + '<div class="ng-foot"><button type="button" onclick="_ng.close()">Not tonight</button></div></section>'
     // page 2: the computer's level, and your side
