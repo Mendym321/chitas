@@ -285,6 +285,10 @@ Rewrite the `en` field:
   statement: never turn it into a question and answer ("Why is it the custom…? …" for "As for the custom…, the reason
   is…"). Keep the original's order of sentences and ideas; don't add a framing line the original doesn't have. Follow
   the original's own words where plain English allows; smooth only what would be stiff or unclear.
+- **Add nothing unless you're sure it's right** (the owner, 24 Dec 2026). A bracketed name, explanation or reason goes
+  in only when it is certain (e.g. the speaker named by the text itself, a standard meaning of a term). If unsure, leave
+  it out and list it in the PR for the owner. Check who is speaking in nested stories: the voice is the Frierdiker
+  Rebbe's, so "אאמו"ר" / "דער טאטע" = the Rebbe Rashab, "אאזמו"ר" = the Rebbe Maharash (2 Shvat was once wrong).
 - **Plain, smooth English**, the way it would be said, not word for word: "people versed in Torah", never "those who
   know books" (yodei sefer). Short sentences where the original allows.
 - The words a Chabad learner says: Hashem, davening, Chassidus, mitzvos, the Rebbe, the Alter Rebbe, the Tzemach Tzedek;
