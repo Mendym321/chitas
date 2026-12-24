@@ -4030,6 +4030,9 @@ function _nittelQueue() {
   _nittelCard();
   const year = String(new Date().getFullYear());
   let seen = ''; try { seen = localStorage.getItem('chitas_nittel') || ''; } catch (e) {}
+  // Not by itself under a test browser (navigator.webdriver): the other browser tests run on the real
+  // date and the pop-up would cover Home every 24 Dec. tools/test-nittel.mjs turns that flag off.
+  if (navigator.webdriver && !_nittelTry()) return;
   if (_ntTimer || !_isNittel() || (seen === year && !_nittelTry())) return;
   _chessMod().catch(() => {});   // load it now, so the pop-up opens at once
   let tries = 0;
