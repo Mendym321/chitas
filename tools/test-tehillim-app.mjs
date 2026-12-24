@@ -260,9 +260,15 @@ console.log('Learning a personal chapter (birthday, Rosh Chodesh, any day):');
   ok('notes under the verses, each named', await p.evaluate(() => [...document.querySelectorAll('.kp-note b')].map(b => b.textContent)), ['Malbim', 'Radak']);
   await p.evaluate(() => _kpTab('meforshim'));
   await p.waitForFunction(() => document.querySelector('#kp-content .kp-wait, #kp-content .kp-v'), null, { timeout: 5000 }).catch(() => {});
-  ok('Meforshim: the same names on the chips; offline, it says what didn\'t load and the verses stay',
-    await p.evaluate(() => [[...document.querySelectorAll('.kp-chips .tz-opt.on')].map(b => b.textContent).join(', '), /Couldn't load Rashi, Metzudas David, Metzudas Tziyon/.test(document.getElementById('kp-content').textContent), document.querySelectorAll('.kp-v').length]),
-    ['Rashi, Metzudas David, Metzudas Tziyon', true, 2]);
+  ok('Meforshim: offline, it names what didn\'t load, and each verse is still there in Hebrew and English',
+    await p.evaluate(() => [/Couldn't load Rashi, Metzudas David, Metzudas Tziyon, Radak, Ibn Ezra, Malbim/.test(document.getElementById('kp-content').textContent), document.querySelectorAll('.kp-v .kp-vh').length, document.querySelectorAll('.kp-v .kp-ve').length]),
+    [true, 2, 2]);
+  await p.evaluate(() => { _kp.mef = {}; window._kpLoadMef = (n, k) => Promise.resolve({ rashi: [['רש"י א.'], []], md: [['מצודת דוד א.'], ['מצודת דוד ב.']], radak: [[], ['רד"ק ב.']] }[k] || [[], []]); _kpSavePrefs({ on: ['rashi', 'md'] }); _kpTab('meforshim'); });
+  await p.waitForFunction(() => document.querySelector('#kp-content .kp-pills'), null, { timeout: 5000 }).catch(() => {});
+  const mef = () => p.evaluate(() => [...document.querySelectorAll('#kp-content .kp-v')].map(v => [[...v.querySelectorAll('.kp-pills button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join(','), [...v.querySelectorAll('.kp-box .kp-mef-n')].map(b => b.textContent).join(',')]));
+  ok('under each verse, only the meforshim on it; Rashi and Metzudas David open', await mef(), [['Rashi*,Metzudas David*', 'Rashi,Metzudas David'], ['Metzudas David*,Radak', 'Metzudas David']]);
+  await p.evaluate(() => document.querySelectorAll('#kp-content .kp-v')[1].querySelectorAll('.kp-pills button')[1].click());
+  ok('tap Radak: open, and remembered', [await mef(), await p.evaluate(() => _kpPrefs().on)], [[['Rashi*,Metzudas David*', 'Rashi,Metzudas David'], ['Metzudas David*,Radak*', 'Metzudas David,Radak']], ['rashi', 'md', 'radak']]);
   await p.keyboard.press('Escape');
   ok('Esc closes it, back in the reader', await p.evaluate(() => [getComputedStyle(document.getElementById('kp-panel')).display, document.getElementById('chabad-panel').style.display !== 'none']), ['none', true]);
   ok('no errors', p.__errors, []);

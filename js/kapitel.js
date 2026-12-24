@@ -9,8 +9,10 @@
 //              All of it is written ahead (data/kapitel/<n>.json), only from
 //              what the meforshim say, and checked against the Hebrew. A chapter
 //              not written yet still has its verses, and the Meforshim tab.
-//   Meforshim  The meforshim themselves, untouched, as Sefaria has them: pick
-//              which ones show. Rashi can also show in English.
+//   Meforshim  Each verse in Hebrew and English, and under it the names of
+//              the meforshim on it. Tap a name to open it (or close it); what's
+//              open shows on every verse, side by side like a sefer, untouched,
+//              as Sefaria has them.
 //
 // No AI runs here: what isn't written ahead simply isn't shown.
 // Opened from Personal Tehillim (index.html, _kpExtras). Same names everywhere:
@@ -23,13 +25,13 @@ const KP_SEFARIA = {
   rashi: 'Rashi on Psalms', md: 'Metzudat David on Psalms', mt: 'Metzudat Zion on Psalms',
   radak: 'Radak on Psalms', ie: 'Ibn Ezra on Psalms', malbim: 'Malbim on Psalms',
 };
-const KP_DEFAULT_ON = ['rashi', 'md', 'mt'];   // Hayom Yom: the careful learned Tehillim "with Rashi and the Metzudos"
+const KP_DEFAULT_ON = ['rashi', 'md'];   // Hayom Yom: the careful learned Tehillim "with Rashi and the Metzudos"
 
 const _kp = { n: 0, tab: 'explained', data: {}, mef: {}, text: {}, from: 0, to: 0 };
 
 function _kpPrefs() {
-  try { return JSON.parse(localStorage.getItem('chitas_kp_prefs') || 'null') || { on: KP_DEFAULT_ON, rashiEn: false }; }
-  catch (e) { return { on: KP_DEFAULT_ON, rashiEn: false }; }
+  try { return JSON.parse(localStorage.getItem('chitas_kp_prefs') || 'null') || { on: KP_DEFAULT_ON }; }
+  catch (e) { return { on: KP_DEFAULT_ON }; }
 }
 function _kpSavePrefs(p) { try { localStorage.setItem('chitas_kp_prefs', JSON.stringify(p)); } catch (e) {} }
 
@@ -171,34 +173,36 @@ function _kpCloseWord() {
   document.querySelectorAll('#kp-panel .kp-w.open').forEach(b => b.classList.remove('open'));
 }
 
-async function _kpRenderMef() {
-  const n = _kp.n, box = document.getElementById('kp-content'), prefs = _kpPrefs();
-  const keys = Object.keys(KP_NAMES).filter(k => prefs.on.includes(k));
-  const chips = '<div class="kp-chips">' + Object.keys(KP_NAMES).map(k => '<button type="button" class="tz-opt' + (prefs.on.includes(k) ? ' on' : '') + '" aria-pressed="' + prefs.on.includes(k) + '" onclick="_kpToggle(\'' + k + '\')">' + KP_NAMES[k] + '</button>').join('')
-    + '<button type="button" class="tz-opt' + (prefs.rashiEn ? ' on' : '') + '" aria-pressed="' + !!prefs.rashiEn + '" onclick="_kpToggle(\'rashiEn\')">Rashi in English</button></div>';
-  box.innerHTML = chips + '<div class="rd-sk" role="status" aria-label="Loading"><u></u><u></u><u></u></div>';
-  const wantEn = prefs.rashiEn;
-  const [t, ...got] = await Promise.all([_kpLoadText(n), ...keys.map(k => _kpLoadMef(n, k, 'he')), wantEn ? _kpLoadMef(n, 'rashi', 'en') : null]);
+async function _kpRenderMef(keepV) {
+  const n = _kp.n, box = document.getElementById('kp-content'), on = _kpPrefs().on;
+  const keys = Object.keys(KP_NAMES);
+  if (!keepV) box.innerHTML = '<div class="rd-sk" role="status" aria-label="Loading"><u></u><u></u><u></u></div>';
+  const [t, ...got] = await Promise.all([_kpLoadText(n), ...keys.map(k => _kpLoadMef(n, k, 'he'))]);
   if (_kp.n !== n || _kp.tab !== 'meforshim' || !box.isConnected) return;
-  if (!t) { box.innerHTML = chips + _kpFailed('_kpTab(\'meforshim\')'); return; }
-  const rashiEn = wantEn ? got.pop() : null;
+  if (!t) { box.innerHTML = _kpFailed('_kpTab(\'meforshim\')'); return; }
   const failed = keys.filter((k, j) => got[j] === null).map(k => KP_NAMES[k]);
-  let h = chips;
+  // Where you were (the verse you tapped under): back in the same place after drawing again
+  const panel = document.getElementById('kp-panel'), anchor = keepV && box.querySelector('.kp-v[data-v="' + keepV + '"]');
+  const before = anchor ? anchor.getBoundingClientRect().top : 0;
+  let h = '<p class="kp-mef-how">Tap a name under a verse to open it, or close it. What you open stays open on every verse.</p>';
   if (failed.length) h += '<p class="kp-wait">Couldn\'t load ' + failed.join(', ') + '. <button type="button" onclick="_kpTab(\'meforshim\')">Try again</button></p>';
   h += t.he.map((_, i) => {
-    let c = '';
-    keys.forEach((k, j) => {
-      const list = got[j] && got[j][i];
-      if (!list || !list.length) return;
-      c += '<div class="kp-mef"><p class="kp-mef-n">' + KP_NAMES[k] + '</p>' + list.map(s => '<p class="kp-mef-t" dir="rtl">' + _kpDH(s) + '</p>').join('');
-      if (k === 'rashi' && rashiEn && rashiEn[i]) c += rashiEn[i].map(s => '<p class="kp-mef-en">' + _kpBold(s) + '</p>').join('');
-      c += '</div>';
-    });
-    return _kpVerse(t, i, c);
+    const has = keys.filter((k, j) => got[j] && got[j][i] && got[j][i].length);
+    if (!has.length) return _kpVerse(t, i);
+    const pills = '<div class="kp-pills">' + has.map(k => '<button type="button" class="' + (on.includes(k) ? 'on' : '') + '" aria-pressed="' + on.includes(k) + '" onclick="_kpToggle(\'' + k + '\',' + (i + 1) + ')">' + KP_NAMES[k] + '</button>').join('') + '</div>';
+    const open = has.filter(k => on.includes(k));
+    // Open ones side by side, as on a page of Mikraos Gedolos; a long one takes the whole width
+    const boxes = open.length ? '<div class="kp-page" dir="rtl">' + open.map(k => {
+      const list = got[keys.indexOf(k)][i], long = list.join(' ').length > 220 || open.length === 1;
+      return '<div class="kp-box' + (long ? ' wide' : '') + '"><p class="kp-mef-n">' + KP_NAMES[k] + '</p>' + list.map(x => '<p class="kp-mef-t">' + _kpDH(x) + '</p>').join('') + '</div>';
+    }).join('') + '</div>' : '';
+    return _kpVerse(t, i, pills + boxes);
   }).join('');
-  h += '<p class="kp-credit">The meforshim as Sefaria has them, unedited.' + (wantEn ? ' Rashi in English: The Judaica Press Complete Tanach with Rashi, translated by A. J. Rosenberg (CC BY).' : '') + '</p>';
+  h += '<p class="kp-credit">The meforshim as Sefaria has them, unedited.</p>';
   box.innerHTML = h;
-  _kpScrollToMark();
+  const again = keepV && box.querySelector('.kp-v[data-v="' + keepV + '"]');
+  if (again) panel.scrollTop += again.getBoundingClientRect().top - before;
+  else _kpScrollToMark();
 }
 // The words a comment is on in bold: where Sefaria marks them, else up to its
 // first full stop when that's short (Rashi and the Metzudos open that way)
@@ -208,11 +212,10 @@ function _kpDH(s) {
   const m = s.match(/^([^.:]{1,40}?)\.\s/);
   return m && m[1].split(' ').length <= 7 ? '<b>' + escapeHtml(m[1]) + '.</b> ' + escapeHtml(s.slice(m[0].length)) : escapeHtml(s);
 }
-function _kpToggle(k) {
+function _kpToggle(k, v) {
   const p = _kpPrefs();
-  if (k === 'rashiEn') p.rashiEn = !p.rashiEn;
-  else p.on = p.on.includes(k) ? p.on.filter(x => x !== k) : [...p.on, k];
-  _kpSavePrefs(p); _kpRenderMef();
+  p.on = p.on.includes(k) ? p.on.filter(x => x !== k) : [...p.on, k];
+  _kpSavePrefs({ on: p.on }); _kpRenderMef(v);
 }
 
 document.addEventListener('click', e => { if (!e.target.closest?.('.kp-pop, .kp-w')) _kpCloseWord(); });

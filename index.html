@@ -1029,10 +1029,15 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .kp-note { margin-top:10px; padding-left:12px; border-left:3px solid color-mix(in srgb, var(--c-tehillim) 45%, transparent); font:400 calc(15.5px * var(--rf-scale, 1))/1.5 var(--read-font); color:var(--t2); }
 .kp-note b, .kp-mef-n { font:800 11px var(--ui-font); letter-spacing:.04em; text-transform:uppercase; color:var(--c-tehillim); margin-right:4px; }
 .kp-he { font-family:'Frank Ruhl Libre','Noto Serif Hebrew',serif; }
-.kp-chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
-.kp-mef { margin-top:12px; }
-.kp-mef-t { font:400 calc(17px * var(--rf-scale, 1))/1.65 'Frank Ruhl Libre','Noto Serif Hebrew',serif; text-align:right; color:var(--t1); margin-top:2px; }
-.kp-mef-en { font:400 calc(15.5px * var(--rf-scale, 1))/1.5 var(--read-font); color:var(--t2); margin-top:4px; }
+.kp-mef-how { font:500 13px/1.4 var(--ui-font); color:var(--t3); margin:-4px 0 4px; }
+.kp-pills { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.kp-pills button { border:1px solid var(--border); background:var(--card); border-radius:999px; padding:6px 11px; font:600 12.5px var(--ui-font); color:var(--t2); cursor:pointer; }
+.kp-pills button.on { background:var(--c-tehillim); border-color:transparent; color:#fff; }
+.kp-page { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px; }
+.kp-box { background:var(--card); border-radius:14px; padding:10px 12px; }
+.kp-box.wide { grid-column:1 / -1; }
+.kp-box .kp-mef-n { display:block; direction:ltr; text-align:right; margin:0 0 3px; }
+.kp-mef-t { font:400 calc(15.5px * var(--rf-scale, 1))/1.6 'Frank Ruhl Libre','Noto Serif Hebrew',serif; text-align:justify; color:var(--t1); margin-top:2px; }
 .kp-credit { font:500 12px/1.45 var(--ui-font); color:var(--t3); margin-top:18px; text-align:center; }
 .kp-wait { font:500 var(--fs-2) var(--ui-font); color:var(--t2); margin:12px 0; }
 .kp-wait button { border:none; background:none; color:var(--c-tehillim); font:inherit; font-weight:700; cursor:pointer; }
@@ -9771,7 +9776,7 @@ function openCredits() {
     + row('Chumash', 'Hebrew text, with the translation you choose: the Metsudah Chumash (Metsudah Publications, CC BY), Rabbi Shraga Silverstein\'s Rashi Chumash (CC BY) or The Koren Jerusalem Bible (CC BY-NC)')
     + row('Rashi', 'The Metsudah Rashi Chumash, Metsudah Publications (CC BY)')
     + row('Tehillim', 'Hebrew text, with Rabbi Shraga Silverstein\'s The Rashi Ketuvim (CC BY) or The Koren Jerusalem Bible (CC BY-NC)')
-    + row('Learning a chapter of Tehillim', 'Rashi, Metzudas David, Metzudas Tziyon, Radak, Ibn Ezra and Malbim in Hebrew (public domain); Rashi in English from The Judaica Press Complete Tanach with Rashi, translated by A. J. Rosenberg (CC BY). The explanations are written for Chitas from these meforshim.')
+    + row('Learning a chapter of Tehillim', 'Rashi, Metzudas David, Metzudas Tziyon, Radak, Ibn Ezra and Malbim in Hebrew (public domain) (from Sefaria). The explanations are written for Chitas from these meforshim.')
     + row('Tanya', 'Hebrew text and English translation, Kehot Publication Society (CC BY-NC)')
     + row('Rambam', 'Mishneh Torah, translated by Rabbi Eliyahu Touger, Moznaim Publishing (CC BY-NC)')
     + row('Sefer HaMitzvos', 'Ibn Tibbon\'s Hebrew (Warsaw 1883, public domain). English: our own where we have it; otherwise Rabbi Francis Nataf\'s translation, Sefaria (CC0, public domain)')
