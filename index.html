@@ -4018,8 +4018,8 @@ const WHATS_NEW = {
   // "New · 1 of 5" above the title (not counted); when: shown only while true
   items: [
     { color: '#8C6A4A', vis: 'chess', t: 'Chess on Nittel Nacht', when: () => appNow() < new Date(2026, 11, 25, 4),
-      s: () => _isNittel() ? 'From sundown until midnight there\'s no learning. Play the computer, or send a friend a link to play you.'
-        : 'Tonight from sundown until midnight there\'s no learning. From noon, play chess here against the computer or a friend.',
+      s: () => _isNittel() ? 'A good night for a game of chess. Play the computer, or send a friend a link to play you.'
+        : 'A good night for a game of chess. From noon, play the computer or a friend, right here in the app.',
       go: () => _isNittel() ? ['Play chess', 'openNittel()'] : null },
     { color: 'var(--c-tehillim)', vis: 'friends', t: 'Keep up Chitas with a friend', s: 'See when each other finishes today, and cheer each other on. Up to 5 friends.',
       go: () => user.lw ? null : ['Invite a friend', "_lwOpen('invite')"] },
