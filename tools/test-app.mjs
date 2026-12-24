@@ -32,9 +32,7 @@ const browser = await chromium.launch({ executablePath });
 // Midday of today's date: these tests are about features, not the 4 am rule
 // (test-midnight.mjs has that); run between midnight and 4 am, "today" by the
 // plain clock and the app's learning day differ. Time still flows from there.
-// 24 December is Nittel Nacht: from noon the chess pop-up would cover Home (test-nittel.mjs
-// tests it), so on that date these tests run on the 23rd instead.
-const noonToday = () => { const d = new Date(); if (d.getMonth() === 11 && d.getDate() === 24) d.setDate(23); d.setHours(12, 0, 0, 0); return d; };
+const noonToday = () => { const d = new Date(); d.setHours(12, 0, 0, 0); return d; };
 const page = await browser.newPage();
 await page.clock.install({ time: noonToday() });
 const pageErrors = [];
