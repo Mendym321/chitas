@@ -7863,6 +7863,7 @@ async function _fetchTehillim(ref) {
 function _thClean(s) {
   return String(s || '')
     .replace(/<[^>]*>/g, '')            // HTML tags
+    .replace(/&nbsp;/g, ' ')             // Psalm 119's "׃&nbsp;{פ}": a plain space (trimmed below), so no stray space ends a pasuk
     .replace(/\{[\u05E4\u05E1]\}/g, '')  // Sefaria's {פ} / {ס} section marks (not in a printed Tehillim)
     .replace(/\b([LG])[\s\u00A0\u2000-\u200B]+(rd|d)\b/g, '$1-$2')   // "L rd", "G d" (the hyphen lost in Sefaria's copy) → L-rd, G-d
     .replace(/\s+/g, ' ')
@@ -8034,11 +8035,16 @@ function _thChapterHTML(ch, lang, line, isWho) {
         + '<p class="th-text rf-body"><span class="th-v">' + _toHebrewNumeral(n) + '</span>' + text + '</p></div>';
     }).join('');
   } else if (verses.length) {
+    // The space between two pesukim sits in its own little <span>. iPhones
+    // (Safari's engine) don't fully stretch a justified Hebrew line when a
+    // space touches the edge of a piece of text, as it did right before each
+    // verse number: the line came up short and started a little in from the
+    // right. A space on its own, between the two, lines up like the rest.
     v += '<p class="th-text rf-body">' + verses.map((text, i) => {
       if (!text) return '';
       const n = (ch.startVerse || 1) + i;
       return '<span class="th-v">' + (isHe ? _toHebrewNumeral(n) : n) + '</span>' + (isHe ? text : _thNotes(text));
-    }).join(' ') + '</p>';
+    }).filter(Boolean).join('<span> </span>') + '</p>';
   }
   return v + '</div>';
 }
