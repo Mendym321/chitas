@@ -166,7 +166,7 @@ Add an entry to `data/guides/rambam-ai.json`, keyed by the chapter's name as
  "heads": [[1, "The earlier loan collects first"], [3, "Notes from the same day"], [4, "Not enough for all: how they share"]],
  "notes": {
   "2.2": { "text": "A loan puts no lien on movables: they change hands without a record, so nothing is bound to a lender until he collects.", "term": "" },
-  "4.3": { "text": "", "term": "Maneh: 100 zuz." }
+  "4.3": { "text": "", "term": "Maneh: 100 zuz.", "at": [{ "en": "maneh", "he": "מנה" }] }
  },
  "splits": { "2": ["אין דין קדימה במטלטלין", "קדם אחד משאר אדם"] },
  "takeaways": ["The earlier loan collects first.", "With movables, whoever collects first keeps it.", "Not enough for all? They share equally."],
@@ -190,6 +190,7 @@ Tanya guides: the Rambam is law, and a reference-book tone suits it.
   1. **a reason** the text leaves out: the one its sources (the Gemara) give, stated plainly, with no source named ("A person won't deny a whole debt to his creditor's face, so admitting part hints he may owe the rest.");
   2. **a hidden step**, or the rule that ties a list of cases together ("He admits owing at least one of the two; barley is worth less, so only barley is certain.");
   3. **a word** the translation leaves unexplained, as a `term` ("K'nas: a fixed penalty beyond the actual loss, never paid on one's own admission."), **the first time it appears**, even if the Rambam explains it later (the reader is stuck now). A term may stand alone (`"text": ""`).
+     **Put it on its word** with `at`: the exact words it explains, as they stand in that halacha, in the English (Touger, as the reader shows it: without his notes and [brackets]) and in the Hebrew (vowels don't matter; leave off a prefix letter: `"בית הפרס"` finds לבית הפרס). The reader then shows them with a dotted line, and a tap opens the meaning, instead of the term in the grey box: `"at": [{ "en": "s'gan", "he": "סגן" }]`. Pick the place the reader meets it (the first time, in that part of the halacha); the English may call it something else ("a bill of divorce" for *get*, "nullified" for *bitul*): use the English words. A term that explains two words gives each its own: `"at": [{ "en": "s'gan", "he": "סגן", "term": "S'gan: the kohen gadol's deputy." }, { "en": "the priest anointed to lead the army at war", "he": "משוח מלחמה", "term": "Anointed for war: the kohen who speaks to the army before battle." }]`. Words you can't find (an idea the text never names, like *miggo* in most halachos) get no `at`, and the term stays in the box. `check` makes sure every word is there.
 
   **Nothing made up.** Every note must stand on something you can point to: the Rambam's own words (in this halacha, elsewhere in the chapter, or elsewhere in the Rambam), the plain meaning of the Hebrew, or a source you have opened and read that says it (then cite it). A reason that only *sounds* right, your own explanation of why, does not go in, however plausible: if you can't point to where it's written, leave the note out. A wrong note costs more trust than a missing one.
 

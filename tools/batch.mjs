@@ -51,7 +51,7 @@ const { cleanHe, enParagraphs } = await import('../api/_lib/rambam-paras.js');
 // The Chumash day (parsha and aliyah), from the app's own code
 const ctx = { console, Date, Math, JSON, Intl };
 vm.createContext(ctx);
-for (const f of ['js/chumash-data.js', 'js/chumash.js', 'js/sefer-hamitzvos-data.js', 'js/sefer-hamitzvos.js']) vm.runInContext(read(f), ctx);
+for (const f of ['js/chumash-data.js', 'js/chumash.js', 'js/sefer-hamitzvos-data.js', 'js/sefer-hamitzvos.js', 'js/rambam-words.js']) vm.runInContext(read(f), ctx);
 const chumashKeys = iso => { const d = vm.runInContext(`getChumashDay(new Date('${iso}T12:00:00'))`, ctx); return d ? d.parsha.split('-').map(p => p + ' ' + d.aliyah) : []; };
 
 // Hayom Yom: the day's entry key(s) in data/hayom-yom.json, as the app builds them (index.html, _hayomYomKeys)
@@ -142,6 +142,23 @@ async function rambamDays() {
   return out;
 }
 
+// A halacha's English as the reader shows it: the translator's notes (a marker and its <i class="footnote">,
+// which can hold more <i>) left out, his [brackets] dropped, no tags
+function rambamShownEn(html) {
+  let s = String(html || '').replace(/<sup[^>]*>[\s\S]*?<\/sup>/g, ''), out = '', i = 0;
+  while (i < s.length) {
+    const at = s.indexOf('<i class="footnote"', i);
+    if (at < 0) { out += s.slice(i); break; }
+    out += s.slice(i, at);
+    let depth = 0, j = at;
+    for (; j < s.length; j++) {
+      if (s.startsWith('<i', j) && /[\s>]/.test(s[j + 2])) depth++;
+      else if (s.startsWith('</i>', j) && --depth === 0) { j += 4; break; }
+    }
+    i = j;
+  }
+  return out.replace(/<[^>]+>/g, '').replace(/[\[\]]/g, '');
+}
 async function fetchRambam(title) {
   const ref = 'Mishneh Torah, ' + title, enc = encodeURIComponent(ref);
   const V = 'english|Mishneh Torah, trans. by Eliyahu Touger. Jerusalem, Moznaim Pub. c1986-c2007';
@@ -492,6 +509,18 @@ if (cmd === 'plan') {
       if (!(hal >= 1 && hal <= n)) { err(`${t}: a note on halacha ${h}, of ${n}`); bad++; continue; }
       const parts = (g.splits?.[hal] || []).length + 1;
       if (part !== undefined && !(part >= 1 && part <= parts)) { err(`${t}: a note on part ${h}, but halacha ${hal} has ${parts} part${parts > 1 ? 's' : ''}`); bad++; }
+    }
+    // A word note's words must be in its halacha as the app shows it (see js/rambam-words.js): the English
+    // without the translator's notes and [brackets], the Hebrew. A word not found stays in the note's box
+    for (const [h, x] of Object.entries(g.notes || {})) {
+      if (x.at === undefined) continue;
+      if (!x.term || !Array.isArray(x.at) || !x.at.length) { err(`${t} ${h}: "at" needs a "term" and a list of the words it explains`); bad++; continue; }
+      const i = +h.split('.')[0] - 1, shownEn = rambamShownEn(en[i]);
+      x.at.forEach((a, k) => {
+        if (x.at.length > 1 && !a.term) { err(`${t} ${h}: "at" ${k + 1}: a note on several words gives each its own "term"`); bad++; }
+        if (a.en && !ctx._rbMark(shownEn, a.en, false, 0)) { err(`${t} ${h}: "${a.en}" isn't in the English of halacha ${i + 1} (exact words, as shown)`); bad++; }
+        if (a.he && !ctx._rbMark(he[i] || '', a.he, true, 0)) { err(`${t} ${h}: "${a.he}" isn't in the Hebrew of halacha ${i + 1}`); bad++; }
+      });
     }
     // A source must be a real text: its ref has to open on Sefaria (checking that it says what the note says is the writer's job)
     for (const [h, x] of Object.entries(g.notes || {})) {

@@ -1561,6 +1561,10 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 #rambam-note-popup .rn-he + .rn-en { border-top:1px solid var(--border); padding-top:8px; margin-top:4px; }
 #rambam-note-popup .rn-more { display:inline-block; margin-top:6px; font-size:var(--fs-1); font-weight:700; color:var(--t3); text-decoration:none; }
 .rb-src.active { color:var(--t1); }
+/* A guide's word note on its word: a dotted line in the Rambam's colour, tap for the meaning (as on the kapitel page) */
+.rb-w { text-decoration:underline dotted color-mix(in srgb, var(--c-rambam) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.rb-w.on { background:color-mix(in srgb, var(--c-rambam) 14%, transparent); border-radius:3px; }
+#rambam-note-popup .rn-wsrc { margin:6px 0 0; } #rambam-note-popup .rn-wsrc .rb-src { margin-left:0; }
 #rambam-note-popup .rn-where { font-weight:500; }
 .rambam-fn {
   /* A footnote: a small raised number, like in a printed sefer. The tap
@@ -2484,6 +2488,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
 <script src="/js/chumash.js"></script>
 <script src="/js/tehillim.js"></script>
 <script src="/js/kapitel.js"></script>
+<script src="/js/rambam-words.js"></script>
 <script src="/js/omer-data.js"></script>
 <script src="/js/omer.js"></script>
 <script src="/js/sefer-hamitzvos-data.js"></script>
@@ -7990,6 +7995,7 @@ function _renderRambamContent() {
     .map((name, i) => i ? '<button type="button" lang="he" data-ch="' + (i + 1) + '" aria-label="Go to ' + escapeHtml(_rbChName(_rv.iso || _viewedISO(), i + 1)) + '" onclick="_rbJump(' + (i + 1) + ')">' + escapeHtml(name) + '</button>' : '').join('') + '</nav>';
 
   let v = '', anyPlain = false;
+  _rbWords.length = 0;   // (the word notes' meanings, filled again below)
 
   chapters.forEach((chapter, chIdx) => {
     // Each chapter opens like a printed page: the book, then the chapter
@@ -8037,7 +8043,6 @@ function _renderRambamContent() {
       // Classic (the default): each halacha one paragraph, as printed. "In parts" in the gear splits the long ones
       const partsOn = _rbPartsOn();
       const PARA = partsOn ? '<span class="rb-para"></span>' : ' ';
-      const en = styled.join(PARA);
       // The Hebrew split to match (see _rambamParas): pieces, and how many English paragraphs go with each
       const pg = partsOn ? chapter.paras?.[i] : null;
       // The mitzvos keep the Rambam's own numbers (mitzvah 84, 85…); the
@@ -8061,8 +8066,14 @@ function _renderRambamContent() {
       const numbered = many && partWords.every(w => w >= 15);
       const mark = (n, j) => !num || (j && !numbered) ? '' : '<span class="rd-vn rb-hn">' + n + (numbered ? '<sub>' + (j + 1) + '</sub>' : '') + '</span>';
       const notes = notesOn && num ? chapter.aiGuide?.notes || {} : {};
+      // Word notes onto their words (see _rbPlaceWords): the text's parts, marked
+      let k0 = 0;
+      const enParts = counts.map(c => styled.slice(k0, k0 += c).join(PARA)), heParts = [...pieces];
+      const left = _rbPlaceWords(notes, num, enParts, heParts, lang);
       // A note: its text, and a term's meaning under it (or the term alone, when only the word needs explaining)
-      const noteBox = x => {
+      const noteBox = (x0, key) => {
+        // a meaning now on its word leaves the box (what wasn't found stays)
+        const x = x0 && key in left ? { ...x0, term: left[key] } : x0;
         if (!x?.text && !x?.term) return '';
         anyPlain = true;
         // Where a reason comes from beyond the Rambam's own words, its source, checked, opening on Sefaria
@@ -8072,24 +8083,23 @@ function _renderRambamContent() {
         if (!x.text) return '<div class="rb-pw"><span class="rb-pw-term" style="margin-top:0">' + escapeHtml(x.term) + src + '</span></div>';
         return '<div class="rb-pw">' + escapeHtml(x.text) + src + (x.term ? '<span class="rb-pw-term">' + escapeHtml(x.term) + '</span>' : '') + '</div>';
       };
-      let k = 0;
-      pieces.forEach((piece, j) => {
-        const enPart = styled.slice(k, k + counts[j]).join(PARA); k += counts[j];
+      pieces.forEach((_, j) => {
+        const enPart = enParts[j], piece = heParts[j];
         const last = j === pieces.length - 1;
         // The parts of one halacha sit as close as paragraphs; the gap and the line come where the next halacha begins
         const pad = 'padding:' + (j ? '0' : '14px') + ' 0 ' + (last ? '13px' : '0.55em') + ';' + (last ? 'border-bottom:1px solid var(--border);' : '');
-        const enP = '<p class="rf-body" style="--rf-sz:15px;--rf-lh:1.82;">' + mark(num, j) + (lang === 'both' && !pg ? en : enPart) + '</p>';
+        const enP = '<p class="rf-body" style="--rf-sz:15px;--rf-lh:1.82;">' + mark(num, j) + enPart + '</p>';
         const heP = '<p class="rf-body rd-he" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:19px;--rf-lh:1.92;font-weight:400;color:var(--t1);">' + mark(heNum, j) + piece + '</p>';
         if (lang === 'both') v += '<div data-u="r' + chIdx + '-' + i + '-' + j + '" style="display:grid;grid-template-columns:var(--rb-cols);gap:20px;' + pad + 'align-items:start;">' + enP + heP + '</div>';
         else v += '<div data-u="r' + chIdx + '-' + i + '-' + j + '" style="' + pad + '">' + (lang === 'he' ? heP : enP) + '</div>';
-        if (many) v += noteBox(notes[num + '.' + (j + 1)]);
+        if (many) v += noteBox(notes[num + '.' + (j + 1)], num + '.' + (j + 1));
       });
       // Where neighbouring halachos seem to clash: a word on the difference, in the guide's voice
       if (notesOn && g.why?.[num]) v += '<p class="rb-why"><b>The difference</b> ' + escapeHtml(g.why[num]) + '</p>';
       // A note on the whole halacha (or its one part), from the written guide or the AI's
-      v += noteBox(notes[num] || (!many ? notes[num + '.1'] : null));
+      v += notes[num] ? noteBox(notes[num], String(num)) : !many ? noteBox(notes[num + '.1'], num + '.1') : '';
       // One paragraph: the notes on its parts come after it, in order
-      if (!pg && chapter.paras?.[i]) for (let j = notes[num] ? 1 : 2; notes[num + '.' + j]; j++) v += noteBox(notes[num + '.' + j]);
+      if (!pg && chapter.paras?.[i]) for (let j = notes[num] ? 1 : 2; notes[num + '.' + j]; j++) v += noteBox(notes[num + '.' + j], num + '.' + j);
       // Where the Rambam counts things out (dividing among creditors…), a small worked table
       const ex = notesOn && num && chapter._written?.examples?.[num];
       // A table of sums ends in a bold total row; a list (ex.list: an order, a sequence) has none and reads left to right
@@ -8171,6 +8181,55 @@ function _rambamGuide(x) {
   if (!x) return {};
   return typeof x === 'string' ? { about: x } : x;
 }
+// A guide's word note sits on its word: the word in the text (English, and the
+// Hebrew where the note gives it) gets a dotted line, and a tap opens its meaning.
+// A note says where with `at`: [{ en: "s'gan", he: "סגן", term?: "S'gan: …" }] (exact
+// words from that halacha; `term` where one note explains two words). The words are
+// found as they're shown: tags and the translator's note numbers skipped, the Hebrew's
+// vowels ignored, a Hebrew word with its prefix letters (לבית for בית). Not found:
+// the meaning stays in the note's box, as before.
+const _rbWords = [];   // (_rbMark is in js/rambam-words.js)
+// A halacha's word notes onto its text: { en: [parts], he: [parts], left: { key: the meaning still for the box } }
+// A note on a part ("4.2") is looked for in that part first
+function _rbPlaceWords(notes, num, enParts, heParts, lang) {
+  const left = {};
+  Object.entries(notes).forEach(([key, x]) => {
+    if (!x?.at?.length || !x.term || (key !== String(num) && key.split('.')[0] !== String(num))) return;
+    const j0 = key.includes('.') ? +key.split('.')[1] - 1 : 0;
+    const order = [...enParts.keys()].sort((a, b) => (a !== j0) - (b !== j0) || a - b);
+    const missed = [];
+    x.at.forEach(a => {
+      const id = _rbWords.push({ term: a.term || x.term, src: x.src, ref: x.ref }) - 1;
+      const put = (parts, phrase, he) => {
+        if (!phrase) return false;
+        for (const j of order) { const got = _rbMark(parts[j], phrase, he, id); if (got) { parts[j] = got; return true; } }
+        return false;
+      };
+      const onEn = lang !== 'he' && put(enParts, a.en, false);
+      const onHe = lang !== 'en' && put(heParts, a.he, true);
+      // shown where the reader reads (side by side, on either column); a word that can't be, stays in the box
+      if (!(lang === 'he' ? onHe : lang === 'en' ? onEn : onEn || onHe)) missed.push(a.term || x.term);
+    });
+    // what couldn't be placed stays in the box (all of it, where the note has one meaning for its words)
+    left[key] = missed.length ? [...new Set(missed)].join(' ') : '';
+  });
+  return left;
+}
+function _rbWord(e, id) {
+  e.stopPropagation();
+  const w = _rbWords[id], popup = document.getElementById('rambam-note-popup');
+  if (!w || !popup) return;
+  const was = e.currentTarget.classList.contains('on');
+  _hideRambamNote();
+  if (was) return;
+  document.querySelectorAll('.rb-w[data-w="' + id + '"]').forEach(s => s.classList.add('on'));
+  // "S'gan: the kohen gadol's deputy." → the word, then its meaning
+  const m = String(w.term).match(/^([^:]{1,60}):\s*([\s\S]+)$/);
+  const src = w.src && w.ref ? '<p class="rn-wsrc"><a class="rb-src" data-ref="' + escapeHtml(w.ref) + '" href="https://www.sefaria.org/' + encodeURIComponent(w.ref.replace(/ /g, '_')).replace(/%2C/g, ',') + '" target="_blank" rel="noopener">' + escapeHtml(w.src) + '</a></p>' : '';
+  popup.innerHTML = (m ? '<p class="rn-label">' + escapeHtml(m[1]) + '</p><p class="rn-text">' + escapeHtml(m[2][0].toUpperCase() + m[2].slice(1)) + '</p>'
+    : '<p class="rn-text">' + escapeHtml(w.term) + '</p>') + src;
+  _positionPopup(popup, e.currentTarget);
+}
 function _rambamNoteMarkers(html, chIdx) {
   return html.replace(new RegExp(FN_OPEN + '(\\d+)' + FN_CLOSE, 'g'), (_, n) =>
     '<button type="button" class="rambam-fn" aria-label="Note ' + (+n + 1) + '" onclick="_showRambamNote(event,' + chIdx + ',' + n + ')">' + (+n + 1) + '</button>');
@@ -8194,6 +8253,7 @@ function _hideRambamNote() {
   const popup = document.getElementById('rambam-note-popup');
   if (popup) { popup.style.display = 'none'; popup.classList.remove('rn-src'); }
   document.querySelectorAll('.rambam-fn.active, .rb-src.active').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.rb-w.on').forEach(b => b.classList.remove('on'));
 }
 document.addEventListener('click', e => { if (!e.target.closest('#rambam-note-popup') && !e.target.closest('a.rb-src[data-ref]')) _hideRambamNote(); });
 document.addEventListener('scroll', e => { if (!e.target.closest?.('#rambam-note-popup')) _hideRambamNote(); }, true);   // (scrolling a long note inside it keeps it open)
