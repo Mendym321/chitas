@@ -224,3 +224,11 @@ document.addEventListener('keydown', e => {
   e.preventDefault();
   if (document.getElementById('kp-pop')) _kpCloseWord(); else closeKapitel();
 });
+
+// A link straight to a chapter: ?kapitel=<1–150> opens its page on top of the
+// app (to check a chapter's explanations on a phone, or to share one)
+window.addEventListener('load', () => {
+  const n = +new URLSearchParams(location.search).get('kapitel');
+  if (!(n >= 1 && n <= 150 && n % 1 === 0)) return;
+  setTimeout(() => openKapitel(n, ''), 300);
+});

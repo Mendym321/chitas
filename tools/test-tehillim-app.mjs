@@ -125,7 +125,7 @@ ok('with nobody left on the list, Personal Tehillim moves to the end', await pag
 ok('no errors', errors, []);
 
 // Elul: a fresh page on 2 Elul 5787 (Sat 4 Sep 2027), then on Yom Kippur (Mon 11 Oct 2027)
-async function openOn(iso) {
+async function openOn(iso, q = '') {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
   p.__errors = []; p.on('pageerror', e => p.__errors.push(e.message.split('\n')[0]));
   await p.clock.install({ time: new Date(iso + 'T10:00:00') });
@@ -139,7 +139,7 @@ async function openOn(iso) {
   });
   await p.addInitScript(d => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');
     localStorage.setItem('chitas_v78', JSON.stringify({ uid: '', name: 'M', rambamTrack: '3', started: true, lastDate: d, done: {}, tehillimFixedOpts: { rebbe: false, rebbetzin: false } })); } } catch {} }, iso);
-  await p.goto(url, { waitUntil: 'load' });
+  await p.goto(url + q, { waitUntil: 'load' });
   await p.waitForFunction(() => typeof schedule !== 'undefined' && schedule && schedule.tehillim, null, { timeout: 8000 }).catch(() => {});
   await p.evaluate(() => openChabadPanel('tehillim'));
   await p.waitForFunction(() => document.querySelector('#native-reader-content .th-chapter'), null, { timeout: 5000 }).catch(() => {});
@@ -286,6 +286,17 @@ console.log('Learning a personal chapter (birthday, Rosh Chodesh, any day):');
   ok('any other day: a quiet link under her name', await p.evaluate(() => document.querySelector('#tehillim-personal .kp-more')?.textContent), 'Learn this chapter ›');
   ok('no errors', p.__errors, []);
   await p.close();
+}
+
+console.log('A link straight to a chapter (?kapitel=N):');
+{
+  const p = await openOn('2027-01-10', '?kapitel=24');
+  await p.waitForFunction(() => document.querySelector('#kp-panel .kp-about'), null, { timeout: 8000 }).catch(() => {});
+  ok('opens Chapter 24, Explained, with its overview', await p.evaluate(() => [document.querySelector('.kp-title')?.textContent, document.querySelector('.kp-tabs .on')?.textContent, /Beis Hamikdash/.test(document.querySelector('.kp-about')?.textContent || '')]), ['Chapter 24', 'Explained', true]);
+  await p.close();
+  const q = await openOn('2027-01-10', '?kapitel=151');
+  ok('a chapter that doesn\'t exist opens nothing', await q.evaluate(() => !document.getElementById('kp-panel') || !document.documentElement.classList.contains('kp-open')), true);
+  await q.close();
 }
 
 await browser.close(); server.close();
