@@ -1304,6 +1304,18 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .wn-jr b.t { border-color:var(--wc); background:color-mix(in srgb, var(--wc) 12%, transparent); }
 .seen .wn-jr b.t { animation:wnTap2 5s ease infinite; }
 @keyframes wnTap2 { 0%, 30% { transform:none; background:none; border-color:#E1D5BE; } 34% { transform:scale(.88); } 40%, 94% { transform:none; background:color-mix(in srgb, var(--wc) 14%, transparent); border-color:var(--wc); } 100% { background:none; border-color:#E1D5BE; } }
+.wn-jt { position:relative; height:16px; text-align:center; font:700 11.5px/16px var(--ui-font); color:#4a4236; }
+.wn-jt span { position:absolute; inset:0; }
+.wn-jt span:first-child { opacity:0; }
+.seen .wn-jt span:first-child { animation:wnJt1 5s ease infinite; }
+.seen .wn-jt span:last-child { animation:wnJt2 5s ease infinite; }
+@keyframes wnJt1 { 0%, 40% { opacity:1; } 46%, 94% { opacity:0; } 100% { opacity:1; } }
+@keyframes wnJt2 { 0%, 42% { opacity:0; } 50%, 94% { opacity:1; } 100% { opacity:0; } }
+.wn-jl { display:flex; gap:3px; margin:5px 0 9px; }
+.wn-jl i { flex:1; height:3px; border-radius:2px; background:#E6DCC7; }
+.wn-jl i:first-child { background:var(--wc); }
+.seen .wn-jl i:nth-child(2), .seen .wn-jl i:nth-child(3) { animation:wnJl 5s ease infinite; }
+@keyframes wnJl { 0%, 44% { background:#E6DCC7; } 52%, 94% { background:var(--wc); } 100% { background:#E6DCC7; } }
 .wn-jv { height:140px; overflow:hidden; }
 .wn-js { transform:translateY(-140px); }
 .wn-js > div { height:140px; display:flex; flex-direction:column; align-items:flex-end; gap:7px; overflow:hidden; }
@@ -1311,7 +1323,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 @keyframes wnJs2 { 0%, 38% { transform:none; } 52%, 92% { transform:translateY(-140px); } 98%, 100% { transform:none; } }
 .wn-js i { height:7px; border-radius:4px; background:#E6DCC7; }
 .wn-jh { align-self:center; font:700 15px 'Vilna', serif; color:#1F1B16; margin:4px 0 2px; }
-.wn-fing { position:absolute; left:calc(50% + 34px); top:52px; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.35); box-shadow:0 0 0 2px rgba(255,255,255,.8), 0 6px 14px rgba(0,0,0,.35); opacity:0; }
+.wn-fing { position:absolute; left:calc(50% + 34px); top:82px; width:34px; height:34px; border-radius:50%; background:rgba(255,255,255,.35); box-shadow:0 0 0 2px rgba(255,255,255,.8), 0 6px 14px rgba(0,0,0,.35); opacity:0; }
 .seen .wn-fing { animation:wnFing 5s ease infinite; }
 @keyframes wnFing { 0% { opacity:0; transform:translate(40px, 90px); } 12% { opacity:1; } 30% { opacity:1; transform:none; } 34% { transform:scale(.8); } 40% { opacity:1; transform:none; } 48%, 100% { opacity:0; transform:translate(10px, 20px); } }
 /* Birthday */
@@ -3905,7 +3917,7 @@ const WHATS_NEW = {
         : 'Tomorrow night there\'s no learning until midnight. From noon, play the computer or a friend, right here in the app.',
       go: () => _isNittel() ? ['Play chess', 'openNittel()'] : null },
     { color: 'var(--c-rambam)', vis: 'english', t: 'Sefer HaMitzvos in English', s: 'Every mitzvah now has English beside the Hebrew.' },
-    { color: 'var(--c-rambam)', vis: 'jump', t: 'Jump to the next perek', s: 'On 3 chapters a day, tap the 2nd or 3rd at the top of Rambam to go straight there.' },
+    { color: 'var(--c-rambam)', vis: 'jump', t: 'Jump between Rambam chapters', s: 'On 3 chapters a day, the top bar shows which chapter you\'re in. Tap it, or the row on top, to jump straight to another.' },
     { color: 'var(--c-tehillim)', vis: 'birthday', t: 'A Mazal tov in Personal Tehillim', s: 'On someone\'s Hebrew birthday, their new chapter lights up when you reach it.' },
     { color: 'var(--c-tanya)', vis: 'sameline', k: 'Improved', t: 'Back on the same line', s: 'Turn your phone sideways, or open it on another device you\'re signed in on. You land on the exact line you were up to.' },
     { color: 'var(--gold)', vis: 'small', k: 'And a few smaller things', t: 'Little improvements', s: 'Plus fixes all over the app.' },
@@ -4262,7 +4274,7 @@ function _wnVisual(it, def) {
   // Rambam: a finger taps the 3rd chapter on top, and the page moves to it
   if (it.vis === 'jump') {
     const bars = n => Array.from({ length: n }, (_, i) => '<i style="width:' + [100, 94, 100, 88, 97, 70][i % 6] + '%"></i>').join('');
-    return '<div class="wn-page wn-jp"><p class="wn-jr" lang="he"><span>Jump to</span><b>כו</b><b class="t">עדות א</b></p>'
+    return '<div class="wn-page wn-jp"><p class="wn-jt"><span>Hilchos Sanhedrin 25 · 1 of 3</span><span>Hilchos Edus 1 · 3 of 3</span></p><p class="wn-jl"><i></i><i></i><i></i></p><p class="wn-jr" lang="he"><span>Jump to</span><b>כו</b><b class="t">עדות א</b></p>'
       + '<div class="wn-jv"><div class="wn-js"><div><p class="wn-jh">פרק כה</p>' + bars(7) + '</div><div><p class="wn-jh">הלכות עדות · פרק א</p>' + bars(6) + '</div></div></div></div><span class="wn-fing" aria-hidden="true"></span>';
   }
   // Personal Tehillim: last year's chapter rolls to this year's, turns gold, confetti bursts; again
