@@ -1420,10 +1420,10 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .wn-kpop small { display:block; font:600 10.5px var(--ui-font); opacity:.6; margin-top:2px; }
 .seen .wn-kpop { animation:wnKpop 2.1s 1.15s ease both; }
 @keyframes wnKpop { 0% { opacity:0; transform:translateY(6px) scale(.96); } 12%, 80% { opacity:1; transform:none; } 100% { opacity:0; transform:translateY(-4px); } }
-.wn-kn { margin-top:8px; padding-left:9px; border-left:3px solid color-mix(in srgb, var(--wc) 45%, transparent); font:400 12px/1.45 var(--read-font); color:#3a3328; }
-.wn-kn b { font:800 10px var(--ui-font); letter-spacing:.04em; text-transform:uppercase; color:var(--wc); margin-right:3px; }
-.wn-kn i { font-style:normal; font-family:'Frank Ruhl Libre','Noto Serif Hebrew',serif; }
-.seen .wn-kn { animation:fadeUp .5s 3.4s ease both; }
+.wn-knote { margin-top:8px; padding-left:9px; border-left:3px solid color-mix(in srgb, var(--wc) 45%, transparent); font:400 12px/1.45 var(--read-font); color:#3a3328; }
+.wn-knote b { font:800 10px var(--ui-font); letter-spacing:.04em; text-transform:uppercase; color:var(--wc); margin-right:3px; }
+.wn-knote i { font-style:normal; font-family:'Frank Ruhl Libre','Noto Serif Hebrew',serif; }
+.seen .wn-knote { animation:fadeUp .5s 3.4s ease both; }
 .wn-kf { left:calc(50% - 30px); top:130px; }
 .seen .wn-kf { animation:wnKf 1.4s .2s ease both; }
 @keyframes wnKf { 0% { opacity:0; transform:translate(50px, 60px); } 40% { opacity:1; transform:none; } 60% { transform:scale(.8); } 75% { opacity:1; transform:none; } 100% { opacity:0; transform:translate(20px, 30px); } }
@@ -4030,7 +4030,7 @@ const WHATS_NEW = {
     { color: 'var(--c-rambam)', vis: 'english', t: 'Sefer HaMitzvos in English', s: 'Every mitzvah now has English beside the Hebrew.' },
     { color: 'var(--c-rambam)', vis: 'jump', t: 'Jump between Rambam chapters', s: 'On 3 chapters a day, the top bar shows which chapter you\'re in. Tap it, or the row on top, to jump straight to another.' },
     { color: 'var(--c-tehillim)', vis: 'birthday', t: 'A Mazal tov in Personal Tehillim', s: 'On someone\'s Hebrew birthday, their new chapter lights up, ready to learn.' },
-    { color: 'var(--c-tehillim)', vis: 'kapitel', t: 'Learn your kapitel in depth', s: 'Tap Learn this chapter in Personal Tehillim. The meforshim side by side, more chapters explained in plain English, and a few verses each Rosh Chodesh.' },
+    { color: 'var(--c-tehillim)', vis: 'kapitel', t: 'Learn your kapitel in depth', s: 'On a birthday, tap Learn this chapter to learn the new kapitel with the meforshim, some explained in plain English. On Rosh Chodesh, a few of its verses.' },
     { color: 'var(--c-tanya)', vis: 'sameline', k: 'Improved', t: 'Back on the same line', s: 'Turn your phone sideways, or open it on another device you\'re signed in on. You land on the exact line you were up to.' },
     { color: 'var(--gold)', vis: 'small', k: 'And a few smaller things', t: 'Little improvements', s: 'Plus fixes all over the app.' },
     { color: 'var(--gold)', vis: 'feedback', k: 'One more thing', t: 'We\'d love to hear from you', s: 'Ideas, new features, anything we could do better.', go: ['Send feedback', "openFeedback('feedback')"] },
@@ -4073,7 +4073,7 @@ function openWhatsNew() {
   // fan out and float, with sparks twinkling around them
   const chess = items.some(it => it.vis === 'chess');
   const fan = [['var(--c-tehillim)', '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><circle cx="8.5" cy="12" r="5"/><circle cx="15.5" cy="12" r="5"/></svg>'],
-    chess ? ['#8C6A4A', '<svg width="40" height="40" viewBox="0 0 45 45"><path fill="#fff" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z"/></svg>']
+    chess ? ['#8C6A4A', '<svg width="46" height="46" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45"><g fill="none" fill-rule="evenodd" stroke="#000" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path fill="#fff" d="M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21"/><path fill="#fff" d="M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3"/><path fill="#000" d="M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5"/></g></svg>']
       : ['var(--c-tanya)', '<svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'],
     ['var(--c-rambam)', '<b lang="he">א</b><small>A</small>'],
     ['var(--gold)', '<b lang="he">כז</b>']];
@@ -4372,11 +4372,10 @@ function _wnVisual(it, def) {
   // Chess: a tilted corner of the board; the knight jumps and takes a pawn, again and again
   if (it.vis === 'chess') {
     const sq = Array.from({ length: 16 }, (_, i) => '<i' + ((i + (i >> 2)) % 2 ? ' class="d"' : '') + '></i>').join('');
-    const pc = (cls, path, light) => '<span class="' + cls + '"><svg viewBox="0 0 45 45" aria-hidden="true"><path fill="' + (light ? '#FBF7EF' : '#1F1B16') + '" stroke="' + (light ? '#1F1B16' : '#FBF7EF') + '" stroke-width="1.4" stroke-linejoin="round" d="' + path + '"/></svg></span>';
-    const knight = 'M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21-1.5 3-3.6 4.5-8 9-3 2-2.8 4.3-5 4-1-.9 1.4-3 0-3-1 0 .2 1.2-1 2-1 0-4 1-4-4 0-2 6-12 6-12s1.9-1.9 2-3.5c-.7-1-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.8-2 2.5-3c1 0 1 3 1 3z';
-    const pawn = 'M22.5 9a4 4 0 0 0-3.2 6.4A6.5 6.5 0 0 0 17 24c0 2 .9 3.8 2.4 5-3 1-7.4 5.5-7.4 13.5h21c0-8-4.4-12.5-7.4-13.5a6.5 6.5 0 0 0 .1-13.6A4 4 0 0 0 22.5 9z';
-    const rook = 'M11 39h23v-3H11zM14 36v-4h17v4M14 29.5V17h17v12.5M14 17l-3-3V9h4v2h5V9h5v2h5V9h4v5l-3 3M12 32h21';
-    return '<div class="wn-chess"><div class="wn-bd">' + sq + '</div>' + pc('wn-p1', pawn, false) + pc('wn-p2', rook, false) + pc('wn-p3', pawn, true) + pc('wn-kn', knight, true) + '</div>';
+    // The game's own pieces (js/chess-pieces.js: Burnett's set), copied here so the picture needs no download
+    const P = {"wn": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\"><g fill=\"none\" fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path fill=\"#fff\" d=\"M22 10c10.5 1 16.5 8 16 29H15c0-9 10-6.5 8-21\"/><path fill=\"#fff\" d=\"M24 18c.38 2.91-5.55 7.37-8 9-3 2-2.82 4.34-5 4-1.042-.94 1.41-3.04 0-3-1 0 .19 1.23-1 2-1 0-4.003 1-4-4 0-2 6-12 6-12s1.89-1.9 2-3.5c-.73-.994-.5-2-.5-3 1-1 3 2.5 3 2.5h2s.78-1.992 2.5-3c1 0 1 3 1 3\"/><path fill=\"#000\" d=\"M9.5 25.5a.5.5 0 1 1-1 0 .5.5 0 1 1 1 0m5.433-9.75a.5 1.5 30 1 1-.866-.5.5 1.5 30 1 1 .866.5\"/></g></svg>", "wp": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\"><path fill=\"#fff\" stroke=\"#000\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z\"/></svg>", "bp": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\"><path stroke=\"#000\" stroke-linecap=\"round\" stroke-width=\"1.5\" d=\"M22.5 9a4 4 0 0 0-3.22 6.38 6.48 6.48 0 0 0-.87 10.65c-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47a6.46 6.46 0 0 0-.87-10.65A4.01 4.01 0 0 0 22.5 9z\"/></svg>", "br": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 45 45\"><g fill-rule=\"evenodd\" stroke=\"#000\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1.5\"><path stroke-linecap=\"butt\" d=\"M9 39h27v-3H9zm3.5-7 1.5-2.5h17l1.5 2.5zm-.5 4v-4h21v4z\"/><path stroke-linecap=\"butt\" stroke-linejoin=\"miter\" d=\"M14 29.5v-13h17v13z\"/><path stroke-linecap=\"butt\" d=\"M14 16.5 11 14h23l-3 2.5zM11 14V9h4v2h5V9h5v2h5V9h4v5z\"/><path fill=\"none\" stroke=\"#ececec\" stroke-linejoin=\"miter\" stroke-width=\"1\" d=\"M12 35.5h21m-20-4h19m-18-2h17m-17-13h17M11 14h23\"/></g></svg>"};
+    const pc = (cls, k) => '<span class="' + cls + '">' + P[k] + '</span>';
+    return '<div class="wn-chess"><div class="wn-bd">' + sq + '</div>' + pc('wn-p1', 'bp') + pc('wn-p2', 'br') + pc('wn-p3', 'wp') + pc('wn-kn', 'wn') + '</div>';
   }
   // Sefer HaMitzvos: the language switch slides to English, and the English writes itself in under the Hebrew
   if (it.vis === 'english') return '<div class="wn-page wn-en"><p class="wn-seg"><span>עברית</span><span>English</span><span>Both</span><i></i></p>'
@@ -4401,7 +4400,7 @@ function _wnVisual(it, def) {
     + '<p class="wn-kv" lang="he">לְדָוִד ה׳ אוֹרִי וְיִשְׁעִי מִמִּי אִירָא ה׳ מָעוֹז חַיַּי מִמִּי אֶפְחָד</p>'
     + '<p class="wn-ke">The L-rd is my light and my help. Whom shall I fear? The L-rd is the <u>strength</u> of my life.</p>'
     + '<div class="wn-kpop"><b lang="he">מָעוֹז</b> Strength.<small>Metzudas Tziyon</small></div>'
-    + '<p class="wn-kn"><b>Malbim</b> Two kinds of fear: <i lang="he">אִירָא</i>, of an enemy you know about; <i lang="he">אֶפְחָד</i>, of harm plotted in secret.</p></div></div><span class="wn-fing wn-kf" aria-hidden="true"></span>';
+    + '<p class="wn-knote"><b>Malbim</b> Two kinds of fear: <i lang="he">אִירָא</i>, of an enemy you know about; <i lang="he">אֶפְחָד</i>, of harm plotted in secret.</p></div></div><span class="wn-fing wn-kf" aria-hidden="true"></span>';
   // The same line: the phone turns sideways and back, then the line flies to a computer
   if (it.vis === 'sameline') {
     const lines = '<i></i><i class="on"></i><i></i><i></i><i></i><i></i>';
