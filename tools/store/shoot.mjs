@@ -101,7 +101,7 @@ const scrollReaderTo = (p, sel, off = 0) => p.evaluate(([sel, off]) => {
 // on 9 December, a day with the written guides in their current style: Tanya 4 with its
 // titles, a sourced bridge and the Quiz button (the opening pieces have no Review); the
 // Rambam (three chapters, Hilchos Nachalos 3-5) with its headings, notes and a share table
-const SHIFT = { hayomyom: -1, tanya: 43, rambam: 28, chumashguide: 43, chumashrashi: 43, rambamguide: 43, tanyaguide: 43 };
+const SHIFT = { hayomyom: -1, tanya: 43, rambam: 28, chumashguide: 43, chumashrashi: 43, rambamguide: 38, tanyaguide: 43 };
 const SHOTS = {
   // (Tanya's card names its chapter once the day's portion is known: wait for it)
   today: async p => { await p.waitForFunction(() => /Likkutei|Chapter|Igger|Shaar|Kuntres/.test((document.getElementById('main-app')?.innerText.split('Tanya')[1] || '').slice(0, 40)), null, { timeout: 20000 }).catch(() => console.log('  Tanya label not ready')); await settle(p, 500); },
