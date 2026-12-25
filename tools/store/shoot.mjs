@@ -85,7 +85,8 @@ async function open(dayShift = 0) {
   await p.addInitScript(seed);
   await p.goto(BASE + '/');
   await p.waitForFunction(() => typeof init === 'function' && typeof dayNote === 'function', null, { timeout: 20000 });
-  await p.evaluate(async () => { await init(); document.getElementById('main-app').classList.add('ready'); try { hideLoader(); } catch (e) {} document.getElementById('app-loader')?.remove(); });
+  await p.evaluate(async () => { try { _wnMark(); } catch (e) {}   // "What's new" already seen: no pop-up over the screen
+    await init(); document.getElementById('main-app').classList.add('ready'); try { hideLoader(); } catch (e) {} document.getElementById('app-loader')?.remove(); });
   await p.waitForTimeout(2500);
   return p;
 }
@@ -95,11 +96,12 @@ const scrollReaderTo = (p, sel, off = 0) => p.evaluate(([sel, off]) => {
   if (r && el) r.scrollTop += el.getBoundingClientRect().top - r.getBoundingClientRect().top - off;
 }, [sel, off]);
 
-// Some shots on other days: Hayom Yom on a day whose entry fills the page; Tanya and Rambam
+// Some shots on other days: Hayom Yom on a day whose entry fills the page; Tanya on 24 December
+// (chapter 9: "So far in this chapter", then a guide heading); Rambam
 // on 9 December, a day with the written guides in their current style: Tanya 4 with its
 // titles, a sourced bridge and the Quiz button (the opening pieces have no Review); the
 // Rambam (three chapters, Hilchos Nachalos 3-5) with its headings, notes and a share table
-const SHIFT = { hayomyom: -1, tanya: 28, rambam: 28 };
+const SHIFT = { hayomyom: -1, tanya: 43, rambam: 28 };
 const SHOTS = {
   // (Tanya's card names its chapter once the day's portion is known: wait for it)
   today: async p => { await p.waitForFunction(() => /Likkutei|Chapter|Igger|Shaar|Kuntres/.test((document.getElementById('main-app')?.innerText.split('Tanya')[1] || '').slice(0, 40)), null, { timeout: 20000 }).catch(() => console.log('  Tanya label not ready')); await settle(p, 500); },
@@ -119,6 +121,16 @@ const SHOTS = {
     await p.evaluate(() => { const el = document.querySelectorAll('.th-chapter')[4], r = document.getElementById('native-reader');
       if (el) r.scrollTop += el.getBoundingClientRect().top - r.getBoundingClientRect().top - 14; onReaderScroll(); }); await settle(p, 800); },
   place: async p => { await SHOTS.placeopen(p); await p.evaluate(() => { document.getElementById('other-place').hidden = false; }); await settle(p, 400); },
+  // Learning with: two friends (one finished, one halfway), and the first one's card, opened from Home.
+  // Friends come from Firestore, which is blocked here, so the module is told who they are
+  friends: async p => { await p.evaluate(async () => {
+    user.done = { chumash: true, tehillim: true, tanya: true, rambam: true }; user.lw = true;
+    await _lwMod(); const S = _lw._S, d = progressISO(appNow()), full = [];
+    for (let i = 0; i < 40; i++) full.push(progressISO(_addDays(appNow(), -i)));
+    S.uid = user.uid; S.with = ['f1', 'f2']; S.loaded = true;
+    S.friends = { f1: { n: 'Dovid', d, p: { chumash: true, tehillim: true, tanya: true, rambam: true }, full: full.slice(0, 6), with: [user.uid] },
+                  f2: { n: 'Shmuly', d, p: { chumash: true, tehillim: true }, full: full.slice(1, 6), with: [user.uid] } };
+    renderSectionsForOffset(dateISO(appNow())); _lw.friend('f1'); }); await settle(p, 1500); },
   // A Review question on today's Chumash, answered, with why and the line it comes from
   review: async p => { await p.evaluate(async () => { window._fb = { ...(window._fb || {}), getIdToken: async () => 't', saveUser: async () => {} }; openQuiz('chumash'); });
     await settle(p, 600); await p.evaluate(async () => { await _startQuiz('quick'); selectAnswer(1); }); await settle(p, 1200); },

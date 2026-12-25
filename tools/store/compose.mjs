@@ -10,11 +10,11 @@ const target = process.argv[2] || 'apple';
 
 const C = { cream: ['#F3EBDB', '#1F1B16', '#6B6152'], gold: ['#E0A030', '#2E1E00', '#5A3E06'], purple: ['#8B54B0', '#FFFFFF', '#EBDDF5'],
   blue: ['#3F6FC0', '#FFFFFF', '#DCE6F7'], ink: ['#1F1B16', '#FBF7EF', '#BFB5A4'], green: ['#5E8A3C', '#FFFFFF', '#E1EED6'] };
-export const SET = [   // Apple shows up to 10; Google 8 (the ones without google: false)
+export const SET = [   // Apple shows up to 10 (the ones without apple: false); Google 8, picked and ordered by GOOGLE below
   { n: 1,  raw: 'today-light',     bg: 'cream',  head: 'Chitas and Rambam,<br>ready every day',      sub: 'Today’s portions, worked out for you' },
   { n: 2,  raw: 'chumash-light',   bg: 'gold',   head: 'Chumash with Rashi',                         sub: 'Hebrew and English, side by side' },
   { n: 3,  raw: 'place-light',     bg: 'blue',   head: 'Right where<br>you left off',          sub: '',
-    pair: [['placeopen-light', '1', 'Close the app, come back later', 'It opens on the same line, not at the top'], ['place-light', '2', 'Switch to another device', 'It offers to go on from where you were']], google: false },   // Google: the video shows it; the Rambam guide takes its place
+    pair: [['placeopen-light', '1', 'Close the app, come back later', 'It opens on the same line, not at the top'], ['place-light', '2', 'Switch to another device', 'It offers to go on from where you were']] },
   // The phone's lock screen that morning, with the app's reminders exactly as it sends them that day
   // (_reminderText in index.html): the part, and what's waiting; Chumash with its teaser for the day. The wallpaper is Today, blurred.
   { n: 4,  raw: 'today-light',     name: 'reminders', bg: 'ink',    head: 'A reminder for each,<br>at your time',       sub: 'Says what’s waiting, and opens right to it',
@@ -23,12 +23,17 @@ export const SET = [   // Apple shows up to 10; Google 8 (the ones without googl
   { n: 6,  raw: 'review-light',    bg: 'ink',    head: 'Check what<br>stayed with you',               sub: 'A few questions, written from today’s text' },
   { n: 7,  raw: 'tehillim-light',  bg: 'green',  head: 'Your Tehillim,<br>and your family’s',         sub: 'Each person’s chapter, from their Hebrew birthday' },
   { n: 8,  raw: 'progress-light',  bg: 'gold',   head: 'Watch your learning<br>add up',               sub: 'Every passuk, chapter and halacha you’ve learned' },
-  { n: 9,  raw: 'hayomyom-light',  bg: 'cream',  head: 'Hayom Yom,<br>every day',                     sub: 'The original, with a clear English translation', google: false },
+  { n: 9,  raw: 'hayomyom-light',  bg: 'cream',  head: 'Hayom Yom,<br>every day',                     sub: 'The original, with a clear English translation' },
+  { n: 11, raw: 'friends-light',   bg: 'blue',   head: 'Keep up Chitas<br>with a friend',          sub: 'See when each other finishes today', apple: false },
   { n: 10, raw: 'rambam-dark',     bg: 'green',  head: 'Understand<br>the Rambam',                   sub: 'Headings, notes and tables, from the commentaries' },
 ];
+// Google's 8, in its order (renumbered 1-8 in the file names). Its first three show in search, so after
+// Today come two things other daily-learning apps don't have: the guide, and a reminder for each part.
+// Chumash with Rashi (every Chitas app has it) gives its place to learning with a friend.
+const GOOGLE = ['today', 'tanya', 'reminders', 'review', 'friends', 'tehillim', 'progress', 'rambam'];
 const SIZES = {
   apple:  { w: 1290, h: 2796, dev: 'phone', screenW: 980,  top: 560, head: 92,  sub: 44, radius: 92, bezel: 22 },
-  google: { w: 1080, h: 2160, dev: 'phone', screenW: 740,  top: 450, head: 74,  sub: 36, radius: 70, bezel: 17 },
+  google: { w: 1080, h: 1920, dev: 'phone', screenW: 680,  top: 380, head: 68,  sub: 33, radius: 64, bezel: 16 },   // 9:16, as Google asks for
   ipad:   { w: 2064, h: 2752, dev: 'ipad',  screenW: 1620, top: 520, head: 104, sub: 50, radius: 56, bezel: 26 },
 };
 
@@ -59,8 +64,9 @@ h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1}p{m
   const S = SIZES[target];
   await mkdir(OUTROOT + target, { recursive: true });
   const p = await ctx.newPage(); await p.setViewportSize({ width: S.w, height: S.h });
-  for (const it of SET) {
-    if (target === 'google' && it.google === false) continue;
+  const key = it => it.name || it.raw.replace(/-(light|dark)$/, '');
+  const list = target === 'google' ? GOOGLE.map((k, i) => ({ ...SET.find(it => key(it) === k), n: i + 1 })) : SET.filter(it => it.apple !== false);
+  for (const it of list) {
     const [bg, fg, sub] = C[it.bg];
     const img = 'data:image/png;base64,' + (await readFile(`${RAW}${S.dev}-${it.raw}.png`)).toString('base64');
     const ratio = S.dev === 'ipad' ? 1376 / 1032 : 932 / 430, sh = Math.round(S.screenW * ratio);
@@ -107,7 +113,7 @@ h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1}p{m
       .note span{display:block;color:#3A3631;font-size:${Math.round(31 * u)}px;font-weight:500}
     </style></head><body><div class="cap"><h1>${it.head}</h1>${it.sub ? `<p>${it.sub}</p>` : ''}</div>${notes}${pair || `<div class="dev">${it.lock ? lockScreen : `<img src="${img}">`}</div>`}</body></html>`);
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
-    const file = `${OUTROOT}${target}/${it.n}-${it.name || it.raw.replace(/-(light|dark)$/, '')}.png`;
+    const file = `${OUTROOT}${target}/${it.n}-${key(it)}.png`;
     await p.screenshot({ path: file });
     console.log(file.split('/').slice(-2).join('/'));
   }
