@@ -72,10 +72,17 @@ ok('a "Jump to" row on top goes to the day\'s chapters', await page.evaluate(asy
 ok('each downloaded once, in Koren', [asked.filter(a => a === 'Psalms.125').length, asked.filter(a => a === 'Psalms.37').length], [1, 1]);
 ok('no {פ} marks anywhere', await page.evaluate(() => document.getElementById('native-reader-content').textContent.includes('{')), false);
 
+console.log('The short intro above each chapter:');
+await page.waitForFunction(() => document.querySelector('.th-intro'), null, { timeout: 5000 }).catch(() => {});
+const intros = () => page.evaluate(() => [...document.querySelectorAll('#native-reader-content .th-chapter')].map(c => c.querySelector('.th-ch-num')?.textContent + (c.querySelector('.th-ch-num + .th-intro') ? ' +' : '')));
+ok('right under the number; 125 has none in the old Tehillim, 126 and 37 do', (await intros()).slice(0, 3), ['קכה.', 'קכו. +', 'לז. +']);
+ok('the 1912 wording (126)', await page.evaluate(() => document.querySelector('#tehillim-personal .th-intro')?.textContent.startsWith('ידבר על העתיד')), true);
+
 console.log('Languages:');
 ok('the gear\'s switch agrees with the page\'s (Hebrew)', await page.evaluate(() => { const top = document.querySelector('#native-reader-content .tz-seg .on')?.textContent; openReaderSettings(); const gear = document.querySelector('#rs-section-opts .tz-seg .on')?.textContent; closeReaderSettings(); return [top, gear]; }), ['עברית', 'עברית']);
 await page.evaluate(() => _setTehillimLang('en'));
 ok('English: the people stay', await personal(), ['For Rebbe', 'For Rebbetzin', 'For Devorah']);
+ok('English: no Hebrew intro', await page.evaluate(() => document.querySelectorAll('.th-intro').length), 0);
 await page.evaluate(() => _setReaderLang('tehillim', 'both'));
 ok('Both from the gear: the people stay', (await personal()).length, 3);
 await page.evaluate(() => document.querySelector('#native-reader-content .th-chapter:not(#tehillim-personal *)')?.scrollIntoView()); await page.waitForTimeout(400);

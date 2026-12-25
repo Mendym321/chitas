@@ -976,6 +976,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .th-ch-num { text-align:center; font-size:calc(22px * var(--rf-scale, 1)); font-weight:700; color:var(--t1); line-height:1.2; margin-bottom:6px; }
 .th-chapter.he .th-ch-num { font-family:'OTSiddur','Shlomo',serif; font-size:calc(25px * var(--rf-scale, 1)); }
 .th-day { font-size:calc(13px * var(--rf-scale, 1)); color:var(--t1); margin-bottom:6px; }
+/* The short Hebrew line about the chapter, as printed in Tehillim Ohel Yosef
+   Yitzchak (from the 1912 Vilna Tehillim, data/tehillim-intros.json): small,
+   full width, under the chapter number, last line centred */
+.th-intro { direction:rtl; text-align:justify; text-align-last:center; font-family:'OTSiddur','Shlomo','Noto Serif Hebrew',serif; font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.45; color:var(--t1); opacity:.85; margin:0 0 2px; word-spacing:.15em; }
 .th-chapter.he .th-day { font-family:'OTSiddur','Shlomo',serif; font-size:calc(12px * var(--rf-scale, 1)); text-align:right; }
 .th-dn { font-size:1.25em; }   /* "יום כה": a small line, the number a little larger than the word, as in a printed Tehillim */
 .th-day.th-who { font-size:calc(11px * var(--rf-scale, 1)); color:var(--t2); }   /* a personal chapter's names: quieter than the day's line */
@@ -8387,6 +8391,20 @@ function _toHebrewNumeral(n) {
   return (hunds[h]||'') + (tens[t]||'') + (ones[o]||'');
 }
 
+// The short intro above each chapter (data/tehillim-intros.json). Loaded once
+// the first time a chapter is drawn; when it arrives the reader is drawn again.
+let _thIntroData = null, _thIntroLoading = false;
+function _thIntros() {
+  if (_thIntroData) return _thIntroData;
+  if (!_thIntroLoading) {
+    _thIntroLoading = true;
+    fetch('/data/tehillim-intros.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
+      .then(d => { _thIntroData = d; if (_rv.sid === 'tehillim') _renderTehillimContent(); })
+      .catch(() => { _thIntroLoading = false; });   // try again next time
+  }
+  return {};
+}
+
 // Laid out like a printed Tehillim: centred chapter number ("יח."), the day
 // of the month ("יום ג") where the day starts, small Hebrew-letter verse
 // markers inline, justified text with a first-line indent, OT Siddur font.
@@ -8476,6 +8494,9 @@ function _thChapterHTML(ch, lang, line, isWho) {
   const verses = isHe ? ch.he : ch.en;
   let v = '<div class="th-chapter' + (isHe ? ' he' : '') + '">'
     + '<p class="th-ch-num">' + (isHe ? _toHebrewNumeral(ch.psalmNum) + '.' : 'Psalm ' + ch.psalmNum) + '</p>';
+  // The chapter's short intro (Hebrew layouts only; 10 chapters have none)
+  const intro = isHe && (!ch.startVerse || ch.startVerse === 1) && _thIntros()[ch.psalmNum];
+  if (intro) v += '<p class="th-intro">' + escapeHtml(intro) + '</p>';
   if (line) v += '<p class="th-day' + (isWho ? ' th-who' : '') + '">' + line + '</p>';
   if (isBoth) {
     // Each passuk side by side, English left and Hebrew right, lined up verse

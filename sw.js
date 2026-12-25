@@ -14,7 +14,7 @@
  *   (index.html, _saveAhead) and the answers are kept here like any other
  */
 
-const VERSION     = 'v167';
+const VERSION     = 'v168';
 const SHELL_CACHE = `chitas-shell-${VERSION}`;
 const DATA_CACHE  = `chitas-data-${VERSION}`;
 
@@ -54,6 +54,7 @@ const SHELL_URLS = [
   '/js/more-learning.js',
   '/js/account-merge.js',
   '/data/hayom-yom.json',
+  '/data/tehillim-intros.json',
   '/data/guides/chumash.json',
   '/data/guides/reminders.json',
   '/data/haftaros.json',
