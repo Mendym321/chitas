@@ -828,4 +828,14 @@ export const WRITTEN = {
     ['', [['וכשירגיל למאס', 'Therefore if he accustoms'], ['וכשירגיל לשמח', 'similarly, when he accustoms'], ['הרי באתערותא', 'for self-impulsion induces'], ['וכולי האי ואולי', 'With all that, perhaps', 'Literally, “an awakening below brings an awakening above”: when a person stirs himself toward Hashem, help is stirred for him from Above.'], ['ויזכה לבחינת רוח', 'and he will merit'], ['לעבוד ה׳ בשמחה', 'so that he may serve'], ['כדכתיב שמחו צדיקים', 'as is written'], ['ותתקיים בו באמת', 'Then will in truth']], 'Habit becomes second nature'],
   ],
 },
+'Likkutei Amarim 15|1|3': {
+  flow: 'bridges',
+  intro: 'Chapter 14 showed that anyone can be a beinoni, though not everyone a tzaddik. Here a verse in Malachi helps the Alter Rebbe define the beinoni more sharply.',
+  summary: 'One who "serves" G-d is still in the middle of the fight against his evil inclination: that is the beinoni. A "servant" of G-d has already won it: the tzaddik.',
+  segs: [
+    ['', [['ושבתם וראיתם בין', 'And you shall return and'], ['בין עובד אלהים', 'between one who serves']], 'The righteous versus one who serves'],
+    ['', [['שהוא באמצע העבודה', 'is one who is engaged'], ['שהיא המלחמה עם היצר', 'namely, the struggle against'], ['להתגבר עליו ולגרשו', 'in an effort to gain'], ['שלא יתלבש באברי', 'that it should not vest'], ['שהוא באמת עבודה', 'Verily it entails much', 'The "small city" is the body: in chapter 9 he compared the two souls to two kings at war over one town. {{src:Tanya, chapter 9|Tanya, Part I; Likkutei Amarim 9:5}}']], 'Serving means still fighting'],
+    ['', [['כמו שם חכם או', 'as the title sage'], ['כך זה כבר עבד', 'So is this person who'], ['עד כי ויגרשהו', 'with the result that he']], 'A servant: the war is already won'],
+  ],
+},
 };
