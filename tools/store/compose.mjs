@@ -24,13 +24,24 @@ export const SET = [   // Apple shows up to 10 (the ones without apple: false); 
   { n: 7,  raw: 'tehillim-light',  bg: 'green',  head: 'Your Tehillim,<br>and your family’s',         sub: 'Each person’s chapter, from their Hebrew birthday' },
   { n: 8,  raw: 'progress-light',  bg: 'gold',   head: 'Watch your learning<br>add up',               sub: 'Every passuk, chapter and halacha you’ve learned' },
   { n: 9,  raw: 'hayomyom-light',  bg: 'cream',  head: 'Hayom Yom,<br>every day',                     sub: 'The original, with a clear English translation' },
+  // Google only (apple: false). One picture for all three guides: each reader's coloured top bar and its
+  // guide box, cut from the real screens (y: where the box sits, in the phone's points)
+  { n: 12, raw: 'chumashguide-light', name: 'guides', bg: 'purple', head: 'Understand<br>what you learn', sub: 'A short guide in Chumash, Tanya and Rambam', apple: false,
+    strips: [['chumashguide-light', 376, 516], ['tanyaguide-light', 376, 516], ['rambamguide-light', 420, 534]] },
+  { n: 13, raw: 'chumashrashi-light', name: 'chumash-rashi', bg: 'gold', head: 'Hebrew, English<br>or both', sub: 'Chumash with Rashi, one tap away', apple: false },
+  // The reminders as an Android phone shows them, on its lock screen
+  { n: 14, raw: 'today-light', name: 'reminders-android', bg: 'ink', head: 'A reminder for each,<br>at your time', sub: 'Says what’s waiting, and opens right to it', apple: false,
+    android: { time: '7:45', date: 'Wednesday, November 11', notes: [['now', 'Tehillim', 'Kapitlach 1–9'], ['15m', 'Chumash · Toldos, Revi\'i', 'Hashem appears to Yitzchak in Be\'er Sheva.']] } },
+  { n: 17, raw: 'today-light', name: 'home', bg: 'cream', head: 'Never lose track<br>of Chitas', sub: 'See what’s done and what’s left, every day', apple: false },
+  { n: 15, raw: 'review-light', name: 'review-cream', bg: 'cream', head: 'Check what<br>stayed with you', sub: 'A few questions, written from today’s text', apple: false },
+  { n: 16, raw: 'more-light', name: 'more', bg: 'purple', head: 'More learning,<br>same place', sub: 'Daf Yomi, Nach, Halacha, Hayom Yom and more', apple: false },
   { n: 11, raw: 'friends-light',   bg: 'blue',   head: 'Keep up Chitas<br>with a friend',          sub: 'See when each other finishes today', apple: false },
   { n: 10, raw: 'rambam-dark',     bg: 'green',  head: 'Understand<br>the Rambam',                   sub: 'Headings, notes and tables, from the commentaries' },
 ];
 // Google's 8, in its order (renumbered 1-8 in the file names). Its first three show in search, so after
 // Today come two things other daily-learning apps don't have: the guide, and a reminder for each part.
 // Chumash with Rashi (every Chitas app has it) gives its place to learning with a friend.
-const GOOGLE = ['today', 'tanya', 'reminders', 'review', 'friends', 'tehillim', 'progress', 'rambam'];
+const GOOGLE = ['home', 'guides', 'chumash-rashi', 'reminders-android', 'friends', 'review-cream', 'tehillim', 'more'];
 const SIZES = {
   apple:  { w: 1290, h: 2796, dev: 'phone', screenW: 980,  top: 560, head: 92,  sub: 44, radius: 92, bezel: 22 },
   google: { w: 1080, h: 1920, dev: 'phone', screenW: 680,  top: 380, head: 68,  sub: 33, radius: 64, bezel: 16 },   // 9:16, as Google asks for
@@ -82,6 +93,29 @@ h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1}p{m
           <img src="${ICON}" style="width:${Math.round(38 * lu)}px;height:${Math.round(38 * lu)}px;border-radius:${Math.round(9 * lu)}px;flex:none">
           <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:${Math.round(15 * lu)}px;color:#1F1B16;font-weight:800">${title}</b><span style="font-size:${Math.round(13 * lu)}px;color:#6E6A64;font-weight:600">${when}</span></div>
           <div style="font-size:${Math.round(15 * lu)}px;color:#3A3631;font-weight:500;margin-top:${Math.round(1 * lu)}px">${body}</div></div></div>`).join('')}</div></div>` : '';
+    // Android's lock screen: a big light clock, and each notification its own white card with the
+    // app's round icon, "Chitas · now", the title and the line
+    const A = it.android;
+    const androidLock = A ? `<div style="position:relative;width:${S.screenW}px;height:${sh}px;border-radius:${S.radius}px;overflow:hidden;background:#2b2620;font-family:Roboto,'Bricolage Grotesque',sans-serif">
+      <img src="${img}" style="position:absolute;inset:-6%;width:112%;height:112%;border-radius:0;filter:blur(${Math.round(26 * lu)}px) brightness(.55) saturate(1.2)">
+      
+      <div style="position:absolute;top:${Math.round(70 * lu)}px;width:100%;text-align:center;color:#fff">
+        <div style="font-size:${Math.round(118 * lu)}px;font-weight:300;line-height:.95;letter-spacing:-.02em">${A.time}</div>
+        <div style="font-size:${Math.round(17 * lu)}px;font-weight:500;margin-top:${Math.round(8 * lu)}px;opacity:.92">${A.date}</div></div>
+      <div style="position:absolute;top:${Math.round(300 * lu)}px;left:${Math.round(12 * lu)}px;right:${Math.round(12 * lu)}px;display:flex;flex-direction:column;gap:${Math.round(3 * lu)}px">
+        ${A.notes.map(([when, title, body], i) => `<div style="display:flex;gap:${Math.round(12 * lu)}px;align-items:flex-start;padding:${Math.round(14 * lu)}px ${Math.round(16 * lu)}px;border-radius:${Math.round(i === 0 ? 26 : 8) * lu}px ${Math.round(i === 0 ? 26 : 8) * lu}px ${Math.round(i === A.notes.length - 1 ? 26 : 8) * lu}px ${Math.round(i === A.notes.length - 1 ? 26 : 8) * lu}px;background:#F4EFF4">
+          <img src="${ICON}" style="width:${Math.round(34 * lu)}px;height:${Math.round(34 * lu)}px;border-radius:50%;flex:none">
+          <div style="flex:1;min-width:0"><div style="font-size:${Math.round(12.5 * lu)}px;color:#49454F;font-weight:500">Chitas · ${when}</div>
+          <div style="font-size:${Math.round(15.5 * lu)}px;color:#1D1B20;font-weight:600;margin-top:${Math.round(2 * lu)}px">${title}</div>
+          <div style="font-size:${Math.round(14.5 * lu)}px;color:#49454F;margin-top:${Math.round(1 * lu)}px">${body}</div></div></div>`).join('')}</div>
+      <div style="position:absolute;bottom:${Math.round(34 * lu)}px;width:100%;text-align:center;color:#fff;font-size:${Math.round(26 * lu)}px;opacity:.85">🔒</div></div>` : '';
+    // Guide strips: each reader's top bar and its guide box, one card per part
+    const SW = Math.round(S.w * .84), sk = SW / 430;
+    const cut = (src, y0, y1) => `<div style="height:${Math.round((y1 - y0) * sk)}px;overflow:hidden"><img src="${src}" style="display:block;width:${SW}px;margin-top:${-Math.round(y0 * sk)}px"></div>`;
+    const strips = it.strips ? '<div class="strips">' + (await Promise.all(it.strips.map(async ([raw, y0, y1]) => {
+      const src = 'data:image/png;base64,' + (await readFile(`${RAW}${S.dev}-${raw}.png`)).toString('base64');
+      return `<div class="strip">${cut(src, 0, 76)}${cut(src, y0, y1)}</div>`;
+    }))).join('') + '</div>' : '';
     // Two features, one row each: the words on one side, the real screen on the other. Each device is the
     // same one as in the other pictures, only smaller: its frame and corners shrink with it
     const gap = Math.round(S.w * .055), rh = Math.round((S.h - S.top * .8 - gap) / 2), k = (rh - gap) / ratio / S.screenW,
@@ -110,8 +144,10 @@ h1{margin:0;font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1}p{m
       .lab b{display:block;font-size:${Math.round(S.head * .72)}px;font-weight:800;line-height:1.05;letter-spacing:-.01em}.lab span{display:block;margin-top:${Math.round(S.sub * .45)}px;font-size:${Math.round(S.sub * 1.05)}px;font-weight:600;color:${sub};line-height:1.25}
       .crop{flex:none;padding:${bz}px;border-radius:${rad + bz}px;background:#111;box-shadow:0 40px 90px rgba(0,0,0,.28),0 0 0 2px rgba(255,255,255,.06) inset}
       .crop img{display:block;width:100%;height:100%;border-radius:${rad}px}
+      .strips{display:flex;flex-direction:column;gap:${Math.round(S.w * .035)}px;margin-top:${-Math.round(S.top * .12)}px}
+      .strip{width:${SW}px;border-radius:${Math.round(34 * sk / 2.2)}px;overflow:hidden;background:#FBF7EF;box-shadow:0 30px 70px rgba(0,0,0,.25)}
       .note span{display:block;color:#3A3631;font-size:${Math.round(31 * u)}px;font-weight:500}
-    </style></head><body><div class="cap"><h1>${it.head}</h1>${it.sub ? `<p>${it.sub}</p>` : ''}</div>${notes}${pair || `<div class="dev">${it.lock ? lockScreen : `<img src="${img}">`}</div>`}</body></html>`);
+    </style></head><body><div class="cap"><h1>${it.head}</h1>${it.sub ? `<p>${it.sub}</p>` : ''}</div>${notes}${strips || pair || `<div class="dev">${it.lock ? lockScreen : it.android ? androidLock : `<img src="${img}">`}</div>`}</body></html>`);
     await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(300);
     const file = `${OUTROOT}${target}/${it.n}-${key(it)}.png`;
     await p.screenshot({ path: file });

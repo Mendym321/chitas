@@ -101,7 +101,7 @@ const scrollReaderTo = (p, sel, off = 0) => p.evaluate(([sel, off]) => {
 // on 9 December, a day with the written guides in their current style: Tanya 4 with its
 // titles, a sourced bridge and the Quiz button (the opening pieces have no Review); the
 // Rambam (three chapters, Hilchos Nachalos 3-5) with its headings, notes and a share table
-const SHIFT = { hayomyom: -1, tanya: 43, rambam: 28 };
+const SHIFT = { hayomyom: -1, tanya: 43, rambam: 28, chumashguide: 43, chumashrashi: 43, rambamguide: 43, tanyaguide: 43 };
 const SHOTS = {
   // (Tanya's card names its chapter once the day's portion is known: wait for it)
   today: async p => { await p.waitForFunction(() => /Likkutei|Chapter|Igger|Shaar|Kuntres/.test((document.getElementById('main-app')?.innerText.split('Tanya')[1] || '').slice(0, 40)), null, { timeout: 20000 }).catch(() => console.log('  Tanya label not ready')); await settle(p, 500); },
@@ -131,6 +131,15 @@ const SHOTS = {
     S.friends = { f1: { n: 'Dovid', d, p: { chumash: true, tehillim: true, tanya: true, rambam: true }, full: full.slice(0, 6), with: [user.uid] },
                   f2: { n: 'Shmuly', d, p: { chumash: true, tehillim: true }, full: full.slice(1, 6), with: [user.uid] } };
     renderSectionsForOffset(dateISO(appNow())); _lw.friend('f1'); }); await settle(p, 1500); },
+  // Each part's guide at the top of its reader (put together in one picture by compose.mjs)
+  chumashguide: async p => { await p.evaluate(() => { user.done = { tehillim: true }; openChabadPanel('chumash'); }); await settle(p, 7000); },
+  tanyaguide: async p => { await p.evaluate(() => openChabadPanel('tanya')); await settle(p, 8000); },
+  rambamguide: async p => { await p.evaluate(() => { user.rambamTrack = '3'; openChabadPanel('rambam'); }); await settle(p, 7000); },
+  // Chumash with the language choice and Rashi on top, the guide set aside so Rashi shows
+  chumashrashi: async p => { await SHOTS.chumashguide(p); await p.evaluate(() => document.querySelector('#native-reader .tz-guide')?.remove()); await settle(p, 500); },
+  // Home scrolled down to the extra learning someone added
+  more: async p => { await p.evaluate(() => { user.extraTracks = ['hayomYom', 'dafYomi', 'nachYomi', 'kitzur', 'shnayimMikra', 'likkuteiTorah']; renderSectionsForOffset(dateISO(appNow())); }); await settle(p, 3000);
+    await p.evaluate(() => { const el = document.getElementById('more-learning'); el?.scrollIntoView({ block: 'start' }); window.scrollBy(0, -40); }); await settle(p, 800); },
   // A Review question on today's Chumash, answered, with why and the line it comes from
   review: async p => { await p.evaluate(async () => { window._fb = { ...(window._fb || {}), getIdToken: async () => 't', saveUser: async () => {} }; openQuiz('chumash'); });
     await settle(p, 600); await p.evaluate(async () => { await _startQuiz('quick'); selectAnswer(1); }); await settle(p, 1200); },
