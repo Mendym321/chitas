@@ -978,8 +978,9 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .th-day { font-size:calc(13px * var(--rf-scale, 1)); color:var(--t1); margin-bottom:6px; }
 /* The short Hebrew line about the chapter, as printed in Tehillim Ohel Yosef
    Yitzchak (from the 1912 Vilna Tehillim, data/tehillim-intros.json): small,
-   full width, under the chapter number, last line centred */
-.th-intro { direction:rtl; text-align:justify; text-align-last:center; font-family:'OTSiddur','Shlomo','Noto Serif Hebrew',serif; font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.45; color:var(--t1); opacity:.85; margin:0 0 2px; word-spacing:.15em; }
+   full width, close under the chapter number, last line centred, black */
+.th-intro { direction:rtl; text-align:justify; text-align-last:center; font-family:'OTSiddur','Shlomo','Noto Serif Hebrew',serif; font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.32; color:var(--t1); margin:-4px 0 0; word-spacing:.15em; }
+.th-intro + .th-text { margin-top:-4px; }   /* the verses close under it, as printed */
 .th-chapter.he .th-day { font-family:'OTSiddur','Shlomo',serif; font-size:calc(12px * var(--rf-scale, 1)); text-align:right; }
 .th-dn { font-size:1.25em; }   /* "יום כה": a small line, the number a little larger than the word, as in a printed Tehillim */
 .th-day.th-who { font-size:calc(11px * var(--rf-scale, 1)); color:var(--t2); }   /* a personal chapter's names: quieter than the day's line */
