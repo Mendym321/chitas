@@ -239,11 +239,16 @@
   html #reader-actions > button { min-height:50px; }
   /* A reader turned sideways (phone app): clear of the notch and the home bar at
      the sides, and lines kept to a comfortable length, centred */
+  /* The reader's side margin: 18px on a phone, growing with the window to 48px, so a narrowed
+     computer window or a tablet keeps a clear border round the text (as Medium, Kindle and
+     Sefaria do) instead of the text running to the edge. On a wide computer window the
+     column is centred and the margin grows past this (see the 1000px rules below). */
+  :root { --rd-gut: clamp(18px, 6vw - 12px, 48px); }
   @media (max-width: 999px) {
-    html #reader-head { padding-left:calc(18px + env(safe-area-inset-left, 0px)) !important; padding-right:calc(18px + env(safe-area-inset-right, 0px)) !important; }
+    html #reader-head { padding-left:calc(var(--rd-gut) + env(safe-area-inset-left, 0px)) !important; padding-right:calc(var(--rd-gut) + env(safe-area-inset-right, 0px)) !important; }
     html #reader-daybar { padding-left:calc(10px + env(safe-area-inset-left, 0px)); padding-right:calc(10px + env(safe-area-inset-right, 0px)); }
-    #native-reader > div { padding-left:calc(18px + env(safe-area-inset-left, 0px)) !important; padding-right:calc(18px + env(safe-area-inset-right, 0px)) !important; max-width:820px; margin:0 auto; }
-    #reader-bottom-bar { padding-left:calc(14px + env(safe-area-inset-left, 0px)) !important; padding-right:calc(14px + env(safe-area-inset-right, 0px)) !important; }
+    #native-reader > div { padding-left:calc(var(--rd-gut) + env(safe-area-inset-left, 0px)) !important; padding-right:calc(var(--rd-gut) + env(safe-area-inset-right, 0px)) !important; max-width:calc(784px + 2 * var(--rd-gut)); margin:0 auto; }
+    #reader-bottom-bar { padding-left:calc(var(--rd-gut) - 4px + env(safe-area-inset-left, 0px)) !important; padding-right:calc(var(--rd-gut) - 4px + env(safe-area-inset-right, 0px)) !important; }
     #quiz-panel { padding-left:env(safe-area-inset-left, 0px); padding-right:env(safe-area-inset-right, 0px); }
   }
   /* A phone on its side: the height is precious. The bars are one slim row
@@ -1742,14 +1747,16 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
   #tab-profile > .card { margin-bottom:18px; }
   #tab-profile > .ps-label:first-of-type { margin-top:0; }
   /* The reader: a column about as wide as a printed page */
-  #reader-head, #reader-daybar { padding-left:max(24px, calc((100% - 900px) / 2)) !important; padding-right:max(24px, calc((100% - 900px) / 2)) !important; }
+  #reader-head, #reader-daybar { padding-left:max(var(--rd-gut), calc((100% - 900px) / 2)) !important; padding-right:max(var(--rd-gut), calc((100% - 900px) / 2)) !important; }
   /* Learning a chapter: beside the pane, the same column as the reader */
   #kp-panel { left:280px; }
   html.reader-open.pane-folded #kp-panel { left:0; }
-  .kp-head { border-radius:0; padding-left:max(24px, calc((100% - 900px) / 2)); padding-right:max(24px, calc((100% - 900px) / 2)); }
-  .kp-body { max-width:936px; }
-  #native-reader > div { max-width:936px; margin:0 auto; }   /* 900 of text inside its 18px sides: lines up with the header and buttons */
-  #reader-progress-wrap { max-width:900px; margin:8px auto 0 !important; width:calc(100% - 48px); }
+  .kp-head { border-radius:0; padding-left:max(var(--rd-gut), calc((100% - 900px) / 2)); padding-right:max(var(--rd-gut), calc((100% - 900px) / 2)); }
+  .kp-body { max-width:calc(900px + 2 * var(--rd-gut)); padding-left:var(--rd-gut); padding-right:var(--rd-gut); }
+  /* 900 of text at most, never closer than the margin to the edge: lines up with the header and buttons */
+  #native-reader > div { max-width:none; margin:0; padding-left:max(var(--rd-gut), calc((100% - 900px) / 2)) !important; padding-right:max(var(--rd-gut), calc((100% - 900px) / 2)) !important; }
+  #reader-progress-wrap { max-width:900px; margin:8px auto 0 !important; width:calc(100% - 2 * var(--rd-gut)); }
+  #reader-bottom-bar { padding-left:var(--rd-gut) !important; padding-right:var(--rd-gut) !important; }
   #reader-bottom-bar > * { max-width:900px; margin-left:auto; margin-right:auto; }
   #quiz-head { padding-left:max(24px, calc((100% - 640px) / 2)) !important; padding-right:max(24px, calc((100% - 640px) / 2)) !important; }
   #quiz-body { max-width:640px !important; }
