@@ -39,6 +39,7 @@ const SHELL_URLS = [
   '/js/chumash.js',
   '/js/tehillim.js',
   '/js/kapitel.js',
+  '/js/rambam-words.js',
   '/js/omer-data.js',
   '/js/omer.js',
   '/js/sefer-hamitzvos-data.js',
