@@ -452,6 +452,39 @@ await check('Rambam note with only a term and a source: the source comes after t
   return r;
 }, ['A protest: told beforehand. Steinsaltz', 'Plain words. Steinsaltz']);
 
+await check('Rambam word notes sit on their words: a dotted line in the English and Hebrew, a tap opens the meaning; words not found stay in the box', () => {
+  const notes = {
+    1: { text: 'Why he stays pure.', term: "S'gan: the deputy. Anointed for war: the kohen of the army.", src: 'Steinsaltz', ref: 'Steinsaltz on Mishneh Torah, Mourning 3:9:5',
+      at: [{ en: "s'gan", he: 'סגן', term: "S'gan: the deputy." }, { en: 'the priest anointed to lead the army', he: 'משוח מלחמה', term: 'Anointed for war: the kohen of the army.' }] },
+    2: { text: '', term: 'Nasi: the head of the Sanhedrin.', at: [{ en: 'nasi', he: 'נשיא' }] },
+    3: { text: '', term: 'Miggo: believed, since he could have said more.', at: [{ en: 'not in this text' }] },
+  };
+  const en = ['When a <i>s’gan</i> and [the] priest anointed to lead the army meet.', 'When a <i>nasi</i> dies.', 'He is believed.'];
+  const he = ['וְסְגָן עִם מְשׁוּחַ מִלְחָמָה שֶׁפָּגְעוּ', 'נָשִׂיא שֶׁמֵּת', 'נאמן'];
+  const run = lang => {
+    localStorage.setItem('chitas_lang_rambam', lang);
+    window._rambamData = { chapters: [{ title: 'No Written Guide 9', chapter: 9, en, he, notes: [], aiGuide: { notes } }] };
+    _rv.sid = 'rambam'; _renderRambamContent();
+    const el = document.getElementById('native-reader-content');
+    // a phrase across the translator's additions is in several pieces: one word note, one line
+    const words = [];
+    el.querySelectorAll('.rb-w').forEach(w => { const k = (w.closest('.rd-he') ? 'he' : 'en') + w.dataset.w, t = w.textContent.replace(/[\u0591-\u05C7]/g, ''), x = words.find(z => z.k === k); x ? x.t += t : words.push({ k, t }); });
+    words.forEach((x, i) => words[i] = x.k.slice(0, 2) + ':' + x.t.trim());
+    const boxes = [...el.querySelectorAll('.rb-pw')].map(b => b.textContent);
+    return { el, words, boxes };
+  };
+  const both = run('both');
+  both.el.querySelector('.rd-he .rb-w').click();   // the Hebrew word opens the same meaning
+  const pop = document.getElementById('rambam-note-popup');
+  const shown = [pop.querySelector('.rn-label')?.textContent, pop.querySelector('.rn-text')?.textContent, both.el.querySelectorAll('.rb-w.on').length];
+  _hideRambamNote();
+  const heOnly = run('he');
+  heOnly.el.innerHTML = '';
+  return [both.words, both.boxes, shown, heOnly.words.length, heOnly.boxes];
+}, [['en:s\u2019gan', 'en:the priest anointed to lead the army', 'he:וסגן', 'he:משוח מלחמה', 'en:nasi', 'he:נשיא'],
+    ['Why he stays pure. Steinsaltz', 'Miggo: believed, since he could have said more.'],
+    ["S'gan", 'The deputy.', 2], 3, ['Why he stays pure. Steinsaltz', 'Miggo: believed, since he could have said more.']]);
+
 await check('Chumash: a day with no line written ahead → the line made on the spot (/api/chumash-guide), kept on the phone, asked for once', async () => {
   const iso = '2026-12-28', day = getChumashDay(new Date(iso + 'T12:00:00'));
   localStorage.removeItem('chitas_chguide_' + day.ref);
