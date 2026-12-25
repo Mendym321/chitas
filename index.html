@@ -8373,9 +8373,34 @@ const _tehillimTrans = () => TEHILLIM_TRANSLATIONS.find(t => t.id === localStora
 // if that one has none
 async function _fetchTehillim(ref) {
   const get = q => fetch('https://www.sefaria.org/api/texts/' + ref + '?context=0&commentary=0' + q).then(r => r.json());
-  const d = await get('&ven=' + encodeURIComponent(_tehillimTrans().ven));
+  const trans = _tehillimTrans();
+  const d = await get('&ven=' + encodeURIComponent(trans.ven));
   if (!_thChapters(d.text)[0]?.length) d.text = (await get('')).text;
+  else if (trans.id === 'silverstein') _thFixSilverstein(ref, d);
   return d;
+}
+
+// Silverstein's English on Sefaria has no text for three pesukim; ours, following
+// Rashi (checked by mendel, 25 Dec 2026). In 43:1 his bracket names Yishmael where
+// Rashi says Edom: the bracket is left out.
+const TEHILLIM_EN_FIX = {
+  '18:19': 'They rushed to come upon me on the day of my calamity, but the L-rd was my support.',
+  '30:7': 'And I said in my tranquility, "I will never falter."',
+  '41:9': '"Let his wickedness be poured into him, and now that he lies down, he shall rise no more."',
+};
+function _thFixSilverstein(ref, d) {
+  const m = String(ref).match(/Psalms\.(\d+)(?::(\d+))?(?:-(\d+))?/);
+  if (!m || !Array.isArray(d.text)) return;
+  const multi = Array.isArray(d.text[0]), from = +m[1];
+  const chapters = multi ? d.text : [d.text];
+  chapters.forEach((verses, c) => {
+    const ch = from + c, start = c === 0 && m[2] ? +m[2] : 1;
+    verses.forEach((s, i) => {
+      const key = ch + ':' + (start + i);
+      if (TEHILLIM_EN_FIX[key] && !String(s || '').replace(/[\s.…]/g, '')) verses[i] = TEHILLIM_EN_FIX[key];
+      if (key === '43:1' && typeof s === 'string') verses[i] = s.replace(/\s*\[\(Yishmael\)\]/, '');
+    });
+  });
 }
 function _thClean(s) {
   return String(s || '')
