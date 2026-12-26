@@ -838,4 +838,16 @@ export const WRITTEN = {
     ['', [['כמו שם חכם או', 'as the title sage'], ['כך זה כבר עבד', 'So is this person who'], ['עד כי ויגרשהו', 'with the result that he']], 'A servant: the war is already won'],
   ],
 },
+'Likkutei Amarim 15|4|8': {
+  flow: 'bridges',
+  recap: 'Yesterday a verse in Malachi showed that one who "serves" G-d is still fighting his evil inclination. Today: a beinoni who has no fight at all.',
+  summary: 'A beinoni who has no inner battle, by nature or by long habit, isn\'t called one who "serves" G-d. The hidden love every Jew inherits is enough for him, and it isn\'t his own work.',
+  segs: [
+    ['', [['ואף על פי כן', 'Yet the latter is not'], ['כי לא עבר מימיו', 'for never in his life'], ['וגם קיים כל', 'moreover, he fulfilled all'], ['ותלמוד תורה כנגד כולם', 'including the study'], ['ולא פסיק פומיה', 'his mouth never ceasing']], 'Beinonim also come in two kinds'],
+    ['', [['לנצחו', 'in order to vanquish'], ['על ידי אור ה׳', 'by means of the Divine light'], ['מפני שאין יצרו', 'for his disposition does not'], ['ואין צריך ללחום', 'and he is consequently never'], ['כגון שהוא מתמיד', 'Thus, for example, is the case'], ['וכן אין לו מלחמה', 'and is likewise free'], ['וכן בשאר תענוגי', 'and similarly with the other']], 'Some never have to fight'],
+    ['', [['להוליד מבינתו', 'to consciously create'], ['להשמר שלא לעבור', 'in order to guard himself'], ['ואהבת ה׳ בלבו', 'or to arouse the love'], ['ותלמוד תורה כנגד', 'and the study of the Torah'], ['אלא די לו', 'For him suffices'], ['שנקראו', 'who are called']], 'The hidden love is enough'],
+    ['"Those who love His name" is a phrase from a verse in Tehillim. {{src:Psalms 69:37|Psalms 69:37}}', [['כי אהבה זו', 'inasmuch as this latent love'], ['אלא היא ירושתנו', 'but it is our inheritance'], ['וכמו שיתבאר', 'as will be discussed']]],
+    ['', [['רק שהרגיל עצמו', 'has yet accustomed himself'], ['ונעשה ההרגל', 'so that the habit'], ['די לו באהבה', 'for him, too, suffices'], ['אלא אם כן', 'unless he wishes']], 'A habit can become nature'],
+  ],
+},
 };
