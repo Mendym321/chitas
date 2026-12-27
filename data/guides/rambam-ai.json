@@ -11492,16 +11492,36 @@
   ],
   "notes": {
    "2.1": {
-    "text": "They plotted to kill a man not yet condemned.",
+    "q": "Why does it matter if he was already sentenced?",
+    "text": "Once sentenced, he counts in law as a dead man. Witnesses are punished only for plotting against someone not yet sentenced.",
     "term": "",
+    "on": { "en": "had not yet been sentenced to death", "he": "עדין לא נגמר דינו להרג" },
     "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Testimony 19:2:3"
+    "ref": "Steinsaltz on Mishneh Torah, Testimony 19:2:3-5"
    },
    "3.1": {
-    "text": "A document dated later than it was written is still valid.",
+    "q": "Isn't the later date a lie?",
+    "text": "Writing a later date is allowed: it only hurts the lender, who can collect from sold land only from that date. So being in Bavel then proves no lie.",
     "term": "",
+    "on": { "en": "the legal document is acceptable and the witnesses are acceptable", "he": "השטר כשר והעדים כשרים" },
+    "src": "Hilchos Malveh 23:2",
+    "ref": "Mishneh Torah, Creditor and Debtor 23:2"
+   },
+   "3.2": {
+    "q": "What does \"retroactively\" mean here?",
+    "text": "Any testimony they gave from that day on is thrown out too.",
+    "term": "",
+    "on": { "en": "disqualified retroactively", "he": "נפסלו למפרע" },
     "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Testimony 19:3:1"
+    "ref": "Steinsaltz on Mishneh Torah, Testimony 19:3:4"
+   },
+   "3.3": {
+    "q": "What about documents they signed before?",
+    "text": "They stay valid: other people's documents aren't thrown out over a doubt.",
+    "term": "",
+    "on": { "en": "disqualified only from the time they testified in court", "he": "אין נפסלין אלא מעת שהעידו בבית דין" },
+    "src": "Kesef Mishneh",
+    "ref": "Kessef Mishneh on Mishneh Torah, Testimony 19:3:4"
    }
   },
   "splits": {
