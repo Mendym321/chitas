@@ -1575,8 +1575,7 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 a.rs-src { color:inherit; text-decoration:underline dotted color-mix(in srgb, var(--c-chumash) 90%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; -webkit-tap-highlight-color:transparent; }
 a.rs-src.active { background:color-mix(in srgb, var(--c-chumash) 18%, transparent); border-radius:3px; }
 .rs-br { font-size:.8em; color:var(--t2); }
-.rs-list { font-family:var(--ui-font); font-size:12px; line-height:1.9; color:var(--t3); margin:6px 0 0; }
-.rs-list a.rs-src { color:var(--t2); text-underline-offset:3px; }
+.rs-en { font-size:.86em; }
 #rambam-note-popup .rn-about { font-size:var(--fs-1); line-height:1.45; color:var(--t3); margin:-2px 0 8px; }
 /* A guide's word note on its word: a dotted line in the Rambam's colour, tap for the meaning (as on the kapitel page) */
 .rb-w { text-decoration:underline dotted color-mix(in srgb, var(--c-rambam) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -7424,7 +7423,8 @@ function _rsLink(text, ref, printed) {
 function _rashiSrcHe(he, src) {
   if (!src || !src.length || !he) return he;
   let out = '', rest = String(he);
-  src.forEach(([b, ...parts]) => {
+  src.forEach(([b, ...items]) => {
+    const parts = items.filter(Array.isArray);
     // the bracket may have picked up vowels or a tag on the way: letters matched with anything between
     const re = new RegExp([...b].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\u0591-\\u05C7]*'));
     const m = rest.match(re);
@@ -7441,11 +7441,32 @@ function _rashiSrcHe(he, src) {
   });
   return out + rest;
 }
-// English only: the comment's sources listed under it, by name
-function _rashiSrcList(src) {
-  const seen = new Set(), links = [];
-  (src || []).forEach(([, ...parts]) => parts.forEach(([, ref, printed]) => { if (!seen.has(ref)) { seen.add(ref); links.push(_rsLink(escapeHtml(_rashiSrcName(ref, printed).label), ref, printed)); } }));
-  return links.length ? '<p class="rs-list">Sources: ' + links.join(' · ') + '</p>' : '';
+// The English prints no sources: each goes where the Hebrew has it, in brackets by its English name,
+// "(Yeshayahu 22:15)". The sources file says where: the English words just before the spot (a verse
+// right after its quote, a Midrash after its sentence). One whose place isn't found goes at the end
+function _rashiSrcEn(en, src) {
+  if (!src || !src.length || !en) return en;
+  const NQ = /[\u0591-\u05C7]/g;   // (vowels left out of the count: the same word can come with its marks in another order)
+  const plain = String(en).replace(/<[^>]+>/g, '').replace(NQ, '');
+  const put = [];
+  src.forEach(([, ...items]) => {
+    const parts = items.filter(Array.isArray), at = items.find(x => x && !Array.isArray(x))?.en;
+    if (!parts.length) return;
+    const seen = new Set(), links = [];
+    parts.forEach(([, ref, printed]) => { if (!seen.has(ref)) { seen.add(ref); links.push(_rsLink(escapeHtml(_rashiSrcName(ref, printed).label), ref, printed)); } });
+    const a = at && at.replace(NQ, ''), i = a ? plain.indexOf(a) : -1;
+    put.push([i >= 0 ? i + a.length : plain.length, put.length, ' <span class="rs-br rs-en">(' + links.join(' · ') + ')</span>']);
+  });
+  // into the HTML, last first, counting only the text (the tags <b>, <i> skipped)
+  let out = String(en);
+  put.sort((a, b) => b[0] - a[0] || b[1] - a[1]).forEach(([n, , html]) => {
+    let seenText = 0, k = 0;
+    while (k < out.length && seenText < n) { if (out[k] === '<') { k = out.indexOf('>', k) + 1 || out.length; continue; } if (!/[\u0591-\u05C7]/.test(out[k])) seenText++; k++; }
+    while (/[\u0591-\u05C7]/.test(out[k] || '')) k++;
+    while (out.startsWith('</', k)) k = out.indexOf('>', k) + 1;   // after a closing </i>, not inside it
+    out = out.slice(0, k).replace(/\s+$/, '') + html + out.slice(k);
+  });
+  return out;
 }
 
 // Rashi for an aliyah, chapter by chapter, always as a verse range
@@ -7674,7 +7695,7 @@ function _renderChumashContent() {
         // One Rashi block per comment — each aligned in two columns
         rashiComments.forEach(rc => {
           v += '<div class="rd-comm"><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">';
-          v += '<p class="rf-body" style="--rf-sz:13px;--rf-lh:1.72;color:var(--t1);font-weight:400;">' + rc.en + '</p>';
+          v += '<p class="rf-body" style="--rf-sz:13px;--rf-lh:1.72;color:var(--t1);font-weight:400;">' + _rashiSrcEn(rc.en, rc.src) + '</p>';
           v += '<p class="rf-body" style="direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:18px;--rf-lh:1.92;color:var(--t1);">' + _rashiSrcHe(boldRashiHe(rc.he), rc.src) + '</p>';
           v += '</div></div>';
         });
@@ -7696,8 +7717,7 @@ function _renderChumashContent() {
         rashiComments.forEach(rc => {
           if (rc.en) {
             v += '<div class="rd-comm">';
-            v += '<p class="rf-body" style="--rf-sz:13px;--rf-lh:1.72;color:var(--t1);font-weight:400;">' + rc.en + '</p>';
-            v += _rashiSrcList(rc.src);
+            v += '<p class="rf-body" style="--rf-sz:13px;--rf-lh:1.72;color:var(--t1);font-weight:400;">' + _rashiSrcEn(rc.en, rc.src) + '</p>';
             v += '</div>';
           }
         });

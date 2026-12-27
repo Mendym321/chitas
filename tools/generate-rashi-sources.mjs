@@ -234,7 +234,7 @@ async function chapter(book, ch) {
           const printed = part?.kind === 'midrash' && part.trust && part.n.length === 2 ? part.n.join(':') : null;
           if (ref && !refs.some(r => r[1] === ref)) refs.push(printed ? [p, ref, printed] : [p, ref]);
         }
-        if (refs.length) { const x = [b, ...refs]; x.near = near; x.whole = plain; x.linked = linked; x.verse = (torah.he || [])[vi] || ''; mine.push(x); }
+        if (refs.length) { const x = [b, ...refs]; x.near = near; x.whole = plain; x.linked = linked; x.verse = (torah.he || [])[vi] || ''; x.at = at; x.he = c; x.en = ((t.text || [])[vi] || [])[ci] || ''; mine.push(x); }
       }
       per.push(mine);
     });
@@ -242,6 +242,51 @@ async function chapter(book, ch) {
     out[ch + ':' + verse] = per;
   });
   return { out, stats };
+}
+
+// ── Where a source goes in the English ───────────────────────────────────
+// Metsudah's English prints no sources, but it follows the Hebrew closely: a verse Rashi
+// quotes is quoted in the English too (“…”), in the same order. So a verse's source goes
+// right after its quote (by order when the English has one quote for each verse bracket in
+// the Hebrew, else the quote nearest the same place, if near enough), and a Midrash or
+// Gemara after the sentence nearest the same place (most come at the end). Kept as the
+// English words just before the spot, which the app finds in the comment.
+const TANACH_REFS = new Set(Object.values(TANACH));
+const isTanach = ref => TANACH_REFS.has(ref.replace(/ \d+:\d+(-\d+)?$/, ''));
+const VERSE_BRACKET = new RegExp('^\\((?:' + Object.keys(TANACH).map(k => k.replace(/["'־_]/g, '.')).join('|') + '|לעיל|להלן|לקמן|שם [א-ת"\']+, ?[א-ת"\']+\\)|[א-ת"\']+, ?[א-ת"\']+\\))');
+export function englishPlaces(he, en, items) {
+  const strip = t => String(t || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ');
+  const heBody = he.replace(/^\s*<b>[\s\S]*?<\/b>/, m => ' '.repeat(m.length));   // (the opening words: not part of the flow)
+  const H = strip(heBody).trim().length || 1;
+  const E = strip(en), enStart = strip((en.match(/^\s*<b>[\s\S]*?<\/b>/) || [''])[0]).length;
+  const body = E.length - enStart || 1;
+  const rel = i => (i - enStart) / body;
+  // (a quoted verse: three words or more; "they" in quotes is a word being explained)
+  const quotes = [...E.matchAll(/“[^”]+”/g)].filter(m => m[0].trim().split(/\s+/).length >= 3).map(m => m.index + m[0].length).filter(i => i > enStart);
+  const ends = [...E.matchAll(/[.?!;:](?:[”’)\]])?(?=\s|$)/g)].map(m => m.index + m[0].length).filter(i => i > enStart);
+  const verseBrs = [...he.matchAll(/<small>\s*(\([^<]*?\))/g)].filter(m => VERSE_BRACKET.test(m[1]) && !/רבה/.test(m[1])).map(m => m.index);
+  const used = new Set();
+  return items.map(({ at, tanach }) => {
+    const pos = strip(heBody.slice(0, at)).trim().length / H;
+    let i = -1;
+    if (tanach) {
+      const k = verseBrs.indexOf(verseBrs.find(x => Math.abs(x - at) < 20));
+      if (k >= 0 && verseBrs.length === quotes.length) i = quotes[k];
+      else {
+        const near = quotes.filter(q => !used.has(q)).sort((a, b) => Math.abs(rel(a) - pos) - Math.abs(rel(b) - pos))[0];
+        if (near != null && Math.abs(rel(near) - pos) < 0.15) i = near;
+      }
+    }
+    if (i < 0) {
+      if (pos > 0.85 || !ends.length) i = E.trimEnd().length;
+      else {
+        const near = ends.slice().sort((a, b) => Math.abs(rel(a) - pos) - Math.abs(rel(b) - pos))[0];
+        i = Math.abs(rel(near) - pos) < 0.15 ? near : E.trimEnd().length;
+      }
+    }
+    used.add(i);
+    return i > enStart ? E.slice(Math.max(0, i - 40), i) : null;
+  });
 }
 
 // ── Checking every ref before it's kept ────────────────────────────────────
@@ -304,7 +349,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     });
     const keep = {};
     for (const [cv, per] of Object.entries(all)) {
-      const lists = per.map(list => list.map(x => [x[0], ...x.slice(1).filter(pr => jobs.find(j => j.pr === pr).ok).filter((pr, i, a) => a.findIndex(q => q[1] === pr[1]) === i)]).filter(x => x.length > 1));
+      const lists = per.map(list => {
+        const kept = list.map(x => { const y = [x[0], ...x.slice(1).filter(pr => jobs.find(j => j.pr === pr).ok).filter((pr, i, a) => a.findIndex(q => q[1] === pr[1]) === i)]; y.src = x; return y; }).filter(x => x.length > 1);
+        // where each goes in the English (which prints no sources): { en: the English words just before it }
+        const at = kept.length ? englishPlaces(kept[0].src.he, kept[0].src.en, kept.map(y => ({ at: y.src.at, tanach: y.slice(1).every(pr => isTanach(pr[1])) }))) : [];
+        return kept.map((y, i) => at[i] ? [...y, { en: at[i] }] : [...y]);
+      });
       total.tapped += lists.reduce((a, l) => a + l.length, 0);
       if (lists.some(l => l.length)) keep[cv] = lists;
     }
