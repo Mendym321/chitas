@@ -485,6 +485,24 @@ await check('Rambam word notes sit on their words: a dotted line in the English 
     ['Why he stays pure. Steinsaltz', 'Miggo: believed, since he could have said more.'],
     ["S'gan", 'The deputy.', 2], 3, ['Why he stays pure. Steinsaltz', 'Miggo: believed, since he could have said more.']]);
 
+await check('Rambam explanations sit on the words they explain: a dotted line, a tap opens the question and answer; not found stays in the box', () => {
+  const notes = {
+    '1': { q: "Isn't the later date a lie?", text: 'A later date is allowed.', term: '', on: { en: 'the document is acceptable', he: 'השטר כשר' }, src: 'Steinsaltz', ref: 'Steinsaltz on Mishneh Torah, Testimony 19:3:1' },
+    '2': { q: 'Why?', text: 'Stays in the box.', term: '', on: { en: 'not in this text', he: 'אין כאן' } },
+  };
+  localStorage.setItem('chitas_lang_rambam', 'he');
+  window._rambamData = { chapters: [{ title: 'No Written Guide 9', chapter: 9, en: ['So the document is acceptable.', 'He is believed.'], he: ['הַשְּׁטָר כָּשֵׁר', 'נאמן'], notes: [], aiGuide: { notes } }] };
+  _rv.sid = 'rambam'; _renderRambamContent();
+  const el = document.getElementById('native-reader-content');
+  const words = [...el.querySelectorAll('.rb-w')].map(w => w.textContent.replace(/[\u0591-\u05C7]/g, ''));
+  const boxes = [...el.querySelectorAll('.rb-pw')].map(b => b.textContent);
+  el.querySelector('.rb-w').click();
+  const pop = document.getElementById('rambam-note-popup');
+  const shown = [pop.querySelector('.rn-label')?.textContent, pop.querySelector('.rn-text')?.textContent, pop.querySelector('.rb-src')?.textContent];
+  _hideRambamNote(); el.innerHTML = '';
+  return [words, boxes, shown];
+}, [['השטר כשר'], ['Stays in the box.'], ["Isn't the later date a lie?", 'A later date is allowed.', 'Steinsaltz']]);
+
 await check('Chumash: a day with no line written ahead → the line made on the spot (/api/chumash-guide), kept on the phone, asked for once', async () => {
   const iso = '2026-12-28', day = getChumashDay(new Date(iso + 'T12:00:00'));
   localStorage.removeItem('chitas_chguide_' + day.ref);
