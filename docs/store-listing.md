@@ -8,7 +8,7 @@ Screenshots and graphics are in `docs/store/` (made from the real app with real 
 |---|---|---|
 | `apple/1-…10-*.png` | App Store, "iPhone 6.9-inch" slot (Apple scales them for smaller iPhones) | 1290 × 2796 |
 | `ipad/1-…10-*.png` | App Store, "iPad 13-inch" slot (needed because the app also runs on iPad) | 2064 × 2752 |
-| `google/*.png` | Google Play, phone screenshots (Google takes 8: the same set without 3, your place, which its video shows, and 9, Hayom Yom) | 1080 × 2160 |
+| `google/1-…8-*.png` | Google Play, phone screenshots (its own 8, in its own order: see below) | 1080 × 1920 (9:16, as Google asks) |
 | `feature-graphic.png` | Google Play, feature graphic | 1024 × 500 |
 | `icons/icon-1024.png` (repo root) | App Store icon | 1024 × 1024 |
 | `icons/icon-512.png` (repo root) | Google Play icon | 512 × 512 |
@@ -28,7 +28,7 @@ Upload them in number order. The first three are the ones people see in search r
 | 9 | Hayom Yom, every day | The original, with a clear English translation | Hayom Yom (Apple only) |
 | 10 | Understand the Rambam | Headings, notes and tables, from the commentaries | Rambam with its guide (a share table and the Takeaways), dark mode |
 
-Google takes 8: all but 3 and 9, in number order (the video, which Google shows first, tells about your place). The screens show 11 November 2026 (1 Kislev, Toldos), fixed in `tools/store/shoot.mjs` (`DAY`) so the Review questions match the day's Chumash; Tanya (5) and Rambam (10) show 9 December (`SHIFT`), a day with the written guides in their current style: Tanya chapter 4 with a sourced note, and the Rambam on the three-chapter track (Hilchos Nachalos 3–5) with a share table and its Takeaways.
+**Google Play's 8** (rethought 25 December 2026, with mendel): 1 **Never lose track of Chitas** (Today), 2 **Understand what you learn** (the Chumash, Tanya and Rambam guides together, cut from the real readers), 3 **Hebrew, English or both** (Chumash with Rashi and the language choice), 4 the reminders **as an Android phone shows them**, 5 **Keep up Chitas with a friend**, 6 Review, 7 Personal Tehillim, 8 **More learning, same place** (Daf Yomi, Nach, Halacha, Hayom Yom and more). One story about Chitas as a whole, no two dark pictures together. Google-only entries are `apple: false` in `SET`; the order is `GOOGLE` in `tools/store/compose.mjs`. The screens show 11 November 2026 (`DAY` in `tools/store/shoot.mjs`), the readers 24 December (the Rambam guide 19 December) (`SHIFT`), days with their written guides.
 
 **Why these.** People who search for a Chitas app already learn, or want to. What they want to know in three seconds: does it have *today's* portions, worked out for me (1); is it the real text, the way I learn it, Hebrew and English with Rashi (2); and does it fit my day (3 and 4). Two things answer that, and both are reasons to have the app rather than a website: it keeps your place when you stop, and it reminds you at your own time for each part, saying what's waiting and opening right to it. So they come early. Then: will I understand it (5, and 10 for the Rambam), and did it stay with me (6). After that, what no other app does for them: their own family's Tehillim (7) and a quiet record of what they've learned (8), with Hayom Yom (9) on Apple. The Rambam tracks (three chapters, one, or Sefer HaMitzvos) are in the description.
 
@@ -73,8 +73,11 @@ Use the same name in both stores, because people search for it. On the phone, un
 > Your place, saved
 > Stop mid-chapter and it opens on the same line next time, on your phone, tablet or computer.
 >
+> Learn with a friend
+> Invite a friend and see when each of you finishes today's Chitas. Send a quick cheer, or a nudge if they haven't got to it yet, and keep your days in a row going together.
+>
 > Personal Tehillim
-> Your own chapter of Tehillim, and your family's, worked out from each person's Hebrew birthday, with the Rebbe's chapter if you like. Add the people you say Tehillim for, and their chapters are there every day.
+> Your own chapter of Tehillim, and your family's, worked out from each person's Hebrew birthday, with the Rebbe's chapter if you like. On a birthday, the new chapter lights up, and you can learn it in depth with the meforshim.
 >
 > Helpful reminders
 > A gentle reminder for each part, at the time you usually learn it. It tells you what's waiting, with a short line on what each part is about that day, and one tap opens it.
@@ -82,11 +85,13 @@ Use the same name in both stores, because people search for it. On the phone, un
 > Simple from the first tap
 > No setup and no account needed. Light and dark, with comfortable reading fonts.
 >
-> Also inside: Chumash with Rashi, Hayom Yom in Hebrew and English, Rambam as three chapters, one chapter or Sefer HaMitzvos, Sefiras HaOmer in its season, and Daf Yomi, Nach Yomi and more (beta).
+> Also inside: Chumash with Rashi, Hayom Yom in Hebrew and English, Rambam as three chapters, one chapter or Sefer HaMitzvos (with English), Sefiras HaOmer in its season, and Shnayim Mikra, Daf Yomi, Amud Yomi, Nach Yomi, Halacha and Likkutei Torah if you want more.
 >
 > No ads.
 >
 > Texts from Sefaria. The guides and quizzes are written with AI from the day's text, and labelled in the app; the guides written ahead are checked against the commentaries.
+
+(Updated 25 December 2026 with Learning with, the birthday kapitel in depth, Sefer HaMitzvos in English and the full list of extra learning. Google gets it now; the App Store copy can take it in its next update.)
 
 What's deliberately not promised: the short note on the Chumash ("Today in the parsha") is written ahead in batches, so it appears on most days but not all. The Rambam's line and notes are there every day (written ahead where possible, otherwise made by the AI once per chapter and saved), so the description can promise them.
 
@@ -123,7 +128,7 @@ What's deliberately not promised: the short note on the Chumash ("Today in the p
 
 - Category: **Reference, News, or Educational**
 - Violence, fear, sexuality, language, controlled substances, crude humour: **No** to all
-- Does the app let users talk to or share content with each other? **No**
+- Does the app let users interact or exchange content with each other? **Yes**: Learning with (a friend sees your day and you can send an emoji; nothing is typed) and the Nittel chess game with a friend. It only adds a "Users interact" note; the rating stays Everyone
 - Does it share the user's location? **No**
 - Can users buy digital goods? **No**
 - Gambling? **No**
@@ -144,7 +149,7 @@ These must match the privacy page. If the app changes what it saves, update both
 | Contact info → Name (from sign-in; and the first name on a shared Review or day link, if the person leaves "Show my first name" on) | Yes | Yes | No | App functionality |
 | Contact info → Email address | Yes | Yes | No | App functionality |
 | Identifiers → User ID | Yes | Yes | No | App functionality |
-| User content → Other user content (names and birthdays added in Personal Tehillim) | Yes | Yes | No | App functionality |
+| User content → Other user content (names and birthdays added in Personal Tehillim; in Learning with, the first name and today's four that friends see) | Yes | Yes | No | App functionality |
 | Usage data → Product interaction (which sections were marked, Review results, and where you stopped reading, so it opens there on your other devices) | Yes | Yes | No | App functionality |
 | User content → Customer support (what someone writes in "Send feedback" or "Report a mistake", with an email if they leave one) | Yes | No (saved without the account) | No | App functionality |
 | Diagnostics → Other diagnostic data (an error's message, where in the app, the app's version and the kind of phone, so crashes are fixed) | Yes | No (no account, name or address goes with it) | No | App functionality |
@@ -157,19 +162,21 @@ These must match the privacy page. If the app changes what it saves, update both
 
 - Does your app collect or share any of the required user data types? **Yes**
 - Is all user data encrypted in transit? **Yes** (HTTPS only)
-- Do you provide a way for users to request that their data is deleted? **Yes**: in the app (Profile → Delete account), and by email to chitas.daily@gmail.com
-- Delete account URL (required when an account can be created): https://chitas.vercel.app/support.html (it explains the in-app steps)
+- Account creation methods: **OAuth** (Sign in with Google, and Apple on iPhone)
+- Delete account URL (required when an account can be created): https://chitas.vercel.app/support.html (its "Deleting your account" part: in the app, or by email)
+- Can users ask to delete some data without deleting the account? **Yes** (feedback, by email)
 
 | Data type | Collected | Shared | Optional? | Purpose |
 |---|---|---|---|---|
 | Personal info → Name (and a first name on a shared link, if chosen) | Yes | No | Optional (only with sign-in) | App functionality, Account management |
 | Personal info → Email address | Yes | No | Optional | Account management |
 | Personal info → User IDs | Yes | No | Optional | Account management |
-| App activity → App interactions | Yes | No | Optional | App functionality |
+| App activity → App interactions | Yes | No | Optional | App functionality, Analytics (the admin page's totals) |
 | App info and performance → Crash logs / Diagnostics (an error's message, place, app version and kind of phone; nothing about the person) | Yes | No | Required | App functionality |
-| App activity → Other user-generated content (Personal Tehillim; what someone writes in Send feedback or Report a mistake) | Yes | No | Optional | App functionality |
+| App activity → Other user-generated content (Personal Tehillim; what someone writes in Send feedback or Report a mistake; the first name friends see in Learning with) | Yes | No | Optional | App functionality |
+| Location | No (the app has no city box any more) | | | |
 
-"Shared" means given to another company for its own use. Firebase, Vercel and Resend (which emails feedback to chitas.daily@gmail.com) only process data on Chitas's behalf, and Google says that doesn't count as sharing. Reminders are set on the phone itself and send nothing anywhere. The Review, the Tanya guide and the Rambam guide send only the day's text to Anthropic, never anything about the user, so that isn't user data either.
+"Shared" means given to another company for its own use. Firebase, Vercel and Resend (which emails feedback to chitas.daily@gmail.com) only process data on Chitas's behalf, and Google says that doesn't count as sharing. A friend seeing your day in Learning with is something the person chose, which Google doesn't count as sharing either. Reminders are set on the phone itself and send nothing anywhere. The Review, the Tanya guide and the Rambam guide send only the day's text to Anthropic, never anything about the user, so that isn't user data either.
 
 ---
 
