@@ -11,3 +11,4 @@ Claude plan) is noticed early.
 | 2026-12-24 | 7 Jan (Hayom Yom 28 Teves) | Tanya 1, Rambam 4, Chumash 1, reminders 4, quizzes 8, Hayom Yom 1, mitzvos 0 | 1 | 29 | merged |
 | 2026-12-25 | 8 Jan | Tanya 1, Rambam 1, Chumash 1, reminders 3, quizzes 6, Hayom Yom 1, mitzvos 0 | 1 | 11 | merged |
 | 2026-12-26 | 9 Jan | Tanya 1, Rambam 1, Chumash 1, reminders 3, quizzes 6, Hayom Yom 1, mitzvos 0 | 1 | 27 | merged |
+| 2026-12-27 | 10 Jan (and Nazariteship 3–4 notes rewritten question-first) | Tanya 1, Rambam 1 (+2 upgraded), Chumash 1, reminders 3, quizzes 6, Hayom Yom 1, mitzvos 0 | 1 | 33 | merged |

@@ -13240,172 +13240,64 @@
  },
  "Nazariteship 3": {
   "about": "How long a nazir vow lasts, and nazirs for life.",
-  "heads": [
-   [
-    1,
-    "A plain nazir vow lasts 30 days"
-   ],
-   [
-    6,
-    "Taking on several nazir terms"
-   ],
-   [
-    11,
-    "1,000 years is still a set time"
-   ],
-   [
-    13,
-    "Vowing to be like Shimshon"
-   ],
-   [
-    16,
-    "Vowing to be like Shmuel"
-   ],
-   [
-    17,
-    "Vows too big to count"
-   ]
-  ],
+  "heads": [[1, "A plain nazir vow lasts 30 days"], [6, "Taking on several nazir terms"], [11, "1,000 years is still a set time"], [13, "Vowing to be like Shimshon"], [16, "Vowing to be like Shmuel"], [17, "Vows too big to count"]],
   "notes": {
-   "1": {
-    "text": "\"An excessively long time\" is read as saying the 30 days will feel long to him, not as adding days.",
-    "term": "",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:1:2"
-   },
-   "2": {
-    "text": "The Sages hint at the 30 days in the word yihyeh, \"he shall be\" (holy), in the nazir's verse: its letters add up to 30.",
-    "term": "",
-    "src": "Kesef Mishneh",
-    "ref": "Kessef Mishneh on Mishneh Torah, Nazariteship 3:2:1"
-   },
-   "4": {
-    "text": "The Torah speaks of a nazir's \"days,\" so an hour counts as a whole day.",
-    "term": "",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:4:1"
-   },
-   "5": {
-    "text": "Once he has set out, \"until that place\" plainly means for as long as the trip takes.",
-    "term": "",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:5:3"
-   },
-   "7": {
-    "text": "He takes on one 30-day term for each day of the year, one after another, not a single year-long term.",
-    "term": "Lunar year: twelve months of the moon, about 11 days shorter than the solar year.",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:7:1-3",
-    "at": [
-     {
-      "en": "lunar year",
-      "he": "שנת לבנה"
-     }
-    ]
-   },
-   "16": {
-    "text": "Before Shmuel was born, his mother Chanah vowed that no razor would touch his head all his life.",
-    "term": "Agag: the king of Amalek, whom Shmuel killed at Gilgal.",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:16:1-2",
-    "at": [
-     {
-      "en": "Agag",
-      "he": "אגג"
-     }
-    ]
-   },
-   "18": {
-    "text": "Hairs and grains of sand are separate things, so each is a separate term. A houseful is one whole, so it counts days of one term.",
-    "term": "",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:18:1"
-   },
-   "8.1": {
-    "text": "\"And a half\" or \"and a day\" is a second, short term; since no term is under 30 days, it becomes a full second one.",
-    "term": "",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:8:1-2"
-   },
-   "12.1": {
-    "text": "",
-    "term": "Avshalom: King Dovid's son, who cut his hair once a year.",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:12:4",
-    "at": [
-     {
-      "en": "Avshalom",
-      "he": "אבשלום"
-     }
-    ]
-   },
-   "13.1": {
-    "text": "",
-    "term": "Samson (Shimshon): one of the judges of Israel (Shoftim 13–16).",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:13:1",
-    "at": [
-     {
-      "en": "Samson",
-      "he": "שמשון"
-     }
-    ]
-   },
-   "17.2": {
-    "text": "He is taken to mean as many days as the mustard seeds that would fill it. With no fixed end, he is a nazir for life.",
-    "term": "",
-    "src": "Steinsaltz",
-    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:17:3-4"
-   }
+   "1": { "q": "Doesn't \"very long\" mean more than 30 days?", "text": "No: his words are read as saying the 30 days will feel very long to him. He named no time, so the plain 30 days apply.", "term": "", "on": { "en": "for an excessively long and protracted time", "he": "נזירות גדולה עד מאד הרבה" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:1:2" },
+   "2": { "q": "Where is the 30-day minimum hinted?", "text": "In the nazir's verse, \"he shall be (yihyeh) holy\": the letters of yihyeh add up to 30.", "term": "", "on": { "en": "This concept was conveyed by the Oral Tradition", "he": "ודבר זה הלכה מפי הקבלה" }, "src": "Kesef Mishneh", "ref": "Kessef Mishneh on Mishneh Torah, Nazariteship 3:2:1" },
+   "4": { "q": "Why does one extra hour add a whole day?", "text": "The Torah speaks of a nazir's \"days,\" so a vow is never counted in hours: the hour counts as a full day.", "term": "", "on": { "en": "he must be a nazirite for 31 days", "he": "נזיר אחד ושלשים יום" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:4:1" },
+   "5.2": { "q": "Why does setting out make a difference?", "text": "Once he has started on that road, \"until that place\" plainly means the time the trip takes, not just \"a long vow.\"", "term": "", "on": { "en": "he set out on the way", "he": "ואם החזיק בדרך" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:5:3" },
+   "7": { "text": "", "term": "Lunar year: twelve months of the moon, about 11 days shorter than the solar year.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:7:3", "at": [{ "en": "lunar year", "he": "שנת לבנה" }] },
+   "8.1": { "q": "Why does \"a half\" make a second full term?", "text": "No nazir term is shorter than 30 days. So the extra half, day or hour is a second term, and it becomes a full 30 days.", "term": "", "on": { "en": "he is obligated to observe two nazirite vows", "he": "הרי זה נזיר שתי נזירות" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:8:1-3" },
+   "12.1": { "text": "", "term": "Avshalom: King Dovid's son, who cut his hair once a year.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:12:4", "at": [{ "en": "Avshalom", "he": "אבשלום" }] },
+   "13.1": { "text": "", "term": "Samson (Shimshon): one of the judges of Israel (Shoftim 13–16).", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:13:1", "at": [{ "en": "Samson", "he": "שמשון" }] },
+   "16": { "q": "Why was Shmuel a nazir forever?", "text": "Before he was born, his mother Chanah vowed that no razor would touch his head all his life.", "term": "Agag: the king of Amalek, whom Shmuel killed at Gilgal.", "on": { "en": "Samuel of Rama was a nazirite forever", "he": "שמואל הרמתי נזיר עולם היה" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:16:1-2", "at": [{ "en": "Agag", "he": "אגג" }] },
+   "17.2": { "q": "What do the mustard seeds mean?", "text": "Each seed stands for a day of his vow. So many days have no fixed end, so he is a nazir for life.", "term": "", "on": { "en": "we see the container as if it is filled with mustard seeds", "he": "רואים את הקפה כאלו היא מלאה חרדל" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:17:3-4" },
+   "18": { "q": "Why many terms here, but one term for a houseful?", "text": "Hairs and grains of sand are each separate, so each counts as its own term. A houseful is one whole, so it counts as the days of one long term.", "term": "", "on": { "en": "it is as if he said", "he": "הרי זה כמי שאמר" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 3:18:1" }
   },
-  "splits": {
-   "5": [
-    "ואם החזיק בדרך"
-   ],
-   "8": [
-    "אמר הריני נזיר ואחת",
-    "הריני נזיר שלשים יום ויום"
-   ],
-   "10": [
-    "ואפלו הביא כפרתו"
-   ],
-   "12": [
-    "ונזיר עולם שנטמא"
-   ],
-   "13": [
-    "וכיצד היה דינו"
-   ],
-   "14": [
-    "ואם אמר לא נתכונתי"
-   ],
-   "17": [
-    "ואם אמר סתם נדרתי"
-   ]
-  },
-  "takeaways": [
-   "A nazir vow with no time set lasts 30 days.",
-   "No nazir term is shorter than 30 days.",
-   "A nazir for life may trim his hair once a year.",
-   "\"Like Shimshon\" means no wine or haircuts, for life."
-  ]
+  "splits": { "5": ["ואם החזיק בדרך"], "8": ["אמר הריני נזיר ואחת", "הריני נזיר שלשים יום ויום"], "10": ["ואפלו הביא כפרתו"], "12": ["ונזיר עולם שנטמא"], "13": ["וכיצד היה דינו"], "14": ["ואם אמר לא נתכונתי"], "17": ["ואם אמר סתם נדרתי"] },
+  "takeaways": ["A nazir vow with no time set lasts 30 days.", "No nazir term is shorter than 30 days.", "A nazir for life may trim his hair once a year.", "\"Like Shimshon\" means no wine or haircuts, for life."]
  },
  "Nazariteship 4": {
   "about": "Counting overlapping nazir terms, and a nazir vow ignored.",
   "heads": [[1, "The closing shave comes after 30 days"], [3, "A vow that waits for a son"], [6, "A vow that starts in 20 days"], [10, "Vows tied to an unknown day"], [12, "Still a nazir until the closing offerings"], [13, "Ignored days must be made up"], [17, "When a husband can still cancel"]],
   "notes": {
-   "1": { "text": "Part of day 30 counts as a whole day, so shaving then still counts. Saying \"30 days\" outright means 30 full days.", "term": "Shaving in purity: the nazir's closing step, bringing his offerings and shaving his hair.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:1:2-4", "at": [{ "en": "shaving", "he": "תגלחת טהרה" }] },
-   "3.2": { "text": "The order of his words decides. Before, he vowed his own term first. Here he vowed the son's term first, so it interrupts his own.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:3:1-2" },
-   "5": { "text": "He needs 30 days after the shave for his son's term, not 20, so every day he kept past day 70 is lost.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:5:1" },
-   "9": { "text": "Once the Shimshon vow takes hold after 20 days, he can no longer shave for the \"from now\" vow.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:9:1" },
-   "10": { "text": "No one knows the day he will die: any day may be the day before it.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:10:1" },
+   "1": { "q": "Why does shaving on day 30 count?", "text": "Part of day 30 counts as a whole day. Saying \"30 days\" outright means 30 full days, so then he must wait for day 31.", "term": "Shaving in purity: the nazir's closing step, bringing his offerings and shaving his hair.", "on": { "en": "If he performed this shaving on the thirtieth day, he fulfills his obligation", "he": "ואם גלח ביום שלשים יצא" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:1:2-4", "at": [{ "en": "shaving", "he": "תגלחת טהרה" }] },
+   "3.2": { "q": "Why does his own term stop here?", "text": "The order of his words decides. Here he vowed the son's term first, so it comes first and interrupts his own.", "term": "", "on": { "en": "he should interrupt", "he": "פוסק נזירות שלו" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:3:1-2" },
+   "5": { "q": "Why are those ten days lost?", "text": "After his son's term he needs 30 more days, not 20. So every day he kept past day 70 doesn't help him.", "term": "", "on": { "en": "Thus he loses the ten days", "he": "ונמצא מפסיד מקדם הולד עשרה ימים" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:5:1" },
+   "9": { "q": "Why can't he shave for the \"from now\" vow?", "text": "Once the Shimshon vow takes hold after 20 days, he may never cut his hair, so he can no longer shave for the \"from now\" vow.", "term": "", "on": { "en": "he should not shave for the last nazirite vow he took", "he": "אינו מגלח לנזירות זו שנדר באחרונה" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:9:1" },
+   "10": { "q": "Why forbidden forever, for just one day?", "text": "No one knows the day he will die: any day may be the day before it.", "term": "", "on": { "en": "and to shave forever", "he": "ולגלח לעולם" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:10:1" },
    "11.1": { "text": "", "term": "Son of David: Moshiach.", "at": [{ "en": "the son of David", "he": "בן דוד" }] },
-   "12": { "text": "Once his offerings are brought, all three are allowed again, even before he shaves his hair.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:12:1" },
-   "13": { "text": "By Torah law his days count from the vow, since drinking wine does not undo days already kept.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:13:1" },
-   "14": { "text": "", "term": "Stripes for rebellious conduct: lashes set by the Sages, not by the Torah.", "at": [{ "en": "stripes for rebellious conduct", "he": "מכת מרדות" }] },
-   "15": { "text": "\"We do not pay attention to him\" means that if he asks to be released from his vow, he is not released.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:15:6" },
-   "17.1": { "text": "Once the blood is thrown she may drink wine, so the vow no longer afflicts her. A husband may cancel only vows that afflict.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:17:1" }
+   "12": { "q": "Isn't his term already over?", "text": "Not until his offerings are brought. Once they are, all three are allowed again, even before he shaves his hair.", "term": "", "on": { "en": "he is forbidden to shave, to drink wine", "he": "הרי זה אסור לגלח ולשתות יין" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:12:1" },
+   "13": { "q": "Why count from the vow, if he drank wine?", "text": "Drinking wine doesn't undo a nazir's days, so by Torah law the days since his vow still count.", "term": "", "on": { "en": "He should count the days from the day on which he took the vow", "he": "הרי זה מונה משעה שנדר" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:13:1" },
+   "14": { "text": "", "term": "Stripes for rebellious conduct: lashes set by the Sages, not by the Torah.", "at": [{ "en": "stripes for rebellious conduct", "he": "מכת מרדות" }], "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:14:1" },
+   "15": { "q": "What does \"we do not pay attention\" mean?", "text": "If he asks a sage to release him from his vow, he is not released.", "term": "", "on": { "en": "we do not pay attention to him at all", "he": "אין נזקקין לו כלל" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:15:6" },
+   "17.1": { "q": "Why can't her husband cancel it now?", "text": "Once the blood is thrown she may drink wine, so the vow no longer makes her suffer. A husband may cancel only vows that make his wife suffer.", "term": "", "on": { "en": "he cannot nullify it", "he": "אינו יכול להפר" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 4:17:1" }
   },
   "splits": { "3": ["אמר הריני נזיר כשיהיה לי בן", "ובכמה ימים משלים"], "7": ["שאם תאמר מונה עשרים"], "11": ["שהדבר ספק אם יבוא"], "17": ["במה דברים אמורים בתגלחת"] },
   "takeaways": ["Two closing shaves are never less than 30 days apart.", "Until his offerings are brought, he is still a nazir.", "Ignore your nazir vow, and you must make up those days.", "A husband can't cancel once her closing offering's blood is thrown."]
+ },
+ "Nazariteship 5": {
+  "about": "A nazir's three bans: grapes, cutting hair, and impurity from the dead.",
+  "heads": [[1, "Three things forbidden to a nazir"], [3, "Grape foods add up, other foods don't"], [8, "How many sets of lashes"], [11, "Even one hair cut brings lashes"], [15, "Impurity from the dead, and its lashes"], [20, "Causing impurity, and the extra lashes"]],
+  "notes": {
+   "2": { "text": "", "term": "Revi'it: a quarter of a log, the usual measure for drinks.", "at": [{ "en": "revi'it", "he": "רביעית" }] },
+   "3": { "q": "Don't separate bans usually stay separate?", "text": "Other forbidden foods don't add up to an olive's size together. The nazir's grape foods do, though each has its own ban.", "term": "", "on": { "en": "can be combined together", "he": "מצטרפין זה עם זה" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:3:1" },
+   "5": { "q": "What counts as \"substance\" here?", "text": "Enough real wine to count: a revi'it of it in each p'ras of the food. A taste of wine alone isn't enough for lashes.", "term": "P'ras: half a loaf, the size of three eggs.", "on": { "en": "both the flavor and substance", "he": "טעמו וממשו" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:5:1-5", "at": [{ "en": "p'ras", "he": "פרס" }] },
+   "6": { "q": "Why mention fat and blood?", "text": "Fat and blood are forbidden by the Torah too, yet a mixture with no taste of them is allowed. The nazir's bans are no stricter.", "term": "", "on": { "en": "should not be considered more severe than", "he": "לא יהיה זה חמור מחלב ודם" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:6:1" },
+   "7": { "text": "", "term": "Stripes for rebellious conduct: lashes set by the Sages, not by the Torah.", "at": [{ "en": "stripes for rebellious conduct", "he": "מכת מרדות" }], "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:7:2" },
+   "8.1": { "q": "Is fresh grape juice \"wine\"?", "text": "Yes: even just squeezed, before it ferments, it counts as wine, so he is lashed for it.", "term": "", "on": { "en": "even if he squeezed a cluster of grapes", "he": "ואפלו סחט אשכול" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:8:1" },
+   "9": { "q": "Aren't wine and vinegar two drinks?", "text": "The verse mentions vinegar only to say wine stays forbidden even once it sours. It is not a separate drink, so there is one ban.", "term": "", "on": { "en": "He shall not drink vinegar of wine", "he": "חמץ יין וחמץ שכר לא ישתה" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:9:2-3" },
+   "11": { "q": "Why is the one who cuts lashed too?", "text": "The verse says \"a razor will not pass over his head,\" not \"he will not pass a razor.\" So the ban is on the cutting itself, whoever does it.", "term": "", "on": { "en": "the person who cuts his hair", "he": "אחד המגלח" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:11:4" },
+   "12": { "q": "Why no lashes for using a potion?", "text": "Lashes are only for cutting the way a razor does. A potion isn't like a razor, so he breaks only the mitzvah to let his hair grow.", "term": "", "on": { "en": "he is not liable for lashes", "he": "אינו לוקה" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:12:2" },
+   "14": { "text": "", "term": "Earth here: a powder that makes hair fall out.", "at": [{ "en": "earth", "he": "באדמה" }], "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:14:1" },
+   "15": { "q": "What does \"impurity for which he must shave\" mean?", "text": "Some kinds of impurity from the dead undo his days: he shaves, brings offerings and starts again. Others only make him wait until he is pure.", "term": "", "on": { "en": "for which he is required to shave", "he": "בין בטמאות שהוא מגלח עליהן" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:15:2-4" },
+   "17": { "q": "What does \"already desecrated\" mean?", "text": "He never left the first impurity, so touching another body is no new act of becoming impure.", "term": "", "on": { "en": "has already been desecrated", "he": "שהרי מחלל ועומד" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:17:3" },
+   "18": { "q": "Why does a closed chest matter?", "text": "A large closed chest keeps impurity out, so he stays pure inside. Once it is opened, he is under one roof with the body: impure and \"entering\" at once.", "term": "", "on": { "en": "while he is in a closed container, chest, or closet", "he": "בשדה תבה ומגדל" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:18:1-2" },
+   "20.1": { "q": "What is the \"stumbling block\" ban?", "text": "Causing or helping someone to sin breaks this ban. No lashes are given for it, since it covers many kinds of acts.", "term": "", "on": { "en": "placing a stumbling block in front of the blind", "he": "ולפני עור לא תתן מכשל" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:20:1" },
+   "20.2": { "q": "But one who shaves a nazir is lashed: why not here?", "text": "For shaving, the verse forbids the razor passing, whoever does it. For impurity it says \"he defiles,\" so only the nazir himself is lashed.", "term": "", "on": { "en": "He defiles his Nazirite head", "he": "וטמא את ראש נזרו" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:20:2" },
+   "21.1": { "q": "How is vowing in a cemetery a \"delay\"?", "text": "Staying there counts as a deed: it keeps his pure nazir days from starting.", "term": "", "on": { "en": "if he took a nazirite vow while in a cemetery", "he": "וכן אם נדר בבית הקברות" }, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Nazariteship 5:21:1-2" }
+  },
+  "splits": { "3": ["כיצד הרי שצרף ענבים"], "4": ["כיצד יין שנתערב בדבש"], "8": ["וכן אם אכל כזית זג"], "10": ["מדברי סופרים שאסור לנזיר"], "20": ["ולמה לא ילקה המטמא"], "21": ["הא למדת שהנזיר", "לא יטמא ומשום", "לא יחל דברו ומשום", "ומשום לא תאחר לשלמו"] },
+  "takeaways": ["A nazir avoids grapes, haircuts, and impurity from the dead.", "All grape foods add up to the measure together.", "One hair cut from the root brings lashes, even for the barber.", "Making a nazir impure isn't lashed; only the nazir himself is."]
  }
 }

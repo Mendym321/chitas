@@ -850,4 +850,15 @@ export const WRITTEN = {
     ['', [['רק שהרגיל עצמו', 'has yet accustomed himself'], ['ונעשה ההרגל', 'so that the habit'], ['די לו באהבה', 'for him, too, suffices'], ['אלא אם כן', 'unless he wishes']], 'A habit can become nature'],
   ],
 },
+'Likkutei Amarim 15|9|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: a beinoni who has no inner battle isn\'t called one who "serves" G-d. Today he explains this with the Gemara\'s teaching about reviewing a lesson 101 times.',
+  summary: 'Serving G-d means going past your nature: changing it by meditating on His greatness, or keeping it in check with the hidden love. With no battle at all, that love isn\'t your service.',
+  segs: [
+    ['', [['ולא עבדו', 'while one who does not serve']], 'Who is called one who serves G-d?'],
+    ['', [['כדאיתא התם', 'as, indeed, illustrated'], ['משל משוק', 'by the example taken'], ['שנשכרים לעשר', 'used to hire themselves'], ['ולאחד עשר', 'but for eleven parasangs'], ['ולכן זאת הפעם', 'For the same reason', 'A parasang is a Persian mile. The drivers\' usual trip was ten; one more parasang doubled the price. {{src:Translator\'s note|}}'], ['היתרה על הרגילות', 'which is beyond'], ['שקולה כנגד כולן', 'is considered equivalent'], ['ועולה על גביהן', 'and even surpassing'], ['מפני שכדי לשנות', 'For in order to change', '', 'First way: meditate on G-d\'s greatness'], ['צריך לעורר', 'he must arouse'], ['לשלוט על הטבע', 'in order to gain mastery'], ['המלא דם', 'which is full of blood'], ['וזו היא עבודה', 'This is a perfect']]],
+    ['', [['למשול על ידה', 'to control, through it'], ['שזו נקרא', 'for this, too, is called', 'Unlike the first way, this doesn\'t change his nature; it only keeps it in check. {{src:Translator\'s note|}}'], ['להלחם עם הטבע', 'the waging of war'], ['על ידי שמעורר', 'by means of exciting']], 'Second way: rule it with hidden love'],
+    ['', [['אין אהבה זו', 'the said love']], 'No battle, no service'],
+  ],
+},
 };
