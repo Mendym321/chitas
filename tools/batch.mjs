@@ -522,6 +522,16 @@ if (cmd === 'plan') {
         if (a.he && !ctx._rbMark(he[i] || '', a.he, true, 0)) { err(`${t} ${h}: "${a.he}" isn't in the Hebrew of halacha ${i + 1}`); bad++; }
       });
     }
+    // An explanation on its words (`on`), opened by a tap: its words must be in that halacha too, and it
+    // names the reader's question it answers (`q`, the pop-up's label)
+    for (const [h, x] of Object.entries(g.notes || {})) {
+      if (x.on === undefined) continue;
+      if (!x.text || !x.q || typeof x.on !== 'object') { err(`${t} ${h}: "on" needs a "text" and a "q" (the reader's question it answers)`); bad++; continue; }
+      const i = +h.split('.')[0] - 1, shownEn = rambamShownEn(en[i]);
+      if (x.on.en && !ctx._rbMark(shownEn, x.on.en, false, 0)) { err(`${t} ${h}: "${x.on.en}" isn't in the English of halacha ${i + 1} (exact words, as shown)`); bad++; }
+      if (x.on.he && !ctx._rbMark(he[i] || '', x.on.he, true, 0)) { err(`${t} ${h}: "${x.on.he}" isn't in the Hebrew of halacha ${i + 1}`); bad++; }
+      if (!x.on.en || !x.on.he) { err(`${t} ${h}: "on" gives the words in both languages`); bad++; }
+    }
     // A source must be a real text: its ref has to open on Sefaria (checking that it says what the note says is the writer's job)
     for (const [h, x] of Object.entries(g.notes || {})) {
       if (!x.src && !x.ref) continue;

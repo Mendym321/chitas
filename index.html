@@ -8169,7 +8169,7 @@ function _renderRambamContent() {
       // A note: its text, and a term's meaning under it (or the term alone, when only the word needs explaining)
       const noteBox = (x0, key) => {
         // a meaning now on its word leaves the box (what wasn't found stays)
-        const x = x0 && key in left ? { ...x0, term: left[key] } : x0;
+        const x = x0 && key in left ? { ...x0, ...left[key] } : x0;
         if (!x?.text && !x?.term) return '';
         anyPlain = true;
         // Where a reason comes from beyond the Rambam's own words, its source, checked, opening on Sefaria
@@ -8289,25 +8289,34 @@ const _rbWords = [];   // (_rbMark is in js/rambam-words.js)
 // A note on a part ("4.2") is looked for in that part first
 function _rbPlaceWords(notes, num, enParts, heParts, lang) {
   const left = {};
-  Object.entries(notes).forEach(([key, x]) => {
-    if (!x?.at?.length || !x.term || (key !== String(num) && key.split('.')[0] !== String(num))) return;
-    const j0 = key.includes('.') ? +key.split('.')[1] - 1 : 0;
+  // put one note's words on the text: true where the reader will see them
+  const place = (phrase, j0, entry) => {
     const order = [...enParts.keys()].sort((a, b) => (a !== j0) - (b !== j0) || a - b);
-    const missed = [];
-    x.at.forEach(a => {
-      const id = _rbWords.push({ term: a.term || x.term, src: x.src, ref: x.ref }) - 1;
-      const put = (parts, phrase, he) => {
-        if (!phrase) return false;
-        for (const j of order) { const got = _rbMark(parts[j], phrase, he, id); if (got) { parts[j] = got; return true; } }
-        return false;
-      };
-      const onEn = lang !== 'he' && put(enParts, a.en, false);
-      const onHe = lang !== 'en' && put(heParts, a.he, true);
-      // shown where the reader reads (side by side, on either column); a word that can't be, stays in the box
-      if (!(lang === 'he' ? onHe : lang === 'en' ? onEn : onEn || onHe)) missed.push(a.term || x.term);
-    });
-    // what couldn't be placed stays in the box (all of it, where the note has one meaning for its words)
-    left[key] = missed.length ? [...new Set(missed)].join(' ') : '';
+    const id = _rbWords.push(entry) - 1;
+    const put = (parts, ph, he) => {
+      if (!ph) return false;
+      for (const j of order) { const got = _rbMark(parts[j], ph, he, id); if (got) { parts[j] = got; return true; } }
+      return false;
+    };
+    const onEn = lang !== 'he' && put(enParts, phrase.en, false);
+    const onHe = lang !== 'en' && put(heParts, phrase.he, true);
+    // shown where the reader reads (side by side, on either column)
+    return lang === 'he' ? onHe : lang === 'en' ? onEn : onEn || onHe;
+  };
+  Object.entries(notes).forEach(([key, x]) => {
+    if (!x || (key !== String(num) && key.split('.')[0] !== String(num))) return;
+    const j0 = key.includes('.') ? +key.split('.')[1] - 1 : 0;
+    const out = {};
+    // a word's meaning on its word (a word that can't be placed stays in the box)
+    if (x.at?.length && x.term) {
+      const missed = [];
+      x.at.forEach(a => { if (!place(a, j0, { term: a.term || x.term, src: x.src, ref: x.ref })) missed.push(a.term || x.term); });
+      out.term = missed.length ? [...new Set(missed)].join(' ') : '';
+    }
+    // an explanation on the words it explains, `on`: a tap opens its question and answer
+    // (where the words can't be found, it stays in the box)
+    if (x.on && x.text && place(x.on, j0, { q: x.q, text: x.text, src: x.src, ref: x.ref })) out.text = '';
+    if (Object.keys(out).length) left[key] = out;
   });
   return left;
 }
@@ -8319,6 +8328,13 @@ function _rbWord(e, id) {
   _hideRambamNote();
   if (was) return;
   document.querySelectorAll('.rb-w[data-w="' + id + '"]').forEach(s => s.classList.add('on'));
+  // An explanation: its question, then the answer
+  if (w.text) {
+    const src = w.src && w.ref ? '<p class="rn-wsrc"><a class="rb-src" data-ref="' + escapeHtml(w.ref) + '" href="https://www.sefaria.org/' + encodeURIComponent(w.ref.replace(/ /g, '_')).replace(/%2C/g, ',') + '" target="_blank" rel="noopener">' + escapeHtml(w.src) + '</a></p>' : '';
+    popup.innerHTML = (w.q ? '<p class="rn-label">' + escapeHtml(w.q) + '</p>' : '') + '<p class="rn-text">' + escapeHtml(w.text) + '</p>' + src;
+    _positionPopup(popup, e.currentTarget);
+    return;
+  }
   // "S'gan: the kohen gadol's deputy." → the word, then its meaning
   const m = String(w.term).match(/^([^:]{1,60}):\s*([\s\S]+)$/);
   const src = w.src && w.ref ? '<p class="rn-wsrc"><a class="rb-src" data-ref="' + escapeHtml(w.ref) + '" href="https://www.sefaria.org/' + encodeURIComponent(w.ref.replace(/ /g, '_')).replace(/%2C/g, ',') + '" target="_blank" rel="noopener">' + escapeHtml(w.src) + '</a></p>' : '';
