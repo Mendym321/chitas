@@ -227,6 +227,11 @@ const bodyFromKey = key => {
 };
 const noVowels = s => String(s).replace(/[֑-ֽֿ-ׇ]/g, '').normalize('NFKD').replace(/[֑-ׇ]/g, '');
 const words = s => String(s || '').split(/\s+/).filter(Boolean).length;
+// The words that carry meaning (for "does this note only repeat the text?"): 4+ letters, not the little ones
+const STOP = new Set('that this with from they their have will would been were when then than them into only also does over such some what which there these those your just like before after other while because since being where about upon each even more most much many very same'.split(' '));
+const contentWords = s => (String(s || '').toLowerCase().replace(/<[^>]+>/g, ' ').match(/[a-z']+/g) || []).filter(w => w.length > 3 && !STOP.has(w));
+// Rambam notes are written question first from this day on (earlier days are upgraded ahead of time)
+const QUESTION_FIRST_FROM = '2027-01-08';
 
 if (cmd === 'plan') {
   const rambamAi = json('data/guides/rambam-ai.json'), chumash = json('data/guides/chumash.json');
@@ -408,7 +413,7 @@ if (cmd === 'plan') {
         if (seen.has(c)) { out.push(`**${c}**: _shown above_`); continue; }
         seen.add(c);
         if (!g) { out.push(`**${c}**: _not written (the app's AI will write it)_`); continue; }
-        const notes = Object.entries(g.notes || {}).map(([h, n]) => `- ${h}: ${[n.term, n.text].filter(Boolean).join(' · ')}${n.src ? ' _(source: ' + n.src + ')_' : ''}`);
+        const notes = Object.entries(g.notes || {}).map(([h, n]) => `- ${h}: ${n.q ? '**' + n.q + '** ' : ''}${[n.term, n.text].filter(Boolean).join(' · ')}${n.on ? ' _(on "' + n.on.en + '")_' : ''}${n.src ? ' _(source: ' + n.src + ')_' : ''}`);
         out.push(`<details><summary><b>${c}</b>: ${g.about || ''}</summary>\n\n**Headings:** ${(g.heads || []).map(([h, x]) => h + '. ' + x).join(' · ')}\n\n${notes.length ? '**Notes:**\n' + notes.join('\n') + '\n\n' : ''}**Takeaways:** ${(g.takeaways || []).join(' · ')}${g.examples ? '\n\n_(includes a worked example table)_' : ''}\n\n</details>`);
       }
       out.push(`🔔 ${rem.rambam?.[chs[0]] || '_no reminder line_'}`);
@@ -490,6 +495,8 @@ if (cmd === 'plan') {
   console.log('Rambam');
   const rd = await rambamDays();
   const titles = [...new Set(dates.flatMap(iso => [...(rd[iso]?.['3'] || []), ...(rd[iso]?.['1'] || [])]))];
+  const dayOf = {};   // the first day in this run each chapter is learned
+  for (const iso of dates) for (const t of [...(rd[iso]?.['3'] || []), ...(rd[iso]?.['1'] || [])]) dayOf[t] = dayOf[t] || iso;
   for (const t of titles) {
     const g = rambamAi?.[t];
     if (!g) { warn(`${t}: no written guide (the server's AI will write one)`); continue; }
@@ -532,6 +539,19 @@ if (cmd === 'plan') {
       if (x.on.he && !ctx._rbMark(he[i] || '', x.on.he, true, 0)) { err(`${t} ${h}: "${x.on.he}" isn't in the Hebrew of halacha ${i + 1}`); bad++; }
       if (!x.on.en || !x.on.he) { err(`${t} ${h}: "on" gives the words in both languages`); bad++; }
     }
+    // Question first (docs/guides-batch.md section 3): every explanation names the reader's question it answers.
+    // Days from QUESTION_FIRST_FROM must; days written before it are upgraded ahead of time (a warning until then)
+    for (const [h, x] of Object.entries(g.notes || {})) {
+      if (!x.text) continue;
+      if (!x.q) {
+        if ((dayOf[t] || '') >= QUESTION_FIRST_FROM) { err(`${t} ${h}: a note with no "q" (the reader's question it answers): write the question first`); bad++; }
+        else warn(`${t} ${h}: an old-style note, no "q": rewrite it question-first (or drop it)`);
+      }
+      // A note that only says the halacha again: most of its words are already in that halacha's English
+      const i = +h.split('.')[0] - 1, mine = contentWords(x.text), there = new Set(contentWords(rambamShownEn(en[i] || '')));
+      const share = mine.length ? mine.filter(w => there.has(w)).length / mine.length : 0;
+      if (mine.length >= 5 && share > 0.4) warn(`${t} ${h}: ${Math.round(share * 100)}% of the note's words are already in the halacha: it may only repeat the text. The second read keeps it only if it adds what the text doesn't say`);
+    }
     // A source must be a real text: its ref has to open on Sefaria (checking that it says what the note says is the writer's job)
     for (const [h, x] of Object.entries(g.notes || {})) {
       if (!x.src && !x.ref) continue;
@@ -548,8 +568,11 @@ if (cmd === 'plan') {
       const r = ok ? { versions: [1] } : null;
       if (!r || r.error || !r.versions?.length) { err(`${t} ${h}: the source "${x.ref}" doesn't open on Sefaria`); bad++; }
     }
-    const noteCount = Object.values(g.notes || {}).filter(x => x.text).length;   // terms alone don't count
-    if (noteCount > Math.ceil(n / 2)) warn(`${t}: ${noteCount} notes for ${n} halachos (only where a reader would ask why: never a retelling)`);
+    // As many as the text needs, but one explanation per stretch of text (a halacha, or one of its parts)
+    const perPart = {};
+    for (const [h, x] of Object.entries(g.notes || {})) if (x.text) perPart[h] = (perPart[h] || 0) + 1;
+    Object.keys(perPart).filter(h => h.includes('.') && perPart[h.split('.')[0]])
+      .forEach(h => warn(`${t} ${h}: a note on part of halacha ${h.split('.')[0]} and another on the whole of it: one per stretch of text`));
     if (!(g.takeaways || []).length) warn(`${t}: no takeaways`);
     (g.takeaways || []).forEach(x => { if (words(x) > 12) warn(`${t}: a takeaway of ${words(x)} words (12 or fewer, got at a glance)`); });
     for (const [h] of g.heads || []) if (!(+h >= 1 && +h <= n)) { err(`${t}: a heading on halacha ${h}, of ${n}`); bad++; }
