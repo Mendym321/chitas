@@ -145,6 +145,10 @@ for (const f of readdirSync(dir)) {
   // Our own English: a verse each, and every word note's words found in its verse
   if (!Array.isArray(d.en) || d.en.length !== (VERSES[n] || 0) || d.en.some(s => typeof s !== 'string' || !s.trim())) bad.push(f + ': en');
   else (d.words || []).forEach(x => { if (!d.en[x.v - 1]?.includes(x.en)) bad.push(f + ': word ' + x.en + ' not in verse ' + x.v); });
+  // Supplied words are in [brackets] (shown grey); a dotted word can't cross one
+  if (Array.isArray(d.en)) d.en.forEach((s, i) => { if ((s.match(/\[/g) || []).length !== (s.match(/\]/g) || []).length || /[\u201C\u201D\u2018\u2019]/.test(s)) bad.push(f + ': brackets/quotes in verse ' + (i + 1)); });
+  (d.words || []).forEach(x => { if (/[\[\]]/.test(x.en)) bad.push(f + ': bracket inside dotted word ' + x.en); });
+  if (d.header !== undefined && (typeof d.header !== 'string' || !d.header.trim())) bad.push(f + ': header');
 }
 check('every file is complete and names its sources', bad.join('; '), '');
 

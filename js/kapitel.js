@@ -46,6 +46,12 @@ function _kpLoadData(n) {
   return fetch('/data/kapitel/' + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)
     .then(d => (_kp.data[n] = d && d.chapter === n ? d : null));
 }
+// The little Hebrew intro above the kapitel (data/tehillim-intros.json, the
+// Tehillim reader's copy), shown with our English of it. Never holds up the page.
+function _kpLoadIntros() {
+  if (_thIntroData) return Promise.resolve(_thIntroData);
+  return fetch('/data/tehillim-intros.json').then(r => r.ok ? r.json() : {}).then(x => (_thIntroData = x)).catch(() => ({}));
+}
 function _kpLoadText(n) {
   const have = typeof _psalmText !== 'undefined' && _psalmText[n];
   if (have && typeof have === 'object') return Promise.resolve(have);
@@ -105,11 +111,14 @@ const _kpVerseNum = (v, he) => '<span class="kp-n">' + (he ? _toHebrewNumeral(v)
 function _kpVerse(t, i, extra, d) {
   const v = i + 1, mark = _kp.from && v >= _kp.from && v <= _kp.to ? ' kp-mark' : '';
   const ours = d && d.en && d.en[i];
-  const en = ours ? '<p class="kp-ve">' + _kpVerseNum(v) + escapeHtml(ours) + '</p>' + _kpOtherEn(t.en[i])
+  const en = ours ? '<p class="kp-ve">' + _kpVerseNum(v) + _kpOurs(ours) + '</p>' + _kpOtherEn(t.en[i])
     : t.en[i] ? '<p class="kp-ve">' + _kpVerseNum(v) + _kpEn(t.en[i]) + '</p>' + _kpRashiMore(t.en[i]) : '';
   return '<div class="kp-v' + mark + '" data-v="' + v + '"><p class="kp-vh" dir="rtl">' + _kpVerseNum(v, true) + (t.he[i] || '') + '</p>'
     + en + (extra || '') + '</div>';
 }
+// Words our English supplies that aren't in the Hebrew are written in [brackets];
+// they show in grey, without the brackets, like Silverstein's additions.
+const _kpOurs = s => escapeHtml(s).replace(/\[([^\]]*)\]/g, '<span class="th-rashi">$1</span>');
 // Our own English (data/kapitel/<n>.json "en", written from the Hebrew following
 // Rashi, 28 Dec 2026) is the verse's English on this page. The translation picked
 // in Settings is one tap away: Silverstein whole, with Rashi's explanations.
@@ -188,18 +197,22 @@ function _kpFailed(again) {
 
 async function _kpRenderExplained() {
   const n = _kp.n, box = document.getElementById('kp-content');
-  const [d, t] = await Promise.all([_kpLoadData(n), _kpLoadText(n)]);
+  const [d, t] = await Promise.all([_kpLoadData(n), _kpLoadText(n), _kpLoadIntros()]);
   if (_kp.n !== n || _kp.tab !== 'explained' || !box.isConnected) return;
   if (!t) { box.innerHTML = _kpFailed('_kpTab(\'explained\')'); return; }
   let h = '';
   if (_kp.from) h += _kpMonthLine();
   if (d) h += '<p class="lbl">About this chapter</p><div class="kp-about">' + _kpHe(d.about) + '</div>';
   else h += '<p class="kp-soon">This chapter\'s explanation isn\'t written yet. Here are its verses, and the Meforshim tab has the meforshim on each one.</p>';
+  if (d && d.header) {
+    const he = _thIntros()[n];
+    h += '<div class="kp-hdr">' + (he ? '<p class="th-intro">' + escapeHtml(he) + '</p>' : '') + '<p class="kp-hdr-en">' + _kpOurs(d.header) + '</p></div>';
+  }
   h += t.he.map((_, i) => {
     const notes = d ? (d.notes || []).filter(x => x.v === i + 1) : [];
     return _kpVerse(t, i, notes.map(x => '<div class="kp-note"><b>' + escapeHtml(x.src) + '</b> ' + _kpHe(x.text) + '</div>').join(''), d);
   }).join('');
-  if (d) h += '<p class="kp-credit">Every note names the meforash it comes from. ' + (d.en ? 'The English of the verses is our own, translated from the Hebrew following Rashi.' : 'The English of the verses is ' + escapeHtml(_tehillimTrans().label) + '\'s.') + '</p>';
+  if (d) h += '<p class="kp-credit">Every note names the meforash it comes from. ' + (d.en ? (d.header ? 'The English of the verses and of the little intro is our own, translated from the Hebrew' : 'The English of the verses is our own, translated from the Hebrew') + ' following Rashi. Words in grey are added for the sense.' : 'The English of the verses is ' + escapeHtml(_tehillimTrans().label) + '\'s.') + '</p>';
   box.innerHTML = h;
   if (d) _kpMarkWords(d);
   _kpScrollToMark();
