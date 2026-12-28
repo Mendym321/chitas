@@ -47,10 +47,11 @@ function _kpLoadData(n) {
     .then(d => (_kp.data[n] = d && d.chapter === n ? d : null));
 }
 function _kpLoadText(n) {
-  const have = typeof _psalmText !== 'undefined' && _psalmText[n];
+  // The second English under ours: the one chosen in the gear, or Silverstein when ours is chosen
+  const other = _kpOtherTrans().id, have = other === _tehillimTrans().id && typeof _psalmText !== 'undefined' && _psalmText[n];
   if (have && typeof have === 'object') return Promise.resolve(have);
   if (_kp.text[n]) return Promise.resolve(_kp.text[n]);
-  return _fetchTehillim('Psalms.' + n).then(d => {
+  return _fetchTehillim('Psalms.' + n, other).then(d => {
     const he = _thChapters(d.he)[0] || [], en = _thChapters(d.text)[0] || [];
     return (_kp.text[n] = he.length ? { he, en } : null);
   }).catch(() => null);
@@ -102,10 +103,28 @@ function _kpTab(t) {
   (t === 'meforshim' ? _kpRenderMef : _kpRenderExplained)();
 }
 const _kpVerseNum = (v, he) => '<span class="kp-n">' + (he ? _toHebrewNumeral(v) : v) + '</span>';
-function _kpVerse(t, i, extra) {
+function _kpVerse(t, i, extra, d) {
   const v = i + 1, mark = _kp.from && v >= _kp.from && v <= _kp.to ? ' kp-mark' : '';
+  const ours = d && d.en && d.en[i];
+  const en = ours ? '<p class="kp-ve">' + _kpVerseNum(v) + _kpOurs(ours) + '</p>' + _kpOtherEn(t.en[i])
+    : t.en[i] ? '<p class="kp-ve">' + _kpVerseNum(v) + _kpEn(t.en[i]) + '</p>' + _kpRashiMore(t.en[i]) : '';
   return '<div class="kp-v' + mark + '" data-v="' + v + '"><p class="kp-vh" dir="rtl">' + _kpVerseNum(v, true) + (t.he[i] || '') + '</p>'
-    + (t.en[i] ? '<p class="kp-ve">' + _kpVerseNum(v) + _kpEn(t.en[i]) + '</p>' + _kpRashiMore(t.en[i]) : '') + (extra || '') + '</div>';
+    + en + (extra || '') + '</div>';
+}
+// Words our English supplies that aren't in the Hebrew are written in [brackets];
+// they show in grey, without the brackets, like Silverstein's additions.
+const _kpOurs = s => escapeHtml(s).replace(/\[([^\]]*)\]/g, '<span class="th-rashi">$1</span>');
+// Our own English (data/kapitel/<n>.json "en", written from the Hebrew following
+// Rashi, 28 Dec 2026) is the verse's English on this page. The translation picked
+// in Settings is one tap away: Silverstein whole, with Rashi's explanations.
+function _kpOtherEn(en) {
+  if (!en) return '';
+  const tr = _kpOtherTrans(), sv = tr.id === 'silverstein';
+  return '<details class="kp-rx"><summary>' + escapeHtml(tr.label) + '\'s English' + (sv ? ', with Rashi' : '') + '</summary><p>' + _thNotes(_kpClean(en), tr.id) + '</p></details>';
+}
+function _kpOtherTrans() {
+  const t = _tehillimTrans();
+  return t.id === 'chitas' ? TEHILLIM_TRANSLATIONS.find(x => x.id === 'silverstein') : t;
 }
 // Silverstein's English, lighter for a first read (mendel, 28 Dec 2026): Rashi's
 // explanations, which he marks with round brackets "(…)" or "[(…)]", and his
@@ -154,15 +173,15 @@ function _kpEnPlainText(en) {
 }
 // The verse as Silverstein wrote it, with Rashi's explanations, one tap away
 function _kpRashiMore(en) {
-  const parts = _tehillimTrans().id === 'silverstein' && _kpEnParts(en);
+  const parts = _kpOtherTrans().id === 'silverstein' && _kpEnParts(en);
   if (!parts || !parts.rashi.length) return '';
-  return '<details class="kp-rx"><summary>With Rashi\'s explanation</summary><p>' + _thNotes(_kpClean(en)) + '</p></details>';
+  return '<details class="kp-rx"><summary>With Rashi\'s explanation</summary><p>' + _thNotes(_kpClean(en), _kpOtherTrans().id) + '</p></details>';
 }
 const _kpClean = s => String(s).replace(/\b([LG])[\s\u00A0]+(rd|d)\b/g, '$1-$2').replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').trim();
 function _kpEn(en) {
   en = _kpClean(en);
-  const parts = _tehillimTrans().id === 'silverstein' && _kpEnParts(en);
-  if (!parts) return _thNotes(en);
+  const parts = _kpOtherTrans().id === 'silverstein' && _kpEnParts(en);
+  if (!parts) return _thNotes(en, _kpOtherTrans().id);
   const h = parts.map(([t, add]) => add ? '<span class="th-rashi">' + escapeHtml(t) + '</span>' : escapeHtml(t)).join('');
   return '<span class="th-sv">' + h.replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').replace(/([.,;:])\1+/g, '$1').trim() + '</span>';
 }
@@ -193,9 +212,9 @@ async function _kpRenderExplained() {
   else h += '<p class="kp-soon">This chapter\'s explanation isn\'t written yet. Here are its verses, and the Meforshim tab has the meforshim on each one.</p>';
   h += t.he.map((_, i) => {
     const notes = d ? (d.notes || []).filter(x => x.v === i + 1) : [];
-    return _kpVerse(t, i, notes.map(x => '<div class="kp-note"><b>' + escapeHtml(x.src) + '</b> ' + _kpHe(x.text) + '</div>').join(''));
+    return _kpVerse(t, i, notes.map(x => '<div class="kp-note"><b>' + escapeHtml(x.src) + '</b> ' + _kpHe(x.text) + '</div>').join(''), d);
   }).join('');
-  if (d) h += '<p class="kp-credit">Every note names the meforash it comes from. The English of the verses is ' + escapeHtml(_tehillimTrans().label) + '\'s.</p>';
+  if (d) h += '<p class="kp-credit">Every note names the meforash it comes from. ' + (d.en ? 'The English of the verses is our own, translated from the Hebrew following Rashi. Words in grey are added for the sense.' : 'The English of the verses is ' + escapeHtml(_tehillimTrans().label) + '\'s.') + '</p>';
   box.innerHTML = h;
   if (d) _kpMarkWords(d);
   _kpScrollToMark();
@@ -243,7 +262,7 @@ async function _kpRenderMef(keepV) {
   const n = _kp.n, box = document.getElementById('kp-content'), on = _kpPrefs().on;
   const keys = Object.keys(KP_NAMES);
   if (!keepV) box.innerHTML = _kpSkel();
-  const [t, ...got] = await Promise.all([_kpLoadText(n), ...keys.map(k => _kpLoadMef(n, k, 'he'))]);
+  const [t, d, ...got] = await Promise.all([_kpLoadText(n), _kpLoadData(n), ...keys.map(k => _kpLoadMef(n, k, 'he'))]);
   if (_kp.n !== n || _kp.tab !== 'meforshim' || !box.isConnected) return;
   if (!t) { box.innerHTML = _kpFailed('_kpTab(\'meforshim\')'); return; }
   const failed = keys.filter((k, j) => got[j] === null).map(k => KP_NAMES[k]);
@@ -254,7 +273,7 @@ async function _kpRenderMef(keepV) {
   if (failed.length) h += '<p class="kp-wait">Couldn\'t load ' + failed.join(', ') + '. <button type="button" onclick="_kpTab(\'meforshim\')">Try again</button></p>';
   h += t.he.map((_, i) => {
     const has = keys.filter((k, j) => got[j] && got[j][i] && got[j][i].length);
-    if (!has.length) return _kpVerse(t, i);
+    if (!has.length) return _kpVerse(t, i, '', d);
     const pills = '<div class="kp-pills">' + has.map(k => '<button type="button" class="' + (on.includes(k) ? 'on' : '') + '" aria-pressed="' + on.includes(k) + '" onclick="_kpToggle(\'' + k + '\',' + (i + 1) + ')">' + KP_NAMES[k] + '</button>').join('') + '</div>';
     const open = has.filter(k => on.includes(k));
     // Open ones flow together in one block, in two columns when there's enough text,
@@ -262,7 +281,7 @@ async function _kpRenderMef(keepV) {
     const total = open.reduce((n, k) => n + got[keys.indexOf(k)][i].join(' ').length, 0);
     const boxes = open.length ? '<div class="kp-page' + (total > 260 ? ' two' : '') + '" dir="rtl">' + open.map(k =>
       '<div class="kp-src"><p class="kp-mef-n">' + KP_NAMES[k] + '</p><p class="kp-mef-t">' + got[keys.indexOf(k)][i].map(_kpDH).join(' ') + '</p></div>').join('') + '</div>' : '';
-    return _kpVerse(t, i, pills + boxes);
+    return _kpVerse(t, i, pills + boxes, d);
   }).join('');
   h += '<p class="kp-credit">The meforshim as Sefaria has them, unedited.</p>';
   box.innerHTML = h;
