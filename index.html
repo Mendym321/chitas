@@ -3171,7 +3171,7 @@ function _tpmFormHTML() {
 }
 // A two-way switch in the shared look (the Language switch's .tz-seg)
 function _langSegLike(items, cur, fn) {
-  return '<div class="tz-seg" role="group">' + items.map(([v, l]) => '<button type="button"' + (v === cur ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="' + fn + '(\'' + v + '\')">' + l + '</button>').join('') + '</div>';
+  return '<div class="tz-seg" role="group">' + items.map(([v, l]) => '<button type="button"' + (/[א-ת]/.test(l) ? ' lang="he"' : '') + (v === cur ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="' + fn + '(\'' + v + '\')">' + l + '</button>').join('') + '</div>';
 }
 function _tpmTab(tab) {
   // Carry the date over: an English date becomes its Hebrew one
@@ -4417,7 +4417,7 @@ function _wnVisual(it, def) {
     return '<div class="wn-chess"><div class="wn-bd">' + sq + '</div>' + pc('wn-p1', 'bp') + pc('wn-p2', 'br') + pc('wn-p3', 'wp') + pc('wn-kn', 'wn') + '</div>';
   }
   // Sefer HaMitzvos: the language switch slides to English, and the English writes itself in under the Hebrew
-  if (it.vis === 'english') return '<div class="wn-page wn-en"><p class="wn-seg"><span>עברית</span><span>English</span><span>Both</span><i></i></p>'
+  if (it.vis === 'english') return '<div class="wn-page wn-en"><p class="wn-seg"><span lang="he">עברית</span><span>English</span><span>Both</span><i></i></p>'
     + '<p class="wn-ph">ספר המצוות · ל״ת רנא</p>'
     + '<p class="wn-he">הזהירנו מהונות קצתנו את קצתנו בדברים. והוא שנאמר לו מאמרים יכעיסוהו ויבהילוהו…</p>'
     + '<p class="wn-et">' + [...'We are forbidden to hurt one another with words. This means saying things that upset or anger a person…'].map((ch, i) => '<span style="--i:' + i + '">' + escapeHtml(ch) + '</span>').join('') + '</p></div>';
@@ -9548,7 +9548,7 @@ function _readerLangAttr(lang) {
 function _langSeg(lang, call) {
   return '<div class="tz-seg" role="group" aria-label="Language">'
     + [['he', 'עברית'], ['both', 'Both'], ['en', 'English']].map(([l, lb]) =>
-      '<button type="button"' + (lang === l ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="haptic(\'select\');' + call.replace(/LANG/g, l) + '">' + lb + '</button>').join('')
+      '<button type="button"' + (l === 'he' ? ' lang="he"' : '') + (lang === l ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ' onclick="haptic(\'select\');' + call.replace(/LANG/g, l) + '">' + lb + '</button>').join('')
     + '</div>';
 }
 
