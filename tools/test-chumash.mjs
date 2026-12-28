@@ -70,5 +70,74 @@ check('every ref is "Book ch:v-ch:v" (or several joined by |)', badFormat.slice(
 // The parsha name is shared with other features (the Chumash header, subtitles)
 check('uses app spelling ("Bereishit")', getParshaForDate(day('2026-10-10')), 'Bereishit');
 
+// ── In Israel ───────────────────────────────────────────────────────────────
+// Chitas learns the parsha read where you are. Some years Israel reads a
+// parsha a week earlier (one day of Yom Tov: after Pesach or Shavuos when the
+// Diaspora's last day is Shabbos), until the Diaspora joins two.
+const { setChumashIsrael } = vm.runInContext('({ setChumashIsrael })', ctx);
+const both = iso => { setChumashIsrael(false); const out = getChumashAliyaRef(day(iso)); setChumashIsrael(true); const il = getChumashAliyaRef(day(iso)); setChumashIsrael(false); return [out, il]; };
+const bothParsha = iso => { setChumashIsrael(false); const out = getParshaForDate(day(iso)); setChumashIsrael(true); const il = getParshaForDate(day(iso)); setChumashIsrael(false); return out + ' / ' + il; };
+console.log('In Israel (5786: Shavuos\'s second day was Shabbos 23 May 2026):');
+check('the week after Shavuos: Nasso outside Israel, Beha\'alosecha in Israel', bothParsha('2026-05-25'), 'Nasso / Beha\'alotcha');
+check('…Monday\'s Chumash in Israel is Beha\'alosecha 2', both('2026-05-25')[1], 'Numbers 8:15-8:26');
+check('…and outside Israel Nasso 2, as before', both('2026-05-25')[0], 'Numbers 4:38-4:49');
+check('a week ahead until the Diaspora joins Chukas-Balak', ['2026-06-06', '2026-06-13', '2026-06-20', '2026-06-27'].map(bothParsha).join(', '),
+  'Beha\'alotcha / Shelach, Shelach / Korach, Korach / Chukat, Chukat-Balak / Balak');
+check('then the same everywhere: Pinchas', bothParsha('2026-07-04'), 'Pinchas / Pinchas');
+check('the week of Shavuos itself is the same (Nasso)', bothParsha('2026-05-21'), 'Nasso / Nasso');
+console.log('In Israel, Simchas Torah is Shemini Atzeres (22 Tishrei):');
+check('Tue 14 Oct 2025 in Israel: the rest of Vezos and Bereishis through day 3', both('2025-10-14')[1], 'Deuteronomy 33:13-34:12|Genesis 1:1-3:21');
+check('…outside Israel it\'s still Vezos 3 that day', both('2025-10-14')[0], 'Deuteronomy 33:13-33:17');
+check('Thu 15 Oct 2025 (Simchas Torah outside Israel): Israel is on Bereishis 4', both('2025-10-15')[1], 'Genesis 3:22-4:18');
+check('…outside Israel, as before', both('2025-10-15')[0], 'Deuteronomy 33:18-34:12|Genesis 1:1-4:18');
+check('Shabbos Simchas Torah in Israel (3 Oct 2026): the last of Vezos and Bereishis\'s first aliyah', both('2026-10-03')[1], 'Deuteronomy 34:1-34:12|Genesis 1:1-2:3');
+check('…then from Sunday Bereishis in order', both('2026-10-04')[1], 'Genesis 1:1-2:3');
+
+// Every week's parsha, in Israel and outside it: each week is the same parsha
+// as the week before (a Yom Tov week) or the very next one, and every parsha
+// comes once a year in order: nothing skipped, nothing learned twice over
+const ORDER = ['Bereishit','Noach','Lech Lecha','Vayera','Chayei Sara','Toldot','Vayetzei','Vayishlach','Vayeshev','Miketz','Vayigash','Vayechi',
+  'Shemot','Vaera','Bo','Beshalach','Yitro','Mishpatim','Terumah','Tetzaveh','Ki Tisa','Vayakhel','Pekudei','Vayikra','Tzav','Shemini','Tazria','Metzora',
+  'Acharei Mot','Kedoshim','Emor','Behar','Bechukotai','Bamidbar','Nasso',"Beha'alotcha",'Shelach','Korach','Chukat','Balak','Pinchas','Matot','Masei',
+  'Devarim','Vaetchanan','Eikev',"Re'eh",'Shoftim','Ki Teitzei','Ki Tavo','Nitzavim','Vayeilech','Haazinu','Vezot Haberakhah'];
+for (const il of [false, true]) {
+  setChumashIsrael(il);
+  const bad = []; let prev = null;
+  for (let d = day('2025-10-18'); d < day('2046-08-01'); d.setDate(d.getDate() + 7)) {
+    const parts = (getParshaForDate(d) || '?').split('-');
+    if (parts.some(p => !ORDER.includes(p))) { bad.push(d.toDateString() + ' ' + parts); continue; }
+    if (prev && parts.join() !== prev.join()) {
+      const want = ORDER[(ORDER.indexOf(prev.at(-1)) + 1) % ORDER.length];
+      if (parts[0] !== want) bad.push(d.toDateString() + ': ' + parts.join('-') + ' after ' + prev.join('-'));
+    }
+    prev = parts;
+  }
+  check((il ? 'Israel' : 'outside Israel') + ': every week 2025–2046 follows on from the one before', bad.slice(0, 3).join('; '), '');
+  const missing = [], badFormat = [];
+  for (let d = day('2025-10-01'); d < day('2046-08-01'); d.setDate(d.getDate() + 1)) {
+    const ref = getChumashAliyaRef(d);
+    if (!ref) missing.push(d.toDateString()); else if (!RANGE.test(ref)) badFormat.push(ref);
+  }
+  check((il ? 'Israel' : 'outside Israel') + ': a well-formed Chumash portion every day', [missing.length, badFormat.length].join(), '0,0');
+}
+setChumashIsrael(false);
+
+// Israel never changes anything outside Israel: a fresh copy of the files
+// (never switched) gives the same answer for every day
+{
+  const fresh = {}; vm.createContext(fresh);
+  for (const f of ['../js/chumash-data.js', '../js/chumash.js']) vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), fresh);
+  const f = vm.runInContext('({ getChumashAliyaRef, getChumashDayLabel })', fresh);
+  setChumashIsrael(true); setChumashIsrael(false);
+  const diff = [];
+  let ilDays = 0;
+  for (let d = day('2025-10-01'); d < day('2046-08-01'); d.setDate(d.getDate() + 1)) {
+    if (f.getChumashAliyaRef(d) !== getChumashAliyaRef(d) || f.getChumashDayLabel(d) !== getChumashDayLabel(d)) diff.push(d.toDateString());
+    setChumashIsrael(true); if (getChumashAliyaRef(d) !== f.getChumashAliyaRef(d)) ilDays++; setChumashIsrael(false);
+  }
+  check('outside Israel: every day 2025–2046 exactly as before (switched on and off again)', diff.slice(0, 3).join(', '), '');
+  check('Israel differs only on a few weeks a year (fewer than 1 day in 12)', ilDays > 300 && ilDays < 7300 / 12, true);
+}
+
 console.log(failed ? `\n${failed} FAILED` : '\nAll tests passed');
 process.exit(failed ? 1 : 0);
