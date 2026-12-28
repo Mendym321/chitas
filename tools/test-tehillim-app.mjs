@@ -83,8 +83,10 @@ ok('the gear\'s switch agrees with the page\'s (Hebrew)', await page.evaluate(()
 await page.evaluate(() => _setTehillimLang('en'));
 ok('English: the people stay', await personal(), ['For Rebbe', 'For Rebbetzin', 'For Devorah']);
 ok('English: no Hebrew intro', await page.evaluate(() => document.querySelectorAll('.th-intro').length), 0);
+ok('English: our English of the intro instead (126), under the number', await page.evaluate(() => { const e = document.querySelector('#tehillim-personal .th-ch-num + .th-intro-en'); return e && e.textContent.slice(0, 30); }), "It speaks of the future, and c");
 await page.evaluate(() => _setReaderLang('tehillim', 'both'));
 ok('Both from the gear: the people stay', (await personal()).length, 3);
+ok('Both: the Hebrew intro, then our English of it', await page.evaluate(() => !!document.querySelector('#tehillim-personal .th-intro + .th-intro-en')), true);
 await page.evaluate(() => document.querySelector('#native-reader-content .th-chapter:not(#tehillim-personal *)')?.scrollIntoView()); await page.waitForTimeout(400);
 await page.screenshot({ path: new URL('./.look/tehillim-both.png', import.meta.url).pathname }).catch(() => {});
 ok('Both is side by side: English left, Hebrew right', await page.evaluate(() => { const r = document.querySelector('.th-row'); const [en, he] = r.children; return [getComputedStyle(r).display, en.getBoundingClientRect().left < he.getBoundingClientRect().left, en.classList.contains('th-en')]; }), ['grid', true, true]);
@@ -216,7 +218,7 @@ console.log('Translation:');
   const our84 = JSON.parse(await readFile(new URL('../data/kapitel/84.json', import.meta.url), 'utf8')).en[2];
   await p.waitForFunction(() => document.querySelector('#native-reader-content .th-add'), null, { timeout: 5000 }).catch(() => {});
   ok('ours first: 84:3 is our English', (await v3())?.[0], '3' + our84.replace(/[\[\]]/g, ''));
-  ok('ours: the words it supplies are grey, without brackets', await p.evaluate(() => { const a = document.querySelector('#native-reader-content .th-add'); return !!a && !/[\[\]]/.test(document.querySelector('#native-reader-content .th-en').textContent) && getComputedStyle(a).color !== getComputedStyle(a.closest('.th-en')).color; }), true);
+  ok('ours: the words it supplies are grey, without brackets', await p.evaluate(() => { const a = document.querySelector('#native-reader-content .th-en .th-add'); return !!a && !/[\[\]]/.test(document.querySelector('#native-reader-content .th-en').textContent) && getComputedStyle(a).color !== getComputedStyle(a.closest('.th-en')).color; }), true);
   ok('ours: the gear lists it first, chosen', await p.evaluate(() => { openReaderSettings(); const b = [...document.querySelectorAll('#rs-section-opts button')].find(b => b.querySelector('svg polyline') && /Chitas|Koren|Silverstein/.test(b.textContent)); return b?.textContent; }), 'ChitasPlain English, following Rashi');
   await p.evaluate(() => { closeReaderSettings?.(); _setTehillimTranslation('silverstein'); });
   await p.waitForFunction(() => /destroyed courts/.test(document.getElementById('native-reader-content').textContent), null, { timeout: 5000 }).catch(() => {});
@@ -245,6 +247,27 @@ console.log('Translation:');
   await p.waitForFunction(() => /dwelling places/.test(document.getElementById('native-reader-content').textContent), null, { timeout: 5000 }).catch(() => {});
   ok('Koren from the gear: the text comes again in Koren, not bold', [(await v3())?.[0].slice(0, 30), (await v3())?.[2]], ['3My soul longs, indeed, it fai', null]);
   ok('the gear shows Koren chosen', await p.evaluate(() => [...document.querySelectorAll('#rs-section-opts button')].find(b => b.querySelector('svg polyline') && /Koren|Silverstein/.test(b.textContent))?.textContent), 'KorenThe Koren Jerusalem Bible');
+  ok('no errors', p.__errors, []);
+  await p.close();
+}
+
+// Silverstein, tapped before ours was the default, moves to ours once, quietly; Koren and a later pick stay
+console.log('Moving to our English:');
+for (const [saved, t, want, note] of [['silverstein', 5, 'chitas', true], ['silverstein', Date.parse('2026-12-29T09:00:00Z'), 'silverstein', false], ['koren', 5, 'koren', false]]) {
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+  p.__errors = []; p.on('pageerror', e => p.__errors.push(e.message.split('\n')[0]));
+  await p.route(u => !u.href.startsWith(url), r => r.request().url().includes('hebcal') ? r.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: { items: [] } }) : r.abort());
+  await p.addInitScript(([v, t]) => { try { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1');
+    localStorage.setItem('chitas_lang_tehillim', 'en');
+    localStorage.setItem('chitas_tehillim_translation', v);
+    localStorage.setItem('chitas_prefs_known', JSON.stringify({ chitas_tehillim_translation: { v, t } }));
+    localStorage.setItem('chitas_v78', JSON.stringify({ uid: '', name: 'M', rambamTrack: '3', started: true, done: {} })); } } catch {} }, [saved, t]);
+  await p.goto(url, { waitUntil: 'load' });
+  const got = await p.evaluate(() => [localStorage.getItem('chitas_tehillim_translation'), /plain English/.test(_thHintHTML())]);
+  ok(saved + (t > 5 ? ' picked after the change' : '') + ': ' + want + ', no pop-up', got, [want, false]);
+  if (note) {
+    ok('the move is dated at the change, so a later pick elsewhere wins', await p.evaluate(() => JSON.parse(localStorage.getItem('chitas_prefs_known')).chitas_tehillim_translation), { v: 'chitas', t: Date.parse('2026-12-28T18:35:00Z') });
+  }
   ok('no errors', p.__errors, []);
   await p.close();
 }

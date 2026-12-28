@@ -993,6 +993,9 @@ html.reader-open, html.reader-open body { overflow: hidden; }
    full width, close under the chapter number, last line centred, black */
 .th-intro { direction:rtl; text-align:justify; text-align-last:center; font-family:'OTSiddur','Shlomo','Noto Serif Hebrew',serif; font-size:calc(12.5px * var(--rf-scale, 1)); line-height:1.32; color:var(--t1); margin:-2px 0 2px; word-spacing:.15em; }
 .th-intro + .th-text { margin-top:3px; }   /* the verses close under it, as printed */
+/* Our English of it: the same small centred line, in the reading font */
+.th-intro-en { direction:ltr; text-align:center; font-family:var(--read-font); font-size:calc(13.5px * var(--rf-scale, 1)); line-height:1.4; color:var(--t1); opacity:.85; margin:0 0 6px; text-wrap:pretty; }
+.th-intro + .th-intro-en { margin-top:4px; }
 .th-chapter.he .th-day { font-family:'OTSiddur','Shlomo',serif; font-size:calc(12px * var(--rf-scale, 1)); text-align:right; }
 .th-dn { font-size:1.25em; }   /* "יום כה": a small line, the number a little larger than the word, as in a printed Tehillim */
 .th-day.th-who { font-size:calc(11px * var(--rf-scale, 1)); color:var(--t2); }   /* a personal chapter's names: quieter than the day's line */
@@ -1042,10 +1045,6 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .kp-about { background:var(--card); border-radius:var(--r-m); padding:14px 16px; font:400 17px/1.55 var(--read-font); color:var(--t1); margin-bottom:6px; }
 .kp-soon, .kp-month { font:500 var(--fs-2)/1.45 var(--ui-font); color:var(--t2); background:color-mix(in srgb, var(--c-tehillim) 8%, var(--card)); border-radius:14px; padding:10px 12px; margin-bottom:8px; }
 .kp-month b { color:var(--t1); }
-.kp-hdr { margin:18px 0 2px; }
-.kp-hdr .th-intro { margin:0 0 6px; }
-.kp-hdr-en { font:italic 400 calc(15px * var(--rf-scale, 1))/1.45 var(--read-font); color:var(--t2); text-align:center; }
-.kp-hdr-en .th-rashi { color:inherit; opacity:.75; }
 .kp-v { padding:16px 0; border-bottom:1px solid var(--border); }
 .kp-v:last-of-type { border-bottom:none; }
 .kp-v.kp-mark { background:color-mix(in srgb, var(--c-tehillim) 9%, var(--bg)); margin:0 -18px; padding:16px 18px; }
@@ -6823,10 +6822,31 @@ window._cloudPrefsIn = p => {
   }
   if (moved) try { localStorage.setItem('chitas_prefs_known', JSON.stringify(known)); } catch {}
   if (came.length) setTimeout(() => _redrawForPrefs(came), 50);
+  _thMoveToOurs();
   // Newer here than in the account (or not there yet): send
   for (const k in known) if (_isPrefKey(k) && (known[k].t || 0) > ((p[k] && p[k].t) || 0)) _prefsOut[k] = known[k];
   if (Object.keys(_prefsOut).length) _prefsSoon();
 };
+// Our own Tehillim English became the default on 28 Dec 2026. Before that, a tap on
+// Silverstein (then the default) changed nothing, so it isn't taken as a real choice:
+// that's moved to ours, once, quietly (mendel: no note). The move is dated
+// at the change, so Silverstein picked again from then on, on any device, wins over it.
+const TH_OURS_SINCE = Date.parse('2026-12-28T18:35:00Z');
+function _thMoveToOurs() {
+  const k = 'chitas_tehillim_translation';
+  try {
+    if (localStorage.getItem(k) !== 'silverstein') return;
+    if (localStorage.getItem('chitas_prefs_known') === null) _prefsNoticed();   // the first look dates the rest long ago
+    const known = _prefsKnown();
+    if (known[k] && known[k].v === 'silverstein' && (known[k].t || 0) >= TH_OURS_SINCE) return;
+    localStorage.setItem(k, 'chitas');
+    known[k] = { v: 'chitas', t: TH_OURS_SINCE }; _prefsOut[k] = known[k];
+    localStorage.setItem('chitas_prefs_known', JSON.stringify(known));
+    if (typeof _dropTexts === 'function') _dropTexts('tehillim');
+    if (typeof _psalmText !== 'undefined') Object.keys(_psalmText).forEach(x => delete _psalmText[x]);
+  } catch {}
+}
+_thMoveToOurs();
 
 // The reader a choice belongs to ('tehillim', 'extra_hayomYom', …), or null (the Omer's)
 const _prefSid = k => /^chitas_lang_extra_/.test(k) ? 'extra_' + k.slice(18)
@@ -8856,13 +8876,15 @@ function _toHebrewNumeral(n) {
 
 // The short intro above each chapter (data/tehillim-intros.json). Loaded once
 // the first time a chapter is drawn; when it arrives the reader is drawn again.
-let _thIntroData = null, _thIntroLoading = false;
+// With it, our English of each (data/tehillim-intros-en.json), for the English layouts.
+let _thIntroData = null, _thIntroEn = null, _thIntroLoading = false;
 function _thIntros() {
   if (_thIntroData) return _thIntroData;
   if (!_thIntroLoading) {
     _thIntroLoading = true;
-    fetch('/data/tehillim-intros.json').then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)))
-      .then(d => { _thIntroData = d; if (_rv.sid === 'tehillim') _renderTehillimContent(); })
+    const get = f => fetch('/data/' + f).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
+    Promise.all([get('tehillim-intros.json'), get('tehillim-intros-en.json').catch(() => ({}))])
+      .then(([d, en]) => { _thIntroEn = en; _thIntroData = d; if (_rv.sid === 'tehillim') _renderTehillimContent(); })
       .catch(() => { _thIntroLoading = false; });   // try again next time
   }
   return {};
@@ -8960,9 +8982,13 @@ function _thChapterHTML(ch, lang, line, isWho) {
   const verses = isHe ? ch.he : ch.en;
   let v = '<div class="th-chapter' + (isHe ? ' he' : '') + '">'
     + '<p class="th-ch-num">' + (isHe ? _toHebrewNumeral(ch.psalmNum) + '.' : 'Psalm ' + ch.psalmNum) + '</p>';
-  // The chapter's short intro (Hebrew layouts only; 10 chapters have none)
-  const intro = isHe && (!ch.startVerse || ch.startVerse === 1) && _thIntros()[ch.psalmNum];
+  // The chapter's short intro (10 chapters have none): the Hebrew in the Hebrew
+  // layouts, our English of it in English and Both
+  const atStart = !ch.startVerse || ch.startVerse === 1;
+  const intro = isHe && atStart && _thIntros()[ch.psalmNum];
   if (intro) v += '<p class="th-intro">' + escapeHtml(intro) + '</p>';
+  const introEn = lang !== 'he' && atStart && (_thIntros(), _thIntroEn || {})[ch.psalmNum];
+  if (introEn) v += '<p class="th-intro-en">' + _thNotes(introEn, 'chitas') + '</p>';
   if (line) v += '<p class="th-day' + (isWho ? ' th-who' : '') + '">' + line + '</p>';
   if (isBoth) {
     // Each passuk side by side, English left and Hebrew right, lined up verse
