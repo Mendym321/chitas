@@ -3130,19 +3130,10 @@ function _personalPsalmsHTML(lang) {
 // Until someone adds a person of their own (or says not now), a small card at
 // the top says what Personal Tehillim is, with the way in. Quiet: once, and then it's gone for good.
 function _thHintHTML() {
-  // Moved from Silverstein to our English (_thMoveToOurs): said once, where the English shows
-  let ours = false;
-  try { ours = localStorage.getItem('chitas_th_ours_note') === '1' && (localStorage.getItem('chitas_lang_tehillim') || 'he') !== 'he'; } catch (e) {}
-  if (ours) return '<div class="th-hint" id="th-hint"><p class="th-hint-t"><b>Tehillim in plain English</b> The English is now our own, translated from the Hebrew following Rashi. Rabbi Silverstein\'s is still in the gear.</p>'
-    + '<div class="th-hint-b"><button type="button" class="th-hint-add" onclick="_thOursNoteOff()">Got it</button><button type="button" class="th-hint-no" onclick="_thOursNoteOff();_setTehillimTranslation(\'silverstein\')">Keep Silverstein</button></div></div>';
   if ((user.tehillimPeople || []).length) return '';
   try { if (localStorage.getItem('chitas_th_hint_off')) return ''; } catch (e) {}
   return '<div class="th-hint" id="th-hint"><p class="th-hint-t"><b>Personal Tehillim</b> Add your own chapter, and your family\'s.</p>'
     + '<div class="th-hint-b"><button type="button" class="th-hint-add" onclick="_openTehillimPeopleManager()">Add people</button><button type="button" class="th-hint-no" onclick="_thHintOff()">Not now</button></div></div>';
-}
-function _thOursNoteOff() {
-  try { localStorage.removeItem('chitas_th_ours_note'); } catch (e) {}
-  document.getElementById('th-hint')?.remove();
 }
 function _thHintOff() {
   try { localStorage.setItem('chitas_th_hint_off', '1'); } catch (e) {}
@@ -6838,7 +6829,7 @@ window._cloudPrefsIn = p => {
 };
 // Our own Tehillim English became the default on 28 Dec 2026. Before that, a tap on
 // Silverstein (then the default) changed nothing, so it isn't taken as a real choice:
-// that's moved to ours, once, with a note in the reader (mendel). The move is dated
+// that's moved to ours, once, quietly (mendel: no note). The move is dated
 // at the change, so Silverstein picked again from then on, on any device, wins over it.
 const TH_OURS_SINCE = Date.parse('2026-12-28T18:35:00Z');
 function _thMoveToOurs() {
@@ -6851,7 +6842,6 @@ function _thMoveToOurs() {
     localStorage.setItem(k, 'chitas');
     known[k] = { v: 'chitas', t: TH_OURS_SINCE }; _prefsOut[k] = known[k];
     localStorage.setItem('chitas_prefs_known', JSON.stringify(known));
-    localStorage.setItem('chitas_th_ours_note', '1');
     if (typeof _dropTexts === 'function') _dropTexts('tehillim');
     if (typeof _psalmText !== 'undefined') Object.keys(_psalmText).forEach(x => delete _psalmText[x]);
   } catch {}

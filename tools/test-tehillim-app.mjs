@@ -251,7 +251,7 @@ console.log('Translation:');
   await p.close();
 }
 
-// Silverstein, tapped before ours was the default, moves to ours once, with a note; Koren and a later pick stay
+// Silverstein, tapped before ours was the default, moves to ours once, quietly; Koren and a later pick stay
 console.log('Moving to our English:');
 for (const [saved, t, want, note] of [['silverstein', 5, 'chitas', true], ['silverstein', Date.parse('2026-12-29T09:00:00Z'), 'silverstein', false], ['koren', 5, 'koren', false]]) {
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
@@ -263,12 +263,10 @@ for (const [saved, t, want, note] of [['silverstein', 5, 'chitas', true], ['silv
     localStorage.setItem('chitas_prefs_known', JSON.stringify({ chitas_tehillim_translation: { v, t } }));
     localStorage.setItem('chitas_v78', JSON.stringify({ uid: '', name: 'M', rambamTrack: '3', started: true, done: {} })); } } catch {} }, [saved, t]);
   await p.goto(url, { waitUntil: 'load' });
-  const got = await p.evaluate(() => [localStorage.getItem('chitas_tehillim_translation'), _thHintHTML().includes('plain English')]);
-  ok(saved + (t > 5 ? ' picked after the change' : '') + ': ' + want + (note ? ', with the note' : ''), got, [want, note]);
+  const got = await p.evaluate(() => [localStorage.getItem('chitas_tehillim_translation'), /plain English/.test(_thHintHTML())]);
+  ok(saved + (t > 5 ? ' picked after the change' : '') + ': ' + want + ', no pop-up', got, [want, false]);
   if (note) {
     ok('the move is dated at the change, so a later pick elsewhere wins', await p.evaluate(() => JSON.parse(localStorage.getItem('chitas_prefs_known')).chitas_tehillim_translation), { v: 'chitas', t: Date.parse('2026-12-28T18:35:00Z') });
-    await p.evaluate(() => _thOursNoteOff());
-    ok('Got it: the note is gone for good', await p.evaluate(() => _thHintHTML().includes('plain English')), false);
   }
   ok('no errors', p.__errors, []);
   await p.close();
