@@ -53,8 +53,8 @@ function notify(paths) {
   for (const w of watchers) if (paths.includes(w.path))
     w.page.evaluate(([p, d]) => window.__fsPush(p, d), [w.path, DB.get(w.path) || null]).catch(() => {});
 }
-async function open(time, { uid = 'ann', name = 'Ann Cohen', lw = false, query = '', guest = false, days = {}, stopped = null } = {}) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 3 : 1 });
+async function open(time, { uid = 'ann', name = 'Ann Cohen', lw = false, query = '', guest = false, days = {}, stopped = null, tz } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: SHOTS ? 3 : 1, ...(tz ? { timezoneId: tz } : {}) });
   const page = await ctx.newPage();
   await page.clock.install({ time });
   page.on('pageerror', e => pageErrors.push(e.message));
@@ -208,6 +208,27 @@ console.log('Shabbos:');
   await eve.evaluate(() => _lw.friend('dov')); await tick(eve, 600);
   ok('…and there\'s no reminder to send', await eve.evaluate(() => !!document.getElementById('lw-nudge')), false);
   await eve.context().close();
+}
+
+console.log('Friends in different timezones:');
+{
+  // Kim is in New York: Tuesday 22 Dec, 10 pm. For Lev and Moe in Jerusalem
+  // it's already Wednesday 5 am, past the 4 am switch: their cards say the 23rd.
+  const none = { chumash: false, tehillim: false, tanya: false, rambam: false };
+  DB.set('lw/kim', { n: 'Kim', d: '2026-12-22', p: none, full: [], with: ['lev', 'moe'], t: 'now' });
+  DB.set('lw/lev', { n: 'Lev', d: '2026-12-23', p: none, full: ['2026-12-22', '2026-12-21'], with: ['kim'], t: 'now' });
+  DB.set('lw/moe', { n: 'Moe', d: '2026-12-23', p: none, full: ['2026-12-21'], with: ['kim'], t: 'now' });
+  const kim = await open(new Date('2026-12-23T03:00:00Z'), { uid: 'kim', name: 'Kim', lw: true, tz: 'America/New_York', days: fullDays(['2026-12-21']) });
+  await tick(kim, 1000);
+  ok('it\'s still the 22nd for Kim', await kim.evaluate(() => dateISO(appNow())), '2026-12-22');
+  ok('a friend who finished Kim\'s today before their day moved on shows Done, not "Not started"', await text(kim, '#lw-row .lw-f:nth-child(1)'), 'L Lev ✓ Done');
+  ok('one who didn\'t: their day is over (not "Not started yet today")', await text(kim, '#lw-row .lw-f:nth-child(2)'), 'M Moe Day over');
+  await kim.evaluate(() => _lw.friend('moe')); await tick(kim, 600);
+  ok('…tapped: says why, and offers no reminder for a day that\'s over', [await text(kim, '#lw-card .st'), await kim.evaluate(() => !!document.getElementById('lw-nudge'))], ['It\'s already the next day where they are', false]);
+  await kim.evaluate(() => _lw.close()); await tick(kim, 400);
+  await markAll(kim); await tick(kim, 1500);
+  ok('days in a row together still count across the timezones', await kim.evaluate(() => { _lw.friend('lev'); return document.querySelector('#lw-card .tog')?.innerText || ''; }), 'You\'ve both learned 2 days in a row');
+  await kim.context().close();
 }
 
 console.log('Stopping:');

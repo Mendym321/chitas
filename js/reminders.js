@@ -54,6 +54,18 @@ function reminderPlans(times, now, done = {}) {
   return plan.sort((x, y) => x.at - y.at);
 }
 
+// How the phone is told when a reminder goes off. On iPhone, as a clock time
+// on a date ("8:00 on 3 January"): the iPhone reads that in whatever timezone
+// it's in when the day comes, so after a flight the reminder still rings at
+// 8:00 where you are, and Shabbos is Shabbos where you are, even before the
+// app is opened there. The Android plugin can only take an exact moment
+// (8:00 in the timezone the phone was in when the app last set it), so there
+// the times catch up the next time the app is opened.
+function reminderSchedule(at, localTime) {
+  if (!localTime) return { at, allowWhileIdle: true };
+  return { on: { year: at.getFullYear(), month: at.getMonth() + 1, day: at.getDate(), hour: at.getHours(), minute: at.getMinutes() }, allowWhileIdle: true };
+}
+
 // A reminder that hasn't matched your days: its section wasn't learned on any
 // of the last 7 learning days (Shabbos and Yom Tov don't count). → the
 // section, or null. pastDone: { '2026-10-27': { tanya: true }, … }
