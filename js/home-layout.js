@@ -7,6 +7,13 @@
 // (the dedication, the Omer, Welcome back, Nittel, Friday's Shnayim Mikra)
 // goes with Chitas, so it's never lost by hiding something.
 //
+// Editing works like the iPhone's Home Screen (Dec 2026, mendel: "learn from
+// Apple"): hold any block (or tap Edit Home at the foot) and the blocks
+// wiggle; a − on a corner hides one; hold and drag one to move it, and the
+// others slide out of its way; the blocks that come in sizes have Apple's
+// corner handle (tap or drag it); + opens a gallery of what's hidden, with
+// Roomy / Compact and, at its foot, Reset Home layout; Done ends it.
+//
 // Sizes: Chitas Big (the four colour tiles) or Small (one row of four); Hayom
 // Yom a few lines or one; each More learning sefer Small (two across) or Big
 // (a full colour tile, first in the row). "Compact" sets the first two to the
@@ -72,208 +79,277 @@ function _hbTiles() {
   // Big ones first, in the order they were added; the rest as before
   tiles.filter(t => t.classList.contains('big')).concat(tiles.filter(t => !t.classList.contains('big'))).forEach(t => box.appendChild(t));
   tiles.forEach(t => {
-    let seg = t.querySelector(':scope > .hb-tsz');
-    if (!arr) { seg?.remove(); return; }
-    if (!seg) { seg = document.createElement('div'); seg.className = 'tz-seg hb-tsz'; seg.dataset.hm = '1'; t.appendChild(seg); }
-    const on = t.classList.contains('big');
-    seg.innerHTML = '<button type="button" data-hm="1" class="' + (on ? '' : 'on') + '" onclick="event.stopPropagation();_hbTileSize(\'' + t.dataset.id + '\',false)">Small</button>'
-      + '<button type="button" data-hm="1" class="' + (on ? 'on' : '') + '" onclick="event.stopPropagation();_hbTileSize(\'' + t.dataset.id + '\',true)">Big</button>';
+    let arc = t.querySelector(':scope > .hb-rs');
+    if (!arr) { arc?.remove(); return; }
+    if (!arc) t.insertAdjacentHTML('beforeend', _hbArc('_hbTileSize(\'' + t.dataset.id + '\')', t.classList.contains('big') ? 'Make ' + (EXTRA_TRACK_DEFS?.[t.dataset.id]?.label || '') + ' small' : 'Make ' + (EXTRA_TRACK_DEFS?.[t.dataset.id]?.label || '') + ' big'));
   });
 }
 function _hbTileSize(id, big) {
   const L = homeLayout();
+  if (big === undefined) big = !L.big.includes(id);   // the corner handle: tap to switch
   L.big = L.big.filter(x => x !== id);
   if (big) L.big.push(id);
-  _hbSave(L);
+  _hbFlipAll(() => _hbSave(L));
 }
 
-// ── Arranging ────────────────────────────────────────────────────────────────
-// "Arrange Home" (the link at the foot of Home) turns Home into its own editor:
-// each block gets a grip to drag it and a − to hide it, the blocks that come in
-// sizes get the same segmented bar as everywhere else, hidden blocks wait in a
-// tray with a + to bring them back, and a bar at the bottom has Done. Taps on
-// the blocks themselves do nothing meanwhile.
-let _hbUndo = null;
+// ── Editing ──────────────────────────────────────────────────────────────────
+const HB_SIZED = { chitas: 1, hayomYom: 1 };
+const _hbOn = () => document.documentElement.classList.contains('hm-arr');
+const _hbBuzz = ms => { try { navigator.vibrate?.(ms); } catch (e) {} };
+const _HB_ARC = '<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M35 13a22 22 0 0 1-22 22" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="7.5" stroke-linecap="round"/><path d="M35 13a22 22 0 0 1-22 22" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>';
+const _hbArc = (fn, label) => '<button type="button" class="hb-rs" data-hm="1" aria-label="' + label + '" onclick="event.stopPropagation();' + fn + '">' + _HB_ARC + '</button>';
+
 function openArrangeHome() {
   try { if (!document.getElementById('tab-learn')?.classList.contains('active')) switchTab('learn'); } catch (e) {}
-  _hbUndo = null;
+  if (_hbOn()) return;
   document.documentElement.classList.add('hm-arr');
   window._hmArr = true;
-  if (!document.getElementById('hm-head')) {
-    const head = document.createElement('div');
-    head.id = 'hm-head';
-    document.getElementById('tab-learn').prepend(head);
-  }
-  if (!document.getElementById('hm-bar')) {
-    const bar = document.createElement('div');
-    bar.id = 'hm-bar';
-    bar.innerHTML = '<button type="button" id="hm-reset" onclick="_hbReset()">Back to how it was</button><button type="button" class="hm-done" onclick="closeArrangeHome()">Done</button>';
-    document.body.appendChild(bar);
-  }
+  const tab = document.getElementById('tab-learn');
+  if (!document.getElementById('hm-top')) tab.insertAdjacentHTML('afterbegin', '<div id="hm-top">'
+    + '<button type="button" class="hm-plus" aria-label="Add to Home" onclick="openHomeGallery()"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>'
+    + '<span class="hm-hint">Hold and drag to move</span>'
+    + '<button type="button" class="hm-done" onclick="closeArrangeHome()">Done</button></div>');
   homeLayoutApply();
-  window.scrollTo({ top: 0 });
+  _hbBuzz(12);
   document.addEventListener('keydown', _hbEsc);
 }
 function closeArrangeHome() {
   if (_hbDrag) _hbDragEnd();
+  document.getElementById('hm-gallery')?.remove();
   document.documentElement.classList.remove('hm-arr');
   window._hmArr = false;
-  document.getElementById('hm-head')?.remove();
-  document.getElementById('hm-bar')?.remove();
-  document.getElementById('hm-tray')?.remove();
-  document.querySelectorAll('#hb-list .hb-ctl, #hb-list .hb-sz, #hb-list .hb-ph').forEach(e => e.remove());
+  document.getElementById('hm-top')?.remove();
+  document.querySelectorAll('#hb-list .hb-ctl, #hb-list .hb-rs, #hb-list .hb-ph').forEach(e => e.remove());
+  document.querySelectorAll('#hb-list > .hb').forEach(b => { b.removeAttribute('tabindex'); b.removeAttribute('aria-label'); });
   document.removeEventListener('keydown', _hbEsc);
   homeLayoutApply();
 }
-const _hbEsc = e => { if (e.key === 'Escape' && !document.querySelector('.pop, #chabad-panel[style*="display: flex"]')) closeArrangeHome(); };
+const _hbEsc = e => {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('hm-gallery')) return;   // the gallery closes first (its own Esc)
+  if (!document.querySelector('.pop')) closeArrangeHome();
+};
 
-function _hbReset() {
-  const btn = document.getElementById('hm-reset');
-  if (_hbUndo) {   // the same button, now "Undo"
-    try { localStorage.setItem(HB_KEY, _hbUndo); } catch (e) {}
-    _hbUndo = null;
-    try { _prefsSoon(); } catch (e) {}
-    homeLayoutApply();
-    if (btn) btn.textContent = 'Back to how it was';
-    return;
-  }
-  let was = null;
-  try { was = localStorage.getItem(HB_KEY); } catch (e) {}
-  if (!was) return;
-  _hbUndo = was;
-  try { localStorage.removeItem(HB_KEY); } catch (e) {}
-  try { _prefsSoon(); } catch (e) {}
-  homeLayoutApply();
-  if (btn) btn.textContent = 'Undo';
-}
-
-const _HB_GRIP = '<svg width="12" height="18" viewBox="0 0 12 18" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></g></svg>';
-const _hbSeg = (opts, on, fn) => '<div class="tz-seg" data-hm="1">' + opts.map(([v, t]) => '<button type="button" data-hm="1" class="' + (v === on ? 'on' : '') + '" onclick="' + fn + '(\'' + v + '\')">' + t + '</button>').join('') + '</div>';
-
-// Draw the editor's pieces (again after each change)
+// Draw the edit pieces on each block (again after each change)
 function _hbArrangeDraw() {
   const L = homeLayout();
-  const compact = L.chitas === 'small' && L.hy === 'one' && L.ml3;
-  const roomy = L.chitas === 'big' && L.hy === 'few' && !L.ml3;
-  const head = document.getElementById('hm-head');
-  if (head) head.innerHTML = '<p class="hm-t">Arrange Home</p><p class="hm-s">Drag a block by its handle to move it. Tap − to hide it.</p>'
-    + '<div class="tz-seg hm-style" data-hm="1"><button type="button" data-hm="1" class="' + (roomy ? 'on' : '') + '" onclick="_hbStyle(\'roomy\')">Roomy</button><button type="button" data-hm="1" class="' + (compact ? 'on' : '') + '" onclick="_hbStyle(\'compact\')">Compact</button></div>';
-  const blocks = [...document.querySelectorAll('#hb-list > .hb')];
-  blocks.forEach(b => {
-    const id = b.dataset.hb;
-    b.querySelectorAll(':scope > .hb-ctl, :scope > .hb-sz, :scope > .hb-ph').forEach(e => e.remove());
+  [...document.querySelectorAll('#hb-list > .hb')].forEach((b, i) => {
+    const id = b.dataset.hb, name = HB_NAMES[id];
+    b.querySelectorAll(':scope > .hb-ctl, :scope > .hb-rs, :scope > .hb-ph').forEach(e => e.remove());
+    b.style.setProperty('--wd', (-(i * 137) % 260) + 'ms');   // each wiggles a little out of step, as on the iPhone
     if (b.classList.contains('hb-off')) return;
-    // An empty block (nothing today) still shows where it is
     const empty = ![...b.children].some(c => c.offsetHeight > 0);
-    if (empty) b.insertAdjacentHTML('beforeend', '<div class="hb-ph"><b>' + HB_NAMES[id] + '</b><span>' + HB_EMPTY[id] + '</span></div>');
-    const name = HB_NAMES[id];
-    b.insertAdjacentHTML('beforeend', '<div class="hb-ctl" data-hm="1">'
-      + (id === 'chitas' ? '' : '<button type="button" class="hb-hide" data-hm="1" aria-label="Hide ' + name + '" onclick="_hbHide(\'' + id + '\')">−</button>')
-      + '<button type="button" class="hb-grip" data-hm="1" aria-label="Move ' + name + ' (arrow keys)">' + _HB_GRIP + '</button></div>');
-    if (id === 'chitas') b.insertAdjacentHTML('beforeend', '<div class="hb-sz">' + _hbSeg([['small', 'Small'], ['big', 'Big']], L.chitas, '_hbChitas') + '</div>');
-    if (id === 'hayomYom' && !empty) b.insertAdjacentHTML('beforeend', '<div class="hb-sz">' + _hbSeg([['one', 'One line'], ['few', 'A few lines']], L.hy, '_hbHy') + '</div>');
-    const grip = b.querySelector('.hb-grip');
-    grip.addEventListener('pointerdown', _hbDragStart);
-    grip.addEventListener('keydown', _hbKey);
+    if (empty) b.insertAdjacentHTML('beforeend', '<div class="hb-ph"><b>' + name + '</b><span>' + HB_EMPTY[id] + '</span></div>');
+    if (id !== 'chitas') b.insertAdjacentHTML('beforeend', '<div class="hb-ctl"><button type="button" class="hb-hide" data-hm="1" aria-label="Hide ' + name + '" onclick="_hbHide(\'' + id + '\')"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 12h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button></div>');
+    if (HB_SIZED[id] && !empty) {
+      const big = id === 'chitas' ? L.chitas === 'big' : L.hy === 'few';
+      b.insertAdjacentHTML('beforeend', _hbArc(id === 'chitas' ? '_hbChitas()' : '_hbHy()', (big ? 'Make ' : 'Make ') + name + (big ? ' smaller' : ' bigger')));
+    }
+    // Keyboard: the block itself takes focus; arrow keys move it
+    b.tabIndex = 0;
+    b.setAttribute('aria-label', name + ', ' + (i + 1) + ' of ' + L.order.length + '. Arrow keys move it.');
+    if (!b._hbKeys) { b.addEventListener('keydown', _hbKey); b._hbKeys = true; }
   });
-  // Hidden blocks: a tray under Home with a + for each
-  let tray = document.getElementById('hm-tray');
-  if (!L.hidden.length) { tray?.remove(); return; }
-  if (!tray) { tray = document.createElement('div'); tray.id = 'hm-tray'; document.getElementById('hb-list').after(tray); }
-  tray.innerHTML = '<p class="lbl">Hidden</p>' + L.hidden.map(id => '<button type="button" data-hm="1" onclick="_hbShow(\'' + id + '\')"><i>+</i>' + HB_NAMES[id] + '</button>').join('');
+  _hbTiles();
 }
 
-function _hbHide(id) { const L = homeLayout(); if (id !== 'chitas' && !L.hidden.includes(id)) L.hidden.push(id); _hbSave(L); }
-function _hbShow(id) { const L = homeLayout(); L.hidden = L.hidden.filter(x => x !== id); _hbSave(L); }
-function _hbChitas(v) { const L = homeLayout(); L.chitas = v; _hbSave(L); }
-function _hbHy(v) { const L = homeLayout(); L.hy = v; _hbSave(L); }
+function _hbHide(id) {
+  const L = homeLayout();
+  if (id === 'chitas' || L.hidden.includes(id)) return;
+  L.hidden.push(id);
+  const b = _hbBlock(id);
+  _hbBuzz(8);
+  const go = () => _hbFlipAll(() => _hbSave(L));
+  if (b && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) {
+    b.animate({ opacity: [1, 0], scale: [1, .86] }, { duration: 200, easing: 'ease-in', fill: 'forwards' }).finished.then(go, go);
+  } else go();
+}
+function _hbShow(id) {
+  const L = homeLayout();
+  L.hidden = L.hidden.filter(x => x !== id);
+  // Back at the top, where it's seen (as the iPhone puts a new widget)
+  L.order = [id].concat(L.order.filter(x => x !== id));
+  _hbSave(L);
+  const b = _hbBlock(id);
+  b?.getAnimations?.().forEach(a => a.cancel());
+  b?.animate({ opacity: [0, 1], scale: [.9, 1] }, { duration: 320, easing: 'cubic-bezier(.32,1.22,.5,1)' });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function _hbChitas(v) { const L = homeLayout(); L.chitas = v || (L.chitas === 'big' ? 'small' : 'big'); _hbBuzz(8); _hbFlipAll(() => _hbSave(L)); }
+function _hbHy(v) { const L = homeLayout(); L.hy = v || (L.hy === 'few' ? 'one' : 'few'); _hbBuzz(8); _hbFlipAll(() => _hbSave(L)); }
 function _hbStyle(v) {
   const L = homeLayout(), c = v === 'compact';
   L.chitas = c ? 'small' : 'big'; L.hy = c ? 'one' : 'few'; L.ml3 = c;
-  _hbSave(L);
+  _hbFlipAll(() => _hbSave(L));
+  _hbGalleryDraw();
 }
 const _hbSaveOrder = () => { const L = homeLayout(); L.order = [...document.querySelectorAll('#hb-list > .hb')].map(b => b.dataset.hb); _hbSave(L); };
 
-// Keyboard: arrow up / down on a block's handle moves it one place
+// Everything that moves because of a change slides to its new place (FLIP)
+function _hbFlipAll(change, skip) {
+  const els = [...document.querySelectorAll('#hb-list > .hb:not(.hb-off), #more-learning .ml-tile')].filter(e => e !== skip);
+  const was = new Map(els.map(e => [e, e.getBoundingClientRect()]));
+  change();
+  if (!window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) return;
+  els.forEach(e => {
+    if (!e.isConnected) return;
+    const a = was.get(e), r = e.getBoundingClientRect();
+    const dx = a.left - r.left, dy = a.top - r.top;
+    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+    e.animate({ translate: [dx + 'px ' + dy + 'px', '0 0'] }, { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  });
+}
+
+// Keyboard: arrow up / down on a block moves it one place
 function _hbKey(e) {
-  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+  if (!_hbOn() || e.target !== e.currentTarget || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
   e.preventDefault();
-  const b = e.currentTarget.closest('.hb'), up = e.key === 'ArrowUp';
+  const b = e.currentTarget, up = e.key === 'ArrowUp';
   let n = up ? b.previousElementSibling : b.nextElementSibling;
   while (n && n.classList.contains('hb-off')) n = up ? n.previousElementSibling : n.nextElementSibling;
   if (!n) return;
-  up ? n.before(b) : n.after(b);
+  _hbFlipAll(() => { up ? n.before(b) : n.after(b); });
   _hbSaveOrder();
-  b.querySelector('.hb-grip')?.focus();
+  _hbBlock(b.dataset.hb)?.focus();
 }
 
-// Dragging: the block follows the finger (or mouse) by its handle; passing
-// half of the block beside it swaps the two. Near the top or bottom of the
-// screen the page scrolls along.
-let _hbDrag = null;
-function _hbDragStart(e) {
-  if (e.button > 0) return;
-  e.preventDefault();
-  const grip = e.currentTarget, b = grip.closest('.hb');
-  try { grip.setPointerCapture(e.pointerId); } catch (err) {}
-  _hbDrag = { b, grip, y0: e.clientY + window.scrollY, y: e.clientY, raf: 0 };
+// ── Holding and dragging ────────────────────────────────────────────────────
+// Not editing: holding a block for half a second starts editing (as on the
+// iPhone). Editing: holding a block a moment lifts it; then it follows the
+// finger, and passing half of the block beside it swaps the two, the others
+// sliding aside. A quick swipe still scrolls the page. Near the top or bottom
+// of the screen the page scrolls along.
+let _hbPress = null, _hbDrag = null, _hbSwallow = false;
+function _hbPointerDown(e) {
+  if (e.button > 0 || e.target.closest('button[data-hm], #hm-top')) return;
+  const b = e.target.closest('#hb-list > .hb');
+  if (!b || b.classList.contains('hb-off')) return;
+  const on = _hbOn();
+  if (!on && e.pointerType === 'mouse') return;   // a mouse uses Edit Home at the foot
+  _hbPress = { b, x: e.clientX, y: e.clientY, id: e.pointerId, timer: setTimeout(() => {
+    const p = _hbPress; _hbPress = null;
+    if (!p) return;
+    if (!_hbOn()) { _hbSwallow = true; openArrangeHome(); return; }
+    _hbDragStart(p.b, p.x, p.y);
+  }, on ? (e.pointerType === 'mouse' ? 0 : 220) : 520) };
+}
+function _hbPointerMove(e) {
+  if (_hbDrag) { _hbDrag.y = e.clientY; _hbDragPlace(); return; }
+  if (_hbPress && Math.hypot(e.clientX - _hbPress.x, e.clientY - _hbPress.y) > 9) { clearTimeout(_hbPress.timer); _hbPress = null; }
+}
+function _hbPointerUp() {
+  if (_hbPress) { clearTimeout(_hbPress.timer); _hbPress = null; }
+  if (_hbDrag) _hbDragEnd();
+}
+document.addEventListener('pointerdown', _hbPointerDown);
+window.addEventListener('pointermove', _hbPointerMove);
+window.addEventListener('pointerup', _hbPointerUp);
+window.addEventListener('pointercancel', _hbPointerUp);
+// While a block is held, the page doesn't scroll under the finger
+document.addEventListener('touchmove', e => { if (_hbDrag) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if ((_hbPress || _hbDrag || _hbSwallow) && e.target.closest('#hb-list')) e.preventDefault(); });
+
+function _hbDragStart(b, x, y) {
+  _hbDrag = { b, y0: y + window.scrollY, y, raf: 0 };
   b.classList.add('hb-lift');
-  // On the window, not the handle: moving the block in the page drops the
-  // handle's pointer capture, and the finger's events would be lost
-  window.addEventListener('pointermove', _hbDragMove);
-  window.addEventListener('pointerup', _hbDragEnd);
-  window.addEventListener('pointercancel', _hbDragEnd);
+  _hbBuzz(10);
   const tick = () => {
     if (!_hbDrag) return;
-    const y = _hbDrag.y, h = window.innerHeight, edge = 90;
-    if (y < edge) window.scrollBy(0, -Math.ceil((edge - y) / 6));
-    else if (y > h - edge - 70) window.scrollBy(0, Math.ceil((y - (h - edge - 70)) / 6));
+    const yy = _hbDrag.y, h = window.innerHeight, edge = 90;
+    if (yy < edge) window.scrollBy(0, -Math.ceil((edge - yy) / 6));
+    else if (yy > h - edge) window.scrollBy(0, Math.ceil((yy - (h - edge)) / 6));
     _hbDragPlace();
     _hbDrag.raf = requestAnimationFrame(tick);
   };
   _hbDrag.raf = requestAnimationFrame(tick);
 }
-function _hbDragMove(e) { if (_hbDrag) { _hbDrag.y = e.clientY; _hbDragPlace(); } }
 function _hbDragPlace() {
   const d = _hbDrag, b = d.b;
   const dy = () => d.y + window.scrollY - d.y0;
-  b.style.transform = 'translateY(' + dy() + 'px)';
+  b.style.transform = 'translateY(' + dy() + 'px) scale(1.03)';
   const r = b.getBoundingClientRect(), mid = r.top + r.height / 2;
   const vis = n => n && !n.classList.contains('hb-off');
   let p = b.previousElementSibling; while (p && !vis(p)) p = p.previousElementSibling;
   let n = b.nextElementSibling; while (n && !vis(n)) n = n.nextElementSibling;
-  let moved = null;
-  if (p) { const pr = p.getBoundingClientRect(); if (mid < pr.top + pr.height / 2) moved = () => p.before(b); }
-  if (!moved && n) { const nr = n.getBoundingClientRect(); if (mid > nr.top + nr.height / 2) moved = () => n.after(b); }
-  if (!moved) return;
+  let move = null;
+  if (p) { const pr = p.getBoundingClientRect(); if (mid < pr.top + pr.height / 2) move = () => p.before(b); }
+  if (!move && n) { const nr = n.getBoundingClientRect(); if (mid > nr.top + nr.height / 2) move = () => n.after(b); }
+  if (!move) return;
+  b.style.transform = '';
   const before = b.getBoundingClientRect().top;
-  moved();
+  _hbFlipAll(move, b);
   const after = b.getBoundingClientRect().top;
   d.y0 += after - before;   // where it now sits: the block stays under the finger
-  b.style.transform = 'translateY(' + dy() + 'px)';
-  try { navigator.vibrate?.(8); } catch (err) {}
+  b.style.transform = 'translateY(' + dy() + 'px) scale(1.03)';
+  _hbBuzz(6);
 }
 function _hbDragEnd() {
   const d = _hbDrag;
   if (!d) return;
   cancelAnimationFrame(d.raf);
   _hbDrag = null;
-  window.removeEventListener('pointermove', _hbDragMove);
-  window.removeEventListener('pointerup', _hbDragEnd);
-  window.removeEventListener('pointercancel', _hbDragEnd);
-  d.b.classList.remove('hb-lift');
-  d.b.classList.add('hb-drop');
-  d.b.style.transform = '';
-  setTimeout(() => d.b.classList.remove('hb-drop'), 220);
+  _hbSwallow = true;   // the lift isn't a tap
+  setTimeout(() => { _hbSwallow = false; }, 400);
+  const b = d.b, from = b.style.transform;
+  b.style.transform = '';
+  b.classList.remove('hb-lift');
+  if (from && window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches) b.animate({ transform: [from, 'none'] }, { duration: 260, easing: 'cubic-bezier(.32,1.22,.5,1)' });
   _hbSaveOrder();
 }
 
-// While arranging, a tap on a block opens nothing (only the editor's own buttons work)
+// While editing, a tap on a block opens nothing (only the edit buttons work);
+// and the tap that ends the hold that started editing isn't a tap either
 document.addEventListener('click', e => {
-  if (!window._hmArr) return;
-  if (!e.target.closest('#hb-list')) return;
+  if (_hbSwallow && e.target.closest('#hb-list')) { _hbSwallow = false; e.preventDefault(); e.stopPropagation(); return; }
+  if (!window._hmArr || !e.target.closest('#hb-list')) return;
   if (e.target.closest('button[data-hm]')) return;
   e.preventDefault(); e.stopPropagation();
 }, true);
+
+// ── The gallery (+) ─────────────────────────────────────────────────────────
+// Like the iPhone's widget gallery: what's hidden, each as a little picture of
+// itself, to add back; Roomy / Compact; and, at the foot, Reset Home layout
+// (asked once, there in the sheet, as the iPhone's Settings asks).
+const HB_PREVIEW = {
+  week: '<div class="hgp-week">' + 'SMTWTFS'.split('').map(l => '<i><b>' + l + '</b><u></u></i>').join('') + '</div>',
+  friends: '<div class="hgp-friends"><u></u><u></u><u></u></div>',
+  review: '<div class="hgp-review"><u></u><span><b></b><b></b></span><i></i></div>',
+  hayomYom: '<div class="hgp-hy"><b></b><span></span><span></span></div>',
+  more: '<div class="hgp-more"><u style="--c:#B4533E"></u><u style="--c:#9A5B86"></u></div>',
+};
+function openHomeGallery() {
+  if (document.getElementById('hm-gallery')) return;
+  const m = document.createElement('div');
+  m.id = 'hm-gallery';
+  m.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.innerHTML = '<div class="ps-modal-sheet" style="max-height:85vh;"><div class="ps-modal-header" style="display:flex;justify-content:space-between;align-items:center;">'
+    + '<div><p class="ps-modal-title">Add to Home</p></div><button onclick="document.getElementById(\'hm-gallery\')?.remove()" class="ps-modal-close" aria-label="Close">×</button></div>'
+    + '<div id="hm-gal-body" style="overflow-y:auto;flex:1;padding:16px 20px 22px;"></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); m.remove(); } });
+  _hbGalleryDraw();
+}
+function _hbGalleryDraw(asking) {
+  const body = document.getElementById('hm-gal-body');
+  if (!body) return;
+  const L = homeLayout();
+  const compact = L.chitas === 'small' && L.hy === 'one' && L.ml3, roomy = L.chitas === 'big' && L.hy === 'few' && !L.ml3;
+  const cards = L.hidden.map(id => '<button type="button" class="hg-card" onclick="_hbShow(\'' + id + '\');_hbGalleryDraw()">'
+    + '<span class="hg-pic">' + (HB_PREVIEW[id] || '') + '</span><span class="hg-t"><b>' + HB_NAMES[id] + '</b><small>' + HB_EMPTY[id] + '</small></span>'
+    + '<span class="hg-add" aria-hidden="true">+</span></button>').join('');
+  body.innerHTML = (cards ? '<div class="hg-grid">' + cards + '</div>' : '<p class="hg-none">Everything is on Home. Tap − on a block to hide it.</p>')
+    + '<p class="lbl hg-lbl">Layout</p>'
+    + '<div class="tz-seg hm-style"><button type="button" class="' + (roomy ? 'on' : '') + '" onclick="_hbStyle(\'roomy\')">Roomy</button><button type="button" class="' + (compact ? 'on' : '') + '" onclick="_hbStyle(\'compact\')">Compact</button></div>'
+    + '<p class="hg-note">Compact makes Chitas one row and Hayom Yom one line, so more fits on one screen.</p>'
+    + (_hbIsDefault(L) ? '' : asking
+      ? '<div class="hg-reset-ask"><p>Put Home back the way it came? The order, sizes and hidden blocks are reset.</p><div><button type="button" class="hg-cancel" onclick="_hbGalleryDraw()">Cancel</button><button type="button" class="hg-yes" onclick="_hbReset()">Reset</button></div></div>'
+      : '<button type="button" class="hg-reset" onclick="_hbGalleryDraw(true)">Reset Home layout</button>');
+}
+function _hbReset() {
+  _hbFlipAll(() => { try { localStorage.removeItem(HB_KEY); } catch (e) {} try { _prefsSoon(); } catch (e) {} homeLayoutApply(); });
+  _hbGalleryDraw();
+  try { fire('Home is back the way it came'); } catch (e) {}
+}
 
 homeLayoutApply();
