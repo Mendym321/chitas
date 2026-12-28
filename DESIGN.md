@@ -59,6 +59,12 @@ Top left in every reader is the menu (where the X was). It slides in from the le
 
 **Swiping to another day** (a phone, in a reader that goes by day): the page follows your finger, and the other day comes in beside it as a page of its own, its name and date ("Yesterday, Monday Nov 2 · 22 Cheshvan") over faint lines, since its text is only fetched once you've chosen it. Let go past a quarter of the width, or flick, and it finishes: that day's text opens under it and the page fades away. Let go before and it springs back. Past the last day you can go to, the page only gives a little. A swipe from the very left edge is still the menu. The day bar's ‹ › use the same names (`_dayName`).
 
+## Arrange Home
+Home is in blocks, each one a person can move, size or hide (`js/home-layout.js`, `#hb-list > .hb`): the week, Chitas, Learning with friends, Review, Hayom Yom, More learning. "Arrange Home", a quiet link at the foot of Home, turns Home into its own editor: a grip on each block to drag it (or arrow keys), a − to hide it (hidden ones wait in a tray with a +), and the same segmented bar as everywhere for sizes: Chitas Small (one row of four) or Big, Hayom Yom One line or A few lines, each More learning sefer Small or Big (a full colour tile across, first in the row). Roomy / Compact at the top sets those in one tap. A bar at the bottom: "Back to how it was" (then Undo) and Done. Taps on the blocks open nothing meanwhile.
+- **Chitas is never hidden:** it can move and change size only. What shows only when it matters (the dedication, the Omer, Welcome back, Nittel, Friday's Shnayim Mikra) goes with Chitas, so hiding something never loses it.
+- **No new looks:** every size is still the colour tiles. (A calmer list style was tried and dropped, Dec 2026: the colour tiles are the app's signature.)
+- Kept in `chitas_home_layout` (none at all = the usual Home), and goes to your other devices with your reading choices (`_PREF_KEYS`). Tested in `tools/test-home-layout.mjs`.
+
 ## The streak on Today
 "3 days in a row" (1 day in a row), a plain label in the chips row, not a button (Progress has its own tab). Not there at 0, nor away from today. One line, the same height as the other chips.
 

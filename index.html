@@ -510,6 +510,78 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .ml-tile .ml-p { display:block; margin-top:1px; font-size:13px; line-height:1.35; color:var(--t2); }
 .ml-tile.done { background:color-mix(in srgb, var(--c) 7%, var(--card)); }
 .ml-tile.done .ml-tile-bar, .ml-tile.done .ml-tile-t { opacity:.55; }
+
+/* ── Arrange Home (js/home-layout.js) ── */
+/* Blocks in a person's order: the first that shows sits close under the chips */
+#hb-list > .hb-off { display:none !important; }
+#hb-list > .hb[data-hb="week"]:not(:first-child) #week-strip { margin-top:20px; }
+#hb-list > .hb[data-hb="chitas"]:not(:first-child) { margin-top:14px; }
+#hb-list > .hb:first-child > #thought, #hb-list > .hb:first-child > #review-ready, #hb-list > .hb:first-child > #lw-ask, #hb-list > .hb:first-child > #lw-row { margin-top:6px; }
+#hb-list > .hb:first-child .ml-label { margin-top:8px; }
+/* Sizes */
+.hm-chitas-small .tiles4 { grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+.hm-chitas-small .stile { height:96px; padding:10px; border-radius:20px; }
+.hm-chitas-small .stile-art, .hm-chitas-small .stile-rv { display:none; }
+.hm-chitas-small .stile .check { width:26px; height:26px; border-width:2px; }
+.hm-chitas-small .stile .check svg { width:12px; height:12px; }
+.hm-chitas-small .stile-t p:first-child { font-size:14px; letter-spacing:-.2px; }
+.hm-chitas-small .stile-t p:last-child { display:none; }
+.hm-hy-one .thought-t { -webkit-line-clamp:1; }
+.hm-ml3 .ml-tiles { grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.hm-ml3 .ml-tile { min-height:84px; padding:10px; }
+.hm-ml3 .ml-tile .ml-n { font-size:14.5px; }
+/* A Big sefer in More learning: a full colour tile across, like Chitas's */
+.ml-tile.big { grid-column:1 / -1; min-height:132px; padding:14px 16px; background:var(--c); color:#fff; }
+.ml-tile.big .ml-tile-bar { background:#fff; opacity:.85; }
+.ml-tile.big .ml-n { font:800 24px/1.15 var(--ui-font); letter-spacing:-.3px; }
+.ml-tile.big .ml-p { color:#fff; opacity:.92; font-size:14px; }
+.ml-tile.big .check { border-color:#fff; }
+.ml-tile.big .check.on { background:#fff; border-color:#fff; color:var(--c); }
+.ml-tile.big.done .ml-tile-bar, .ml-tile.big.done .ml-tile-t { opacity:1; }
+@media (min-width:1000px) { .ml-tile.big { grid-column:span 2; } .hm-chitas-small .stile { height:120px; } .hm-ml3 .ml-tiles { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+/* The quiet way in, at the foot of Home */
+#hm-open { display:block; margin:30px auto 0; padding:10px 14px; background:none; border:none; font:600 13px var(--ui-font); color:var(--t3); cursor:pointer; }
+#hm-open:hover { color:var(--t1); }
+/* Arranging: Home becomes its own editor */
+.hm-arr #app-head, .hm-arr #day-chips, .hm-arr #hm-open { display:none !important; }
+@media (max-width:999px) { .hm-arr .tabbar, .hm-arr #main-app::after { display:none !important; } }
+#hm-head { padding:6px 2px 18px; }
+#hm-head .hm-t { font:800 34px/1.1 var(--title-font); letter-spacing:-.6px; color:var(--t1); }
+#hm-head .hm-s { margin-top:6px; font:500 14px/1.4 var(--ui-font); color:var(--t2); }
+#hm-head .hm-style { max-width:260px; margin:14px 0 0; }
+.hm-arr #hb-list > .hb { position:relative; margin-top:16px; padding:10px; border-radius:calc(var(--r-l) + 8px); outline:2px dashed color-mix(in srgb, var(--t3) 50%, transparent); outline-offset:-2px; background:var(--bg); transition:box-shadow .15s, transform .15s; }
+.hm-arr #hb-list > .hb:first-child { margin-top:0; }
+.hm-arr #hb-list > .hb > :not(.hb-ctl):not(.hb-sz):not(.hb-ph) { margin-top:0 !important; }
+.hm-arr #hb-list > .hb #week-strip { margin-bottom:0; border-bottom:none; padding-right:30px; }
+.hm-arr #hb-list > .hb #tiles-wrap { margin:0; padding:0 30px 0 0; overflow:visible; }
+.hm-arr #hb-list > .hb .ml-label { margin:0 30px 10px 4px; }
+.hm-arr #hb-list > .hb > #thought, .hm-arr #hb-list > .hb > #review-ready { width:calc(100% - 30px); }
+.hm-arr .hb-ctl { position:absolute; inset:0; pointer-events:none; }
+.hm-arr .hb-ctl button { pointer-events:auto; }
+.hm-arr .hb-hide { position:absolute; left:-9px; top:-9px; width:26px; height:26px; border-radius:50%; border:none; padding:0; background:var(--t2); color:var(--bg); font:800 18px/26px var(--ui-font); text-align:center; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.hm-arr .hb-hide::after { content:''; position:absolute; inset:-9px; }
+.hm-arr .hb-grip { position:absolute; right:4px; top:50%; transform:translateY(-50%); width:30px; height:48px; border:none; border-radius:10px; background:var(--card); color:var(--t3); display:grid; place-items:center; cursor:grab; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; box-shadow:0 1px 4px rgba(0,0,0,.14); }
+.hm-arr .hb-grip:active { cursor:grabbing; }
+.hm-arr .hb-sz { display:flex; justify-content:center; margin:12px 30px 0 0; }
+.hm-arr .hb-sz .tz-seg, .hb-tsz { margin:0; width:220px; }
+.hb-tsz { width:auto; margin-top:4px; padding:2px; border-radius:9px; }
+.hb-tsz button { padding:5px 4px; font-size:12px; border-radius:7px; }
+.ml-tile.big .hb-tsz { max-width:200px; }
+.hm-arr .hm-chitas-small .stile-t p:first-child { font-size:12.5px; letter-spacing:-.3px; }
+.hm-arr .hb-ph { padding:14px 40px 14px 8px; }
+.hm-arr .hb-ph b { display:block; font:800 15px var(--ui-font); color:var(--t1); }
+.hm-arr .hb-ph span { display:block; margin-top:2px; font:500 13px var(--ui-font); color:var(--t3); }
+.hm-arr #hb-list > .hb.hb-lift { z-index:20; transform-origin:center; box-shadow:0 18px 40px rgba(0,0,0,.22); outline-color:transparent; transition:box-shadow .15s; }
+.hm-arr #hb-list > .hb.hb-drop { transition:transform .2s var(--ease-out, ease-out), box-shadow .2s; }
+#hm-tray { margin:24px 0 0; padding:14px; border-radius:var(--r-m); border:2px dashed color-mix(in srgb, var(--t3) 40%, transparent); }
+#hm-tray .lbl { margin:0 0 10px; }
+#hm-tray button { display:inline-flex; align-items:center; gap:7px; margin:0 6px 6px 0; padding:8px 13px 8px 9px; border:none; border-radius:999px; background:var(--card); font:700 13px var(--ui-font); color:var(--t1); cursor:pointer; }
+#hm-tray button i { display:inline-grid; place-items:center; width:18px; height:18px; border-radius:50%; background:var(--ink); color:var(--on-ink); font:800 14px/1 var(--ui-font); font-style:normal; }
+#hm-bar { position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:1000; display:flex; align-items:center; gap:10px; max-width:520px; margin:0 auto; padding:8px 8px 8px 18px; border-radius:999px; background:var(--ink); color:var(--on-ink); box-shadow:0 10px 30px rgba(0,0,0,.25); }
+#hm-bar #hm-reset { flex:1; text-align:left; background:none; border:none; padding:8px 0; font:600 14px var(--ui-font); color:var(--on-ink); opacity:.8; cursor:pointer; }
+#hm-bar .hm-done { border:none; border-radius:999px; padding:11px 22px; font:800 15px var(--ui-font); background:var(--on-ink); color:var(--ink); cursor:pointer; }
+.hm-arr #tab-learn { padding-bottom:110px !important; }
+@media (min-width:1000px) { #hm-bar { left:calc(280px + 24px); } }
 .ml-r { display:flex; align-items:center; gap:14px; width:100%; padding:13px 16px; background:none; border:none; font-family:inherit; text-align:left; color:var(--t1); cursor:pointer; }
 .ml-r + .ml-r { border-top:1px solid var(--border); }
 .ml-bar { width:4px; align-self:stretch; border-radius:2px; flex-shrink:0; }
@@ -2315,8 +2387,6 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <span id="day-note"></span>
       </div>
 
-      <!-- The last 7 days: tap a day to read it or catch up -->
-      <div id="week-strip"></div>
 
       <!-- What's done, in words (for screen readers; the rings and tiles show it) -->
       <div id="progress-card" class="sr-only" aria-live="polite">
@@ -2325,6 +2395,13 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <p id="progress-sub"></p>
       </div>
 
+      <!-- Actual sections -->
+      <!-- Home is in blocks (.hb), each one a person can move, size or hide: js/home-layout.js.
+           Things that show only when they matter (the dedication, the Omer, Welcome back…) go with Chitas. -->
+      <div id="hb-list">
+      <!-- The last 7 days: tap a day to read it or catch up -->
+      <div class="hb" data-hb="week"><div id="week-strip"></div></div>
+      <div class="hb" data-hb="chitas">
       <!-- API error -->
       <div id="api-error" style="display:none;background:color-mix(in srgb, var(--red) 8%, transparent);border:1px solid color-mix(in srgb, var(--red) 25%, transparent);border-radius:var(--r-m);padding:12px 16px;margin-bottom:16px;gap:10px;align-items:flex-start;color:var(--red);">
         <svg width="18" height="18" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
@@ -2337,7 +2414,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <button onclick="goToDay(0)" style="padding:0;background:none;border:none;color:var(--gold);font-size:var(--fs-2);font-weight:600;">Back to today</button>
       </div>
 
-      <!-- Skeleton loaders -->      <!-- Skeleton loaders -->
+      <!-- Skeleton loaders -->
       <span id="hebcal-link" style="display:none;"></span>
       <div id="skeletons" class="group" style="opacity:.5;">
         <div class="lrow"><div class="lrow-ic"></div><div class="lrow-t"><p>&nbsp;</p><p>&nbsp;</p></div></div>
@@ -2346,28 +2423,30 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <div class="lrow"><div class="lrow-ic"></div><div class="lrow-t"><p>&nbsp;</p><p>&nbsp;</p></div></div>
       </div>
 
-      <!-- Actual sections -->
       <div id="tiles-wrap"><div id="sections-list" class="tiles4" style="display:none;"></div></div>
       <!-- The day's dedication, when someone sponsored it (/sponsor/, api/dedication.js): a plaque under the four -->
       <div id="dedication" hidden></div>
       <!-- Nittel Nacht evening only: a game of chess (_nittelCard) -->
       <button type="button" id="nittel-card" hidden onclick="openNittel()"></button>
-      <!-- Learning with: friends' rings for today (js/learning-with.js), or, rarely, an invitation to start (_lwAsk) -->
-      <div id="lw-ask" hidden></div>
-      <div id="lw-row" hidden></div>
       <p id="day-readonly" style="display:none;"></p>
       <div id="omer" style="display:none;"></div>
-      <div id="review-ready" style="display:none;"></div>
       <div id="welcome-back" style="display:none;"></div>
       <div id="rem-nudge" style="display:none;"></div>
-
-      <!-- A few lines of today's Hayom Yom (tap to read it all) -->
-      <button id="thought" onclick="openExtraReader('hayomYom')" style="display:none;"></button>
       <!-- Friday: the week's Shnayim Mikra, for those who added it, until it's learned -->
       <button id="smk-card" onclick="openExtraReader('shnayimMikra')" style="display:none;"></button>
+      </div>
+      <!-- Learning with: friends' rings for today (js/learning-with.js), or, rarely, an invitation to start (_lwAsk) -->
+      <div class="hb" data-hb="friends"><div id="lw-ask" hidden></div><div id="lw-row" hidden></div></div>
+      <div class="hb" data-hb="review"><div id="review-ready" style="display:none;"></div></div>
+
+      <!-- A few lines of today's Hayom Yom (tap to read it all) -->
+      <div class="hb" data-hb="hayomYom"><button id="thought" onclick="openExtraReader('hayomYom')" style="display:none;"></button></div>
 
       <!-- More learning (beta): a small tile for each (its colour, name, today's piece, and a box to mark it) -->
-      <div id="more-learning" style="display:none;"></div>
+      <div class="hb" data-hb="more"><div id="more-learning" style="display:none;"></div></div>
+      </div>
+      <!-- Arrange Home: a quiet link at the foot of Home (js/home-layout.js) -->
+      <button type="button" id="hm-open" onclick="openArrangeHome()">Arrange Home</button>
 
 
     </div>
@@ -2601,6 +2680,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
 <script src="/js/learning-stats.js"></script>
 <script src="/js/day-note.js"></script>
 <script src="/js/more-learning.js"></script>
+<script src="/js/home-layout.js"></script>
 <script>
   // A file above can fail to arrive: a weak connection with no saved copy on
   // the phone, or the server busy for a moment (right while a new version
@@ -2616,7 +2696,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
     'tanya-split': 'tanyaApplySplits', 'rambam-names': 'rambamBookNames', reminders: 'reminderNudge',
     'account-merge': 'mergeGuestIntoAccount', 'learning-data': 'RAMBAM_BOOK_SPANS',
     'learning-stats': 'hebMonthSpelling', 'day-note': 'dayNote', 'more-learning': 'hebNumeral',
-    kapitel: 'openKapitel', 'rambam-words': '_rbMark'
+    kapitel: 'openKapitel', 'rambam-words': '_rbMark', 'home-layout': 'homeLayout'
   };
   window.__jsMissing = function () {
     return Object.keys(window.__jsFiles).filter(function (f) {
@@ -6723,7 +6803,8 @@ function _sendPlaces() {
 const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_tanya', 'chitas_lang_rambam', 'hayomYomLang',
   'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
   'chitas_rambam_parts', 'chitas_tip_guide', 'chitas_smk_friday',
-  'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates'];
+  'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates',
+  'chitas_home_layout'];   // how you arranged Home (js/home-layout.js)
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
 var _prefsOut = {}, _prefsTimer = null;
 function _prefsKnown() { try { return JSON.parse(localStorage.getItem('chitas_prefs_known') || '{}') || {}; } catch { return {}; } }
@@ -6779,6 +6860,7 @@ window._cloudPrefsIn = p => {
   }
   if (moved) try { localStorage.setItem('chitas_prefs_known', JSON.stringify(known)); } catch {}
   if (came.length) setTimeout(() => _redrawForPrefs(came), 50);
+  if (came.includes('chitas_home_layout')) try { homeLayoutApply(); } catch {}
   // Newer here than in the account (or not there yet): send
   for (const k in known) if (_isPrefKey(k) && (known[k].t || 0) > ((p[k] && p[k].t) || 0)) _prefsOut[k] = known[k];
   if (Object.keys(_prefsOut).length) _prefsSoon();
@@ -10755,6 +10837,7 @@ async function _resetProgressNow() {
 // ════════════════════════════════════════════════════════════════════
 // ── TABS ──────────────────────────────────────────────────────────────────────
 function switchTab(id) {
+  if (window._hmArr && id !== 'learn') try { closeArrangeHome(); } catch (e) {}   // leaving Home ends arranging
   // On a computer the pane's Today / Progress / you are there while reading: they close the reader
   if (document.documentElement.classList.contains('reader-open') && document.getElementById('chabad-panel')?.style.display !== 'none' && window.matchMedia?.('(min-width:1000px)').matches) _closeReaderNow();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -11139,6 +11222,7 @@ function _renderExtraTrackCards(iso, isToday) {
           : (on ? '<span class="check on" aria-label="Learned">' + tick + '</span>' : ''))
         + '</div><div class="ml-tile-t"><span class="ml-n" id="ml-name-' + id + '">' + def.label + '</span><span class="ml-p" id="extra-sub-' + id + '">&nbsp;</span></div></div>';
     }).join('') + '</div>';
+  try { _hbTiles(); } catch (e) {}   // Big ones first (Arrange Home)
   ids.forEach(id => _loadExtraSubtitle(id));
 }
 
