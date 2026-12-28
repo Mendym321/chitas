@@ -8002,6 +8002,26 @@ function _rambamChapterTitle(ref) {
 
 const RAMBAM_EN_VERSION = 'Mishneh Torah, trans. by Eliyahu Touger. Jerusalem, Moznaim Pub. c1986-c2007';
 
+// Mistakes in the Touger English (as Sefaria has it), checked against the Hebrew.
+// { "Book Chapter": { halacha: [[exact English, fixed English, note?]] } }
+// A fix is used only where its exact English is found, so if Sefaria corrects
+// the text itself nothing changes. Each fix carries a note saying what was
+// changed and why (the translation is CC BY-NC, which asks that changes be shown).
+const RAMBAM_EN_FIXES = {
+  // Hebrew: וְשָׁתָה רְבִיעִית יַיִן וַאֲפִלּוּ סָחַט אֶשְׁכּוֹל וְשָׁתָה מִמֶּנּוּ רְבִיעִית
+  'Nazariteship 5': { 8: [
+    ['drinks an olive-sized portion of wine', 'drinks a revi\'it of wine',
+      'Corrected in Chitas: the printed translation says "an olive-sized portion of wine", but the Hebrew says רביעית יין, a revi\'it of wine. The Hebrew also says a revi\'it for the juice of the squeezed cluster.'],
+    ['drank [their juice]', 'drank a revi\'it [of their juice]'],
+  ] },
+};
+function _rambamEnFixed(ref, text) {
+  const fixes = RAMBAM_EN_FIXES[String(ref).replace(/^Mishneh Torah,\s*/, '')];
+  if (!fixes || !Array.isArray(text)) return text;
+  return text.map((h, i) => typeof h !== 'string' ? h : (fixes[i + 1] || []).reduce((t, [from, to, note]) =>
+    t.includes(from) ? t.replace(from, to + (note ? '<sup class="footnote-marker">*</sup><i class="footnote">' + note + '</i>' : '')) : t, h));
+}
+
 // The translation's own paragraphs: Touger's English breaks a long halacha into
 // paragraphs (<br> in Sefaria's text, e.g. "...proof of an obligation.<br>With
 // regard to all of these..."). They're kept through the cleaning as a marker and
@@ -8136,7 +8156,7 @@ async function _fetchRambamChapter(ref, ahead) {
 
   const engVersion = enRes?.versions?.find(v => v.language === 'en') || enRes?.versions?.[0];
   notes.length = 0; // the version check above may have collected some
-  const enSegs = flatV3(engVersion?.text || []);
+  const enSegs = flatV3(op ? (engVersion?.text || []) : _rambamEnFixed(ref, engVersion?.text || []));
   notes.forEach((n, i) => { notes[i] = n.split(RB_PARA).join(' '); });   // (a break inside a footnote is just a space)
 
   // Hebrew from standard API — same nesting guard as flatV3
