@@ -14,7 +14,7 @@ Read this before changing how anything looks or sounds. The full reasoning, the 
 3. **The day is four rings.** Today's header rings, the week strip and the calendar all draw a day as the same four parts, so you read progress the same way everywhere.
 4. **Any order.** No "up next" or suggested order: people learn the four in whatever order they like.
 5. **Quiet voice.** Plain facts ("Tanya and Rambam left", "86 days of Chitas"). No pep talk. A small "Nice! X done." when you tick, a real moment only when the day is finished or a milestone is reached. No emoji.
-6. **Celebrate real things.** The day finished: a full dark screen with the four rings closing. Milestones for real accomplishments. No points or levels.
+6. **Celebrate real things.** The day finished: a full screen with the four rings closing (in the app's own colours, so dark in dark mode). Milestones for real accomplishments. No points or levels.
 7. **Text first in the reader.** Controls stay out of the reading until asked for.
 8. **One of each control.** Every segmented choice is the same bar (`.tz-seg`): Hebrew / Both / English in every reader and in the gear (`_langSeg`), and Automatic / Light / Dark. A choice in the gear keeps the gear open and moves its switch, whichever reader you're in. On/off options (Tanya's Guide and nekudos, Daf's Rashi and Tosafos) are the same chips, in the reader's colour (`--rc`). Colours come from the tokens, never a hex copied in (the old palette is gone from the core readers).
 9. **Every reader starts clean.** The reader is one shared panel; `_readerBegin` resets its bottom bar each time, so nothing one sefer changes carries over to the next.
@@ -24,10 +24,11 @@ Read this before changing how anything looks or sounds. The full reasoning, the 
 | | |
 |---|---|
 | **Section colours** | `--c-chumash` amber · `--c-tehillim` blue · `--c-tanya` purple · `--c-rambam` green, with `--on-<id>` for text on them. |
-| **Ink** | `--ink` / `--on-ink`: the tab bar, the streak chip, the main button outside the reader. |
+| **Ink** | `--ink` / `--on-ink`: the tab bar, the streak chip. `--btn` / `--on-btn`: every main button outside the reader (ink in light mode; in dark mode a light button, so it never sinks into the page). |
 | **Text** | `--t1` ink, `--t2` secondary, `--t3` captions. |
 | **Text sizes** | `--fs-1` 12 · `--fs-2` 14 · `--fs-3` 16 · `--fs-4` 19 · `--fs-5` 24 · `--fs-6` 32; page titles 34. |
-| **Corners** | `--r-s` 12 · `--r-m` 22 (cards, sheets) · `--r-l` 26 (tiles) · 999 (pills). |
+| **Corners** | `--r-s` 12 · `--r-m` 22 (cards) · `--r-l` 26 (tiles) · 32 (pop-ups) · 999 (pills). |
+| **Pop-ups** | `--shade` behind every pop-up · `--glass` / `--glass-edge` / `--shadow-pop` the sheet · `--ease-spring` its arrival. |
 | **Fonts** | `--ui-font` / `--title-font` Bricolage Grotesque · `--read-font` Crimson Pro for English reading · Hebrew: OT Siddur (Tehillim), Vilna (Tanya), Frank Ruhl (everything else). |
 
 ## Review
@@ -128,13 +129,23 @@ Texts are kept by section and day (`_textFor`), so yesterday's text can never be
 `torah` a Sefer Torah (Chumash) · `kinor` Dovid's kinor (Tehillim) · `flame` (Tanya) · `books` the 14 books of Mishneh Torah (Rambam) · `chart` the Progress tab · `calendar` the date chip. One stroke weight (1.6). No stock icons for the sections.
 
 ## Buttons
-Pills. `.btn-primary` ink: the one action that moves you forward. In the reader the main button (`#chabad-mark-btn`, Next) takes the section's colour through `--rc` / `--rc-on`, set by `_setReaderColour()`. `.btn-quiet` cream: everything else (Review, Home); a finished state uses it.
+Pills. `.btn-primary` (`--btn`): the one action that moves you forward. In the reader the main button (`#chabad-mark-btn`, Next) takes the section's colour through `--rc` / `--rc-on`, set by `_setReaderColour()`. `.btn-quiet` cream: everything else (Review, Home); a finished state uses it.
 
 ## The day's character (`js/day-note.js`)
 `dayNote(date, parsha)` gives the parts of the line under the greeting, most important first, from the phone's Hebrew calendar (no network). Chabad spellings. Tested in `tools/test-day-note.mjs`.
 
 ## Toasts
-Cream card with ink text, never a black pill. `fire(msg, 'done')` adds a small gold tick, only when something was learned.
+Cream card with ink text, never a black pill. `fire(msg, 'done')` adds a small gold tick, only when something was learned. The toast sits above everything (z-index 10100), so it's seen over a reader and over a pop-up too.
+
+## One look for every pop-up (Dec 2026)
+Pop-ups had grown eight different looks, one per feature. Now there is one, and new pop-ups get it for free:
+- **The look.** Any `div` added to the page whose shade lines its child up at the bottom becomes a pop-up on its own (`_popIn`, watched by a MutationObserver): the shade (`--shade`, a light blur), a glass sheet with 32px corners floating 8px above the bottom of the screen, the standard header (title, grey line, round ×, `aria-label="Close"`), no grab bar. On a computer it's a centred box up to 480px wide.
+- **The movement.** On a phone the sheet springs up (520ms, a small overshoot) and slides down when it closes (`_popOut`, also when code calls `.remove()`); on a computer it fades. Reduce Motion: a fade only.
+- **One way back.** Esc on a computer, and the back button on Android (`@capacitor/app`), close one layer at a time (`_goBack`): the top pop-up, then the reader's menu, its settings, the kapitel page, the quiz, the reader, then the tab back to Home. On Home, Android's back leaves the app.
+- **Asking before something can't be undone** is a pop-up with a plain question, what it does, a red button and Cancel (Reset progress, Delete account); never the browser's `confirm()`.
+
+## When a text doesn't load
+One message everywhere (`_readerFail`, `_failWhy`; the kapitel page's `_kpFailed` the same): why, in one line (offline, or the text didn't come), **Try again**, and when online a quiet "Read it on Chabad.org" link. Never a blank page or an empty frame. Loading is the same soft lines everywhere (`.rd-sk`, `_kpSkel`), with "Opening …" under them.
 
 ## Days, midnight and more than one device
 - A day is the phone's own calendar date ("2026-10-26"), never worked out through UTC: in New York, UTC is already tomorrow after 8 pm.

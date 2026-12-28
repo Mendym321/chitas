@@ -83,7 +83,7 @@ for (const scheme of ['light', 'dark']) {
   const looks = [];
   await page.evaluate(() => openChabadPanel('rambam')); await page.waitForTimeout(300);
   ok('on a phone, a fade under the floating bar (nothing dark meets it)', await page.evaluate(() => /gradient/.test(getComputedStyle(document.getElementById('main-app'), '::after').backgroundImage)));
-  ok('on a phone, the reader has ☰, and the tab still says Today', await page.evaluate(() => !!document.getElementById('reader-menu-btn').getClientRects().length && document.querySelector('.tabbar .nav-tab[data-tab="learn"]').textContent.includes('Today') && !document.querySelector('.tabbar .tab-home').getClientRects().length));
+  ok('on a phone, the reader has ☰, and the tab says Home (the screen; Today is the date)', await page.evaluate(() => !!document.getElementById('reader-menu-btn').getClientRects().length && document.querySelector('.tabbar .nav-tab[data-tab="learn"]').textContent.trim() === 'Home'));
   await page.evaluate(() => closeChabadPanel());
   ok('on a phone, the bottom bar is its three tabs only', await page.evaluate(() => [...document.querySelectorAll('.tabbar > *')].filter(e => getComputedStyle(e).display !== 'none').length) === 3);
   for (const id of [...READERS, 'hayomYom', ...EXTRAS]) {
@@ -259,6 +259,40 @@ for (const scheme of ['light', 'dark']) {
   if (SHOTS) await desk.waitForTimeout(1200);   // the loading screen finishes fading
   if (SHOTS) await desk.screenshot({ path: `${SHOTS}/desk-profile-${scheme}.png` });
   await desk.close();
+}
+
+// One pop-up, one way out (DESIGN.md: "One look for every pop-up"). Every
+// pop-up that comes up from the bottom gets the shared glass sheet; Esc and a
+// tap beside it close it; a short message is seen over a reader and a pop-up.
+for (const width of [390, 1280]) {
+  console.log(`\nOne pop-up, one way out (${width < 1000 ? 'phone' : 'computer'}):`);
+  const page = await open(width, 'light');
+  const POPS = { 'Go to a day': 'openDayPicker()', Reminders: 'openReminders()', 'Send feedback': 'openFeedback()', 'Texts and credits': 'openCredits()',
+    'Delete account': 'openDeleteAccount()', 'Reset progress': 'resetProgress()', 'More learning': '_openExtraTracksMenu()', 'Rambam track': '_openRambamTrackPicker()',
+    'Tehillim names': '_openTehillimPeopleManager()', 'Chumash translation': '_openChumashTranslationPicker()', 'Sign in': "openSignIn('save')" };
+  const looks = {}, esc = {}, closeNamed = {};
+  for (const [name, js] of Object.entries(POPS)) {
+    await page.evaluate(js); await page.waitForTimeout(450);
+    looks[name] = await page.evaluate(() => { const o = [...document.querySelectorAll('.pop')].filter(e => e.getClientRects().length).pop(); if (!o) return null;
+      const sh = o.querySelector(':scope > .pop-sheet'), c = getComputedStyle(o), d = getComputedStyle(sh);
+      return [c.backgroundColor, d.borderTopLeftRadius, d.borderBottomLeftRadius].join(' '); });
+    closeNamed[name] = await page.evaluate(() => [...document.querySelectorAll('.pop button')].filter(b => /^[×✕]$/.test(b.textContent.trim())).every(b => b.getAttribute('aria-label')));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(450);
+    esc[name] = await page.evaluate(() => ![...document.querySelectorAll('.pop')].some(e => e.getClientRects().length && getComputedStyle(e).display !== 'none'));
+  }
+  const kinds = new Set(Object.values(looks));
+  ok('every pop-up is the shared sheet (one shade, one shape)', kinds.size === 1 && !kinds.has(null), looks);
+  ok('every × in a pop-up has a name', Object.values(closeNamed).every(Boolean), closeNamed);
+  ok('Esc closes every pop-up', Object.values(esc).every(Boolean), esc);
+  const seen = await page.evaluate(async () => {
+    const vis = () => { const t = document.getElementById('toast'), r = t.getBoundingClientRect(); t.style.pointerEvents = 'auto';   // the message ignores taps, so let it be found
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); t.style.pointerEvents = ''; return t.contains(top); };
+    openReminders(); await new Promise(r => setTimeout(r, 300)); fire('Over a pop-up'); const a = vis(); document.getElementById('reminders-modal')?.remove();
+    await new Promise(r => setTimeout(r, 400)); openChabadPanel('tanya'); await new Promise(r => setTimeout(r, 300)); fire('Over a reader'); const b = vis(); closeChabadPanel();
+    return [a, b];
+  });
+  ok('a short message shows over a pop-up and over a reader', seen[0] && seen[1], seen);
+  await page.close();
 }
 
 await browser.close(); server.close();
