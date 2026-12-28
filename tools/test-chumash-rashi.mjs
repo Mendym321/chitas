@@ -98,6 +98,30 @@ ok('49:26: each English beside its own Hebrew', pairs[1].slice(2, 5), [['הור�
 ok('49:26: the Sages\' explanation of 49:24 is there, with its English', await page.evaluate(G => /ורבותינו דרשו/.test(G['26'].he[6]) && /Our Sages expounded/.test(G['26'].en[6]), G49), true);
 // Sefaria fixes its text one day: the list no longer fits, so the verse is left as it comes
 ok('a list that no longer fits is not used', await page.evaluate(G => _pairRashi(RASHI_PAIRS.Genesis['49:26'], G['26'].en.slice(0, 6), G['26'].he.slice(0, 6)), G49), null);
+console.log('Rashi\'s sources, tappable:');
+// Shemos 1:11's fourth Rashi as Sefaria sends it (Metsudah), and its line in data/rashi-sources/Exodus.json
+// (Shemos Rabbah 1:14 as printed is 1:10 in Sefaria's numbering: the generator finds it by Rashi's words)
+const SRC = await page.evaluate(async () => {
+  const he = '<b>ערי מסכנות. </b>כתרגומו, וכן לֶךְ בֹּא אֶל הַסֹּכֵן הַזֶה (ישעי\' כב, טו), גזבר הממונה על האוצרות (שמו"ר א, יד):';
+  const D = (await _loadRashiSources('Exodus'))['1:11'];
+  const src = _rashiSrcFor(D, 3, he);
+  const html = _rashiSrcHe(he, src);
+  const div = document.createElement('div'); div.innerHTML = html;
+  const vowelled = _rashiSrcHe(he.replace('ישעי', 'יְשַׁעְי').replace('שמו"ר', 'שְׁמוֹ"ר'), src);
+  return { links: [...div.querySelectorAll('a.rs-src')].map(a => [a.textContent, a.dataset.ref, a.dataset.label]), text: div.textContent === he.replace(/<[^>]+>/g, ''),
+    vowelled: (vowelled.match(/class="rs-src"/g) || []).length, notHis: _rashiSrcFor(D, 3, 'another comment').length,
+    names: ['Sanhedrin 38b:14', 'Psalms 111:6', 'Genesis 2:4', 'Midrash Tanchuma, Balak 5:1', 'Sifrei Devarim 11:10', 'Mekhilta DeRabbi Yishmael, Tractate Bachodesh 6:7'].map(r => _rashiSrcName(r).label),
+    en: _rashiSrcEn('<b>Supply cities.</b> Should be translated as Onkelos does. Similarly: “Go to this (הַסֹּכֵן) treasurer.” [הַסֹּכֵן refers to] the <i>treasurer</i> who is in charge of the warehouses.', src).replace(/<(?!\/?[bi]>)[^>]+>/g, ''),
+    enLost: _rashiSrcEn('Words that changed.', src).replace(/<[^>]+>/g, '') };
+});
+ok('each source in the bracket is its own tap (named as Rashi prints it)', SRC.links, [['ישעי\' כב, טו', 'Isaiah 22:15', 'Yeshayahu 22:15'], ['שמו"ר א, יד', 'Shemot Rabbah 1:10', 'Shemos Rabbah 1:14']]);
+ok('the words are the same, only tappable', SRC.text, true);
+ok('found with vowels added to the bracket', SRC.vowelled, 2);
+ok('a bracket not in the comment is not used', SRC.notHis, 0);
+ok('names as the app says them', SRC.names, ['Gemara, Sanhedrin 38b', 'Tehillim 111:6', 'Bereishis 2:4', 'Tanchuma Balak 5', 'Sifri 11', 'Mechilta Bachodesh 6']);
+ok('English: each source where the Hebrew has it (the verse after its quote, the Midrash at the end)', SRC.en,
+  '<b>Supply cities.</b> Should be translated as Onkelos does. Similarly: “Go to this (הַסֹּכֵן) treasurer.” (Yeshayahu 22:15) [הַסֹּכֵן refers to] the <i>treasurer</i> who is in charge of the warehouses. (Shemos Rabbah 1:14)');
+ok('English that has changed: the sources at the end', SRC.enLost, 'Words that changed. (Yeshayahu 22:15) (Shemos Rabbah 1:14)');
 ok('no errors', errors, []);
 
 await browser.close(); server.close();
