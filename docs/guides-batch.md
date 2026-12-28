@@ -437,6 +437,12 @@ from the runs (it blocks automated access, and we never get around that), so the
   of them").
 - Hayom Yom: smooth meaning over word-for-word ("people versed in Torah", not "those who know books"); no notes about the
   text itself (Dec 2026).
+- Hayom Yom: a bracket that says what "it" or "this" means is an interpretation, so it needs the same care as any
+  addition. 27 Teves "when it is not so" first got "[and we haven't made the material spiritual]"; the poor man's
+  offering that follows shows it means we lack material things (spot check, 27 Dec 2026). Read the next sentence
+  before deciding what a vague word refers to.
+- Sefer HaMitzvos: our Hebrew (Ibn Tibbon, Warsaw) can differ from the version Chabad.org translates (N57 has no
+  Makkos line, and "trees", not "fruit trees"). Translate our Hebrew; a difference like that is not an error.
 
 ## Chumash: no Rashi's questions (tried and dropped, Dec 2026)
 
