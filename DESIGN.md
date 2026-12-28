@@ -142,6 +142,7 @@ Pop-ups had grown eight different looks, one per feature. Now there is one, and 
 - **The look.** Any `div` added to the page whose shade lines its child up at the bottom becomes a pop-up on its own (`_popIn`, watched by a MutationObserver): the shade (`--shade`, a light blur), a glass sheet with 32px corners floating 8px above the bottom of the screen, the standard header (title, grey line, round ×, `aria-label="Close"`), no grab bar. On a computer it's a centred box up to 480px wide.
 - **The movement.** On a phone the sheet springs up (520ms, a small overshoot) and slides down when it closes (`_popOut`, also when code calls `.remove()`); on a computer it fades. Reduce Motion: a fade only.
 - **One way back.** Esc on a computer, and the back button on Android (`@capacitor/app`), close one layer at a time (`_goBack`): the top pop-up, then the reader's menu, its settings, the kapitel page, the quiz, the reader, then the tab back to Home. On Home, Android's back leaves the app.
+- **Inside the reader** the ☰ side menu, the gear's card and the small note bubbles share the glass, edge, shadow and shade, but keep their own shapes (a drawer, a card under the gear, a bubble by its word).
 - **Asking before something can't be undone** is a pop-up with a plain question, what it does, a red button and Cancel (Reset progress, Delete account); never the browser's `confirm()`.
 
 ## When a text doesn't load
