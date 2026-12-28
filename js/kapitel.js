@@ -89,7 +89,7 @@ function openKapitel(n, who, from, to, month) {
     + '<div class="kp-body"><div class="tz-seg kp-tabs">'
     + '<button type="button" data-t="explained" onclick="_kpTab(\'explained\')">Explained</button>'
     + '<button type="button" data-t="meforshim" onclick="_kpTab(\'meforshim\')">Meforshim</button></div>'
-    + '<div id="kp-content"><div class="rd-sk" role="status" aria-label="Loading"><u></u><u></u><u></u></div></div></div>';
+    + '<div id="kp-content">' + _kpSkel() + '</div></div>';
   el.style.display = 'block'; el.scrollTop = 0;
   document.documentElement.classList.add('kp-open');
   _kpTab(_kp.tab);
@@ -191,8 +191,15 @@ function _kpScrollToMark() {
   const el = document.getElementById('kp-panel');
   if (m && el) el.scrollTop = m.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - 120;
 }
+// Loading looks the same as in every reader: soft lines, and what's opening
+function _kpSkel() {
+  return '<div role="status"><div class="rd-sk" aria-hidden="true"><u></u><u></u><u></u><u></u><u></u><u></u></div>'
+    + '<p style="font-size:var(--fs-2);color:var(--t3);text-align:center;margin-top:22px;">Opening chapter ' + _kp.n + '…</p></div>';
+}
 function _kpFailed(again) {
-  return '<p class="kp-wait">Couldn\'t load this chapter. <button type="button" onclick="' + again + '">Try again</button></p>';
+  // The same as every reader's (index.html, _readerFail)
+  const why = typeof _failWhy === 'function' ? _failWhy() : 'Couldn\'t load this chapter.';
+  return '<div class="rd-fail"><p>' + why + '</p><button type="button" onclick="' + again + '">Try again</button></div>';
 }
 
 async function _kpRenderExplained() {
@@ -259,7 +266,7 @@ function _kpCloseWord() {
 async function _kpRenderMef(keepV) {
   const n = _kp.n, box = document.getElementById('kp-content'), on = _kpPrefs().on;
   const keys = Object.keys(KP_NAMES);
-  if (!keepV) box.innerHTML = '<div class="rd-sk" role="status" aria-label="Loading"><u></u><u></u><u></u></div>';
+  if (!keepV) box.innerHTML = _kpSkel();
   const [t, d, ...got] = await Promise.all([_kpLoadText(n), _kpLoadData(n), ...keys.map(k => _kpLoadMef(n, k, 'he'))]);
   if (_kp.n !== n || _kp.tab !== 'meforshim' || !box.isConnected) return;
   if (!t) { box.innerHTML = _kpFailed('_kpTab(\'meforshim\')'); return; }

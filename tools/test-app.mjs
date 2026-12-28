@@ -797,6 +797,7 @@ await check2('signing in keeps what was done signed out and adds the account\'s 
   await new Promise(r => setTimeout(r, 120)); // bootApp registers its sign-in handler once _fb exists
   openSignIn('streak');
   await window._fb._onAuthReady({ uid: 'acc1', displayName: 'Mendy C', photoURL: '' });
+  await new Promise(r => setTimeout(r, 450));   // the sheet slides away first (280ms), then it's hidden
   return [user.uid, user.name, user.rambamTrack, user.rambamTrackAsked, !!user.done.tehillim, !!user.pastDone[iso]?.chumash,
     getComputedStyle(document.getElementById('signin-sheet')).display];
 }, ['acc1', 'Mendy', '1', true, true, true, 'none']);
@@ -924,6 +925,12 @@ await check('turning Tanya on asks first, then puts its reminders on the phone, 
   const n = window.__sched();
   return [window.__calls[0][0], n.length >= 10, n.some(x => new Date(x.schedule.at).getDay() === 6), new Date(n.at(-1).schedule.at).getHours() + ':' + String(new Date(n.at(-1).schedule.at).getMinutes()).padStart(2, '0'), n.at(-1).title, n.at(-1).extra];
 }, ['permission', true, false, '7:00', 'Tanya', { open: 'tanya' }]);
+await check('on iPhone each reminder is a clock time on a date, so it follows the phone\'s timezone after a flight', async () => {
+  const was = window.Capacitor.getPlatform; window.Capacitor.getPlatform = () => 'ios'; _reminderSig = null;
+  await _syncReminders(); const n = window.__sched().at(-1);
+  window.Capacitor.getPlatform = was; _reminderSig = null; await _syncReminders();
+  return [Object.keys(n.schedule).sort(), n.schedule.on.hour + ':' + String(n.schedule.on.minute).padStart(2, '0')];
+}, [['allowWhileIdle', 'on'], '7:00']);
 await check('a quick pick moves it; the sheet shows the choice', async () => {
   window.__calls = []; document.querySelector('.rem-row .tz-opt:nth-child(2)').click(); await new Promise(r => setTimeout(r, 80));
   return [new Date(window.__sched().at(-1).schedule.at).getHours() + ':' + new Date(window.__sched().at(-1).schedule.at).getMinutes(), document.querySelector('.rem-row .tz-opt.on').textContent];
@@ -1116,7 +1123,7 @@ await check('another day: its own Tehillim and Rambam from the week\'s calendar 
   user.rambamTrack = '1'; const one = parseHebcalForDate(week, thu);
   user.rambamTrack = keep;
   return [three.tehTitle, three.rambamTitle, one.rambamTitle];
-}, ['Psalms 5', 'Gifts 15-17', 'Gifts 5']);
+}, ['Psalms 5', 'Gifts 15–17', 'Gifts 5']);
 await check('Hebcal\'s newer shape (dailyRambam1 / dailyRambam3, no "Rambam:" in the title): today\'s Rambam on your track, by its Hebrew name; its dailyPsalms (another cycle) is not taken', () => {
   const week = { items: [1, 2, 3].flatMap(n => [
     { category: 'dailyPsalms', date: '2026-12-0' + n, title: 'Psalms ' + (100 + n) },
@@ -1127,7 +1134,7 @@ await check('Hebcal\'s newer shape (dailyRambam1 / dailyRambam3, no "Rambam:" in
   user.rambamTrack = '1'; const one = parseHebcalForDate(week, wed);
   user.rambamTrack = keep;
   return [three.tehTitle, three.rambamTitle, one.rambamTitle];
-}, [null, "Hilchos To'en V'Nit'an 4-6", 'Hilchos Shechitah 2']);
+}, [null, "Hilchos To'en V'Nit'an 4–6", 'Hilchos Shechitah 2']);
 await check('a source opens in the app\'s bubble (it carries its Sefaria ref), not the browser; a web link or a book has none', () => [
   /class="rb-src" data-ref="Ketubot 111b"/.test(_guideTextWithSource('Then. {{src:Ketubot 111b|Ketubot 111b}}')),
   /data-ref/.test(_guideTextWithSource('Then. {{src:Lessons|https://example.org/x}}')),
