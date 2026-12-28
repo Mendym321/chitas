@@ -52,7 +52,10 @@ const { cleanHe, enParagraphs } = await import('../api/_lib/rambam-paras.js');
 const ctx = { console, Date, Math, JSON, Intl };
 vm.createContext(ctx);
 for (const f of ['js/chumash-data.js', 'js/chumash.js', 'js/sefer-hamitzvos-data.js', 'js/sefer-hamitzvos.js', 'js/rambam-words.js']) vm.runInContext(read(f), ctx);
-const chumashKeys = iso => { const d = vm.runInContext(`getChumashDay(new Date('${iso}T12:00:00'))`, ctx); return d ? d.parsha.split('-').map(p => p + ' ' + d.aliyah) : []; };
+// Outside Israel and in Israel (some weeks Israel learns the next parsha a
+// week early): whatever either asks for that day is made ahead
+const bothPlaces = f => { const out = []; for (const il of [false, true]) { vm.runInContext(`setChumashIsrael(${il})`, ctx); out.push(f()); } vm.runInContext('setChumashIsrael(false)', ctx); return out; };
+const chumashKeys = iso => [...new Set(bothPlaces(() => { const d = vm.runInContext(`getChumashDay(new Date('${iso}T12:00:00'))`, ctx); return d ? d.parsha.split('-').map(p => p + ' ' + d.aliyah) : []; }).flat())];
 
 // Hayom Yom: the day's entry key(s) in data/hayom-yom.json, as the app builds them (index.html, _hayomYomKeys)
 const HY_MONTH = { Tishrei: 'Tishrei', Cheshvan: 'Cheshvan', Kislev: 'Kislev', Tevet: 'Tevet', "Sh'vat": 'Shvat', Shvat: 'Shvat', Nisan: 'Nissan',
@@ -181,7 +184,8 @@ async function fetchRambam(title) {
 const { validateQuizRequest, checkQuestions, LEVELS } = await import('../api/_lib/quiz-core.js');
 const { fetchPassage, MAX_CHARS } = await import('../api/_lib/quiz-passage.js');
 const { writtenQuiz, writtenQuizId, WRITTEN_QUIZ_DIR } = await import('../api/_lib/quiz-written.js');
-const chumashRefs = iso => (vm.runInContext(`getChumashAliyaRef(new Date('${iso}T12:00:00'))`, ctx) || '').split('|').filter(Boolean);
+// One list of refs for each place whose Chumash that day differs (usually one)
+const chumashRefSets = iso => [...new Set(bothPlaces(() => vm.runInContext(`getChumashAliyaRef(new Date('${iso}T12:00:00'))`, ctx) || ''))].map(r => r.split('|').filter(Boolean)).filter(r => r.length);
 // Rambam refs as the app's reader builds them from Hebcal (_loadRambamNative): note Hebcal's own
 // spelling ("within their Jurisdiction"), which the app keeps in the ref, so the key keeps it too
 async function rambamRefDays() {
@@ -209,7 +213,7 @@ async function quizDays() {
   const rr = await rambamRefDays(), out = [];
   for (const iso of dates) {
     const bodies = [];
-    const ch = chumashRefs(iso); if (ch.length) bodies.push({ section: 'chumash', refs: ch });
+    for (const ch of chumashRefSets(iso)) bodies.push({ section: 'chumash', refs: ch });
     for (const t of ['3', '1']) if (rr[iso]?.[t]?.length) bodies.push({ section: 'rambam', refs: rr[iso][t] });
     const p = builtIn(await tanyaPortion(iso));
     if (p) bodies.push({ section: 'tanya', tanya: { chapterSlug: p.chapterSlug, startVerse: p.startVerse, endVerse: p.endVerse ?? null } });

@@ -6,18 +6,29 @@ function _chumashISO(d) {
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
 
+// In Israel or not. Chitas learns the parsha read where you are, and in some
+// years Israel reads a parsha a week before the Diaspora (one day of Yom Tov),
+// until the Diaspora joins two. Set by the app (index.html: _placeIsIsrael)
+// before anything asks which day's Chumash it is; off = the Diaspora.
+let _chumashIL = false;
+function setChumashIsrael(on) { _chumashIL = !!on; }
+function chumashInIsrael() { return _chumashIL; }
+
 // The parsha of the WEEK (Sun–Shabbos). Also used by Likkutei Sichos etc.
 function getParshaForDate(d) {
   // Find the upcoming Shabbos (Saturday) — Chitas reads toward next Shabbos
   const shabbos = new Date(d);
   shabbos.setDate(d.getDate() + (6 - d.getDay()));
-  return PARSHA_SCHEDULE[_chumashISO(shabbos)] || null;
+  const iso = _chumashISO(shabbos);
+  if (_chumashIL && typeof PARSHA_SCHEDULE_IL !== 'undefined' && PARSHA_SCHEDULE_IL[iso]) return PARSHA_SCHEDULE_IL[iso];
+  return PARSHA_SCHEDULE[iso] || null;
 }
 
 // The aliyah ref(s) to learn on this day: Sunday = aliyah 1 … Shabbos = aliyah 7.
 // May contain several refs joined by "|" (e.g. Simchas Torah).
 function getChumashAliyaRef(d) {
-  const override = CHUMASH_DAY_OVERRIDES[_chumashISO(d)];
+  const overrides = _chumashIL && typeof CHUMASH_DAY_OVERRIDES_IL !== 'undefined' ? CHUMASH_DAY_OVERRIDES_IL : CHUMASH_DAY_OVERRIDES;
+  const override = overrides[_chumashISO(d)];
   if (override) return override;
   const parsha = getParshaForDate(d);
   const aliyot = parsha && PARSHA_ALIYOT[parsha];

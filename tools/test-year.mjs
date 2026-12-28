@@ -21,6 +21,7 @@
  *
  * Run:  cd tools && npm run test:year
  *       YEAR_FROM=2026-11-25 YEAR_DAYS=20 npm run test:year   (a shorter stretch)
+ *       YEAR_TZ=Asia/Jerusalem npm run test:year             (a phone in Israel: Israel's parsha)
  */
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -99,7 +100,7 @@ const url = `http://localhost:${server.address().port}/`;
 const executablePath = existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined;
 const browser = await chromium.launch({ executablePath });
 // The service worker is off, so every request goes through the route below
-const context = await browser.newContext({ serviceWorkers: 'block', timezoneId: 'America/New_York' });
+const context = await browser.newContext({ serviceWorkers: 'block', timezoneId: process.env.YEAR_TZ || 'America/New_York' });
 await context.route(u => savedHost(u.href), async route => {
   const e = await saved(route.request().url());
   await route.fulfill({ status: e.status, contentType: e.type, body: e.body, headers: { 'Access-Control-Allow-Origin': '*' } });

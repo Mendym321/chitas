@@ -2397,6 +2397,8 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <button id="change-track-btn" onclick="changeTrack()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span class="ps-row-label">Rambam</span><span id="ps-track" class="ps-row-val"></span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <button onclick="_openChumashTranslationPicker()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg></span><span class="ps-row-label">Chumash translation</span><span id="ps-chumash-trans" class="ps-row-val">Metsudah</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <button onclick="_openTehillimPeopleManager()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></span><span class="ps-row-label">Tehillim names</span><span id="ps-tehillim-sub" class="ps-row-val"></span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        <!-- In Israel: the Chumash follows Israel's parsha in the weeks it differs (automatic from the timezone) -->
+        <div class="ps-row" id="ps-il-row" style="cursor:default"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div style="flex:1;min-width:0;"><p class="ps-row-label">In Israel</p><p class="ps-row-sub" id="ps-il-sub"></p></div><button type="button" role="switch" id="ps-il-sw" class="ml-sw" aria-label="In Israel" onclick="setInIsrael(this.getAttribute('aria-checked') !== 'true')"></button></div>
         <button onclick="_lwOpen()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg></span><span class="ps-row-label">Learning with</span><span id="ps-lw-val" class="ps-row-val">Invite a friend</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
 
@@ -3492,6 +3494,7 @@ async function _todaysCalendar() {
 // ════════════════════════════════════════════════════════════════════
 // ── INIT ──────────────────────────────────────────────────────────────────────
 async function init() {
+  _applyPlace();   // in Israel or not (Settings, or the phone's timezone)
   // Today's lists from the record of marks by date, and (signed in) the live
   // watch on the account that keeps every device the same (_watchCloud)
   _appDay = dateISO(appNow());
@@ -3927,7 +3930,12 @@ function _cloudIn(data) {
   if (!_busy() && schedule) renderSectionsForOffset(_viewedISO());
   try { _renderSideList(); } catch (e) {}
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; _checkNewDay(); if (user) setGreeting(); });   // greeting turns into the date at night
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  // Landed in (or left) Israel: the Chumash follows, unless the reader or a Review is open (then next time)
+  if (user && _appDay && !_busy() && _applyPlace()) { dayOffset = 0; init(); return; }
+  _checkNewDay(); if (user) setGreeting();
+});   // greeting turns into the date at night
 setInterval(_checkNewDay, 60e3);
 
 // A section's reminder: a time ('HH:MM') or null for off
@@ -4553,6 +4561,37 @@ function _wnVisual(it, def) {
   if (it.vis === 'aliyos') return '<div class="wn-page wn-al"><p class="wn-pills"><span>ראשון</span><span>שני</span><span class="on">שלישי</span><span>רביעי</span><span>חמישי</span></p><p class="wn-he">ויגש אליו יהודה ויאמר בי אדני ידבר נא עבדך דבר באזני אדני ואל יחר אפך בעבדך כי כמוך כפרעה…</p></div>';
   if (it.vis === 'feedback') return '<div class="wn-chat"><p class="wn-b1">What should we add next?</p><p class="wn-b2"><i></i><i></i><i></i></p></div>';
   return '<span class="wn-big"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true">' + (it.icon ? SVG_ICONS[it.icon] : def?.iconPath || '') + '</svg></span>';
+}
+// In Israel or not: Chitas learns the parsha read where you are, and some weeks
+// Israel reads the next one (js/chumash.js). Automatic from the phone's
+// timezone, so it follows a trip, unless set by hand in Settings (kept on this
+// device only, since it's about where this phone is).
+function _tzIsrael() { try { return ['Asia/Jerusalem', 'Asia/Tel_Aviv'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone); } catch (e) { return false; } }
+function _placeSet() { try { const v = localStorage.getItem('chitas_place'); return v === 'il' || v === 'out' ? v : null; } catch (e) { return null; } }
+function _placeIsIsrael() { const v = _placeSet(); return v ? v === 'il' : _tzIsrael(); }
+// → true when it changed (what's shown for the Chumash has to be drawn again)
+function _applyPlace() {
+  if (typeof setChumashIsrael !== 'function') return false;
+  const il = _placeIsIsrael();
+  if (il === chumashInIsrael()) return false;
+  setChumashIsrael(il);
+  return true;
+}
+_applyPlace();   // before anything asks which day's Chumash it is
+function setInIsrael(on) {
+  // The same as the timezone says: back to automatic
+  try { if (on === _tzIsrael()) localStorage.removeItem('chitas_place'); else localStorage.setItem('chitas_place', on ? 'il' : 'out'); } catch (e) {}
+  if (_applyPlace() && user) { dayOffset = 0; init(); }
+  _showPlacePref();
+  haptic('tap');
+}
+function _showPlacePref() {
+  const sw = document.getElementById('ps-il-sw'), sub = document.getElementById('ps-il-sub');
+  if (!sw) return;
+  const il = _placeIsIsrael();
+  sw.setAttribute('aria-checked', il);
+  sub.textContent = (il ? 'Chumash follows the parsha read in Israel.' : 'Chumash follows the parsha read outside Israel.')
+    + (_placeSet() ? ' Set by you.' : ' Set from your phone\'s timezone.');
 }
 // Swiping sideways in the reader to the day before or after. On unless turned off
 // in Settings; kept on this device only, since it's about how you hold this phone
@@ -10467,6 +10506,7 @@ function renderProfile() {
   try { _lwProfileVal(); } catch (e) {}
   _showThemePref();
   _showSwipePref();
+  _showPlacePref();
   _showPhonePrefs();
 }
 // After a change made from the Profile, refresh it
@@ -12048,7 +12088,7 @@ async function _shnayimHaftoros(iso) {
   const d = new Date(iso + 'T12:00:00'); d.setDate(d.getDate() + (6 - d.getDay()));
   const sat = dateISO(d);
   const [ley, table] = await Promise.all([
-    fetch('https://www.hebcal.com/leyning?cfg=json&start=' + sat + '&end=' + sat).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))),
+    fetch('https://www.hebcal.com/leyning?cfg=json&start=' + sat + '&end=' + sat + (chumashInIsrael() ? '&i=on' : '')).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))),
     _haftData || (_haftData = fetch('/data/haftaros.json').then(r => r.ok ? r.json() : {}).catch(() => { _haftData = null; return {}; })),
   ]);
   const it = (ley.items || []).find(x => x.date === sat && x.type === 'shabbat');
