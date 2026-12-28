@@ -46,17 +46,12 @@ function _kpLoadData(n) {
   return fetch('/data/kapitel/' + n + '.json').then(r => r.ok ? r.json() : null).catch(() => null)
     .then(d => (_kp.data[n] = d && d.chapter === n ? d : null));
 }
-// The little Hebrew intro above the kapitel (data/tehillim-intros.json, the
-// Tehillim reader's copy), shown with our English of it. Never holds up the page.
-function _kpLoadIntros() {
-  if (_thIntroData) return Promise.resolve(_thIntroData);
-  return fetch('/data/tehillim-intros.json').then(r => r.ok ? r.json() : {}).then(x => (_thIntroData = x)).catch(() => ({}));
-}
 function _kpLoadText(n) {
-  const have = typeof _psalmText !== 'undefined' && _psalmText[n];
+  // The second English under ours: the one chosen in the gear, or Silverstein when ours is chosen
+  const other = _kpOtherTrans().id, have = other === _tehillimTrans().id && typeof _psalmText !== 'undefined' && _psalmText[n];
   if (have && typeof have === 'object') return Promise.resolve(have);
   if (_kp.text[n]) return Promise.resolve(_kp.text[n]);
-  return _fetchTehillim('Psalms.' + n).then(d => {
+  return _fetchTehillim('Psalms.' + n, other).then(d => {
     const he = _thChapters(d.he)[0] || [], en = _thChapters(d.text)[0] || [];
     return (_kp.text[n] = he.length ? { he, en } : null);
   }).catch(() => null);
@@ -124,8 +119,12 @@ const _kpOurs = s => escapeHtml(s).replace(/\[([^\]]*)\]/g, '<span class="th-ras
 // in Settings is one tap away: Silverstein whole, with Rashi's explanations.
 function _kpOtherEn(en) {
   if (!en) return '';
-  const tr = _tehillimTrans(), sv = tr.id === 'silverstein';
-  return '<details class="kp-rx"><summary>' + escapeHtml(tr.label) + '\'s English' + (sv ? ', with Rashi' : '') + '</summary><p>' + _thNotes(_kpClean(en)) + '</p></details>';
+  const tr = _kpOtherTrans(), sv = tr.id === 'silverstein';
+  return '<details class="kp-rx"><summary>' + escapeHtml(tr.label) + '\'s English' + (sv ? ', with Rashi' : '') + '</summary><p>' + _thNotes(_kpClean(en), tr.id) + '</p></details>';
+}
+function _kpOtherTrans() {
+  const t = _tehillimTrans();
+  return t.id === 'chitas' ? TEHILLIM_TRANSLATIONS.find(x => x.id === 'silverstein') : t;
 }
 // Silverstein's English, lighter for a first read (mendel, 28 Dec 2026): Rashi's
 // explanations, which he marks with round brackets "(…)" or "[(…)]", and his
@@ -174,15 +173,15 @@ function _kpEnPlainText(en) {
 }
 // The verse as Silverstein wrote it, with Rashi's explanations, one tap away
 function _kpRashiMore(en) {
-  const parts = _tehillimTrans().id === 'silverstein' && _kpEnParts(en);
+  const parts = _kpOtherTrans().id === 'silverstein' && _kpEnParts(en);
   if (!parts || !parts.rashi.length) return '';
-  return '<details class="kp-rx"><summary>With Rashi\'s explanation</summary><p>' + _thNotes(_kpClean(en)) + '</p></details>';
+  return '<details class="kp-rx"><summary>With Rashi\'s explanation</summary><p>' + _thNotes(_kpClean(en), _kpOtherTrans().id) + '</p></details>';
 }
 const _kpClean = s => String(s).replace(/\b([LG])[\s\u00A0]+(rd|d)\b/g, '$1-$2').replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').trim();
 function _kpEn(en) {
   en = _kpClean(en);
-  const parts = _tehillimTrans().id === 'silverstein' && _kpEnParts(en);
-  if (!parts) return _thNotes(en);
+  const parts = _kpOtherTrans().id === 'silverstein' && _kpEnParts(en);
+  if (!parts) return _thNotes(en, _kpOtherTrans().id);
   const h = parts.map(([t, add]) => add ? '<span class="th-rashi">' + escapeHtml(t) + '</span>' : escapeHtml(t)).join('');
   return '<span class="th-sv">' + h.replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').replace(/([.,;:])\1+/g, '$1').trim() + '</span>';
 }
@@ -204,22 +203,18 @@ function _kpFailed(again) {
 
 async function _kpRenderExplained() {
   const n = _kp.n, box = document.getElementById('kp-content');
-  const [d, t] = await Promise.all([_kpLoadData(n), _kpLoadText(n), _kpLoadIntros()]);
+  const [d, t] = await Promise.all([_kpLoadData(n), _kpLoadText(n)]);
   if (_kp.n !== n || _kp.tab !== 'explained' || !box.isConnected) return;
   if (!t) { box.innerHTML = _kpFailed('_kpTab(\'explained\')'); return; }
   let h = '';
   if (_kp.from) h += _kpMonthLine();
   if (d) h += '<p class="lbl">About this chapter</p><div class="kp-about">' + _kpHe(d.about) + '</div>';
   else h += '<p class="kp-soon">This chapter\'s explanation isn\'t written yet. Here are its verses, and the Meforshim tab has the meforshim on each one.</p>';
-  if (d && d.header) {
-    const he = _thIntros()[n];
-    h += '<div class="kp-hdr">' + (he ? '<p class="th-intro">' + escapeHtml(he) + '</p>' : '') + '<p class="kp-hdr-en">' + _kpOurs(d.header) + '</p></div>';
-  }
   h += t.he.map((_, i) => {
     const notes = d ? (d.notes || []).filter(x => x.v === i + 1) : [];
     return _kpVerse(t, i, notes.map(x => '<div class="kp-note"><b>' + escapeHtml(x.src) + '</b> ' + _kpHe(x.text) + '</div>').join(''), d);
   }).join('');
-  if (d) h += '<p class="kp-credit">Every note names the meforash it comes from. ' + (d.en ? (d.header ? 'The English of the verses and of the little intro is our own, translated from the Hebrew' : 'The English of the verses is our own, translated from the Hebrew') + ' following Rashi. Words in grey are added for the sense.' : 'The English of the verses is ' + escapeHtml(_tehillimTrans().label) + '\'s.') + '</p>';
+  if (d) h += '<p class="kp-credit">Every note names the meforash it comes from. ' + (d.en ? 'The English of the verses is our own, translated from the Hebrew following Rashi. Words in grey are added for the sense.' : 'The English of the verses is ' + escapeHtml(_tehillimTrans().label) + '\'s.') + '</p>';
   box.innerHTML = h;
   if (d) _kpMarkWords(d);
   _kpScrollToMark();

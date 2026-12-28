@@ -184,7 +184,7 @@ console.log('Elul:');
   await p.close();
 }
 
-// Translation: Rabbi Silverstein by default (Rashi's explanation in light
+// Translation: our own by default, then Rabbi Silverstein (Rashi's explanation in light
 // brackets, "L rd" mended to "L-rd"), Koren from the gear. Sefaria's real text.
 console.log('Translation:');
 {
@@ -212,7 +212,15 @@ console.log('Translation:');
   await p.evaluate(() => openChabadPanel('tehillim'));
   await p.waitForFunction(() => document.querySelector('#native-reader-content .th-row'), null, { timeout: 5000 }).catch(() => {});
   const v3 = () => p.evaluate(() => { const r = document.querySelectorAll('#native-reader-content .th-chapter')[1]?.querySelectorAll('.th-row')[2]; return r && [r.querySelector('.th-en').textContent, [...r.querySelectorAll('.th-rashi')].map(x => x.textContent + ':' + getComputedStyle(x).fontWeight), r.querySelector('.th-sv') ? getComputedStyle(r.querySelector('.th-sv')).fontWeight : null]; });
-  ok('Silverstein first', /Silverstein/.test(vens[0] || ''), true);
+  // Ours by default (28 Dec 2026): Sefaria's Hebrew, our English from data/kapitel, supplied words grey
+  const our84 = JSON.parse(await readFile(new URL('../data/kapitel/84.json', import.meta.url), 'utf8')).en[2];
+  await p.waitForFunction(() => document.querySelector('#native-reader-content .th-add'), null, { timeout: 5000 }).catch(() => {});
+  ok('ours first: 84:3 is our English', (await v3())?.[0], '3' + our84.replace(/[\[\]]/g, ''));
+  ok('ours: the words it supplies are grey, without brackets', await p.evaluate(() => { const a = document.querySelector('#native-reader-content .th-add'); return !!a && !/[\[\]]/.test(document.querySelector('#native-reader-content .th-en').textContent) && getComputedStyle(a).color !== getComputedStyle(a.closest('.th-en')).color; }), true);
+  ok('ours: the gear lists it first, chosen', await p.evaluate(() => { openReaderSettings(); const b = [...document.querySelectorAll('#rs-section-opts button')].find(b => b.querySelector('svg polyline') && /Chitas|Koren|Silverstein/.test(b.textContent)); return b?.textContent; }), 'ChitasPlain English, following Rashi');
+  await p.evaluate(() => { closeReaderSettings?.(); _setTehillimTranslation('silverstein'); });
+  await p.waitForFunction(() => /destroyed courts/.test(document.getElementById('native-reader-content').textContent), null, { timeout: 5000 }).catch(() => {});
+  ok('Silverstein from the gear', /Silverstein/.test(vens.at(-1) || ''), true);
   ok('84:3: the verse bold, Rashi\'s words regular without brackets, "L-rd", "G-d" mended', await v3(),
     ['3My soul desires and longs for the destroyed courts of the L-rd. My heart and flesh sing i.e., pray for their restoration to the living G-d.', ['destroyed:400', 'i.e., pray for their restoration:400'], '700']);
   await p.evaluate(() => { document.getElementById('app-loader')?.remove(); document.querySelectorAll('#native-reader-content .th-chapter')[1].scrollIntoView(); });
