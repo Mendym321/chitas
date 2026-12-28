@@ -250,6 +250,11 @@
     #native-reader > div { padding-left:calc(var(--rd-gut) + env(safe-area-inset-left, 0px)) !important; padding-right:calc(var(--rd-gut) + env(safe-area-inset-right, 0px)) !important; max-width:calc(784px + 2 * var(--rd-gut)); margin:0 auto; }
     #reader-bottom-bar { padding-left:calc(var(--rd-gut) - 4px + env(safe-area-inset-left, 0px)) !important; padding-right:calc(var(--rd-gut) - 4px + env(safe-area-inset-right, 0px)) !important; }
     #quiz-panel { padding-left:env(safe-area-inset-left, 0px); padding-right:env(safe-area-inset-right, 0px); }
+    /* The birthday kapitel page: the same column and margins as the reader
+       (it was a narrower 560px column, and sideways its text ran under the notch) */
+    #kp-panel .kp-head { padding-left:calc(var(--rd-gut) + env(safe-area-inset-left, 0px)); padding-right:calc(var(--rd-gut) + env(safe-area-inset-right, 0px)); }
+    #kp-panel .kp-body { max-width:calc(784px + 2 * var(--rd-gut)); padding-left:calc(var(--rd-gut) + env(safe-area-inset-left, 0px)); padding-right:calc(var(--rd-gut) + env(safe-area-inset-right, 0px)); }
+    #kp-panel .kp-v.kp-mark { margin:0 calc(-1 * var(--rd-gut)); padding-left:var(--rd-gut); padding-right:var(--rd-gut); }
   }
   /* A phone on its side: the height is precious. The bars are one slim row
      each (no clock strip: iPhone hides the clock sideways), the day bar goes
@@ -262,6 +267,8 @@
     html #reader-head > button, html #reader-head > a { width:40px !important; height:40px !important; }
     #reader-head > div { display:flex; align-items:baseline; gap:10px; }
     #chabad-panel-title { font-size:20px !important; }
+    /* the kapitel page's bar, as compact as the reader's */
+    #kp-panel .kp-head { padding-top:6px; padding-bottom:6px; gap:10px; }
     #chabad-panel-sub { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     html #reader-daybar { display:none !important; }
     html #reader-bottom-bar { padding-top:6px !important; padding-bottom:max(6px, env(safe-area-inset-bottom, 0px)) !important; }
@@ -287,7 +294,7 @@
   @media (min-width: 1000px) { .tabbar { padding-top:calc(24px + var(--sat)) !important; padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px)) !important; } }
 
   /* Toast */
-  #toast { position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);align-items:center;gap:8px;padding:10px 20px;border-radius:999px;font-size:var(--fs-2);font-weight:600;z-index:600;white-space:nowrap;background:var(--card);color:var(--t1);border:1px solid var(--border);box-shadow:0 6px 24px rgba(40,30,10,.16);display:none;pointer-events:none;animation:toastIn .35s cubic-bezier(.2,.7,.2,1); }
+  #toast { position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);align-items:center;gap:8px;padding:10px 20px;border-radius:999px;font-size:var(--fs-2);font-weight:600;z-index:10100;white-space:nowrap;background:var(--card);color:var(--t1);border:1px solid var(--border);box-shadow:0 6px 24px rgba(40,30,10,.16);display:none;pointer-events:none;animation:toastIn .35s cubic-bezier(.2,.7,.2,1); }
   @keyframes toastIn { from { opacity:0; transform:translate(-50%,-10px); } to { opacity:1; transform:translate(-50%,0); } }
 
   /* Bottom nav */
@@ -564,7 +571,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .fb-field textarea { min-height:120px; resize:vertical; }
 .fb-field textarea:focus, .fb-field input:focus { outline:none; border-color:var(--t3); box-shadow:0 0 0 3px color-mix(in srgb, var(--t3) 16%, transparent); }   /* a soft ring, so you still see where you're typing */
 .fb-ctx { margin-top:12px; padding:10px 12px; border-radius:var(--r-s); background:var(--card2); font-size:13px; color:var(--t2); line-height:1.45; }
-.fb-send { display:block; width:100%; margin-top:16px; padding:14px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:800 15px var(--ui-font); cursor:pointer; }
+.fb-send { display:block; width:100%; margin-top:16px; padding:14px; border:none; border-radius:999px; background:var(--btn); color:var(--on-btn); font:800 15px var(--ui-font); cursor:pointer; }
 .fb-send:disabled { opacity:.5; cursor:default; }
 /* Personal Tehillim sheet */
 .tpm-label { margin:16px 0 8px; }
@@ -717,7 +724,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #welcome-back { position:relative; margin:16px 0 0; padding:16px 18px; border-radius:var(--r-m); background:var(--card); }
 .wb-t { font:800 18px var(--ui-font); color:var(--t1); }
 .wb-s { font-size:14px; color:var(--t2); margin-top:2px; }
-.wb-go { margin-top:12px; padding:9px 16px; border-radius:999px; border:none; background:var(--ink); color:var(--on-ink); font:700 14px var(--ui-font); cursor:pointer; }
+.wb-go { margin-top:12px; padding:9px 16px; border-radius:999px; border:none; background:var(--btn); color:var(--on-btn); font:700 14px var(--ui-font); cursor:pointer; }
 .wb-x { position:absolute; top:8px; right:10px; width:32px; height:32px; border:none; background:none; color:var(--t3); font-size:20px; cursor:pointer; }
 /* Review: ready on Today, and right after reading */
 .stile-rv { position:absolute; top:14px; right:14px; z-index:1; padding:5px 10px; border-radius:999px; border:none; background:color-mix(in srgb, var(--ink) 88%, transparent); color:var(--on-ink); font:800 11px/1.2 var(--ui-font); cursor:pointer; }
@@ -729,12 +736,12 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .rr-t { flex:1; min-width:0; }
 .rr-t p:first-child { font:800 15px/1.25 var(--ui-font); color:var(--t1); }
 .rr-t p:last-child { font-size:12px; color:var(--t3); margin-top:1px; }
-.rr-go { height:36px; padding:0 15px; border-radius:999px; border:none; background:var(--ink); color:var(--on-ink); font:800 13px var(--ui-font); cursor:pointer; }
+.rr-go { height:36px; padding:0 15px; border-radius:999px; border:none; background:var(--btn); color:var(--on-btn); font:800 13px var(--ui-font); cursor:pointer; }
 #reader-next .rv-fresh { margin:4px 0 10px; padding:16px; border-radius:22px; background:var(--rc); color:var(--rc-on); text-align:left; }
 #reader-next .rv-fresh .rv-k { color:inherit; opacity:.85; }
 #reader-next .rv-fresh h3 { font:800 21px/1.15 var(--ui-font); margin:4px 0 0; }
 #reader-next .rv-fresh p.rv-s { font-size:13px; font-weight:600; opacity:.85; margin-top:5px; }
-#reader-next .rv-fresh button { width:100%; margin-top:14px; height:48px; padding:0; border-radius:999px; border:none; background:var(--ink); color:var(--on-ink); font-size:16px; }
+#reader-next .rv-fresh button { width:100%; margin-top:14px; height:48px; padding:0; border-radius:999px; border:none; background:var(--btn); color:var(--on-btn); font-size:16px; }
 /* Review results */
 .rv-top { display:flex; align-items:center; gap:18px; padding:14px 4px 8px; }
 .rv-ring { position:relative; width:112px; height:112px; flex-shrink:0; }
@@ -794,7 +801,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .sh-card { padding:0; border:none; background:var(--card2); border-radius:12px; aspect-ratio:1200/630; overflow:hidden; cursor:pointer; display:grid; place-items:center; outline:3px solid transparent; outline-offset:2px; }
 .sh-card.on { outline-color:var(--t1); }
 .sh-card img { width:100%; height:100%; display:block; }
-.sh-go { width:100%; height:54px; margin-top:16px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:800 var(--fs-3) var(--ui-font); display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; }
+.sh-go { width:100%; height:54px; margin-top:16px; border:none; border-radius:999px; background:var(--btn); color:var(--on-btn); font:800 var(--fs-3) var(--ui-font); display:flex; align-items:center; justify-content:center; gap:10px; cursor:pointer; }
 .sh-copy { width:100%; min-height:44px; margin-top:6px; border:none; background:none; color:var(--t2); font:600 var(--fs-2) var(--ui-font); cursor:pointer; }
 #shared-review { position:fixed; inset:0; z-index:3000; background:var(--bg); overflow-y:auto; animation:fadeIn .25s ease; }
 #shared-review .sr-in { max-width:430px; margin:0 auto; min-height:100%; box-sizing:border-box; padding:calc(40px + var(--sat, 0px)) 22px calc(28px + env(safe-area-inset-bottom, 0px)); display:flex; flex-direction:column; }
@@ -812,7 +819,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #shared-review .sr-go:disabled { opacity:.5; cursor:default; }
 #shared-review .sr-foot { margin-top:auto; padding-top:18px; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; gap:12px; }
 #shared-review .sr-foot p { font-size:var(--fs-1); line-height:1.4; color:var(--t2); }
-#shared-review .sr-foot button { flex-shrink:0; min-height:44px; padding:0 16px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:700 var(--fs-1) var(--ui-font); cursor:pointer; }
+#shared-review .sr-foot button { flex-shrink:0; min-height:44px; padding:0 16px; border:none; border-radius:999px; background:var(--btn); color:var(--on-btn); font:700 var(--fs-1) var(--ui-font); cursor:pointer; }
 /* Hebrew dates in the calendars: the day in letters, as in a luach, in the app's own font */
 .cal-he { direction:rtl; }   /* the same font as the numbers and the switch */
 .tz-seg.cal-dates { max-width:200px; margin:10px auto 2px; }
@@ -831,7 +838,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .cr-row { padding:10px 0; border-top:1px solid var(--border); }
 .cr-row p:first-child { font:700 15px var(--ui-font); color:var(--t1); }
 .cr-row p:last-child { font-size:14px; line-height:1.45; color:var(--t2); margin-top:2px; }
-.dp-go { margin-top:12px; width:100%; height:52px; border-radius:999px; border:none; background:var(--ink); color:var(--on-ink); font:800 16px var(--ui-font); cursor:pointer; }
+.dp-go { margin-top:12px; width:100%; height:52px; border-radius:999px; border:none; background:var(--btn); color:var(--on-btn); font:800 16px var(--ui-font); cursor:pointer; }
 /* Learning */
 .lcard { background:var(--card); border-radius:var(--r-l); padding:14px 12px 12px; }
 #learned-grid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; }
@@ -886,32 +893,32 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #reader-head > button, #reader-head > a { background:color-mix(in srgb, var(--rc-on, #fff) 18%, transparent) !important; border:none !important; color:inherit !important; border-radius:50% !important; width:40px !important; height:40px !important; }
 #reader-progress-wrap { margin:8px 20px 0; border-radius:3px; overflow:hidden; }
 /* All four done: the whole screen */
-#moment-modal.m-full { padding:0 !important; background:#FBF7EF !important; backdrop-filter:none !important; }
-#moment-modal.m-full #moment-card { max-width:430px !important; height:100% !important; border-radius:0 !important; border:none !important; box-shadow:none !important; background:#FBF7EF !important; display:flex; flex-direction:column; align-items:center; padding:9vh 22px calc(28px + env(safe-area-inset-bottom, 0px)) !important; box-sizing:border-box; overflow-y:auto; }
+#moment-modal.m-full { padding:0 !important; background:var(--bg) !important; backdrop-filter:none !important; }
+#moment-modal.m-full #moment-card { max-width:430px !important; height:100% !important; border-radius:0 !important; border:none !important; box-shadow:none !important; background:var(--bg) !important; display:flex; flex-direction:column; align-items:center; padding:9vh 22px calc(28px + env(safe-area-inset-bottom, 0px)) !important; box-sizing:border-box; overflow-y:auto; }
 #moment-modal.m-full #moment-btns { width:100%; margin-top:auto; padding-top:18px; }
-#moment-modal.m-full #moment-title { color:#2B2112 !important; font-size:38px !important; font-weight:800 !important; letter-spacing:-1px; margin-top:2px; }
-#moment-modal.m-full #moment-sub { color:#5C4B2C !important; }
+#moment-modal.m-full #moment-title { color:var(--t1) !important; font-size:38px !important; font-weight:800 !important; letter-spacing:-1px; margin-top:2px; }
+#moment-modal.m-full #moment-sub { color:var(--t2) !important; }
 #moment-modal.m-full #moment-xp { display:none; }
-#moment-modal.m-full .btn-quiet { background:#2B2112 !important; color:#FBF7EF !important; height:56px; border-radius:999px; font-weight:700; }
-#moment-modal.m-full .btn-link { background:none; border:none; color:#5C4B2C; font:600 15px var(--ui-font); padding:12px; cursor:pointer; min-height:44px; }
-#moment-corner { position:absolute; top:calc(14px + env(safe-area-inset-top, 0px)); right:16px; width:44px; height:44px; border-radius:50%; border:none; background:#F1E8D6; color:#2B2112; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+#moment-modal.m-full .btn-quiet { background:var(--btn) !important; color:var(--on-btn) !important; height:56px; border-radius:999px; font-weight:700; }
+#moment-modal.m-full .btn-link { background:none; border:none; color:var(--t2); font:600 15px var(--ui-font); padding:12px; cursor:pointer; min-height:44px; }
+#moment-corner { position:absolute; top:calc(14px + env(safe-area-inset-top, 0px)); right:16px; width:44px; height:44px; border-radius:50%; border:none; background:var(--card2); color:var(--t1); display:flex; align-items:center; justify-content:center; cursor:pointer; }
 #moment-corner:active { transform:scale(.94); }
-#moment-modal.m-full .day-he { color:#B07A12; font-size:26px; margin-top:18px; }
+#moment-modal.m-full .day-he { color:var(--gold); font-size:26px; margin-top:18px; }
 .done-rings { width:170px; height:170px; }
 .done-rings circle { fill:none; stroke:var(--c); stroke-width:9; stroke-linecap:round; transform:rotate(-90deg); transform-origin:100px 100px; }
 .done-rings .dt { opacity:.18; }
 .done-rings .dr { stroke-dasharray:var(--len) var(--len); stroke-dashoffset:var(--len); animation:ringClose .8s calc(.25s + var(--i) * .18s) cubic-bezier(.3,.7,.2,1) forwards; }
-.done-rings .dk { fill:none; stroke:#2B2112; stroke-width:5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:30; stroke-dashoffset:30; animation:ringClose .35s 1.15s ease-out forwards; }
+.done-rings .dk { fill:none; stroke:var(--t1); stroke-width:5; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:30; stroke-dashoffset:30; animation:ringClose .35s 1.15s ease-out forwards; }
 .done-tiles { width:100%; margin-top:22px; display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; }
-.done-tile { background:#FFFFFF; border-radius:18px; padding:14px 8px; text-align:center; box-shadow:0 1px 2px rgba(43,33,18,.06); opacity:0; animation:obName .5s ease forwards; }
+.done-tile { background:var(--card); border-radius:18px; padding:14px 8px; text-align:center; box-shadow:0 1px 2px rgba(43,33,18,.06); opacity:0; animation:obName .5s ease forwards; }
 .done-tile:nth-child(1) { animation-delay:1.2s } .done-tile:nth-child(2) { animation-delay:1.3s } .done-tile:nth-child(3) { animation-delay:1.4s }
-.done-tile b { display:block; font:800 28px var(--title-font); color:#2B2112; }
-.done-tile span { display:block; margin-top:2px; font:600 12.5px/1.3 var(--ui-font); color:#6B5D47; }
-.done-next { width:100%; margin-top:12px; background:#F3EBDA; border-radius:20px; padding:14px 16px; text-align:left; box-sizing:border-box; opacity:0; animation:obName .5s 1.55s ease forwards; }
-.done-next p { font:700 12px var(--ui-font); letter-spacing:.8px; text-transform:uppercase; color:#6B5D47; }
-.done-next div { margin-top:8px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px 14px; font:500 14px/1.35 var(--ui-font); color:#2B2112; }
-.done-next b { font-weight:700; color:color-mix(in srgb, var(--c) 80%, #2B2112); }
-.done-next i { font-style:normal; color:#7A6B52; }
+.done-tile b { display:block; font:800 28px var(--title-font); color:var(--t1); }
+.done-tile span { display:block; margin-top:2px; font:600 12.5px/1.3 var(--ui-font); color:var(--t2); }
+.done-next { width:100%; margin-top:12px; background:var(--card2); border-radius:20px; padding:14px 16px; text-align:left; box-sizing:border-box; opacity:0; animation:obName .5s 1.55s ease forwards; }
+.done-next p { font:700 12px var(--ui-font); letter-spacing:.8px; text-transform:uppercase; color:var(--t2); }
+.done-next div { margin-top:8px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px 14px; font:500 14px/1.35 var(--ui-font); color:var(--t1); }
+.done-next b { font-weight:700; color:color-mix(in srgb, var(--c) 80%, var(--t1)); }
+.done-next i { font-style:normal; color:var(--t3); }
 @media (prefers-reduced-motion: reduce) { .done-tile, .done-next { animation:none; opacity:1; } .done-rings .dr, .done-rings .dk { animation:none; stroke-dashoffset:0; } }
 @keyframes ringClose { to { stroke-dashoffset:0; } }
 @media (prefers-reduced-motion: reduce) { .done-rings circle { animation:none; stroke-dashoffset:0; } #today-rings .rf { transition:none; } }
@@ -1026,7 +1033,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 html.kp-open, html.kp-open body { overflow:hidden; }
 .kp-head { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:14px; padding:calc(14px + env(safe-area-inset-top, 0px)) 18px 16px; background:var(--c-tehillim); color:var(--on-tehillim, #fff); border-radius:0 0 26px 26px; }
 .kp-x { width:40px; height:40px; flex-shrink:0; border-radius:50%; border:none; background:rgba(255,255,255,.18); color:inherit; display:flex; align-items:center; justify-content:center; cursor:pointer; }
-.kp-title { font:800 var(--fs-5)/1.1 var(--title-font); letter-spacing:-.3px; }
+.kp-title { font:800 26px/1.1 var(--title-font); letter-spacing:-.4px; }   /* as the reader's title */
 .kp-sub { font:500 13px var(--ui-font); opacity:.85; margin-top:2px; }
 .kp-body { max-width:560px; margin:0 auto; padding:16px 18px calc(40px + env(safe-area-inset-bottom, 0px)); }
 .kp-tabs { margin-bottom:18px; }
@@ -1055,6 +1062,7 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .kp-pills button.on { background:var(--c-tehillim); border-color:transparent; color:#fff; }
 .kp-page { background:var(--card); border-radius:14px; padding:10px 14px; margin-top:10px; }
 .kp-page.two { column-count:2; column-gap:22px; column-rule:1px solid var(--border); }
+@media (max-width:400px) { .kp-page.two { column-count:1; } }   /* a small phone: two columns of Hebrew are too narrow to read */
 .kp-src + .kp-src { margin-top:8px; }
 .kp-src .kp-mef-n { display:block; direction:ltr; text-align:right; margin:0 0 1px; break-after:avoid; }
 .kp-mef-t { font:400 calc(15.5px * var(--rf-scale, 1))/1.6 'Frank Ruhl Libre','Noto Serif Hebrew',serif; text-align:right; color:var(--t1); margin:0; orphans:2; widows:2; }
@@ -1086,7 +1094,7 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 #rd-label { font-size:var(--fs-1); font-weight:800; color:var(--t1); text-align:center; flex:1; }
 #rd-label.past { color:var(--gold); }
 /* ── Buttons: one main (gold) and one quiet (outline) for the whole app ── */
-.btn-primary { background: var(--ink) !important; color: var(--on-ink) !important; border: none !important; font-weight: 700 !important; }
+.btn-primary { background: var(--btn) !important; color: var(--on-btn) !important; border: none !important; font-weight: 700 !important; }
 #chabad-mark-btn, #reader-next .rn-go { background: var(--rc, var(--ink)) !important; color: var(--rc-on, var(--on-ink)) !important; border: none !important; font-weight: 800 !important; border-radius: 999px !important; }
 .btn-quiet, #reader-next .rn-home, #chabad-mark-btn[data-state="done"] { background: var(--card2) !important; border: none !important; color: var(--t1) !important; font-weight: 700 !important; border-radius: 999px !important; }
 #chabad-mark-btn[data-state="done"] { color: var(--t2) !important; }
@@ -1172,7 +1180,8 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 #other-place[hidden] { display:none; }
 .rd-fail { padding:48px 20px; text-align:center; }   /* a text that didn't load: why, and Try again */
 .rd-fail p { font-size:var(--fs-2); color:var(--t2); line-height:1.5; margin:0 0 16px; }
-.rd-fail button { padding:11px 22px; border:none; border-radius:999px; background:var(--ink); color:var(--on-ink); font:700 var(--fs-2) var(--ui-font); cursor:pointer; }
+.rd-fail button { padding:11px 22px; border:none; border-radius:999px; background:var(--btn); color:var(--on-btn); font:700 var(--fs-2) var(--ui-font); cursor:pointer; }
+.rd-fail-alt { display:block; margin-top:14px; font:600 var(--fs-1) var(--ui-font); color:var(--t3); text-decoration:underline; text-underline-offset:3px; }
 .rem-row + .rem-row { border-top:1px solid var(--border); }
 .rem-when { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:0 14px 12px; }
 .rem-when .tz-opts { margin:0; flex-wrap:wrap; gap:6px; }
@@ -1187,7 +1196,7 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .rem-ask-times { display:flex; flex-direction:column; gap:10px; }
 .rem-ask-time { display:flex; justify-content:space-between; align-items:center; min-height:54px; padding:0 18px; border-radius:16px; border:1.5px solid var(--border); background:var(--card); color:var(--t1); font:700 16px var(--ui-font); cursor:pointer; }
 .rem-ask-time span + span { font-weight:600; color:var(--t2); }
-.rem-ask-time.on { border-color:transparent; background:var(--ink); color:var(--on-ink); }
+.rem-ask-time.on { border-color:transparent; background:var(--btn); color:var(--on-btn); }
 .rem-ask-time.on span + span { color:inherit; opacity:.85; }
 .rem-ask-more { display:flex; justify-content:space-between; margin-top:6px; }
 .rem-ask-more button { border:none; background:none; padding:12px 0; font:600 15px var(--ui-font); color:var(--t2); cursor:pointer; }
@@ -1294,6 +1303,11 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 @media (prefers-reduced-motion: reduce) { .wn, .seen .wn-row1, .seen .wn-row2, .seen .wn-pills { animation:none; } .wn-track { transition:none; } }   /* Reduce Motion: nothing slides; the rings, ticks and fades still play */
 /* What's new 24 Dec: each picture plays while its page shows (.seen); Reduce Motion too (it only stops sliding, as above) */
 .wn-vis { height:232px; }
+/* A short screen (a small iPhone, a phone on its side): the card never runs off
+   the screen; its picture gets smaller and, if still too tall, the card scrolls */
+.wn { max-height:calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); overflow-x:hidden; overflow-y:auto; }
+@media (max-height:700px) { .wn-vis { height:170px; } }
+@media (max-height:520px) { .wn-vis { height:92px; } .wn-back { padding:12px; } .wn { max-width:520px; } }
 /* Opening: cards drop in, fan, float; sparks twinkle */
 .wn-glow { position:absolute; left:50%; top:55%; width:260px; height:200px; margin:-100px 0 0 -130px; border-radius:50%; background:radial-gradient(closest-side, rgba(232,174,69,.45), transparent); animation:wnGlowP 3.2s ease-in-out infinite; }
 @keyframes wnGlowP { 50% { transform:scale(1.15); opacity:.7; } }
@@ -1516,7 +1530,7 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 @media (prefers-reduced-motion: reduce) { .si-card { animation:fadeIn .25s ease both; } .si-bub { animation:fadeIn .3s ease both; } .si-dots i { animation:siBlink 1s ease-in-out infinite; } .si-list li, .si-acts { transform:none; } .si-list li i { transform:none; transition:none; } }
 @keyframes siBlink { 0%, 100% { opacity:.35; } 50% { opacity:1; } }
 .rem-blocked p:first-child { font:800 17px var(--ui-font); color:var(--t1); margin:0; }
-.rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--ink); color:var(--on-ink); font:700 15px var(--ui-font); cursor:pointer; }
+.rem-blocked button { margin-top:12px; width:100%; min-height:48px; border:none; border-radius:14px; background:var(--btn); color:var(--on-btn); font:700 15px var(--ui-font); cursor:pointer; }
 .rb-h { color:var(--rc); margin:22px 0 2px; }   /* Rambam's guide headings, in its colour */
 .rb-h::after { background:color-mix(in srgb, var(--rc) 25%, transparent); }
 .rb-para { display:block; height:0.7em; }
@@ -1659,7 +1673,6 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
    reader's text in a page-wide column; Progress in two columns; pop-ups as
    centred boxes. Below 1000px nothing here applies. */
 .side-logo, .tabbar .side-only, #side-unfold { display:none; }
-.tab-home { display:none; }
 @media (min-width: 1000px) {
   #app { max-width:none; padding-bottom:40px; }
   #main-app { margin-left:260px; max-width:1060px; padding:12px 48px 0; }
@@ -1718,9 +1731,6 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
   #reader-head, #quiz-head { border-radius:0 !important; }
   #reader-menu-btn, #reader-daybar { display:none !important; }
   .tabbar .side-logo { cursor:pointer; }   /* the logo goes home, as on most sites */
-  /* The pane's first link is Home (the day heading below already says Today) */
-  .tabbar > button[data-tab="learn"] .tab-l { display:none; }
-  .tabbar > button[data-tab="learn"] .tab-home { display:inline; }
   .tabbar .side-fold { display:none; }
   html.reader-open .tabbar .side-fold { display:block; position:absolute; top:28px; right:16px; width:auto; padding:4px 10px; border:none; border-radius:999px; background:none; font:600 12px var(--ui-font); color:var(--t3); cursor:pointer; }
   html.reader-open .tabbar .side-fold:hover { background:var(--card2); color:var(--t1); }
@@ -1776,8 +1786,8 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
   /* Pop-ups: centred boxes, not sheets from the bottom */
   /* (the browser writes a style set from code as "align-items: flex-end", with a space) */
   #day-picker, #review-sheet, #del-sheet, #credits-sheet, #signin-sheet, body > div[style*="align-items:flex-end"], body > div[style*="align-items: flex-end"] { align-items:center !important; }
-  #signin-sheet > div, body > div[style*="align-items: flex-end"] > div { border-radius:28px !important; border-bottom:1px solid var(--border) !important; }
-  .dp-sheet, .ps-modal-sheet { max-width:480px !important; border-radius:28px !important; }
+  #signin-sheet > div, body > div[style*="align-items: flex-end"] > div { border-radius:32px !important; border-bottom:1px solid var(--border) !important; }
+  .dp-sheet, .ps-modal-sheet { max-width:480px !important; border-radius:32px !important; }
   #moment-modal.m-full #moment-card { max-width:none !important; }
   #moment-modal.m-full #moment-btns { max-width:400px; }   /* All four done: the buttons as wide as the tiles, not the screen */
   /* Welcome: the four tiles on the left, the words and buttons on the right */
@@ -1797,6 +1807,65 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
   #shared-review .sr-rings { width:200px; height:200px; }
   #shared-review .sr-sub { font-size:18px; }
 }
+
+/* ── One look for every pop-up (Dec 2026) ─────────────────────────────────────
+   Every pop-up that comes up from the bottom is the same floating sheet of
+   frosted glass, like What's new and the reader's menu: one soft shade behind
+   it, the sheet floating a little above the bottom edge with round corners all
+   round, coming up on a spring and going back down when closed. Nothing to do
+   per pop-up: any full-screen shade with its box at the foot (the same rule the
+   pull-down uses, _sheetDragStart) gets .pop / .pop-sheet from _popIn. The
+   floating cards (sign-in chat, Learning with) are the same glass. */
+:root {
+  --shade: rgba(31,27,22,.32);
+  --glass: color-mix(in srgb, var(--bg) 86%, transparent);
+  --glass-edge: inset 0 0 0 1px color-mix(in srgb, #fff 8%, transparent);
+  --shadow-pop: 0 16px 48px rgba(0,0,0,.24);
+  --ease-out: cubic-bezier(.2,.7,.2,1);
+  --ease-spring: cubic-bezier(.32,1.22,.5,1);
+  /* The one action that moves you forward: ink on the cream page; in dark mode
+     the light one, so it stands out from the dark page (the tab bar stays ink) */
+  --btn: var(--ink); --on-btn: var(--on-ink);
+}
+html.dark { --btn: var(--t1); --on-btn: var(--bg); }
+@media (prefers-color-scheme: dark) { html:not(.light) { --btn: var(--t1); --on-btn: var(--bg); } }
+html.light { --glass-edge: inset 0 0 0 1px color-mix(in srgb, #fff 45%, transparent); }
+@media (prefers-color-scheme: light) { html:not(.dark) { --glass-edge: inset 0 0 0 1px color-mix(in srgb, #fff 45%, transparent); } }
+html.dark { --shade: rgba(0,0,0,.5); }
+@media (prefers-color-scheme: dark) { html:not(.light) { --shade: rgba(0,0,0,.5); } }
+.pop, .si-back { background:var(--shade) !important; -webkit-backdrop-filter:blur(6px) !important; backdrop-filter:blur(6px) !important; }
+.pop > .pop-sheet, .si-card {
+  background:var(--glass) !important; -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8);
+  border:none !important; border-radius:32px !important; box-shadow:var(--shadow-pop), var(--glass-edge) !important;
+}
+.pop > .pop-sheet {
+  margin:0 8px calc(8px + env(safe-area-inset-bottom)); width:calc(100% - 16px) !important; max-width:430px;
+  max-height:calc(100% - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) !important; overflow:hidden auto;
+}
+.pop > .pop-sheet.ps-modal-sheet { padding-bottom:6px !important; overflow:hidden; }
+.pop > .pop-sheet.dp-sheet, #signin-sheet > .pop-sheet { padding-bottom:22px !important; }
+.pop > .pop-sheet .ps-modal-header { border-bottom-color:color-mix(in srgb, var(--t3) 18%, transparent); }
+/* What sits on the glass is a little see-through too, so it reads as one surface */
+.pop > .pop-sheet :is(.ps-card, .group, .dp-cal, .lcard) { background:color-mix(in srgb, var(--card) 82%, transparent); }
+@media (min-width:1000px) { .pop > .pop-sheet { margin:0; width:100% !important; max-width:480px; } }
+.pop-sheet:focus, .pop-sheet:focus-visible { outline:none; }
+/* The moments (a streak, a milestone) float on the same glass */
+#moment-modal:not(.m-full) { background:var(--shade) !important; -webkit-backdrop-filter:blur(6px) !important; backdrop-filter:blur(6px) !important; }
+#moment-modal:not(.m-full) #moment-card { background:var(--glass) !important; -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); border:none !important; border-radius:32px !important; box-shadow:var(--shadow-pop), var(--glass-edge) !important; }
+/* Pop-ups inside the reader are the same family: the ☰ side menu, the gear's card and the small note
+   bubbles get the same glass, edge and shadow, and the menu the same shade. They keep their own shapes
+   (a drawer from the side, a card under the gear, a bubble by its word), since each points at where it came from. */
+#reader-menu .rm-shade { background:var(--shade); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+#reader-menu .rm-panel { background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); border-radius:0 32px 32px 0; box-shadow:var(--shadow-pop), var(--glass-edge); }
+#reader-settings-popover { background:var(--glass) !important; -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); border:none !important; border-radius:24px !important; box-shadow:var(--shadow-pop), var(--glass-edge) !important; }
+#rambam-note-popup { background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); border:none; box-shadow:var(--shadow-pop), var(--glass-edge); }
+/* One text field in every pop-up */
+.pop-sheet :is(textarea, input[type=text], input[type=email], input:not([type])) {
+  border:1.5px solid var(--border); border-radius:var(--r-s); background:var(--card); color:var(--t1);
+  font:400 var(--fs-3)/1.4 var(--ui-font); padding:12px 14px; resize:none; outline:none; transition:border-color .15s, box-shadow .15s;
+}
+.pop-sheet :is(textarea, input):focus { border-color:var(--t3); box-shadow:0 0 0 3px color-mix(in srgb, var(--t3) 16%, transparent); }
+@media (hover:hover) and (pointer:fine) { .ps-modal-close:hover { background:var(--card2); color:var(--t1); } }
 </style>
 <!-- Firebase SDK -->
 <script type="module">
@@ -2187,8 +2256,10 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
   <!-- ── SIGN-IN SHEET ── (asked only when an account is needed: saving progress, quizzes) -->
   <div id="signin-sheet" onclick="if(event.target.id==='signin-sheet')closeSignIn()" style="display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.7);backdrop-filter:blur(10px);align-items:flex-end;justify-content:center;">
     <div style="background:var(--surface);border:1px solid var(--border);border-bottom:none;border-radius:22px 22px 0 0;padding:24px 22px calc(22px + env(safe-area-inset-bottom));width:100%;max-width:480px;animation:up .25s ease both;">
-      <p id="signin-title" style="font-size:var(--fs-4);font-weight:900;color:var(--t1);margin-bottom:6px;"></p>
-      <p id="signin-sub" style="font-size:var(--fs-2);color:var(--t3);line-height:1.5;margin-bottom:20px;"></p>
+      <div class="ps-modal-header" style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:-24px -22px 18px;">
+        <div><p id="signin-title" class="ps-modal-title"></p><p id="signin-sub" class="ps-modal-sub" style="line-height:1.45;"></p></div>
+        <button onclick="closeSignIn()" class="ps-modal-close" aria-label="Close">×</button>
+      </div>
       <button id="signin-apple-btn" onclick="signInWith('apple')" style="display:none;width:100%;padding:14px;border-radius:var(--r-m);background:#000;border:1px solid #333;color:#fff;font-size:var(--fs-3);font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:10px;align-items:center;justify-content:center;gap:10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.18-1.73-1.35-.14-2.64.8-3.33.8-.69 0-1.74-.78-2.87-.76-1.47.02-2.83.86-3.59 2.18-1.53 2.66-.39 6.6 1.1 8.76.73 1.06 1.6 2.24 2.73 2.2 1.1-.04 1.51-.7 2.84-.7 1.32 0 1.7.7 2.86.68 1.18-.02 1.93-1.07 2.65-2.13.84-1.22 1.18-2.41 1.2-2.47-.03-.01-2.3-.88-2.29-3.52zM14.2 6.13c.6-.74 1.01-1.75.9-2.77-.87.04-1.93.58-2.55 1.31-.56.65-1.05 1.69-.92 2.69.97.07 1.96-.49 2.57-1.23z"/></svg> Continue with Apple</button>
       <button id="ob-google-btn" onclick="signInWith('google')" style="width:100%;padding:14px;border-radius:var(--r-m);background:#fff;border:1px solid #ddd;color:#1f1f1f;font-size:var(--fs-3);font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:10px;"><svg width="20" height="20" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.5 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.3l7.8 6C12.3 13 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 019.5 24c0-1.6.3-3.2.8-4.7l-7.8-6A23.9 23.9 0 000 24c0 3.9.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.6 2.2-7.7 2.2-6.3 0-11.6-4.2-13.6-10l-7.8 6C6.6 42.6 14.6 48 24 48z"/></svg> Continue with Google</button>
       <p id="ob-signin-error" style="display:none;font-size:var(--fs-1);color:var(--red);text-align:center;margin-top:10px;"></p>
@@ -2219,7 +2290,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
     <nav class="tabbar" id="tabbar">
       <div class="side-logo" aria-hidden="true" onclick="switchTab('learn')"><svg viewBox="0 0 92 92"><circle cx="46" cy="46" r="40" stroke="#E0A030"/><circle cx="46" cy="46" r="29" stroke="#4E7ACB"/><circle cx="46" cy="46" r="18" stroke="#9560BA"/><circle cx="46" cy="46" r="7" stroke="#659444"/></svg><span>Chitas</span></div>
       <button class="nav-tab on" data-tab="learn" onclick="switchTab('learn')">
-        <svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><circle id="tab-seg-0" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-0.9"/><circle id="tab-seg-1" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-14.2"/><circle id="tab-seg-2" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-27.6"/><circle id="tab-seg-3" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-40.9"/></svg><span class="tab-l">Today</span><span class="tab-home">Home</span>
+        <svg viewBox="0 0 24 24" style="transform:rotate(-90deg)"><circle id="tab-seg-0" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-0.9"/><circle id="tab-seg-1" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-14.2"/><circle id="tab-seg-2" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-27.6"/><circle id="tab-seg-3" cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2.6" stroke-dasharray="11.6 41.8" stroke-dashoffset="-40.9"/></svg><span class="tab-l">Home</span>
       </button>
       <button class="nav-tab" data-tab="stats" onclick="switchTab('stats')">
         <span class="tab-glyph" id="tab-books"></span><span class="tab-l">Progress</span>
@@ -2704,9 +2775,9 @@ const _canReadDay = off => off <= READ_AHEAD && off >= -READ_BACK;
 let toastTimer = null;
 
 const RAMBAM_TRACKS = {
-  '3': {label:'3 Chapters / Day', sub:'Completes Mishneh Torah yearly'},
-  '1': {label:'1 Chapter / Day',  sub:'Completes in ~3 years'},
-  'm': {label:'Sefer HaMitzvos',  sub:'613 mitzvos, runs with 3-ch cycle'},
+  '3': {label:'3 chapters a day', sub:'All of Mishneh Torah in a year'},
+  '1': {label:'1 chapter a day',  sub:'All of Mishneh Torah in about 3 years'},
+  'm': {label:'Sefer HaMitzvos',  sub:'The 613 mitzvos, alongside 3 chapters a day'},
 };
 
 // 4 worlds × 6 medals. Each world unlocks when all medals in previous world earned.
@@ -2833,7 +2904,12 @@ function openSignIn(reason) {
 }
 
 function closeSignIn() {
-  document.getElementById('signin-sheet').style.display = 'none';
+  const el = document.getElementById('signin-sheet');
+  const hide = () => { el.style.display = 'none'; el.style.pointerEvents = ''; el._closing = false; el.getAnimations?.({ subtree: true }).forEach(a => a.cancel()); };
+  if (el.style.display !== 'flex' || typeof _popOut !== 'function') return hide();
+  const id = el.id;
+  _popOut(el, hide);
+  el.id = id;   // this one stays in the page: keep its name
 }
 
 async function signInWith(provider) {
@@ -3364,7 +3440,7 @@ function parseHebcal(data) {
     : (learnToday.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')&&!i.title?.includes('1 Chapter'))||learnToday.find(i=>i.category==='dailyLearning'&&i.title?.startsWith('Rambam')));
 
   // "Rambam: Robbery 13-14" → "Robbery 13-14" (the header and tile already say Rambam)
-  const rambamTitle = rambamBookNames(String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')) || 'Daily Rambam';
+  const rambamTitle = rambamBookNames(String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')).replace(/(\d)-(\d)/g, '$1–$2') || 'Daily Rambam';
   return { parshaName, aliyaNum, aliyaRef, tehTitle, tehChapters, rambamTitle };
 }
 
@@ -4776,7 +4852,7 @@ function parseHebcalForDate(data, d) {
   return {
     parshaName, aliyaNum, aliyaRef,
     tehTitle: tehItem?.title || null,
-    rambamTitle: rambamBookNames(String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')) || null,
+    rambamTitle: rambamBookNames(String(rambamItem?.title || '').replace(/^Rambam(?: \([^)]*\))?:\s*/, '')).replace(/(\d)-(\d)/g, '$1–$2') || null,
   };
 }
 
@@ -7022,6 +7098,20 @@ function _textLoading(sid, silent, forISO) {
   const iso = forISO || _viewedISO();
   if (!silent && _readerShows(sid, iso)) { _readerLoading(true); _rv.drawn = false; }
   return iso;
+}
+// A text that didn't load, in every reader the same way: why, and Try again
+// (and, for Chitas, the same day on Chabad.org, as a quiet link)
+function _failWhy() {
+  return !navigator.onLine ? 'You\'re offline. It opens once you\'re back online.'
+    : 'Sefaria, where this text comes from, didn\'t answer. It may be busy for a moment.';
+}
+function _readerFail(el, again, url) {
+  if (!el) return;
+  clearTimeout(_slowTimer);
+  el.innerHTML = '<div class="rd-fail"><p>' + _failWhy() + '</p><button type="button" onclick="' + again + '">Try again</button>'
+    + (url && navigator.onLine ? '<a class="rd-fail-alt" href="' + url + '" target="_blank" rel="noopener">Read it on Chabad.org</a>' : '') + '</div>';
+  el.style.display = 'block';
+  const l = document.getElementById('native-reader-loading'); if (l) l.style.display = 'none';
 }
 // While a text loads, say which one; if it takes a while, say so
 let _slowTimer = null;
@@ -9310,7 +9400,7 @@ function openChabadPanel(sectionId) {
 
   // Header
   document.getElementById('chabad-panel-title').textContent = s.label;
-  document.getElementById('chabad-panel-sub').textContent = s.subtitle || '';
+  document.getElementById('chabad-panel-sub').textContent = (sectionId === 'chumash' ? _chumashLine(s.subtitle) : s.subtitle) || '';
   document.getElementById('chabad-panel-extlink').href = s.chabadUrl;
 
   // Show panel
@@ -9340,13 +9430,9 @@ function openChabadPanel(sectionId) {
       const loaderFn = { chumash:_loadChumashNative, tehillim:_loadTehillimNative, tanya:_loadTanyaNative, rambam:_loadRambamNative }[sectionId];
       _readerLoading(true);
       loaderFn(sectionId).then(ok => {
-        // Couldn't load it (and it's still what you opened): open the page on Chabad.org instead
-        if (!ok && _readerShows(sectionId, iso)) {
-          nativeEl.style.display = 'none';
-          iframeEl.style.display = 'flex'; iframeEl.src = s.chabadUrl;
-          if (progWrap) progWrap.style.display = 'none';
-          document.getElementById('chabad-panel-extlink').style.display = 'flex';
-        }
+        // Couldn't load it (and it's still what you opened): say why and offer
+        // Try again, the same as every other reader (_readerFail)
+        if (!ok && _readerShows(sectionId, iso)) _readerFail(document.getElementById('native-reader-content'), "_readerCleanup();openChabadPanel('" + sectionId + "')", s.chabadUrl);
       });
     }
   } else {
@@ -9769,7 +9855,7 @@ function openFeedback(kind) {
     +   '<button onclick="document.getElementById(\'feedback-modal\').remove()" class="ps-modal-close" aria-label="Close">×</button>'
     + '</div>'
     + '<div id="fb-body" style="overflow-y:auto;flex:1;padding:4px 20px 24px;">'
-    +   (_fbContext ? '<p class="fb-ctx">' + escapeHtml(_fbContext.reading) + ' · ' + escapeHtml(_fbContext.day) + (_fbContext.where ? '<br>At: “' + escapeHtml(_fbContext.where) + '…”' : '') + '</p>' : '')
+    +   (_fbContext ? '<p class="fb-ctx">' + escapeHtml(_fbContext.reading) + ' · ' + escapeHtml(new Date(_fbContext.day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) + (_fbContext.where ? '<br>At: “' + escapeHtml(_fbContext.where) + '…”' : '') + '</p>' : '')
     +   '<label class="fb-field">' + (mistake ? 'What\'s wrong?' : 'Your message') + '<textarea id="fb-msg" maxlength="4000"></textarea></label>'
     +   '<label class="fb-field">Your email, if you\'d like an answer<input id="fb-email" type="email" autocomplete="email" value="' + escapeHtml(email) + '"></label>'
     +   '<p id="fb-err" class="fb-err" role="alert"></p>'
@@ -9985,6 +10071,126 @@ document.addEventListener('keydown', e => {
   closeChabadPanel();
 });
 
+// ── One look and one movement for every pop-up ───────────────────────────────
+// Any pop-up (a full-screen shade with its box at the foot, the same rule as
+// the pull-down below) is marked .pop / .pop-sheet as it appears, so the CSS
+// gives it the glass look, and on a phone it comes up on a spring (on a
+// computer, a quick fade: mendel, Dec 2026, springs there felt "bouncy,
+// cheap"). Closing it, however that pop-up closes (.remove(), or display:none
+// for the sign-in sheet), sends it back down first. Never with Reduce Motion.
+// The floating cards (.si-back: sign-in chat, Learning with) keep their own
+// movement; they only share the glass.
+function _atFoot(cs) { return /^(flex-end|end|flow-end)$/.test(cs.alignItems); }   // newer Chrome (Android) says "flow-end"
+function _popWide() { return !!window.matchMedia?.('(min-width:1000px)').matches; }
+function _popMotionOK() { return !!document.body.animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; }
+function _isPop(el) {
+  if (!el || el.nodeType !== 1 || el.tagName !== 'DIV' || el.classList.contains('si-back')) return false;
+  if (el.parentElement !== document.body && el.id !== 'signin-sheet') return false;
+  const cs = getComputedStyle(el);
+  if (cs.position !== 'fixed' || cs.display !== 'flex') return false;
+  // On a computer the same pop-ups are centred boxes (the 1000px styles move them)
+  return _atFoot(cs) || (_popWide() && cs.alignItems === 'center' && (el.style.alignItems === 'flex-end' || /^(day-picker|review-sheet|del-sheet|reset-sheet|credits-sheet|signin-sheet)$/.test(el.id)));
+}
+function _popFade(el, inn) {   // what macOS and Windows do for a dialog: a short fade, the slightest scale
+  return el.animate(inn ? { opacity: [0, 1], transform: ['scale(.98)', 'none'] } : { opacity: [1, 0], transform: ['none', 'scale(.98)'] },
+    { duration: inn ? 150 : 120, easing: inn ? 'ease-out' : 'ease-in', fill: inn ? 'none' : 'forwards' });
+}
+function _popIn(over) {
+  if (!_isPop(over)) return;
+  const sheet = [...over.children].find(c => c.nodeType === 1 && c.tagName !== 'STYLE');
+  if (!sheet) return;
+  over.classList.add('pop');
+  sheet.classList.add('pop-sheet');
+  over.style.animation = 'none';
+  // Keyboard and screen readers: into the pop-up, and back where you were after
+  over._from = document.activeElement;
+  if (!sheet.contains(document.activeElement)) { if (!sheet.hasAttribute('tabindex')) sheet.setAttribute('tabindex', '-1'); sheet.focus?.({ preventScroll: true }); }
+  if (!_popMotionOK()) return;
+  sheet.style.animation = 'none';
+  if (_popWide()) _popFade(sheet, true);
+  else sheet.animate({ transform: ['translateY(calc(100% + 24px))', 'none'] }, { duration: 520, easing: 'cubic-bezier(.32,1.22,.5,1)' });
+  over.animate({ opacity: [0, 1] }, { duration: _popWide() ? 150 : 240, easing: 'ease-out' });
+}
+// Going away: the way it came, in reverse, then it's really removed. Its id
+// goes at once, so code that looks for it (or opens a new one) sees it gone
+function _popOut(over, done) {
+  const back = over._from;
+  if (back?.isConnected && over.contains(document.activeElement)) back.focus?.({ preventScroll: true });
+  const sheet = over.querySelector(':scope > .pop-sheet');
+  if (!sheet || over._closing || !_popMotionOK()) return done();
+  over._closing = true;
+  over.removeAttribute('id');
+  over.style.pointerEvents = 'none';
+  sheet.getAnimations?.().forEach(a => a.cancel());
+  const from = getComputedStyle(sheet).transform;   // where a pull-down left it
+  const a = _popWide() ? _popFade(sheet, false)
+    : sheet.animate({ transform: [from === 'none' ? 'none' : from, 'translateY(calc(100% + 24px))'] }, { duration: 280, easing: 'cubic-bezier(.32,0,.67,0)', fill: 'forwards' });
+  over.animate({ opacity: [1, 0] }, { duration: _popWide() ? 120 : 280, easing: 'ease-in', fill: 'forwards' });
+  a.finished.then(done, done);
+}
+const _popRemove = Element.prototype.remove;
+Element.prototype.remove = function () {
+  if (this.classList?.contains('pop') && !this._closing) return _popOut(this, () => _popRemove.call(this));
+  return _popRemove.call(this);
+};
+new MutationObserver(list => { for (const m of list) m.addedNodes.forEach(n => _popIn(n)); }).observe(document.body, { childList: true });
+// The sign-in sheet is in the page from the start: it's shown and hidden
+document.getElementById('signin-sheet') && new MutationObserver(l => l.forEach(m => {
+  if (m.target.style.display === 'flex' && !/display:\s*flex/.test(m.oldValue || '')) _popIn(m.target);
+})).observe(document.getElementById('signin-sheet'), { attributes: true, attributeFilter: ['style'], attributeOldValue: true });
+
+// ── Back and Esc: one way out of everything ──────────────────────────────────
+// Esc on a computer and the back button on Android do the same thing: close
+// what's on top, one layer at a time. A pop-up first (the same as a tap beside
+// it, so each keeps its own way of closing), then the reader's menu, its
+// settings, a full-screen page (Review, the birthday kapitel), the reader, and
+// finally Progress or Profile go back to Home. On Home, Android's back leaves
+// the app as usual.
+function _topOverlay() {
+  const all = [...document.querySelectorAll('body > div, #signin-sheet')].filter(o => {
+    if (o._closing || !o.getClientRects().length) return false;
+    const cs = getComputedStyle(o);
+    return cs.position === 'fixed' && cs.display !== 'none' && (o.classList.contains('pop') || o.classList.contains('si-back') || /^(whats-new-sheet|nittel-sheet|moment-modal)$/.test(o.id));
+  });
+  return all.sort((a, b) => (+getComputedStyle(b).zIndex || 0) - (+getComputedStyle(a).zIndex || 0))[0] || null;
+}
+function _closeTopOverlay(o) {
+  if (o.id === 'moment-modal') { try { closeMoment(); } catch (e) { o.style.display = 'none'; } return; }
+  if (o.classList.contains('si-back')) { const b = o.querySelector('.si-later'); if (b) b.click(); else o.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
+  if (/^(whats-new-sheet|nittel-sheet)$/.test(o.id)) { const b = o.querySelector('.wn-later, .ng-foot button'); if (b) { b.click(); return; } }
+  o.dispatchEvent(new MouseEvent('click', { bubbles: true }));   // the same as tapping the shade
+}
+// One step back. Returns false when there is nothing left to close (Home).
+function _goBack() {
+  const o = _topOverlay();
+  if (o) { _closeTopOverlay(o); return true; }
+  if (document.getElementById('reader-menu')) { closeReaderMenu(); return true; }
+  if (typeof _settingsOpen !== 'undefined' && _settingsOpen) { closeReaderSettings(); return true; }
+  const kp = document.getElementById('kp-panel');
+  if (kp && kp.getClientRects().length && getComputedStyle(kp).display !== 'none') { kp.querySelector('button[aria-label="Close"]')?.click(); return true; }
+  const qz = document.getElementById('quiz-panel');
+  if (qz && qz.style.display !== 'none' && qz.getClientRects().length) { try { closeQuiz(); } catch (e) { qz.style.display = 'none'; } return true; }
+  if (document.getElementById('chabad-panel')?.style.display !== 'none') { closeChabadPanel(); return true; }
+  if (!document.getElementById('tab-learn')?.classList.contains('active') && document.getElementById('main-app')?.offsetParent !== null && document.querySelector('.screen.active')) { switchTab('learn'); return true; }
+  return false;
+}
+// Esc: a pop-up on top closes first, before anything else that listens for Esc
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  const o = _topOverlay();
+  const qz = document.getElementById('quiz-panel');
+  const quiz = !o && qz && qz.style.display !== 'none' && qz.getClientRects().length;
+  if (!o && !quiz) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (o) _closeTopOverlay(o); else _goBack();
+}, true);
+// Android's back button (needs @capacitor/app in the app; a browser has its own back)
+(function _androidBack() {
+  const A = _nativePlugin?.('App');
+  if (!A?.addListener || window.Capacitor?.getPlatform?.() !== 'android') return;
+  A.addListener('backButton', () => { if (!_goBack()) A.exitApp?.(); });
+})();
+
 // ── Pop-ups follow your finger ───────────────────────────────────────────────
 // On a phone, every pop-up that sits at the bottom of the screen can be pulled
 // down: it moves with your finger, closes if you pull far (or flick), and comes
@@ -9996,10 +10202,10 @@ const _sd = { sheet: null, over: null, x: 0, y: 0, dy: 0, on: false, t: 0 };
 function _sheetDragStart(target, x, y) {
   _sd.sheet = null;
   if (window.matchMedia?.('(min-width:1000px)').matches) return;   // on a computer pop-ups are centred boxes
-  const over = target?.closest?.('body > div');
+  const over = target?.closest?.('.pop') || target?.closest?.('body > div');
   if (!over || over === target) return;
   const cs = getComputedStyle(over);
-  if (cs.position !== 'fixed' || cs.display !== 'flex' || cs.alignItems !== 'flex-end') return;
+  if (cs.position !== 'fixed' || cs.display !== 'flex' || !_atFoot(cs)) return;
   const sheet = [...over.children].find(c => c.contains(target));
   if (!sheet || target.closest('input, textarea, select, .tpm-grip')) return;
   for (let el = target; el && el !== over; el = el.parentElement) if (el.scrollTop > 0) return;   // scrolling its content comes first
@@ -10273,11 +10479,7 @@ function changeTrack(opts = {}) {
   if (existing) { existing.remove(); return; }
   const firstTime = !!opts.firstTime;
 
-  const TRACKS = {
-    '3': { label: '3 Chapters / Day', sub: 'Completes Mishneh Torah yearly' },
-    '1': { label: '1 Chapter / Day',  sub: 'Completes in ~3 years' },
-    'm': { label: 'Sefer HaMitzvos',  sub: '613 mitzvos, runs with 3-ch cycle' },
-  };
+  const TRACKS = RAMBAM_TRACKS;   // one wording everywhere (Profile, the reader's settings, here)
 
   const modal = document.createElement('div');
   modal.id = 'rambam-track-modal';
@@ -10305,7 +10507,7 @@ function changeTrack(opts = {}) {
     +   (firstTime
           ? '<div><p class="ps-modal-title">Which Rambam do you learn?</p><p class="ps-modal-sub">You can change this anytime in your profile</p></div>'
           : '<div><p class="ps-modal-title">Rambam track</p><p class="ps-modal-sub">Daily Mishneh Torah learning</p></div>')
-    +   '<button onclick="document.getElementById(\'rambam-track-modal\').remove()" class="ps-modal-close">×</button>'
+    +   '<button onclick="document.getElementById(\'rambam-track-modal\').remove()" class="ps-modal-close" aria-label="Close">×</button>'
     + '</div>'
     + '<div style="padding:12px 20px 20px;">'
     +   '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-m);overflow:hidden;">'
@@ -10407,7 +10609,7 @@ function openDeleteAccount() {
   m.id = 'del-sheet';
   m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(31,27,22,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease;';
   m.onclick = e => { if (e.target === m) m.remove(); };
-  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Delete account"><div class="dp-grab"></div>'
+  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Delete account">'
     + '<p class="del-t">' + (signedIn ? 'Delete your account?' : 'Delete everything on this phone?') + '</p>'
     + '<p class="del-s">' + (signedIn
         ? 'Your progress, history, milestones and settings will be deleted from your account and this phone, and you\'ll be signed out. This can\'t be undone.'
@@ -10457,8 +10659,9 @@ function openCredits() {
   m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(31,27,22,.45);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease;';
   m.onclick = e => { if (e.target === m) m.remove(); };
   const row = (t, s) => '<div class="cr-row"><p>' + t + '</p><p>' + s + '</p></div>';
-  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Texts and credits" style="max-height:86vh;overflow-y:auto;"><div class="dp-grab"></div>'
-    + '<p class="del-t">Texts and credits</p>'
+  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Texts and credits" style="max-height:86vh;overflow-y:auto;">'
+    + '<div class="dp-head"><div><p class="ps-modal-title">Texts and credits</p><p class="ps-modal-sub">Where every text in Chitas comes from</p></div>'
+    + '<button type="button" class="ps-modal-close" aria-label="Close" onclick="document.getElementById(\'credits-sheet\').remove()">×</button></div>'
     + '<p class="cr-h">Texts, from Sefaria (sefaria.org)</p>'
     + row('Chumash', 'Hebrew text, with the translation you choose: the Metsudah Chumash (Metsudah Publications, CC BY), Rabbi Shraga Silverstein\'s Rashi Chumash (CC BY) or The Koren Jerusalem Bible (CC BY-NC)')
     + row('Rashi', 'The Metsudah Rashi Chumash, Metsudah Publications (CC BY)')
@@ -10508,8 +10711,21 @@ function shareApp() {
   }
 }
 
-async function resetProgress() {
-  if (!confirm('Reset all your progress? Your streak and history will be erased. Your settings stay.')) return;
+// Reset asks first, on the same sheet as Delete (not the browser's own box)
+function resetProgress() {
+  document.getElementById('reset-sheet')?.remove();
+  const m = document.createElement('div');
+  m.id = 'reset-sheet';
+  m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:var(--shade);display:flex;align-items:flex-end;justify-content:center;';
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  m.innerHTML = '<div class="dp-sheet" role="dialog" aria-label="Reset progress">'
+    + '<p class="del-t">Reset your progress?</p>'
+    + '<p class="del-s">Your streak and history will be erased. Your settings stay. This can\'t be undone.</p>'
+    + '<button class="del-go" onclick="document.getElementById(\'reset-sheet\').remove();_resetProgressNow()">Reset progress</button>'
+    + '<button class="del-no" onclick="document.getElementById(\'reset-sheet\').remove()">Cancel</button></div>';
+  document.body.appendChild(m);
+}
+async function _resetProgressNow() {
   // Keep who you are and your settings; erase everything else
   const keepAdmin = { isAdmin: user.isAdmin, role: user.role };
   const keep = { uid: user.uid, name: user.name, photoURL: user.photoURL, city: user.city,
@@ -11262,11 +11478,7 @@ async function openExtraReader(id) {
     else if (id === 'likkuteiTorah') await _loadLikkuteiTorah();
   } catch(e) {
     console.error('Extra reader error:', e);
-    // Say why, and give a way on: try again, or back
-    const why = !navigator.onLine ? 'You\'re offline. It opens once you\'re back online.'
-      : 'Sefaria, where this text comes from, didn\'t answer. It may be busy for a moment.';
-    if (contEl) { contEl.innerHTML = '<div class="rd-fail"><p>' + why + '</p>'
-      + '<button type="button" onclick="_readerCleanup();openExtraReader(\'' + id + '\')">Try again</button></div>'; contEl.style.display = 'block'; }
+    if (contEl) _readerFail(contEl, "_readerCleanup();openExtraReader('" + id + "')");
     if (loadEl) loadEl.style.display = 'none';
   }
 }
@@ -12503,7 +12715,7 @@ function _openChumashTranslationPicker() {
   modal.innerHTML = '<div style="background:var(--bg);border-radius:20px 20px 0 0;width:100%;max-width:430px;padding:0 0 env(safe-area-inset-bottom);">'
     + '<div class="ps-modal-header" style="display:flex;justify-content:space-between;align-items:center;">'
     +   '<div><p class="ps-modal-title">Chumash translation</p><p class="ps-modal-sub">English Torah translation</p></div>'
-    +   '<button onclick="document.getElementById(\'chumash-trans-modal\').remove()" class="ps-modal-close">×</button>'
+    +   '<button onclick="document.getElementById(\'chumash-trans-modal\').remove()" class="ps-modal-close" aria-label="Close">×</button>'
     + '</div>'
     + '<div style="padding:12px 20px 20px;">'
     +   '<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r-m);overflow:hidden;">'
@@ -12691,7 +12903,7 @@ function showLoader() {
 function _obFillTiles() {
   try {
     const d = appNow(), c = document.getElementById('ob-t-chumash'), t = document.getElementById('ob-t-tehillim');
-    if (c) c.textContent = getChumashDayLabel(d);
+    if (c) c.textContent = _chumashLine(getChumashDayLabel(d));
     if (t) t.textContent = _tehillimSubtitle(d) || "Today's chapters";
   } catch (e) {}
 }
