@@ -105,7 +105,66 @@ const _kpVerseNum = (v, he) => '<span class="kp-n">' + (he ? _toHebrewNumeral(v)
 function _kpVerse(t, i, extra) {
   const v = i + 1, mark = _kp.from && v >= _kp.from && v <= _kp.to ? ' kp-mark' : '';
   return '<div class="kp-v' + mark + '" data-v="' + v + '"><p class="kp-vh" dir="rtl">' + _kpVerseNum(v, true) + (t.he[i] || '') + '</p>'
-    + (t.en[i] ? '<p class="kp-ve">' + _kpVerseNum(v) + _thNotes(t.en[i]) + '</p>' : '') + (extra || '') + '</div>';
+    + (t.en[i] ? '<p class="kp-ve">' + _kpVerseNum(v) + _kpEn(t.en[i]) + '</p>' + _kpRashiMore(t.en[i]) : '') + (extra || '') + '</div>';
+}
+// Silverstein's English, lighter for a first read (mendel, 28 Dec 2026): Rashi's
+// explanations, which he marks with round brackets "(…)" or "[(…)]", and his
+// "[i.e. …]" / "[viz. …]" / "[see …]" notes are left out. His other [square]
+// additions are words the sentence needs, so they stay, in grey without the brackets.
+// Koren stays as it is.
+function _kpEnParts(en) {
+  const top = [];   // [text, isAddition]
+  const stack = [];
+  const rashi = []; // the explanations left out, shown on a tap
+  let cur = '';
+  const close = () => {
+    const g = stack.pop(), inner = cur.trim();
+    const drop = g.open === '(' || /^(\(|i\.e\.|viz\.|see )/i.test(inner) || !inner;
+    if (g.open === '(' && !stack.some(x => x.open === '(')) {
+      const raw = src.slice(g.at, pos - 1).replace(/[\[\]()]/g, '').replace(/,?\s*viz\.[^;]*$/i, '').trim();
+      if (raw && !/^(viz\.|see )/i.test(raw) && !/^[A-Z][a-z]+ (I+ )?\d+:\d+$/.test(raw)) rashi.push(raw);
+    }
+    if (!stack.length) {
+      if (g.outer) top.push([g.outer, false]);
+      if (!drop) top.push([cur, true]);
+      cur = '';
+    } else cur = g.outer + (drop ? '' : cur);
+  };
+  const src = String(en);
+  let pos = 0;
+  for (const c of src) {
+    pos++;
+    if (c === '[' || c === '(') { stack.push({ open: c, outer: cur, at: pos }); cur = ''; continue; }
+    // Sefaria's copy sometimes leaves a bracket unclosed: "]" also closes any "(" left open inside it
+    if (c === ']' && stack.some(g => g.open === '[')) { while (stack.at(-1).open === '(') close(); close(); continue; }
+    if (c === ')' && stack.at(-1)?.open === '(') { close(); continue; }
+    cur += c;
+  }
+  while (stack.length) close();
+  if (cur) top.push([cur, false]);
+  // A verse Silverstein put wholly in brackets (e.g. 107:39) stays whole
+  if (top.filter(x => !x[1]).map(x => x[0]).join('').trim().split(/\s+/).length < 4) return null;
+  top.rashi = rashi.filter(Boolean);
+  return top;
+}
+function _kpEnPlainText(en) {
+  const parts = _kpEnParts(en);
+  if (!parts) return String(en);
+  return parts.map(x => x[0]).join('').replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').replace(/([.,;:])\1+/g, '$1').trim();
+}
+// The verse as Silverstein wrote it, with Rashi's explanations, one tap away
+function _kpRashiMore(en) {
+  const parts = _tehillimTrans().id === 'silverstein' && _kpEnParts(en);
+  if (!parts || !parts.rashi.length) return '';
+  return '<details class="kp-rx"><summary>With Rashi\'s explanation</summary><p>' + _thNotes(_kpClean(en)) + '</p></details>';
+}
+const _kpClean = s => String(s).replace(/\b([LG])[\s\u00A0]+(rd|d)\b/g, '$1-$2').replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').trim();
+function _kpEn(en) {
+  en = _kpClean(en);
+  const parts = _tehillimTrans().id === 'silverstein' && _kpEnParts(en);
+  if (!parts) return _thNotes(en);
+  const h = parts.map(([t, add]) => add ? '<span class="th-rashi">' + escapeHtml(t) + '</span>' : escapeHtml(t)).join('');
+  return '<span class="th-sv">' + h.replace(/\s+/g, ' ').replace(/ ([,.;:!?])/g, '$1').replace(/([.,;:])\1+/g, '$1').trim() + '</span>';
 }
 function _kpScrollToMark() {
   const m = document.querySelector('#kp-panel .kp-mark');
