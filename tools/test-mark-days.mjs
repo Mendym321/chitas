@@ -214,6 +214,37 @@ console.log('A phone on its side: slim bars that slide away while you read:');
   await p.close();
 }
 
+console.log('Swipe to change day can be turned off in Settings:');
+{
+  const p = await open(false);
+  const swipe = () => p.evaluate(async () => {   // a quick swipe to the right, from the middle of the page: the day before
+    const el = document.querySelector('#native-reader'), y = 400;
+    const t = x => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+    const fire = (type, x) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: type === 'touchend' ? [] : [t(x)], changedTouches: [t(x)] }));
+    fire('touchstart', 100);
+    for (const x of [130, 170, 220, 270]) { await new Promise(r => setTimeout(r, 20)); fire('touchmove', x); }
+    fire('touchend', 270);
+  });
+  const day = () => p.evaluate(() => [dayOffset, document.getElementById('rd-label').textContent]);
+  const today = await day();
+  ok('the setting starts on', await p.evaluate(() => _daySwipeOn()), true);
+  await p.evaluate(() => setDaySwipe(false));
+  await swipe(); await p.waitForTimeout(900);
+  ok('turned off: a swipe leaves you on today', await day(), today);
+  ok('…and the page isn\'t left moved', await p.evaluate(() => [document.getElementById('native-reader').style.transform, !!document.getElementById('day-peek')]), ['', false]);
+  await p.evaluate(() => _readerGoDay(-1)); await p.waitForTimeout(900);
+  ok('the ‹ arrow still goes to the day before', (await day())[0], -1);
+  await p.evaluate(() => _readerGoDay(1)); await p.waitForTimeout(900);
+  ok('the choice is saved on this phone', await p.evaluate(() => localStorage.getItem('chitas_day_swipe')), 'off');
+  await p.evaluate(() => setDaySwipe(true));
+  await swipe(); await p.waitForTimeout(900);
+  ok('turned back on: the swipe goes to the day before', (await day())[0], -1);
+  await p.evaluate(() => { _closeReaderNow(); renderProfile(); });
+  ok('Settings shows the switch on a touch screen, matching the choice', await p.evaluate(() => [getComputedStyle(document.getElementById('ps-swipe-row')).display !== 'none' || navigator.maxTouchPoints === 0, document.getElementById('ps-swipe-sw').getAttribute('aria-checked')]), [true, 'true']);
+  ok('no errors', p.__errors, []);
+  await p.close();
+}
+
 await browser.close(); server.close();
 console.log(failed ? `\n${failed} FAILED` : '\nAll mark-day tests passed');
 process.exit(failed ? 1 : 0);
