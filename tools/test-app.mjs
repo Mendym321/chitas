@@ -51,6 +51,16 @@ async function check(name, fn, expected, arg) {
 
 console.log('App smoke tests:');
 
+await check('a known Touger mistake is fixed, with a note saying so (Nazariteship 5:8 wine)', () => {
+  const raw = ['one', 'two', 'three', 'four', 'five', 'six', 'seven',
+    'and drinks an olive-sized portion of wine - even if he squeezed a cluster of grapes and drank [their juice]<sup class="footnote-marker">20</sup><i class="footnote">Touger note.</i> - he'];
+  const notes = [];
+  const out = _cleanHtml(_rambamEnFixed('Mishneh Torah, Nazariteship 5', raw)[7], notes);
+  return [out.includes("drinks a revi'it of wine") && out.includes("drank a revi'it [of their juice]") && !out.includes('olive-sized portion of wine'),
+    notes.length === 2 && notes[0].startsWith('Corrected in Chitas') && notes[1] === 'Touger note.',
+    _rambamEnFixed('Mishneh Torah, Nazariteship 6', raw)[7] === raw[7]];
+}, [true, true, true]);
+
 await check('_refreshUI() updates the screen without crashing', () => {
   user.streak = 12; _refreshUI();
   return document.getElementById('streak-pill-num').textContent;
