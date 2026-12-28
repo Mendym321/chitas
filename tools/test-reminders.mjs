@@ -9,7 +9,7 @@ const ctx = { Intl, Date, Math };
 vm.createContext(ctx);
 for (const f of ['../js/holidays-data.js', '../js/progress.js', '../js/tehillim.js', '../js/omer-data.js', '../js/omer.js', '../js/reminders.js'])
   vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), ctx);
-const { reminderPlans, reminderNudge } = vm.runInContext('({ reminderPlans, reminderNudge })', ctx);
+const { reminderPlans, reminderNudge, reminderSchedule } = vm.runInContext('({ reminderPlans, reminderNudge, reminderSchedule })', ctx);
 
 let failed = 0;
 function check(name, actual, expected) {
@@ -50,6 +50,12 @@ const OM = show(reminderPlans({ omer: '20:30' }, at('2027-04-20T06:00:00')));
 check('not before Sefirah, and not on the first night (Yom Tov)', OM.filter(p => p < '2027-04-23'), []);
 check('Friday night is Shabbos: no reminder; Sunday night counts 4', OM.slice(0, 2), ['2027-04-25 20:30 omer 4', '2027-04-26 20:30 omer 5']);
 check('off unless chosen', reminderPlans(MY, at('2027-04-25T06:00:00')).some(r => r.omer), false);
+
+console.log('Travelling (a reminder follows the phone\'s timezone):');
+const fri = at('2026-10-30T08:30:00');
+check('iPhone: a clock time on a date, read in whatever timezone the phone is in then', reminderSchedule(fri, true), { on: { year: 2026, month: 10, day: 30, hour: 8, minute: 30 }, allowWhileIdle: true });
+check('elsewhere: the exact moment (set again when the app opens)', reminderSchedule(fri, false), { at: fri, allowWhileIdle: true });
+check('every reminder in the plan turns into its own date and time', reminderPlans(MY, MON).slice(0, 2).map(r => reminderSchedule(r.at, true).on), [{ year: 2026, month: 10, day: 26, hour: 7, minute: 0 }, { year: 2026, month: 10, day: 26, hour: 8, minute: 30 }]);
 
 console.log('A reminder that doesn\'t fit:');
 const past = {}; for (let k = 1; k <= 10; k++) { const d = new Date(2026, 9, 26 - k); past[d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate())] = { tanya: true, chumash: true, tehillim: true }; }

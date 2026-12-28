@@ -3719,8 +3719,9 @@ async function _syncRemindersNow() {
   const sameDay = dateISO(appNow()) === dateISO(new Date());   // past midnight, before 4 am, today's list is still last night's
   const plan = reminderPlans(_reminderTimes(), new Date(), sameDay ? (user.done || {}) : {});
   // threadIdentifier: on iPhone they stack as one group, not a pile
-  const notes = await Promise.all(plan.map(async p => ({ id: p.id, ...(await _reminderText(p)), schedule: { at: p.at, allowWhileIdle: true }, threadIdentifier: p.omer ? 'chitas-omer' : 'chitas', extra: p.omer ? { omer: p.omer } : { open: p.sections[0] } })));
-  const sig = notes.map(n => n.id + '@' + n.schedule.at.getTime() + n.body).join();
+  const localTime = window.Capacitor?.getPlatform?.() === 'ios';   // follows the iPhone's timezone (js/reminders.js: reminderSchedule)
+  const notes = await Promise.all(plan.map(async p => ({ id: p.id, ...(await _reminderText(p)), schedule: reminderSchedule(p.at, localTime), threadIdentifier: p.omer ? 'chitas-omer' : 'chitas', extra: p.omer ? { omer: p.omer } : { open: p.sections[0] } })));
+  const sig = notes.map(n => n.id + '@' + JSON.stringify(n.schedule) + n.body).join();
   if (sig === _reminderSig) return;
   _reminderSig = sig;
   try {

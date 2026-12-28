@@ -925,6 +925,12 @@ await check('turning Tanya on asks first, then puts its reminders on the phone, 
   const n = window.__sched();
   return [window.__calls[0][0], n.length >= 10, n.some(x => new Date(x.schedule.at).getDay() === 6), new Date(n.at(-1).schedule.at).getHours() + ':' + String(new Date(n.at(-1).schedule.at).getMinutes()).padStart(2, '0'), n.at(-1).title, n.at(-1).extra];
 }, ['permission', true, false, '7:00', 'Tanya', { open: 'tanya' }]);
+await check('on iPhone each reminder is a clock time on a date, so it follows the phone\'s timezone after a flight', async () => {
+  const was = window.Capacitor.getPlatform; window.Capacitor.getPlatform = () => 'ios'; _reminderSig = null;
+  await _syncReminders(); const n = window.__sched().at(-1);
+  window.Capacitor.getPlatform = was; _reminderSig = null; await _syncReminders();
+  return [Object.keys(n.schedule).sort(), n.schedule.on.hour + ':' + String(n.schedule.on.minute).padStart(2, '0')];
+}, [['allowWhileIdle', 'on'], '7:00']);
 await check('a quick pick moves it; the sheet shows the choice', async () => {
   window.__calls = []; document.querySelector('.rem-row .tz-opt:nth-child(2)').click(); await new Promise(r => setTimeout(r, 80));
   return [new Date(window.__sched().at(-1).schedule.at).getHours() + ':' + new Date(window.__sched().at(-1).schedule.at).getMinutes(), document.querySelector('.rem-row .tz-opt.on').textContent];

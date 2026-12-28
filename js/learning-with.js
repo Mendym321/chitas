@@ -109,11 +109,20 @@ function ring(p, size, w) {
 const avatar = (name, p, size, w) => '<div class="lw-av">' + ring(p, size, w) + '<span>' + esc((name || '?')[0].toUpperCase()) + '</span></div>';
 
 // ── Today, as a friend sees it ───────────────────────────────────────────────
-// A card from an earlier day means nothing marked yet today
+// A card from an earlier day means nothing marked yet today. A card from a
+// later day is a friend whose day starts before mine (they're east of me:
+// Israel and New York, say), already on their next day. Of my today, their
+// card still says only whether they finished all four (full); if they
+// didn't, it doesn't say how far they got, so → null (unknown).
+const ALL_FOUR = { chumash: true, tehillim: true, tanya: true, rambam: true };
 function friendToday(f) {
-  if (!f || !f.d || f.d < todayISO()) return {};
+  const t = todayISO();
+  if (!f || !f.d || f.d < t) return {};
+  if (f.d > t) return (f.full || []).includes(t) ? ALL_FOUR : null;
   return f.p || {};
 }
+// Their day ended before mine, without all four
+const movedOn = f => friendToday(f) === null;
 const countDone = p => SECS.filter(k => p[k]).length;
 function restLabel() {
   const d = appNow();
@@ -121,7 +130,8 @@ function restLabel() {
   return d.getDay() === 6 ? 'Shabbos' : 'Yom Tov';
 }
 function statusOf(f) {
-  const p = friendToday(f), n = countDone(p);
+  if (movedOn(f)) return { n: 0, short: 'Day over', long: 'It\'s already the next day where they are', over: true };
+  const p = friendToday(f) || {}, n = countDone(p);
   if (n === 4) return { n, short: '✓ Done', long: 'Finished today\'s Chitas', ok: true };
   const rest = restLabel();
   if (n === 0 && rest) return { n, short: rest, long: rest };
@@ -285,7 +295,7 @@ function render() {
     if (!f) return '<button type="button" class="lw-f" disabled>' + avatar('·', {}, 56, 4) + '<b>&nbsp;</b><small>&nbsp;</small></button>';
     const s = statusOf(f);
     return '<button type="button" class="lw-f" onclick="_lw.friend(\'' + uid + '\')" aria-label="' + esc(f.n + ', ' + s.long) + '">'
-      + avatar(f.n, friendToday(f), 56, 4) + '<b>' + esc(f.n) + '</b><small' + (s.ok ? ' class="ok"' : '') + '>' + esc(s.short) + '</small></button>';
+      + avatar(f.n, friendToday(f) || {}, 56, 4) + '<b>' + esc(f.n) + '</b><small' + (s.ok ? ' class="ok"' : '') + '>' + esc(s.short) + '</small></button>';
   }).join('');
   const add = S.with.length < MAX ? '<button type="button" class="lw-f lw-add" onclick="_lw.invite()"><div class="lw-av"><span>+</span></div><b>Invite</b></button>' : '';
   el.innerHTML = '<p class="lbl">Learning with</p><div class="lw-list">' + items + add + '</div>';
@@ -314,10 +324,10 @@ const partsLine = p => '<div class="parts">' + SECS.map(k => '<span' + (p[k] ? '
 // A friend, tapped on Home
 function friend(uid) {
   const f = S.friends[uid]; if (!f) return;
-  const p = friendToday(f), s = statusOf(f), t = together(f), rest = restLabel();
+  const p = friendToday(f) || {}, s = statusOf(f), t = together(f), rest = restLabel();
   const tog = t >= 2 ? '<p class="tog">You\'ve both learned ' + t + ' days in a row</p>' : t === 1 && s.ok && isChitasDay(dayDone(user, appNow(), appNow())) ? '<p class="tog">You both finished today</p>' : '';
-  const nudge = !s.ok && !rest;
-  card(avatar(f.n, p, 84, 5) + '<h3>' + esc(f.n) + '</h3><p class="st">' + esc(s.long) + '</p>' + partsLine(p) + tog
+  const nudge = !s.ok && !rest && !s.over;   // no reminder for a day that's already over for them
+  card(avatar(f.n, p, 84, 5) + '<h3>' + esc(f.n) + '</h3><p class="st">' + esc(s.long) + '</p>' + (s.over ? '' : partsLine(p)) + tog
     + (nudge ? '<button type="button" class="lw-btn pri" id="lw-nudge" onclick="_lw.nudge(\'' + uid + '\')"' + (sentToday(uid, 'nudge') ? ' disabled>Reminder sent ✓' : '>Send a reminder') + '</button>' : '<p class="lw-emo-l">Send ' + esc(f.n) + '</p>')
     + emojiRow(uid)
     + '<button type="button" class="lw-link" id="lw-more" onclick="_lw.more(\'' + uid + '\')" style="text-decoration:none;color:var(--t3)">More</button>');
@@ -462,7 +472,7 @@ function manage() {
   if (isGuest() || !S.with.length) { invite(); return; }
   const rows = S.with.map(uid => {
     const f = S.friends[uid] || { n: '…' };
-    return '<div>' + avatar(f.n, friendToday(f), 40, 3.5) + '<b>' + esc(f.n) + '</b><button type="button" onclick="_lw.leaveAsk(\'' + uid + '\',this)">Stop</button></div>';
+    return '<div>' + avatar(f.n, friendToday(f) || {}, 40, 3.5) + '<b>' + esc(f.n) + '</b><button type="button" onclick="_lw.leaveAsk(\'' + uid + '\',this)">Stop</button></div>';
   }).join('');
   card('<h3 style="margin-top:6px">Learning with</h3><p class="st">They see when you\'ve finished today, and nothing else.</p>'
     + '<div class="lw-man">' + rows + '</div>'
