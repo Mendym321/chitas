@@ -2328,6 +2328,8 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
       <p class="ps-label">Reading</p>
       <div class="ps-card">
         <div class="ps-row" style="cursor:default;flex-wrap:wrap;"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></span><span class="ps-row-label">Appearance</span><div class="tz-seg th-seg" role="group" aria-label="Appearance"><button type="button" data-th="auto" onclick="setThemePref('auto')">Automatic</button><button type="button" data-th="light" onclick="setThemePref('light')">Light</button><button type="button" data-th="dark" onclick="setThemePref('dark')">Dark</button></div></div>
+        <!-- Swiping sideways in the reader changes the day; some people only ever learn today's and want it off (phones and tablets only) -->
+        <div class="ps-row" id="ps-swipe-row" style="cursor:default;display:none"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span><div style="flex:1;min-width:0;"><p class="ps-row-label">Swipe to change day</p><p class="ps-row-sub">In the reader. The ‹ › arrows still work.</p></div><button type="button" role="switch" id="ps-swipe-sw" class="ml-sw" aria-label="Swipe to change day" onclick="setDaySwipe(this.getAttribute('aria-checked') !== 'true')"></button></div>
       </div>
 
       <p class="ps-label" id="ps-phone-label" style="display:none">On this phone</p>
@@ -4467,6 +4469,21 @@ function _wnVisual(it, def) {
   if (it.vis === 'aliyos') return '<div class="wn-page wn-al"><p class="wn-pills"><span>ראשון</span><span>שני</span><span class="on">שלישי</span><span>רביעי</span><span>חמישי</span></p><p class="wn-he">ויגש אליו יהודה ויאמר בי אדני ידבר נא עבדך דבר באזני אדני ואל יחר אפך בעבדך כי כמוך כפרעה…</p></div>';
   if (it.vis === 'feedback') return '<div class="wn-chat"><p class="wn-b1">What should we add next?</p><p class="wn-b2"><i></i><i></i><i></i></p></div>';
   return '<span class="wn-big"><svg width="46" height="46" viewBox="0 0 24 24" aria-hidden="true">' + (it.icon ? SVG_ICONS[it.icon] : def?.iconPath || '') + '</svg></span>';
+}
+// Swiping sideways in the reader to the day before or after. On unless turned off
+// in Settings; kept on this device only, since it's about how you hold this phone
+const _daySwipeOn = () => { try { return localStorage.getItem('chitas_day_swipe') !== 'off'; } catch (e) { return true; } };
+function setDaySwipe(on) {
+  try { if (on) localStorage.removeItem('chitas_day_swipe'); else localStorage.setItem('chitas_day_swipe', 'off'); } catch (e) {}
+  _showSwipePref();
+  haptic('tap');
+}
+function _showSwipePref() {
+  const row = document.getElementById('ps-swipe-row');
+  if (!row) return;
+  // Only where there's a touch screen: a computer has no swipe to turn off
+  row.style.display = (navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches) ? '' : 'none';
+  document.getElementById('ps-swipe-sw').setAttribute('aria-checked', _daySwipeOn());
 }
 function setHaptics(on) {
   user.haptics = on;
@@ -10215,6 +10232,7 @@ function renderProfile() {
   _updateProfileExtras();
   try { _lwProfileVal(); } catch (e) {}
   _showThemePref();
+  _showSwipePref();
   _showPhonePrefs();
 }
 // After a change made from the Profile, refresh it
@@ -10712,6 +10730,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
       _rmPull(touchCurX, Math.max(0, dx));
       return;
     }
+    if (!_daySwipeOn()) return;   // turned off in Settings: the page stays put (the edge swipe for the menu still works)
 
     dragPage(reader, dx);
   }, { passive: true });
@@ -10723,6 +10742,7 @@ async function _saveDayAhead(d, iso, chumashLines) {
     const dx = touchCurX - touchStartX;
     swiping = false;
     if (fromEdge) { fromEdge = false; _rmLet(); return; }   // from the left edge: the menu finishes the way the finger was going
+    if (!_daySwipeOn()) return;
     releasePage(reader, dx, performance.now() - touchStartT);
   }, { passive: true });
 
