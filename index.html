@@ -1601,6 +1601,7 @@ a.rs-src { color:inherit; text-decoration:underline dotted color-mix(in srgb, va
 a.rs-src.active { background:color-mix(in srgb, var(--c-chumash) 18%, transparent); border-radius:3px; }
 .rs-br { font-size:.8em; color:var(--t2); }
 .rs-en { font-size:.86em; }
+#rambam-note-popup.rn-rashi .rn-he p { font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; font-size:1.2rem; line-height:1.65; }   /* as the Chumash reader's Rashi */
 #rambam-note-popup .rn-about { font-size:var(--fs-1); line-height:1.45; color:var(--t3); margin:-2px 0 8px; }
 /* A guide's word note on its word: a dotted line in the Rambam's colour, tap for the meaning (as on the kapitel page) */
 .rb-w { text-decoration:underline dotted color-mix(in srgb, var(--c-rambam) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
@@ -8579,10 +8580,18 @@ async function _showSource(e, a) {
   _positionPopup(popup, a, 340);
   const flat = x => Array.isArray(x) ? x.flatMap(flat) : x ? [String(x)] : [];
   // Sefaria's text is HTML: keep bold and italics, drop the rest (and its footnotes)
-  const clean = t => t.replace(/<sup[^>]*>[\s\S]*?<\/sup>|<i class="footnote">[\s\S]*?<\/i>/g, '').replace(/<(?!\/?(b|i)>)[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+  // A poem's lines (<br>) keep a space between them; a verse's section mark ({ס}, {פ}) is left out
+  const clean = t => t.replace(/<sup[^>]*>[\s\S]*?<\/sup>|<i class="footnote">[\s\S]*?<\/i>|<span class="mam-spi-[^"]*">[\s\S]*?<\/span>/g, '').replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<(?!\/?(b|i)>)[^>]+>/g, '').replace(/&nbsp;|&thinsp;/g, ' ').replace(/\s+/g, ' ').trim();
+  // A source from Rashi reads like the Rashi around it: the Chumash reader's Hebrew font, the vowels
+  // without the cantillation marks, and no acrostic letter (Eichah's "ה") before the English
+  const rashi = a.classList.contains('rs-src');
+  popup.classList.toggle('rn-rashi', rashi);
+  const heOf = t => rashi ? t.replace(/[\u0591-\u05AF\u05BD\u05C0]/g, '').replace(/\s*\|\s*/g, ' ').replace(/\s+/g, ' ').trim() : t;
+  const enOf = t => rashi ? t.replace(/^<b>[\u05D0-\u05EA]<\/b>\s*/, '') : t;
   try {
     const d = _srcCache[ref] || (_srcCache[ref] = await fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(ref) + '?context=0&commentary=0').then(r => r.json()));
-    const he = flat(d.he).map(clean).filter(Boolean), en = flat(d.text).map(clean).filter(Boolean);
+    const he = flat(d.he).map(clean).map(heOf).filter(Boolean), en = flat(d.text).map(clean).map(enOf).filter(Boolean);
     if (!he.length && !en.length) throw new Error('empty');
     const MAX = 12, more = Math.max(he.length, en.length) > MAX ? '<p class="rn-text" style="color:var(--t3)">…</p>' : '';
     const body = (he.length ? '<div class="rn-he" dir="rtl" lang="he">' + he.slice(0, MAX).map(t => '<p>' + t + '</p>').join('') + '</div>' : '')
@@ -8692,7 +8701,7 @@ function _showRambamNote(e, chIdx, n) {
 
 function _hideRambamNote() {
   const popup = document.getElementById('rambam-note-popup');
-  if (popup) { popup.style.display = 'none'; popup.classList.remove('rn-src'); }
+  if (popup) { popup.style.display = 'none'; popup.classList.remove('rn-src', 'rn-rashi'); }
   document.querySelectorAll('.rambam-fn.active, .rb-src.active, .rs-src.active').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.rb-w.on').forEach(b => b.classList.remove('on'));
 }
