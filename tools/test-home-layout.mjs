@@ -1,9 +1,11 @@
 /**
  * Browser test for editing Home (js/home-layout.js): moving Home's blocks,
- * hiding them and adding them back from the + gallery, the corner handle for
- * sizes (Chitas, a Big More learning sefer), Compact, Reset Home layout, a
- * hold to start, and that taps on the blocks open nothing while editing.
- * The internet is blocked.
+ * removing them (asked first) and adding them back from the shelf or the +
+ * gallery, a block's menu for its size (Chitas, a Big More learning sefer),
+ * Compact, Reset Home layout, a hold to start, that taps on the blocks open
+ * nothing while editing, and the add-ons (js/home-addons.js): Shabbos times
+ * (Hebcal answered by the test), special days, Siyum HaRambam, Your year.
+ * The rest of the internet is blocked.
  *
  * Run:  cd tools && npm run test:home
  */
@@ -32,6 +34,11 @@ const pageErrors = [];
 page.on('pageerror', e => pageErrors.push(e.message));
 await page.clock.setFixedTime(new Date('2026-10-23T10:00:00'));
 await page.route(u => !u.href.startsWith(url), r => r.abort());
+// Hebcal's Shabbos times for Crown Heights, the week of 1 Jan 2027 (as hebcal.com gave them)
+await page.route(u => u.href.startsWith('https://www.hebcal.com/shabbat'), r => r.fulfill({ json: { items: [
+  { category: 'candles', date: '2027-01-01T16:18:00-05:00', memo: 'Parashat Vaera' },
+  { category: 'havdalah', date: '2027-01-02T17:26:00-05:00' }] } }));
+await page.route(u => u.href.includes('/api/sefaria-calendar?places='), r => r.fulfill({ json: [{ id: 5114252, value: 'Crown Heights, New York, USA' }] }));
 // A guest who has started, with two More learning sefarim, past the What's new pop-up
 await page.addInitScript(() => {
   if (!localStorage.getItem('chitas_v78')) localStorage.setItem('chitas_v78', JSON.stringify({ uid: '', name: '', rambamTrack: '3', rambamTrackAsked: true, started: true, total: 5, done: {}, extraTracks: ['dafYomi', 'nachYomi'], signinPrompted: true }));
@@ -55,23 +62,33 @@ await check('Home starts in the usual order, with nothing saved', () => [order()
   [['week', 'chitas', 'friends', 'review', 'hayomYom', 'more'], null], undefined);
 
 await page.click('#hm-open');
-await check('Edit Home starts editing: + and Done at the top, a − on all but Chitas, Apple\'s corner handle on what has sizes', () => [
+await check('Edit Home starts editing: + and Done at the top, a − on all but Chitas, the add-ons on the shelf', () => [
   document.documentElement.classList.contains('hm-arr'), !!document.querySelector('#hm-top .hm-plus'), !!document.querySelector('#hm-top .hm-done'),
   document.querySelectorAll('#hb-list .hb-hide').length, !document.querySelector('.hb[data-hb="chitas"] .hb-hide'),
-  !!document.querySelector('.hb[data-hb="chitas"] > .hb-rs'), document.querySelectorAll('#more-learning .ml-tile > .hb-rs').length], [true, true, true, 5, true, true, 2]);
+  [...document.querySelectorAll('#hm-bank .hm-chip')].map(c => c.dataset.id)], [true, true, true, 5, true, ['shabbos', 'days', 'siyum', 'year']]);
 
 await page.click('.hb[data-hb="week"] .hb-hide');
-await page.waitForTimeout(400);
-await check('− hides a block, and it is saved', () => [order(), JSON.parse(localStorage.getItem('chitas_home_layout')).hidden],
-  [['chitas', 'friends', 'review', 'hayomYom', 'more', 'week(hidden)'], ['week']]);
-await page.click('#hm-top .hm-plus');
-await check('+ opens the gallery, with the hidden block in it', () => [!!document.getElementById('hm-gallery'), [...document.querySelectorAll('#hm-gallery .hg-t b')].map(b => b.textContent)],
-  [true, ['Your week']]);
-await page.click('#hm-gallery .hg-card');
 await page.waitForTimeout(300);
-await check('tapping it puts it back, at the top', () => [order()[0], JSON.parse(localStorage.getItem('chitas_home_layout') || '{"hidden":[]}').hidden, document.querySelectorAll('#hm-gallery .hg-card').length], ['week', [], 0]);
+await check('− asks first; Cancel keeps the block', async () => {
+  const asked = document.querySelector('#hm-menu .hm-menu-t')?.textContent;
+  document.querySelector('#hm-menu .hm-no').click();
+  await new Promise(r => setTimeout(r, 300));
+  return [asked, order()[0], !!document.getElementById('hm-menu')];
+}, ['Remove Your week?', 'week', false]);
+await page.click('.hb[data-hb="week"] .hb-hide');
+await page.waitForTimeout(300);
+await page.click('#hm-menu .hm-yes');
+await page.waitForTimeout(500);
+await check('…Remove takes it off Home, saved, and onto the shelf', () => [order(), JSON.parse(localStorage.getItem('chitas_home_layout')).hidden, document.querySelector('#hm-bank .hm-chip')?.dataset.id],
+  [['chitas', 'friends', 'review', 'hayomYom', 'more', 'week(hidden)'], ['week'], 'week']);
+await page.click('#hm-top .hm-plus');
+await check('+ opens the gallery, with it and the add-ons in it', () => [!!document.getElementById('hm-gallery'), [...document.querySelectorAll('#hm-gallery .hg-t b')].map(b => b.textContent)],
+  [true, ['Your week', 'Shabbos times', 'Special days', 'Siyum HaRambam', 'Your year']]);
 await page.evaluate(() => document.getElementById('hm-gallery')?.remove());
 await page.waitForTimeout(400);
+await page.click('#hm-bank .hm-chip[data-id="week"]');
+await page.waitForTimeout(400);
+await check('tapping it on the shelf puts it back, at the top', () => [order()[0], JSON.parse(localStorage.getItem('chitas_home_layout') || '{"hidden":[]}').hidden, !!document.querySelector('#hm-bank .hm-chip[data-id="week"]')], ['week', [], false]);
 
 await page.focus('.hb[data-hb="hayomYom"]');
 for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowUp');
@@ -93,17 +110,29 @@ await check('dragging a block moves it, and the order is saved', () => {
   return [order().indexOf('more') < order().indexOf('chitas'), L.order.indexOf('more') < L.order.indexOf('chitas'), document.querySelector('.hb[data-hb="more"]').classList.contains('hb-lift')];
 }, [true, true, false]);
 
-await page.click('.hb[data-hb="chitas"] > .hb-rs');
-await page.click('.ml-tile[data-id="nachYomi"] > .hb-rs');
+await page.click('.hb[data-hb="chitas"]', { position: { x: 30, y: 30 }, force: true });
 await page.waitForTimeout(300);
-await check('the corner handle: Chitas Small; Nach Yomi Big, first among More learning; nothing opened', () => [
+await check('tapping Chitas while editing opens its menu: Small / Big, and no Remove', () => [
+  [...document.querySelectorAll('#hm-menu .hm-sizes button > span:last-child')].map(b => b.textContent), !!document.querySelector('#hm-menu .hm-menu-rm')], [['Small', 'Big'], false]);
+await page.click('#hm-menu .hm-sizes button:first-child');
+await page.evaluate(() => _hbMenuClose());
+await page.waitForTimeout(300);
+await page.click('.ml-tile[data-id="nachYomi"] .ml-n', { force: true });
+await page.waitForTimeout(300);
+await page.click('#hm-menu .hm-sizes button:last-child');
+await page.evaluate(() => _hbMenuClose());
+await page.waitForTimeout(300);
+await check('the menus: Chitas Small; Nach Yomi Big, first among More learning; nothing opened', () => [
   document.getElementById('tab-learn').classList.contains('hm-chitas-small'),
   [...document.querySelectorAll('#more-learning .ml-tile')].map(t => t.dataset.id + (t.classList.contains('big') ? ' big' : '')),
   document.getElementById('chabad-panel')?.style.display !== 'flex'], [true, ['nachYomi big', 'dafYomi'], true]);
 
 await page.click('.ml-tile[data-id="dafYomi"] .ml-n', { force: true });
 await page.waitForTimeout(300);
+await page.evaluate(() => _hbMenuClose());
+await page.waitForTimeout(300);
 await page.click('.ml-tile[data-id="dafYomi"] .check', { force: true });
+await page.evaluate(() => _hbMenuClose());
 await check('a tap on a tile (or its box) while editing opens and marks nothing', () => [document.getElementById('chabad-panel')?.style.display !== 'flex',
   !!document.querySelector('.ml-tile[data-id="dafYomi"] .check.on')], [true, false]);
 
@@ -115,14 +144,14 @@ await page.waitForTimeout(400);
 
 await page.click('#hm-top .hm-done');
 await check('Done ends editing and leaves the new Home', () => [document.documentElement.classList.contains('hm-arr'), !!document.getElementById('hm-top'),
-  document.querySelectorAll('#hb-list .hb-ctl, #hb-list .hb-rs').length, order()[0]], [false, false, 0, 'hayomYom']);
+  document.querySelectorAll('#hb-list .hb-ctl').length + document.querySelectorAll('#hm-bank').length, order()[0]], [false, false, 0, 'hayomYom']);
 
 const saved = await page.evaluate(() => localStorage.getItem('chitas_home_layout'));
 await page.reload({ waitUntil: 'load' });
 await page.waitForTimeout(1500);
 await page.evaluate(() => _syncMoreLearning());
 await check('after the app opens again, Home is as arranged', () => [order(), document.getElementById('tab-learn').classList.contains('hm-ml3')],
-  [JSON.parse(saved).order, true]);
+  [JSON.parse(saved).order.filter(id => !['shabbos', 'days', 'siyum', 'year'].includes(id)), true]);
 
 await check('the layout goes to your other devices with your reading choices', () => _isPrefKey('chitas_home_layout'), true);
 await check('…and one that comes from another device is used at once', () => {
@@ -154,6 +183,34 @@ await page.evaluate(({ x, y }) => {
 await page.waitForTimeout(650);
 await check('holding a block (a finger) starts editing', () => document.documentElement.classList.contains('hm-arr'), true);
 await page.evaluate(() => { window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', pointerId: 7 })); closeArrangeHome(); });
+
+console.log('Add-ons:');
+await check('special days from 28 Dec 2026: Chof-Daled Teves (Sun 3 Jan), Yud Shvat (Mon 18 Jan), Purim in Adar II (Tue 23 Mar)', () =>
+  wgNextDays(4, new Date(2026, 11, 28, 12)).map(d => [d.name, d.date.toDateString(), d.n]),
+  [['Chof-Daled Teves', 'Sun Jan 03 2027', 6], ['Yud Shvat', 'Mon Jan 18 2027', 21], ['Purim', 'Tue Mar 23 2027', 85], ['Yud-Alef Nissan', 'Sun Apr 18 2027', 111]]);
+await check('Siyum HaRambam on 28 Dec 2026, 3 chapters: Sefer Shoftim day 17 of 27, in 10 days (Thu 7 Jan)', () => {
+  user.rambamTrack = '3';
+  const s = wgSiyum(new Date(2026, 11, 28, 12));
+  return [s.book, s.day, s.of, s.n, s.date.toDateString()];
+}, ['Sefer Shoftim', 17, 27, 10, 'Thu Jan 07 2027']);
+await check('Your year counts from Rosh Hashanah 5787 (12 Sep 2026): 108 days, 16 weeks', () => { const y = wgYear(new Date(2026, 11, 28, 12)); return [String(y.year), y.weeks.length]; }, ['5787', 16]);
+
+await page.click('#hm-open');
+for (const id of ['year', 'siyum', 'days', 'shabbos']) { await page.click('#hm-bank .hm-chip[data-id="' + id + '"]'); await page.waitForTimeout(300); }
+await check('add-ons from the shelf go to the top; Shabbos and Special days side by side', () => [order().slice(0, 4),
+  ['shabbos', 'days', 'siyum', 'year'].map(id => document.querySelector('.hb[data-hb="' + id + '"]').classList.contains('hb-half')), JSON.parse(localStorage.getItem('chitas_home_layout')).addons.length],
+  [['shabbos', 'days', 'siyum', 'year'], [true, true, false, false], 4]);
+await page.click('#hm-top .hm-done');
+await page.waitForTimeout(500);
+await page.click('#wg-shabbos');
+
+await page.fill('#wg-place-q', 'Crown Heig');
+await page.waitForSelector('#wg-place-list button');
+await page.click('#wg-place-list button');
+await page.waitForTimeout(500);
+await check('Shabbos: pick your city, then the candle lighting time shows (never havdalah)', () => [document.getElementById('wg-place'), document.querySelector('#wg-shabbos .wg-big')?.textContent,
+  document.getElementById('wg-shabbos').textContent.includes('Crown Heights'), document.getElementById('wg-shabbos').textContent.includes('5:26'), _isPrefKey('chitas_shabbos_place')],
+  [null, '4:18PM', true, false, true]);
 
 await check('no errors on the page', () => window.__errs || [], []);
 if (pageErrors.length) { failed++; console.log('  ✗ page errors:', pageErrors); }

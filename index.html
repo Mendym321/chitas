@@ -542,6 +542,96 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 /* The quiet way in, at the foot of Home */
 #hm-open { display:block; margin:30px auto 0; padding:10px 14px; background:none; border:none; font:600 13px var(--ui-font); color:var(--t3); cursor:pointer; }
 #hm-open:hover { color:var(--t1); }
+/* Blocks side by side: a Small add-on takes half the width */
+#hb-list { display:flex; flex-wrap:wrap; column-gap:12px; }
+#hb-list > .hb { flex:1 1 100%; min-width:0; }
+#hb-list > .hb.hb-half { flex:1 1 calc(50% - 6px); max-width:calc(50% - 6px); }
+#hb-list > .hb-addon { margin-top:16px; }
+#hb-list > .hb-addon:first-child, #hb-list > .hb-half:first-child + .hb-half { margin-top:6px; }
+/* The add-ons: the same colour-tile family as Chitas */
+.wg { position:relative; height:100%; min-height:124px; border-radius:var(--r-l); padding:14px 16px 15px; overflow:hidden; cursor:pointer; font-family:var(--ui-font); -webkit-user-select:none; user-select:none; transition:transform .15s ease; }
+.wg:active { transform:scale(.98); }
+.hm-arr .wg:active { transform:none; }
+.wg-k { font:800 11.5px/1.2 var(--ui-font); letter-spacing:.06em; text-transform:uppercase; opacity:.78; padding-right:26px; }
+.wg-big { font:800 32px/1.05 var(--title-font); letter-spacing:-.6px; margin-top:8px; }
+.wg-big small { font-size:15px; letter-spacing:0; margin-left:4px; font-weight:800; }
+.wg-big.wg-set, .wg-big.wg-wish { font-size:22px; letter-spacing:-.3px; }
+.wg-s { font:600 13px/1.35 var(--ui-font); margin-top:5px; opacity:.86; }
+.wg-then { font:600 12.5px/1.3 var(--ui-font); margin-top:10px; padding-top:9px; border-top:1px solid color-mix(in srgb, currentColor 18%, transparent); opacity:.8; }
+.hb-half .wg-then, .hb-half .wg-wide-only { display:none; }
+.wg-candle { position:absolute; right:14px; top:13px; }
+.wg-shabbos { background:#2B2546; color:#F6E9C8; }
+.wg-days { background:color-mix(in srgb, var(--gold) 17%, var(--card)); color:var(--t1); }
+.wg-days .wg-big { color:var(--gold); }
+.wg-siyum { background:var(--c-rambam); color:var(--on-rambam); }
+.wg-bar { height:7px; border-radius:4px; margin-top:12px; background:color-mix(in srgb, var(--on-rambam) 24%, transparent); overflow:hidden; }
+.wg-bar i { display:block; height:100%; border-radius:4px; background:var(--on-rambam); }
+.wg-year { background:var(--card); color:var(--t1); min-height:0; }
+.wg-year .wg-k { color:var(--t3); opacity:1; }
+.wg-line { font:600 14.5px/1.35 var(--ui-font); margin-top:6px; color:var(--t2); }
+.wg-line b { font:800 22px var(--title-font); color:var(--t1); margin-right:3px; }
+.wg-dots { display:grid; grid-template-columns:repeat(26, minmax(0, 13px)); gap:4px; margin-top:12px; }
+.wg-dots i { aspect-ratio:1; border-radius:50%; background:var(--card2); }
+.wg-dots i.l0 { background:color-mix(in srgb, var(--t3) 22%, var(--card)); }
+.wg-dots i.l1 { background:color-mix(in srgb, var(--gold) 35%, var(--card)); }
+.wg-dots i.l2 { background:color-mix(in srgb, var(--gold) 68%, var(--card)); }
+.wg-dots i.l3 { background:var(--gold); }
+.wg-dots i.f0 { background:none; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--t3) 25%, transparent); }
+#wg-place input { width:100%; }
+.wg-place-list { margin-top:8px; display:flex; flex-direction:column; }
+.wg-place-list button { text-align:left; padding:12px 4px; border:none; border-bottom:1px solid var(--border); background:none; font:600 15px var(--ui-font); color:var(--t1); cursor:pointer; }
+.wg-none { padding:12px 4px; font:500 14px var(--ui-font); color:var(--t3); }
+.wg-here { display:flex; align-items:center; gap:8px; margin-top:14px; padding:12px 16px; border:none; border-radius:999px; background:var(--card2); font:700 14px var(--ui-font); color:var(--t1); cursor:pointer; }
+.wg-foot { margin-top:16px; font:500 12.5px/1.45 var(--ui-font); color:var(--t3); }
+.wg-n { font:700 13px var(--ui-font); color:var(--t2); white-space:nowrap; }
+/* The shelf along the bottom while editing: what's off Home */
+#hm-bank { position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:1000; max-width:560px; margin:0 auto; padding:10px 0 12px; border-radius:28px;
+  background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:var(--shadow-pop), var(--glass-edge); }
+.hm-bank-k { padding:0 18px 8px; font:800 11.5px var(--ui-font); letter-spacing:.06em; text-transform:uppercase; color:var(--t3); }
+.hm-bank-row { display:flex; gap:8px; overflow-x:auto; padding:0 12px; scrollbar-width:none; }
+.hm-bank-row::-webkit-scrollbar { display:none; }
+.hm-chip { position:relative; flex:none; width:112px; display:flex; flex-direction:column; gap:6px; padding:8px; border:none; border-radius:18px; background:color-mix(in srgb, var(--card) 85%, transparent); text-align:left; cursor:pointer; color:var(--t1); }
+.hm-chip-pic { display:block; height:46px; border-radius:11px; background:var(--bg); padding:7px; overflow:hidden; }
+.hm-chip-t { font:700 12px/1.2 var(--ui-font); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hm-chip > i { position:absolute; right:5px; top:5px; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--on-ink); font:800 14px/1 var(--ui-font); font-style:normal; }
+@media (min-width:1000px) { #hm-bank { left:calc(280px + 24px); right:24px; } }
+/* A block's menu while editing: glass, by the block */
+#hm-menu-shade { position:fixed; inset:0; z-index:10001; }
+#hm-menu { position:fixed; z-index:10002; width:min(300px, calc(100vw - 24px)); padding:14px; border-radius:24px; background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:var(--shadow-pop), var(--glass-edge); color:var(--t1); }
+.hm-menu-t { font:800 16px var(--ui-font); padding:0 4px 10px; }
+.hm-menu-note { font:500 13px/1.4 var(--ui-font); color:var(--t2); padding:0 4px; margin:2px 0 4px; }
+.hm-sizes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+.hm-sizes button { display:flex; flex-direction:column; align-items:center; gap:7px; padding:12px 8px 10px; border:2px solid transparent; border-radius:16px; background:color-mix(in srgb, var(--card) 85%, transparent); font:700 13px var(--ui-font); color:var(--t2); cursor:pointer; }
+.hm-sizes button.on { border-color:var(--t1); color:var(--t1); }
+.szp { display:grid; gap:3px; width:64px; height:44px; }
+.szp i, .szp b, .szp u { display:block; border-radius:5px; background:var(--c-chumash); }
+.szp-grid { grid-template-columns:1fr 1fr; }
+.szp-grid i:nth-child(2) { background:var(--c-tehillim); } .szp-grid i:nth-child(3) { background:var(--c-tanya); } .szp-grid i:nth-child(4) { background:var(--c-rambam); }
+.szp-row { grid-template-columns:repeat(4,1fr); align-content:center; }
+.szp-row i { height:16px; border-radius:4px; }
+.szp-row i:nth-child(2) { background:var(--c-tehillim); } .szp-row i:nth-child(3) { background:var(--c-tanya); } .szp-row i:nth-child(4) { background:var(--c-rambam); }
+.szp-lines { align-content:center; gap:5px; }
+.szp-lines b { height:6px; width:60%; background:var(--t1); opacity:.7; border-radius:3px; }
+.szp-lines u { height:5px; background:var(--t3); opacity:.5; border-radius:3px; }
+.szp-half { grid-template-columns:1fr 1fr; }
+.szp-half i { background:var(--t1); opacity:.75; border-radius:8px; }
+.szp-half i.o { background:none; box-shadow:inset 0 0 0 1.5px var(--t3); opacity:.6; }
+.szp-wide i { background:var(--t1); opacity:.75; border-radius:8px; }
+.hm-menu-rm { display:flex; align-items:center; gap:10px; width:100%; padding:12px 6px; margin-top:2px; border:none; border-top:1px solid color-mix(in srgb, var(--t3) 22%, transparent); background:none; font:700 15px var(--ui-font); color:var(--t1); cursor:pointer; }
+.hm-ask { display:flex; gap:8px; margin-top:12px; }
+.hm-ask button { flex:1; height:44px; border:none; border-radius:999px; font:700 15px var(--ui-font); cursor:pointer; }
+.hm-no { background:var(--card2); color:var(--t1); }
+.hm-yes { background:var(--btn, var(--ink)); color:var(--on-btn, var(--on-ink)); }
+/* Little pictures of the add-ons (shelf and gallery) */
+.hgp-shab { height:100%; border-radius:8px; background:#2B2546; display:flex; align-items:flex-end; padding:4px 6px; }
+.hgp-shab b { font:800 13px var(--title-font); color:#F6E9C8; }
+.hgp-days { height:100%; border-radius:8px; background:color-mix(in srgb, var(--gold) 20%, var(--card)); display:flex; align-items:baseline; gap:3px; padding:4px 6px; }
+.hgp-days b { font:800 15px var(--title-font); color:var(--gold); } .hgp-days span { font:700 8px var(--ui-font); color:var(--t2); }
+.hgp-siyum { height:100%; border-radius:8px; background:var(--c-rambam); padding:6px; display:flex; flex-direction:column; justify-content:space-between; }
+.hgp-siyum b { width:50%; height:6px; border-radius:3px; background:var(--on-rambam); opacity:.8; }
+.hgp-siyum span { height:4px; border-radius:2px; background:color-mix(in srgb, var(--on-rambam) 30%, transparent); } .hgp-siyum span i { display:block; width:60%; height:100%; border-radius:2px; background:var(--on-rambam); }
+.hgp-year { display:grid; grid-template-columns:repeat(9,1fr); gap:3px; align-content:center; height:100%; }
+.hgp-year i { aspect-ratio:1; border-radius:50%; background:color-mix(in srgb, var(--t3) 25%, var(--card)); } .hgp-year i.f { background:var(--gold); }
 /* Editing Home, as on the iPhone: the blocks wiggle, a − on a corner, Apple's corner handle for sizes */
 .hm-arr #app-head, .hm-arr #day-chips, .hm-arr #hm-open { display:none !important; }
 @media (max-width:999px) { .hm-arr .tabbar, .hm-arr #main-app::after { display:none !important; } }
@@ -571,16 +661,11 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .hm-arr .hb-hide { position:absolute; left:-8px; top:-8px; width:26px; height:26px; border-radius:50%; border:none; padding:0; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
   background:color-mix(in srgb, var(--t2) 78%, transparent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); color:var(--bg); box-shadow:0 1px 4px rgba(0,0,0,.2); }
 .hm-arr .hb-hide::after { content:''; position:absolute; inset:-9px; }
-/* Apple's corner handle: an arc on the corner of what can change size */
-.hb-rs { position:absolute; right:-3px; bottom:-3px; z-index:6; width:40px; height:40px; border:none; padding:0; display:block; cursor:nwse-resize; background:none; }
-.hb-rs svg { display:block; }
-.hb-rs::after { content:''; position:absolute; inset:-6px; }
-.hb[data-hb="chitas"] > .hb-rs { right:-1px; bottom:3px; }
 .hm-arr .hb-ph { padding:16px 18px; border-radius:var(--r-m); background:color-mix(in srgb, var(--card) 70%, transparent); border:1.5px dashed color-mix(in srgb, var(--t3) 40%, transparent); }
 .hm-arr .hb-ph b { display:block; font:800 15px var(--ui-font); color:var(--t1); }
 .hm-arr .hb-ph span { display:block; margin-top:2px; font:500 13px var(--ui-font); color:var(--t3); }
 .hm-arr .hm-chitas-small .stile-t p:first-child { font-size:13px; }
-.hm-arr #tab-learn { padding-bottom:60px !important; }
+.hm-arr #tab-learn { padding-bottom:150px !important; }
 /* The gallery (+): what's hidden, each as a little picture of itself */
 #hm-gallery .hg-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 #hm-gallery .hg-card { position:relative; display:flex; flex-direction:column; gap:10px; padding:12px; border:none; border-radius:var(--r-m); background:color-mix(in srgb, var(--card) 82%, transparent); text-align:left; cursor:pointer; font:inherit; color:var(--t1); }
@@ -2716,6 +2801,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
 <script src="/js/day-note.js"></script>
 <script src="/js/more-learning.js"></script>
 <script src="/js/home-layout.js"></script>
+<script src="/js/home-addons.js"></script>
 <script>
   // A file above can fail to arrive: a weak connection with no saved copy on
   // the phone, or the server busy for a moment (right while a new version
@@ -2731,7 +2817,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
     'tanya-split': 'tanyaApplySplits', 'rambam-names': 'rambamBookNames', reminders: 'reminderNudge',
     'account-merge': 'mergeGuestIntoAccount', 'learning-data': 'RAMBAM_BOOK_SPANS',
     'learning-stats': 'hebMonthSpelling', 'day-note': 'dayNote', 'more-learning': 'hebNumeral',
-    kapitel: 'openKapitel', 'rambam-words': '_rbMark', 'home-layout': 'homeLayout'
+    kapitel: 'openKapitel', 'rambam-words': '_rbMark', 'home-layout': 'homeLayout', 'home-addons': 'homeAddonsDraw'
   };
   window.__jsMissing = function () {
     return Object.keys(window.__jsFiles).filter(function (f) {
@@ -6839,7 +6925,7 @@ const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_
   'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
   'chitas_rambam_parts', 'chitas_tip_guide', 'chitas_smk_friday',
   'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates',
-  'chitas_home_layout'];   // how you arranged Home (js/home-layout.js)
+  'chitas_home_layout', 'chitas_shabbos_place'];   // how you arranged Home, and where you are for Shabbos times (js/home-layout.js, js/home-addons.js)
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
 var _prefsOut = {}, _prefsTimer = null;
 function _prefsKnown() { try { return JSON.parse(localStorage.getItem('chitas_prefs_known') || '{}') || {}; } catch { return {}; } }
@@ -6895,7 +6981,7 @@ window._cloudPrefsIn = p => {
   }
   if (moved) try { localStorage.setItem('chitas_prefs_known', JSON.stringify(known)); } catch {}
   if (came.length) setTimeout(() => _redrawForPrefs(came), 50);
-  if (came.includes('chitas_home_layout')) try { homeLayoutApply(); } catch {}
+  if (came.includes('chitas_home_layout') || came.includes('chitas_shabbos_place')) try { localStorage.removeItem('chitas_shabbos_cache'); homeLayoutApply(); } catch {}
   // Newer here than in the account (or not there yet): send
   for (const k in known) if (_isPrefKey(k) && (known[k].t || 0) > ((p[k] && p[k].t) || 0)) _prefsOut[k] = known[k];
   if (Object.keys(_prefsOut).length) _prefsSoon();
