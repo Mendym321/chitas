@@ -879,4 +879,14 @@ export const WRITTEN = {
     ['Beriah is a high spiritual world: the souls of tzaddikim dwell there, while ordinary angels are in Yetzirah, below it. {{src:Tanya, chapter 39|Tanya, Part I; Likkutei Amarim 39:1}}', [['על ידי דחילו ורחימו', 'by means of the natural'], ['כמו שיתבאר לקמן', 'as will be later explained']]],
   ],
 },
+'Likkutei Amarim 17|1|3': {
+  flow: 'bridges',
+  intro: 'Chapter 16 said the mind must rule the heart, and that even hidden love drives the mitzvos. Here the Alter Rebbe uses this to explain a verse about the Torah.',
+  summary: 'The verse\'s "in your heart" can\'t mean a burning love, since only tzaddikim rule their hearts. "So you can fulfill it" shows it means the hidden love that leads to mitzvos, which anyone can reach by thinking about Hashem\'s greatness.',
+  segs: [
+    ['', [['כי קרוב אליך הדבר', 'For this thing is very near']], 'Is love in the heart really near?'],
+    ['', [['נגד החוש שלנו', 'seems to be contrary'], ['שאין קרוב מאד', 'For it is not a', 'The Torah is eternal, so this verse can\'t have been meant only for Moshe\'s generation: it must hold true for us too. {{src:Translator\'s note|}}'], ['וכמו שכתוב בגמרא', 'Indeed, it is stated'], ['וכל שכן אהבה', 'How much more so'], ['וגם אמרו רבותינו', 'Moreover, the Rabbis also']], 'Changing the heart is hard'],
+    ['So the question stands: if only tzaddikim rule their hearts, how can the Torah call love "very near" to everyone?', [['שהיא רעותא דלבא', 'this being the hidden desire'], ['גם כי אינה', 'even if it does not glow'], ['ודבר זה קרוב מאד', 'This thing is very near', '', 'Anyone can control his mind'], ['כי מוחו ברשותו', 'for his brain is under'], ['וכשיתבונן בו', 'If, then, he will contemplate'], ['ממילא יוליד', 'he will inevitably generate'], ['לדבקה בו בקיום', 'to cleave to Him through']], 'The love that leads to deeds'],
+  ],
+},
 };
