@@ -275,7 +275,7 @@ export const noteText = html => String(html || '').replace(/<br\s*\/?>/gi, ' ').
 export const noteKey = s => String(s).toLowerCase().replace(/[^a-z0-9\u05D0-\u05EA]+/g, '');
 const VOLS = { I: 1, II: 2, III: 3 };
 let ZOHAR = null;   // 'III:152a' → ['Zohar, Pinchas 9:36-40', …], and back
-async function zoharDaf() {
+export async function zoharDaf() {
   if (ZOHAR) return ZOHAR;
   const j = await getJson(SEFARIA + '/api/v2/raw/index/Zohar', 'zohar_index');
   ZOHAR = { byDaf: {}, list: [] };

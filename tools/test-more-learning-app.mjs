@@ -367,6 +367,13 @@ await check('tapping a maamar opens it like the printed sefer (title, drop-cap f
 if (!asked.some(a => a.startsWith('Torah Ohr, Lech Lecha 2'))) { failed++; console.log('  ✗ the maamar asked for', asked); }
 
 await check('back goes to the list', () => { _ltBack(); return document.querySelectorAll('.lt-m').length; }, 6);
+await check('a maamar\'s sources (Kehot\'s, as Sefaria has them) are small tags right after its words', async () => {
+  const src = await _ltSources('Torah Ohr, Lech Lecha 2');
+  const p3 = '<b>והנה</b> נודע כי מגן נק\' דבר המכסה. והנה כתיב כי שמש ומגן ה\' אלקים שכמו שהשמש. וזהו לעתיד לבא הקב"ה מוציא חמה מנרתקה וצדיקים מתהנים בה.';
+  const d = document.createElement('div'); d.innerHTML = _ltSrcMark(_ltHtml(p3), src, 3);
+  const tags = [...d.querySelectorAll('.lt-tags')].map(t => [t.previousSibling?.textContent.trim().split(' ').slice(-2).join(' '), [...t.querySelectorAll('.ts-src')].map(x => x.dataset.ref)]);
+  return [tags, _ltSrcMark('אחר', src, 3)];
+}, [[['שמש ומגן', ['Psalms 84:12']], ['לבא הקב"ה', ['Nedarim 8b', 'Avodah Zarah 3b', 'Zohar, Vayikra 42:286-290']]], 'אחר']);
 
 await check('the list shows how far you got in every maamar, says which one you were in last, and learned when read to the end', async () => {
   const view = document.getElementById('native-reader').clientHeight, key = n => 'scroll_extra_likkuteiTorah:Torah Ohr, Lech Lecha ' + n + '_2026-10-24';

@@ -691,9 +691,11 @@ console.log('Appearance:');
 const isDark = () => page.evaluate(() => document.documentElement.classList.contains('dark'));
 const pressed = () => page.evaluate(() => [...document.querySelectorAll('.th-seg')].map(g => g.querySelector('[aria-pressed=true]')?.dataset.th));
 await page.evaluate(() => setThemePref('auto'));
-await page.emulateMedia({ colorScheme: 'dark' }); await page.waitForTimeout(100);
+// (the phone's change reaches the app as an event: waited for, up to 2 s, not a fixed 100 ms that a busy machine can miss)
+const themeIs = dark => page.waitForFunction(d => document.documentElement.classList.contains('dark') === d, dark, { timeout: 2000 }).catch(() => {});
+await page.emulateMedia({ colorScheme: 'dark' }); await themeIs(true);
 let th = [await isDark(), await pressed()];
-await page.emulateMedia({ colorScheme: 'light' }); await page.waitForTimeout(100);
+await page.emulateMedia({ colorScheme: 'light' }); await themeIs(false);
 th.push(await isDark());
 if (JSON.stringify(th) !== JSON.stringify([true, ['auto', 'auto'], false])) { failed++; console.log('  ✗ Automatic: got', th); }
 else console.log('  ✓ Automatic follows the phone, also when it changes while the app is open');
