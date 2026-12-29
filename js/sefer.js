@@ -130,7 +130,7 @@ function _seferDrawRows() {
   box.innerHTML = SECTION_IDS.map(id => '<div class="tpm-row"><i class="sf-dot" style="background:var(--c-' + id + ')"></i><div class="tpm-who"><p>' + names[id] + '</p>' + (c[id] ? '<p>' + since(c[id]) + '</p>' : '') + '</div>'
     + '<button type="button" role="switch" class="ml-sw" aria-checked="' + !!c[id] + '" aria-label="' + names[id] + ' from a sefer" onclick="seferToggle(\'' + id + '\')"></button></div>').join('');
   const note = document.getElementById('sefer-note');
-  if (note) note.textContent = 'It starts the day you turn it on. Days before stay as they are, and turning it off keeps the days already counted (today's comes off, to learn here). No reminders come for these.';
+  if (note) note.textContent = 'It starts the day you turn it on. Days before stay as they are, and turning it off keeps the days already counted (today\'s tick comes off, to learn here). No reminders come for these.';
 }
 function seferToggle(id) {
   const c = seferChoice();
