@@ -933,6 +933,22 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .wb-s { font-size:14px; color:var(--t2); margin-top:2px; }
 .wb-go { margin-top:12px; padding:9px 16px; border-radius:999px; border:none; background:var(--btn); color:var(--on-btn); font:700 14px var(--ui-font); cursor:pointer; }
 .wb-x { position:absolute; top:8px; right:10px; width:32px; height:32px; border:none; background:none; color:var(--t3); font-size:20px; cursor:pointer; }
+/* Learning from a sefer (js/sefer.js): the tile's label, the catch-up card, its sheets */
+.stile-rv.sf-pill { display:inline-flex; align-items:center; gap:4px; }
+#sefer-owe { margin:16px 0 0; padding:14px 18px 8px; border-radius:var(--r-m); background:var(--card); }
+.sf-owe-k { display:flex; align-items:center; gap:6px; font:800 12px var(--ui-font); letter-spacing:.06em; text-transform:uppercase; color:var(--t3); margin-bottom:4px; }
+.sf-ow { display:flex; align-items:center; gap:12px; padding:9px 0; }
+.sf-ow + .sf-ow { border-top:1px solid var(--border); }
+.sf-ow > i { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.sf-ow > span { flex:1; min-width:0; }
+.sf-ow b { display:block; font:700 15px var(--ui-font); color:var(--t1); }
+.sf-ow small { display:block; font-size:13px; color:var(--t3); margin-top:1px; }
+.sf-ow button { padding:8px 14px; border-radius:999px; border:none; background:var(--btn); color:var(--on-btn); font:700 13px var(--ui-font); cursor:pointer; flex-shrink:0; }
+.sf-more { font-size:13px; color:var(--t3); padding:4px 0 8px; }
+.sf-sub { font-size:var(--fs-2); color:var(--t2); line-height:1.45; margin:2px 0 14px; }
+.sf-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.sf-btn { display:block; width:100%; margin-top:10px; padding:14px; border-radius:999px; border:none; background:var(--btn); color:var(--on-btn); font:700 15px var(--ui-font); cursor:pointer; }
+.sf-btn.sf-btn-2 { background:var(--hi); color:var(--t1); }
 /* Review: ready on Today, and right after reading */
 .stile-rv { position:absolute; top:14px; right:14px; z-index:1; padding:5px 10px; border-radius:999px; border:none; background:color-mix(in srgb, var(--ink) 88%, transparent); color:var(--on-ink); font:800 11px/1.2 var(--ui-font); cursor:pointer; }
 .stile-rv.done { cursor:default; }
@@ -2589,6 +2605,8 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
       <p id="day-readonly" style="display:none;"></p>
       <div id="omer" style="display:none;"></div>
       <div id="welcome-back" style="display:none;"></div>
+      <!-- Learning from a sefer: past days marked not done, until they're learned (js/sefer.js) -->
+      <div id="sefer-owe" hidden></div>
       <div id="rem-nudge" style="display:none;"></div>
       <!-- Friday: the week's Shnayim Mikra, for those who added it, until it's learned -->
       <button id="smk-card" onclick="openExtraReader('shnayimMikra')" style="display:none;"></button>
@@ -2636,6 +2654,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <button onclick="_openTehillimPeopleManager()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></span><span class="ps-row-label">Tehillim names</span><span id="ps-tehillim-sub" class="ps-row-val"></span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <!-- In Israel: the Chumash follows Israel's parsha in the weeks it differs (automatic from the timezone) -->
         <div class="ps-row" id="ps-il-row" style="cursor:default"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><div style="flex:1;min-width:0;"><p class="ps-row-label">In Israel</p><p class="ps-row-sub" id="ps-il-sub"></p></div><button type="button" role="switch" id="ps-il-sw" class="ml-sw" aria-label="In Israel" onclick="setInIsrael(this.getAttribute('aria-checked') !== 'true')"></button></div>
+        <button onclick="openSeferSettings()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg></span><span class="ps-row-label">Learning from a sefer</span><span id="ps-sefer-val" class="ps-row-val">Off</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
         <button onclick="_lwOpen()" class="ps-row"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/></svg></span><span class="ps-row-label">Learning with</span><span id="ps-lw-val" class="ps-row-val">Invite a friend</span><svg class="ps-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
       </div>
 
@@ -2843,6 +2862,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
 <script src="/js/more-learning.js"></script>
 <script src="/js/home-layout.js"></script>
 <script src="/js/home-addons.js"></script>
+<script src="/js/sefer.js"></script>
 <script>
   // A file above can fail to arrive: a weak connection with no saved copy on
   // the phone, or the server busy for a moment (right while a new version
@@ -2858,7 +2878,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
     'tanya-split': 'tanyaApplySplits', 'rambam-names': 'rambamBookNames', reminders: 'reminderNudge',
     'account-merge': 'mergeGuestIntoAccount', 'learning-data': 'RAMBAM_BOOK_SPANS',
     'learning-stats': 'hebMonthSpelling', 'day-note': 'dayNote', 'more-learning': 'hebNumeral',
-    kapitel: 'openKapitel', 'rambam-words': '_rbMark', 'home-layout': 'homeLayout', 'home-addons': 'homeAddonsDraw'
+    kapitel: 'openKapitel', 'rambam-words': '_rbMark', 'home-layout': 'homeLayout', 'home-addons': 'homeAddonsDraw', sefer: 'seferFill'
   };
   window.__jsMissing = function () {
     return Object.keys(window.__jsFiles).filter(function (f) {
@@ -3090,7 +3110,9 @@ function _userPayload() {
     // Uses Learning with (js/learning-with.js): only ever sent as true, so a
     // device that hasn't heard yet can't switch it off for the others
     ...(user.lw ? { lw: true } : {}),
-    ...(user.lwAsk ? { lwAsk: user.lwAsk } : {}),   // so the rare line isn't shown again on another device
+    ...(user.lwAsk ? { lwAsk: user.lwAsk } : {}),
+    // Counts some sections from a sefer (js/sefer.js), for the admin page's count
+    sefer: (() => { try { return seferAny(); } catch (e) { return false; } })(),   // so the rare line isn't shown again on another device
   };
 }
 
@@ -3740,6 +3762,10 @@ async function init() {
   _appDay = dateISO(appNow());
   _applyDays();
   _watchCloud();
+  // Learning from a sefer: today and the days since counted (js/sefer.js);
+  // signed in, once the account's marks are here (_cloudIn)
+  if (isGuest()) _seferCloudSeen = true;
+  try { seferFill(); } catch (e) {}
 
   recalcStreak(); // always derive streak + totals from history (js/progress.js)
   updateHeader();
@@ -3946,6 +3972,14 @@ function _reminderTimes() {
 }
 let _reminderSig = null, _reminderRun = Promise.resolve(), _reminderTaps = false;   // null: what's on the phone is unknown
 // One at a time: two refreshes at once would cancel each other's work
+// The reminder times, less the sections learned from a sefer (js/sefer.js): those
+// are counted every day, so a reminder would only nag. The times are kept, for
+// when the sefer is turned off.
+function _remTimesNotSefer() {
+  const t = { ..._reminderTimes() };
+  try { for (const id of SECTION_IDS) if (seferOn(id)) delete t[id]; } catch (e) {}
+  return t;
+}
 function _syncReminders() { return (_reminderRun = _reminderRun.then(_syncRemindersNow)); }
 async function _syncRemindersNow() {
   const LN = _remLN();
@@ -3960,7 +3994,7 @@ async function _syncRemindersNow() {
     });
   }
   const sameDay = dateISO(appNow()) === dateISO(new Date());   // past midnight, before 4 am, today's list is still last night's
-  const plan = reminderPlans(_reminderTimes(), new Date(), sameDay ? (user.done || {}) : {});
+  const plan = reminderPlans(_remTimesNotSefer(), new Date(), sameDay ? (user.done || {}) : {});
   // threadIdentifier: on iPhone they stack as one group, not a pile
   const localTime = window.Capacitor?.getPlatform?.() === 'ios';   // follows the iPhone's timezone (js/reminders.js: reminderSchedule)
   const notes = await Promise.all(plan.map(async p => ({ id: p.id, ...(await _reminderText(p)), schedule: reminderSchedule(p.at, localTime), threadIdentifier: p.omer ? 'chitas-omer' : 'chitas', extra: p.omer ? { omer: p.omer } : { open: p.sections[0] } })));
@@ -4141,7 +4175,7 @@ function _checkNewDay() {
 let _stopWatch = null, _sentLocal = false;
 function _watchCloud() {
   if (_stopWatch || !user?.uid || isGuest() || !window._fb?.watchUser) return;
-  _sentLocal = false;
+  _sentLocal = false; _seferCloudSeen = false;
   _stopWatch = window._fb.watchUser(user.uid, _cloudIn);
 }
 function _stopCloud() { if (_stopWatch) { try { _stopWatch(); } catch (e) {} } _stopWatch = null; }
@@ -4162,9 +4196,16 @@ function _cloudIn(data) {
       window._fb.addRecords?.(user.uid, d, rv);
     }
   }
-  if (JSON.stringify([days, reviews]) === JSON.stringify([user.days, user.reviews])) return;
+  const seferFirst = !_seferCloudSeen;
+  _seferCloudSeen = true;   // the account's marks are here: days from a sefer can be counted (js/sefer.js)
+  if (JSON.stringify([days, reviews]) === JSON.stringify([user.days, user.reviews])) {
+    if (seferFirst && seferFill()) { _refreshUI(); if (!_busy() && schedule) renderSectionsForOffset(_viewedISO()); }
+    return;
+  }
   user.days = days; user.reviews = reviews;
-  _applyDays(); recalcStreak();
+  _applyDays();
+  try { seferFill(); } catch (e) {}
+  recalcStreak();
   try { localStorage.setItem('chitas_v78', JSON.stringify(user)); } catch {}
   _refreshUI();
   if (!_busy() && schedule) renderSectionsForOffset(_viewedISO());
@@ -4585,7 +4626,7 @@ function _lwAskDue() {
 }
 // Days with anything learned (any one of the four), today included
 function _learnedDays() {
-  const today = dateISO(appNow()), any = d => d && SECTION_IDS.some(id => d[id]);
+  const today = dateISO(appNow()), any = learnedInApp;   // a day counted only from a sefer isn't using the app (js/sefer.js)
   let n = any(user.done) ? 1 : 0;
   for (const iso in (user.pastDone || {})) if (iso !== today && any(user.pastDone[iso])) n++;
   return n;
@@ -5218,14 +5259,16 @@ function renderSectionsForOffset(iso) {
 
   list.innerHTML = Object.values(schedule).map(s => {
     const done = !!dayDone[s.id];
+    const fromSefer = isSeferMark(dayDone, s.id);   // counted from a sefer (js/sefer.js): its tick asks first
     const part = s.id === 'rambam' && !done ? rambamChaptersDone(dayDone) : 0;   // some of the day's chapters
     // Unmark is always allowed; marking goes through the confirm flow
-    const tickAction = done
+    const tickAction = fromSefer ? 'seferAsk(\'' + s.id + '\',\'' + iso + '\')'
+      : done
       ? (isToday ? 'unmarkDone(\'' + s.id + '\')' : 'unmarkDonePast(\'' + s.id + '\',\'' + iso + '\')')
       : (isToday ? 'showConfirm(\'' + s.id + '\',false)' : 'showConfirmPast(\'' + s.id + '\',\'' + iso + '\')');
     return '<div class="stile' + (done ? ' done' : '') + '" id="card-' + s.id + '" style="--c:var(--c-' + s.id + ');--on:var(--on-' + s.id + ');" onclick="openChabadPanel(\'' + s.id + '\')">'
       + '<span class="stile-art" id="icon-' + s.id + '">' + icon(s.icon, 96) + '</span>'
-      + _tileReview(s.id, isToday && done)
+      + (fromSefer ? seferPill(s.id) : _tileReview(s.id, isToday && done))
       + '<div class="stile-top">' + (markable && part ? '<button class="check part" id="tick-' + s.id + '" aria-label="' + s.label + ': ' + part + ' of 3 chapters learned. Mark the rest" onclick="event.stopPropagation();' + tickAction + '">' + _rambamPartBox(part) + '</button>'
         : !markable && part ? '<span class="check part" aria-label="' + part + ' of 3 chapters learned">' + _rambamPartBox(part) + '</span>'
         : markable ? '<button class="check' + (done ? ' on' : '') + '" id="tick-' + s.id + '" aria-label="' + (done ? 'Unmark ' : 'Mark done: ') + s.label + '" onclick="event.stopPropagation();' + tickAction + '">' + '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>' + '</button>' : (done ? '<span class="check on" aria-label="Learned"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>' : ''))
@@ -5243,6 +5286,7 @@ function renderSectionsForOffset(iso) {
   _renderThought();
   _renderShnayimCard();
   _renderWelcomeBack();
+  try { seferOweDraw(); } catch (e) {}
   _renderOmer(iso, isToday);
   _renderReminderNudge();
 }
@@ -5255,7 +5299,7 @@ function _renderReminderNudge() {
   let seen = {};
   try { seen = JSON.parse(localStorage.getItem('chitas_rem_nudge') || '{}'); } catch {}
   const times = _reminderTimes(), now = appNow();
-  const sec = _remLN() && dayOffset === 0 ? reminderNudge(times, user.pastDone, now) : null;
+  const sec = _remLN() && dayOffset === 0 ? reminderNudge(_remTimesNotSefer(), user.pastDone, now) : null;
   if (!sec || (seen[sec] && (now - new Date(seen[sec] + 'T12:00:00')) / 864e5 < 30)) { el.style.display = 'none'; return; }
   const name = sec === 'rambam' && user.rambamTrack === 'm' ? 'Sefer HaMitzvos' : REMINDER_NAMES[sec];
   const keep = "try{const s=JSON.parse(localStorage.getItem('chitas_rem_nudge')||'{}');s['" + sec + "']='" + dateISO(now) + "';localStorage.setItem('chitas_rem_nudge',JSON.stringify(s))}catch(e){};_renderReminderNudge()";
@@ -5285,7 +5329,7 @@ function _tileReview(id, learnedToday) {
 function _renderReviewReady(done) {
   const el = document.getElementById('review-ready');
   if (!el) return;
-  const ready = SECTION_IDS.filter(id => done[id] && _quizzable(id) && !_reviewOf(id) && schedule[id]);
+  const ready = SECTION_IDS.filter(id => done[id] && !isSeferMark(done, id) && _quizzable(id) && !_reviewOf(id) && schedule[id]);
   el.style.display = ready.length ? 'block' : 'none';
   if (!ready.length) return;
   const GLYPH = { chumash: 'torah', tanya: 'flame', rambam: 'books' };
@@ -5618,6 +5662,8 @@ function _changeDay(iso, change) {
   const statsBefore = learningStats(user, now, user.rambamTrack);
 
   change(day);
+  // Marked here (not counted from a sefer): it's a tick like any other now
+  for (const id of SECTION_IDS) if (day[id] && !before[id] && (id + '_s') in day) day[id + '_s'] = false;
   _recordMarks(iso, before, day);
 
   // A learning milestone (a whole parsha, Sefer Tehillim, Rambam, Tanya),
@@ -7003,7 +7049,8 @@ const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_
   'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
   'chitas_rambam_parts', 'chitas_tip_guide', 'chitas_smk_friday',
   'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates',
-  'chitas_home_layout', 'chitas_shabbos_place'];   // how you arranged Home, and where you are for Shabbos times (js/home-layout.js, js/home-addons.js)
+  'chitas_home_layout', 'chitas_shabbos_place',
+  'chitas_sefer'];   // which sections you learn from a sefer (js/sefer.js)   // how you arranged Home, and where you are for Shabbos times (js/home-layout.js, js/home-addons.js)
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
 var _prefsOut = {}, _prefsTimer = null;
 function _prefsKnown() { try { return JSON.parse(localStorage.getItem('chitas_prefs_known') || '{}') || {}; } catch { return {}; } }
@@ -7060,6 +7107,7 @@ window._cloudPrefsIn = p => {
   if (moved) try { localStorage.setItem('chitas_prefs_known', JSON.stringify(known)); } catch {}
   if (came.length) setTimeout(() => _redrawForPrefs(came), 50);
   if (came.includes('chitas_home_layout') || came.includes('chitas_shabbos_place')) try { localStorage.removeItem('chitas_shabbos_cache'); homeLayoutApply(); } catch {}
+  if (came.includes('chitas_sefer')) setTimeout(() => { try { seferRefresh(); } catch (e) {} }, 60);
   _thMoveToOurs();
   // Newer here than in the account (or not there yet): send
   for (const k in known) if (_isPrefKey(k) && (known[k].t || 0) > ((p[k] && p[k].t) || 0)) _prefsOut[k] = known[k];
@@ -11004,6 +11052,7 @@ function renderProfile() {
   if (sp) sp.style.display = window.Capacitor?.isNativePlatform?.() ? 'none' : '';
   _updateProfileExtras();
   try { _lwProfileVal(); } catch (e) {}
+  try { _seferProfileVal(); } catch (e) {}
   _showThemePref();
   _showSwipePref();
   _showSourcesPref();

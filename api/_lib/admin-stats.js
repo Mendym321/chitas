@@ -22,8 +22,18 @@ function lastISO(u) {
 // Only real dates: one odd key in one account must not stop the counting
 function daysOf(u) {
   const all = daysOfAny(u), days = {};
-  for (const k in all) if (ISO.test(k) && !isNaN(new Date(k + 'T12:00:00Z'))) days[k] = all[k];
+  for (const k in all) if (ISO.test(k) && !isNaN(new Date(k + 'T12:00:00Z'))) days[k] = appMarks(all[k]);
   return days;
+}
+// A section counted from a sefer (the app's "Learning from a sefer", js/sefer.js:
+// chumash_s beside chumash) wasn't learned in the app: left out, so these
+// numbers stay about using the app
+function appMarks(day) {
+  if (!day || typeof day !== 'object') return day;
+  const out = { ...day };
+  for (const id of SECTIONS) if (out[id + '_s'] === true) { delete out[id]; }
+  for (const k in out) if (k.endsWith('_s')) delete out[k];
+  return out;
 }
 // The days someone marked anything, as { iso: { chumash: true, … } }
 function daysOfAny(u) {
@@ -128,6 +138,7 @@ export function summarize(users, { today, signups = [], ai = {} }) {
     knownOf: known('device').length,
     reminders: known('remindersOn').filter(u => u.remindersOn).length, remindersKnown: known('remindersOn').length,
     tehillim: known('tehillimCount').filter(u => u.tehillimCount > 0).length, tehillimKnown: known('tehillimCount').length,
+    sefer: users.filter(u => u.sefer === true).length,   // count some sections from a sefer (js/sefer.js)
   };
 
   // Sign-ups per week (weeks start on Sunday), the last 12 weeks

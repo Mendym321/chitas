@@ -10,7 +10,7 @@ const ctx = {};
 vm.createContext(ctx);
 for (const f of ['../js/holidays-data.js', '../js/progress.js'])
   vm.runInContext(readFileSync(new URL(f, import.meta.url), 'utf8'), ctx);
-const P = vm.runInContext('({ computeStreak, countChitasDays, isRestDay, milestoneReached, nextMilestone, welcomeBack, rambamChaptersDone, rambamChapterDone, setRambamChapter, clearRambamChapters })', ctx);
+const P = vm.runInContext('({ computeStreak, countChitasDays, isRestDay, milestoneReached, nextMilestone, welcomeBack, rambamChaptersDone, rambamChapterDone, setRambamChapter, clearRambamChapters, seferFillPlan, seferOwed, isSeferMark, learnedInApp, marksToSend })', ctx);
 
 let failed = 0;
 function check(name, actual, expected) {
@@ -95,6 +95,33 @@ console.log('Rambam chapter by chapter:');
   const part = { chumash: true, tehillim: true, tanya: true, rambam_c1: true, rambam_c2: true };
   const u = { done: {}, pastDone: { '2026-10-13': part, '2026-10-12': { ...ALL } } };
   check('a day with 2 of 3 chapters doesn\'t count for the streak', P.computeStreak(u, TODAY).current, 0);
+}
+
+console.log('Learning from a sefer:');
+{
+  const T = '2026-12-29';
+  check('nothing chosen: nothing filled', P.seferFillPlan({}, {}, T), []);
+  check('chosen today: today filled', P.seferFillPlan({}, { chumash: T }, T), [[T, 'chumash']]);
+  check('chosen 3 days ago, app not opened since: all 4 days filled',
+    P.seferFillPlan({}, { tehillim: '2026-12-26' }, T).map(x => x[0]), ['2026-12-26', '2026-12-27', '2026-12-28', T]);
+  check('days already marked either way are left alone',
+    P.seferFillPlan({ '2026-12-27': { chumash: false }, '2026-12-28': { chumash: true } }, { chumash: '2026-12-27' }, T), [[T, 'chumash']]);
+  check('days before the choice never touched', P.seferFillPlan({}, { tanya: '2027-01-05' }, T), []);
+  check('a bad date in the choice is ignored', P.seferFillPlan({}, { tanya: 'soon', rambam: 5 }, T), []);
+  check('two sections, in date order',
+    P.seferFillPlan({}, { chumash: '2026-12-28', rambam: '2026-12-29' }, T), [['2026-12-28', 'chumash'], [T, 'chumash'], [T, 'rambam']]);
+  const days = { '2026-12-25': { chumash: false }, '2026-12-27': { chumash: false, chumash_s: true, tanya: false }, '2026-12-28': { chumash: true, chumash_s: true }, [T]: { chumash: false, chumash_s: true } };
+  check('owed: past days since the choice marked not done, oldest first (not today, not before, not other sections)',
+    P.seferOwed(days, { chumash: '2026-12-26' }, T), [{ iso: '2026-12-27', id: 'chumash' }]);
+  check('owed: section turned off, nothing owed', P.seferOwed(days, {}, T), []);
+  check('from-sefer mark', [P.isSeferMark(days['2026-12-28'], 'chumash'), P.isSeferMark({ chumash: true, chumash_s: false }, 'chumash'), P.isSeferMark(days[T], 'chumash')], [true, false, false]);
+  check('learned in the app: not when only counted from a sefer',
+    [P.learnedInApp({ chumash: true, chumash_s: true }), P.learnedInApp({ chumash: true, chumash_s: true, tanya: true }), P.learnedInApp({ chumash: true, chumash_s: false })], [false, true, true]);
+  check('signed out "not done yet" on a sefer day goes up to the account (a plain unmark doesn\'t)',
+    P.marksToSend({}, { [T]: { chumash: false, chumash_s: true, tanya: false } }), [[T, 'chumash', false], [T, 'chumash_s', true]]);
+  // The streak reads a sefer day as any learned day
+  const all = { chumash: true, tehillim: true, tanya: true, rambam: true, chumash_s: true, tehillim_s: true };
+  check('streak counts days from a sefer', P.computeStreak({ done: all, pastDone: { '2026-10-13': all } }, TODAY).current, 2);
 }
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll progress tests passed');

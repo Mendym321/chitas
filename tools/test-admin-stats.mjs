@@ -63,7 +63,7 @@ check('nothing personal comes out: no names, emails, cities, ids or Tehillim nam
   check("a week that hasn't ended isn't counted yet", t.cohorts.find(c => c.week === '2026-10-11').stayed, [null, null, null, null]);
   check('how people learn: days with all four (6 days learned in 30, 4 of them all four)', [t.depth.learnDays, t.depth.fullDays, t.depth.fullPct], [6, 4, 67]);
   check('devices, reminders, Personal Tehillim (only accounts that saved them)', [t.device, t.settings],
-    [{ 'iPhone app': 1, 'Android app': 0, 'Website': 1 }, { knownOf: 2, reminders: 1, remindersKnown: 2, tehillim: 1, tehillimKnown: 2 }]);
+    [{ 'iPhone app': 1, 'Android app': 0, 'Website': 1 }, { knownOf: 2, reminders: 1, remindersKnown: 2, tehillim: 1, tehillimKnown: 2, sefer: 0 }]);
   check('AI cost this month and last, to the cent', [t.ai.costMonth, t.ai.costPrevMonth], [1.23, 0.5]);
 }
 
@@ -118,6 +118,20 @@ check('nothing personal comes out: no names, emails, cities, ids or Tehillim nam
   check('reading language (only accounts with synced choices)', [x.language.known, x.language.bySection.Tehillim, x.language.bySection.Chumash], [1, { Hebrew: 0, English: 1, Both: 0 }, { Hebrew: 0, English: 0, Both: 1 }]);
   check('this week\'s learners by device', x.devicesActive, { 'iPhone app': 1, 'Android app': 1, 'Website': 0, 'Not known yet': 1 });
   check('weekdays: 7 of them, Mondays averaged', [x.weekdays.length, x.weekdays[1].day], [7, 'Mon']);
+}
+
+console.log('Learning from a sefer:');
+{
+  const T = '2026-12-29';
+  const u = [
+    { sefer: true, streak: 3, days: { [T]: { chumash: true, chumash_s: true, tehillim: true, tehillim_s: true } } },     // only counted: not app use
+    { sefer: true, streak: 3, days: { [T]: { chumash: true, chumash_s: true, tanya: true } } },                          // Tanya in the app
+    { days: { [T]: { chumash: true, tehillim: true, tanya: true, rambam: true } } },
+  ];
+  const s = summarize(u, { today: T });
+  check('days only from a sefer don\'t count as learning in the app', s.active.today, 2);
+  check('the day\'s sections: sefer ones left out', s.sections30, { chumash: 1, tehillim: 1, tanya: 2, rambam: 1 });
+  check('how many count from a sefer', s.settings.sefer, 2);
 }
 
 console.log(failed ? `\n${failed} FAILED` : '\nAll admin-stats tests passed');

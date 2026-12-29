@@ -206,7 +206,11 @@ function dayView(days, reviews, todayISO) {
 function marksToSend(cloudDays, localDays) {
   const out = [];
   for (const iso in (localDays || {})) for (const id in localDays[iso]) {
-    if (!(cloudDays[iso] && id in cloudDays[iso]) && localDays[iso][id] === true) out.push([iso, id, true]);
+    if (cloudDays[iso] && id in cloudDays[iso]) continue;
+    if (localDays[iso][id] === true) out.push([iso, id, true]);
+    // A sefer day marked "not done yet" (see Learning from a sefer below): sent
+    // too, or the account, not knowing it, would have it counted again
+    else if (localDays[iso][id] === false && (id + '_s') in localDays[iso]) out.push([iso, id, false]);
   }
   return out;
 }
@@ -234,4 +238,59 @@ function _noEmptyMaps(o) {
     if (Object.keys(inner).length) out[k] = inner;
   }
   return out;
+}
+
+// ── Learning from a sefer ────────────────────────────────────────────────────
+// Someone who learns a section from a sefer can have it counted every day on
+// its own (Profile › Learning from a sefer). The choice is { chumash:
+// "2026-12-29", … }: each section, and the day it was turned on. From that day,
+// every day the section isn't marked either way is marked learned, with a
+// second mark beside it, "chumash_s": true, saying it was counted from the
+// sefer (as rambam_c1 sits beside rambam). So the streak, the rings and the
+// totals read it as any learned day, and older copies of the app do too; the
+// admin page leaves such days out of app use. "Not done yet" sets the section
+// to false: the day is then never counted again by itself, and once it's over
+// it waits on the catch-up list until it's marked. Days before the choice are
+// never touched.
+const SEFER_DAYS_MAX = 400;   // never fill in more than this many days in one go
+function seferStart(sefer, id) {
+  const v = sefer && sefer[id];
+  return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null;
+}
+// The days to count now: [date, section] for each day from the choice to
+// today that has no mark for that section yet
+function seferFillPlan(days, sefer, todayISO) {
+  const out = [];
+  for (const id of SECTION_IDS) {
+    const from = seferStart(sefer, id);
+    if (!from || from > todayISO) continue;
+    let d = new Date(todayISO + 'T12:00:00');
+    for (let n = 0; n < SEFER_DAYS_MAX; n++, d = _addDays(d, -1)) {
+      const iso = progressISO(d);
+      if (iso < from) break;
+      if (!(days && days[iso] && id in days[iso])) out.push([iso, id]);
+    }
+  }
+  return out.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+}
+// Counted from the sefer (not marked in the app)
+function isSeferMark(day, id) {
+  return !!(day && day[id] && day[id + '_s']);
+}
+// The catch-up list: past days, since the choice, where a sefer section is
+// marked not learned. Oldest first.
+function seferOwed(days, sefer, todayISO) {
+  const out = [];
+  for (const iso in (days || {})) {
+    if (iso >= todayISO) continue;
+    for (const id of SECTION_IDS) {
+      const from = seferStart(sefer, id);
+      if (from && iso >= from && days[iso] && days[iso][id] === false) out.push({ iso, id });
+    }
+  }
+  return out.sort((a, b) => a.iso < b.iso ? -1 : a.iso > b.iso ? 1 : SECTION_IDS.indexOf(a.id) - SECTION_IDS.indexOf(b.id));
+}
+// Something was learned in the app that day (not only counted from a sefer)
+function learnedInApp(day) {
+  return !!day && SECTION_IDS.some(id => day[id] && !day[id + '_s']);
 }
