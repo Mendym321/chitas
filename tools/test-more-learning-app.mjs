@@ -372,8 +372,10 @@ await check('a maamar\'s sources (Kehot\'s, as Sefaria has them) are small tags 
   const p3 = '<b>והנה</b> נודע כי מגן נק\' דבר המכסה. והנה כתיב כי שמש ומגן ה\' אלקים שכמו שהשמש. וזהו לעתיד לבא הקב"ה מוציא חמה מנרתקה וצדיקים מתהנים בה.';
   const d = document.createElement('div'); d.innerHTML = _ltSrcMark(_ltHtml(p3), src, 3);
   const tags = [...d.querySelectorAll('.lt-tags')].map(t => [t.previousSibling?.textContent.trim().split(' ').slice(-2).join(' '), [...t.querySelectorAll('.ts-src')].map(x => x.dataset.ref)]);
-  return [tags, _ltSrcMark('אחר', src, 3)];
-}, [[['שמש ומגן', ['Psalms 84:12']], ['לבא הקב"ה', ['Nedarim 8b', 'Avodah Zarah 3b', 'Zohar, Vayikra 42:286-290']]], 'אחר']);
+  // (words ending in an apostrophe, shown as &#39;: the tag after the whole mark, not inside it — Shemos 49b)
+  const apos = _ltSrcMark(_ltHtml("וכמארז\"ל מוטב דלידייני' כו':"), { p: [[1, "מוטב דלידייני'", [['Chagigah 15b', 'חגיגה טו, ב']]]] }, 1);
+  return [tags, _ltSrcMark('אחר', src, 3), /דלידייני&#39; <span class="ts-tags/.test(apos)];
+}, [[['שמש ומגן', ['Psalms 84:12']], ['לבא הקב"ה', ['Nedarim 8b', 'Avodah Zarah 3b', 'Zohar, Vayikra 42:286-290']]], 'אחר', true]);
 
 await check('the list shows how far you got in every maamar, says which one you were in last, and learned when read to the end', async () => {
   const view = document.getElementById('native-reader').clientHeight, key = n => 'scroll_extra_likkuteiTorah:Torah Ohr, Lech Lecha ' + n + '_2026-10-24';
