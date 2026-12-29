@@ -85,7 +85,7 @@ async function openTanya(lang) {
   await sleep(400);
 }
 const marks = () => page.$$eval('#native-reader-content .ts-src', els => els.map(e => ({ he: !!e.closest('.tz-he'), text: e.textContent, ref: e.dataset.ref,
-  tag: e.classList.contains('ts-tag') || !!e.closest('.ts-tags'), before: (e.previousSibling?.textContent || '').trimEnd().slice(-1) })));
+  tag: e.classList.contains('ts-tag') || !!e.closest('.ts-tags'), before: ((e.previousSibling?.classList?.contains('ts-gap') ? e.previousSibling.previousSibling : e.previousSibling)?.textContent || '').trimEnd().slice(-1) })));
 const today = SRC.filter(x => x.p <= 11);
 
 console.log('Hebrew and English');
@@ -98,9 +98,13 @@ const enRefs = m.filter(x => !x.he).map(x => x.ref);   // (with the sources besi
 ok('the English quotes have their sources too', today.filter(x => x.en).every(x => enRefs.includes(x.ref)), true);
 ok('in English names', m.find(x => !x.he && x.ref === 'Jeremiah 23:24')?.text, '(Yirmiyahu 23:24)');
 ok('each English source once after its quote (the note\'s and the quote\'s not both)', enRefs.filter(r => r === 'Jeremiah 23:24').length, 1);
-const nums = await page.$$eval('#native-reader-content .tanya-fn', els => els.map(e => e.textContent));
+const nums = await page.$$eval('#native-reader-content .tanya-fn', els => els.filter(e => e.getClientRects().length).map(e => e.textContent));   // (as shown: with sources hidden, a citation-only note has its number back)
 const notes = await page.evaluate(() => window._tanyaData.notes);
 ok('a note that\'s only a citation has no number left', notes.some((t, i) => t === 'Jeremiah 23:24.' && nums.includes(String(i + 1))), false);
+await page.evaluate(() => _setSources('off'));
+const shownOff = await page.$$eval('#native-reader-content .tanya-fn, #native-reader-content .ts-src', els => els.filter(e => e.getClientRects().length).map(e => e.textContent));
+await page.evaluate(() => _setSources('on'));
+ok('Sources: Hide — the classic page: no tags, and that note has its number back', [shownOff.some(x => x.startsWith('(')), notes.some((t, i) => t === 'Jeremiah 23:24.' && shownOff.includes(String(i + 1)))], [false, true]);
 ok('the text itself is unchanged', await page.$eval('#native-reader-content', el => el.textContent.replace(/[\u0591-\u05C7]/g, '').includes('הלא את השמים ואת הארץ אני מלא')), true);
 
 // A tap: the verse itself, in the pop-up

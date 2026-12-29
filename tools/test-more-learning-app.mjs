@@ -366,6 +366,24 @@ await check('tapping a maamar opens it like the printed sefer (title, drop-cap f
 }, ['אנכי מגן לך', true, true]);
 if (!asked.some(a => a.startsWith('Torah Ohr, Lech Lecha 2'))) { failed++; console.log('  ✗ the maamar asked for', asked); }
 
+await check('the gear: Paragraphs (Classic: one only at a bold opening word / In parts)', async () => {
+  const fake = '<b>פתיחה של</b> טקסט 1';
+  const joined = _ltJoin([_ltHtml(fake), _ltHtml('טקסט 2'), _ltHtml('<b>והנה</b> טקסט 3')]).length;
+  openReaderSettings(); await new Promise(r => setTimeout(r, 100));
+  const lbls = [...document.querySelectorAll('#rs-section-opts .lbl')].map(x => x.textContent);
+  closeReaderSettings();
+  return [joined, lbls.includes('Paragraphs')];
+}, [2, true]);
+await check('the Sources chip (as Guide, Rashi) turned off gives the classic page (tags hidden, printed sources plain), and is kept', async () => {
+  const d = document.createElement('div'); d.id = 'srctest';
+  d.innerHTML = 'מלה <span class="ts-tags lt-tags">(<span class="ts-src" data-ref="Psalms 84:12">תהלים</span>)</span> <span class="ts-src" id="srcin" data-ref="Genesis 1:1">(Bereishis 1:1)</span> <button class="ts-if-off">1</button>';
+  document.body.appendChild(d);
+  const st = () => [getComputedStyle(d.querySelector('.lt-tags')).display, getComputedStyle(d.querySelector('#srcin')).pointerEvents, getComputedStyle(d.querySelector('.ts-if-off')).display];
+  d.insertAdjacentHTML('beforeend', _srcChip());
+  const on = st(); d.querySelector('.src-chip').click(); const off = st(); const kept = localStorage.getItem('chitas_sources'), chip = d.querySelector('.src-chip').classList.contains('on'); _setSources('on');
+  d.remove();
+  return [on, off, kept, chip, localStorage.getItem('chitas_sources')];
+}, [['inline', 'auto', 'none'], ['none', 'none', 'inline-block'], 'off', false, null]);
 await check('back goes to the list', () => { _ltBack(); return document.querySelectorAll('.lt-m').length; }, 6);
 await check('a maamar\'s sources (Kehot\'s, as Sefaria has them) are small tags right after its words', async () => {
   const src = await _ltSources('Torah Ohr, Lech Lecha 2');
@@ -374,7 +392,7 @@ await check('a maamar\'s sources (Kehot\'s, as Sefaria has them) are small tags 
   const tags = [...d.querySelectorAll('.lt-tags')].map(t => [t.previousSibling?.textContent.trim().split(' ').slice(-2).join(' '), [...t.querySelectorAll('.ts-src')].map(x => x.dataset.ref)]);
   // (words ending in an apostrophe, shown as &#39;: the tag after the whole mark, not inside it — Shemos 49b)
   const apos = _ltSrcMark(_ltHtml("וכמארז\"ל מוטב דלידייני' כו':"), { p: [[1, "מוטב דלידייני'", [['Chagigah 15b', 'חגיגה טו, ב']]]] }, 1);
-  return [tags, _ltSrcMark('אחר', src, 3), /דלידייני&#39; <span class="ts-tags/.test(apos)];
+  return [tags, _ltSrcMark('אחר', src, 3), /דלידייני&#39;<span class="ts-tags lt-tags"> \(/.test(apos)];
 }, [[['שמש ומגן', ['Psalms 84:12']], ['לבא הקב"ה', ['Nedarim 8b', 'Avodah Zarah 3b', 'Zohar, Vayikra 42:286-290']]], 'אחר', true]);
 
 await check('the list shows how far you got in every maamar, says which one you were in last, and learned when read to the end', async () => {
@@ -492,7 +510,7 @@ await check('Hayom Yom\'s own brackets are tappable sources (14 Cheshvan: Tehill
 await check('Hayom Yom quotes that print no source get one, checked (20 Cheshvan: Tehillim 60:6, after the Hebrew\'s words and the English\'s)', async () => {
   window._hayomYomLang = 'both'; await openExtraReader('hayomYom');
   _readerGoDay(8); await new Promise(r => setTimeout(r, 1500));
-  const t = s => [s?.textContent, s?.dataset.ref, (s?.previousSibling?.textContent || '').trim().slice(-8)];
+  const t = s => [s?.textContent, s?.dataset.ref, (s?.previousSibling?.previousSibling?.textContent || '').trim().slice(-8)];   // (before the tag's space)
   const he = [...document.querySelectorAll('#native-reader-content .hy-he .ts-tag')], en = [...document.querySelectorAll('#native-reader-content .hy-en .ts-tag')];
   const r = [he.length, t(he[0]), en.length, t(en[0])];
   _readerGoDay(-8); await new Promise(r => setTimeout(r, 800));
