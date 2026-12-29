@@ -12756,13 +12756,13 @@
   "about": "The rebellious son: when he is liable and how he is judged.",
   "heads": [[1, "Where the Torah warns against it"], [2, "The exact meal that makes him liable"], [5, "Only in the months after he matures"], [7, "Two trials: lashes, then stoning"], [8, "Forgiven or fled before the sentence"], [10, "Both parents must agree and be able"], [11, "A son, and not a daughter"], [13, "Announced, and his estate inherited"]],
   "notes": {
-   "1": {"text": "The blood is his own: this meal leads to his being sentenced to death.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:1:2"},
-   "2.1": {"text": "Cheap food lets him keep the habit going. Thieves eat meat half-cooked because they hurry, afraid of being caught.", "term": "50 dinarim: about 240 grams. Half a log: about 150 ml.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:2:4-9", "at": [{"en": "50 dinarim", "he": "חמשים דינרין", "term": "50 dinarim: about 240 grams."}, {"en": "Half a log", "he": "חצי לוג", "term": "Half a log: about 150 ml."}]},
-   "2.3": {"text": "Here he stole his father's second-tithe money and ate it in Jerusalem, as that mitzvah is done.", "term": "Second tithe: a tenth of the produce, eaten in Jerusalem.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:2:12", "at": [{"en": "Second tithe", "he": "מעשר שני"}]},
-   "4": {"text": "Meat salted three days has lost its real taste of meat. Fresh grape juice has not finished turning into wine.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:4:2-3"},
-   "6.1": {"text": "Even unmarried: three months after maturing he is old enough to be a father, so he is no longer only a \"son\".", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:6:1"},
+   "1": {"q": "Whose blood does this meal lead to?", "text": "The blood is his own: this meal leads to his being sentenced to death.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:1:2", "on": {"en": "Do not partake of food that will lead to the shedding of blood", "he": "לא תאכל אכילה המביאה לידי שפיכות דמים"}},
+   "2.1": {"q": "Why cheap meat, and half-cooked?", "text": "Cheap food lets him keep the habit going. Thieves eat meat half-cooked because they hurry, afraid of being caught.", "term": "50 dinarim: about 240 grams. Half a log: about 150 ml.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:2:4-9", "at": [{"en": "50 dinarim", "he": "חמשים דינרין", "term": "50 dinarim: about 240 grams."}, {"en": "Half a log", "he": "חצי לוג", "term": "Half a log: about 150 ml."}], "on": {"en": "buys meat and wine at a cheap price", "he": "ויקנה בשר בזול"}},
+   "2.3": {"q": "How can a stolen meal be a mitzvah?", "text": "He took his father's second-tithe money, which is spent on food eaten in Jerusalem. Eating it there is how that mitzvah is done.", "term": "Second tithe: a tenth of the produce, eaten in Jerusalem.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:2:12", "at": [{"en": "Second tithe", "he": "מעשר שני"}], "on": {"en": "he partook of the second tithe in Jerusalem", "he": "שאכלו מעשר שני בירושלים"}},
+   "4": {"q": "Why aren't these tempting?", "text": "Meat salted three days has lost its real taste of meat. Fresh grape juice has not finished turning into wine.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:4:2-3", "on": {"en": "salted meat on the third day after it was salted", "he": "בשר מליח ביום השלישי"}},
+   "6.1": {"q": "What if he isn't even married?", "text": "It still applies: three months after maturing he is old enough to be a father, so he is no longer only a \"son.\"", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:6:1", "on": {"en": "his wife will conceive", "he": "שתתעבר אשתו"}},
    "7.2": {"text": "", "term": "A court of three can give lashes. A court of 23 judges cases of life and death.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:7:1-4", "at": [{"en": "a court of three judges", "he": "בית דין של שלשה"}]},
-   "10.2": {"text": "Each phrase needs a parent who can do it: hold him, walk him out, speak, see him (\"this\"), and hear whether he listens.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:10:2-5"},
+   
    "11": {"text": "", "term": "Tumtum: someone whose gender can't be seen. Androgynus: someone with both male and female features.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 7:11:1-2", "at": [{"en": "Tumtum", "he": "טמטום", "term": "Tumtum: someone whose gender can't be seen."}, {"en": "adrogynus", "he": "אנדרוגינוס", "term": "Androgynus: someone with both male and female features."}]}
   },
   "splits": { "2": ["גנב משל אביו ואכל אכילה זו ברשות", "כיצד אכל אכילה זו"], "5": ["הא כיצד מפי השמועה"], "6": ["הא למדת שאם הקיף"], "7": ["ומלקין אותו כשאר חיבי", "ואחר שמקבלין עדותן בודקין"], "10": ["היה אחד מהן גדם"], "14": ["סליקו להו"] },
@@ -12772,14 +12772,14 @@
   "about": "When mourning begins, and for whom we do and don't mourn.",
   "heads": [[1, "Torah mourning is for the first day"], [2, "Mourning begins once the grave is closed"], [3, "When burial is delayed or impossible"], [6, "A baby under 30 days isn't mourned"], [9, "Mourn the king's executed, not the court's"], [10, "Those who left the community"], [11, "Someone who took his own life"]],
   "notes": {
-   "1.1": {"text": "Aharon said this the day his two sons died: as a mourner he could not eat the offering that day. So Torah mourning is that one day.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:1:1"},
+   "1.1": {"q": "What does this verse have to do with mourning?", "text": "Aharon said this the day his two sons died: as a mourner he could not eat the offering that day. So Torah mourning is that one day.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:1:1", "on": {"en": "Were I to partake of a sin offering today", "he": "ואכלתי חטאת היום"}},
    "1.2": {"text": "", "term": "Seven days of celebration: the festive week after a wedding.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:1:5", "at": [{"en": "the seven days of wedding celebrations", "he": "שבעת ימי המשתה"}]},
-   "2": {"text": "This was Dovid's first child with Bas Sheva, who had been decreed to die.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:2:3"},
-   "3": {"text": "Stealing the body is unlikely, so the hope of it does not hold up the mourning.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:3:2"},
-   "6": {"text": "Here no one knows whether he was born full-term. In that doubt we are lenient and do not mourn.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:6:1"},
-   "9.2": {"text": "One executed by the court is not atoned for until the body decays. Mourning would start at burial, before that, so it is dropped.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:9:4"},
+   "2": {"q": "Which child of Dovid's was this?", "text": "This was Dovid's first child with Bas Sheva, who had been decreed to die.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:2:3", "on": {"en": "King David washed and anointed himself", "he": "רחץ דוד וסך"}},
+   "3": {"q": "Why not wait until they give up stealing the body?", "text": "Stealing the body is unlikely, so the hope of it does not hold up the mourning.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:3:2", "on": {"en": "even though they did not despair of stealing their corpses", "he": "אף על פי שלא נתיאשו מלגנב אותן"}},
+   "6": {"q": "Why not mourn even on the thirtieth day?", "text": "He hasn't completed thirty full days, and no one knows if he was born full-term. In that doubt we are lenient and do not mourn.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:6:1", "on": {"en": "Even if he died on the thirtieth day", "he": "אפלו מת ביום שלשים"}},
+   "9.2": {"q": "Why no mourning for one the court executed?", "text": "One executed by the court is atoned for only once the body decays. Mourning starts at burial, when he is not yet atoned for, so it is dropped.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:9:4", "on": {"en": "We do not, by contrast, observe mourning rites for those executed by the court", "he": "אבל כל הרוגי בית דין אין מתאבלין עליהן"}},
    "11.1": {"text": "", "term": "Stand in a line: after the burial, the comforters line up and the mourners pass them one by one.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:11:1", "at": [{"en": "Stand in a line", "he": "עומדין עליו בשורה"}]},
-   "11.2": {"text": "A fall alone proves nothing: he may have slipped. Without hearing him say it first, we do not assume he took his own life.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:11:4-6"}
+   "11.2": {"q": "Why isn't a fall from a roof enough?", "text": "A fall alone proves nothing: he may have slipped. Without hearing him say it first, we do not assume he took his own life.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 1:11:4-6", "on": {"en": "Not necessarily one who climbs up on a roof, falls, and dies", "he": "לא שעלה לגג ונפל ומת"}}
   },
   "splits": { "1": ["ומשה רבנו תקן"], "9": ["אבל כל הרוגי בית דין"], "11": ["ואי זהו המאבד עצמו"] },
   "takeaways": ["Torah mourning is one day; Moshe added the rest of the week.", "Mourning begins once the grave is closed.", "A baby who lived 30 days, or born full-term, is mourned.", "Never assume someone took his own life without clear signs."]
@@ -12789,16 +12789,16 @@
   "heads": [[1, "The relatives a person mourns"], [4, "Mourning alongside a relative"], [6, "A kohen must become impure for relatives"], [8, "Not for those we don't mourn"], [9, "Which relatives a kohen tends"], [13, "Not when the relation is in doubt"], [14, "Not for a body that isn't whole"]],
   "notes": {
    "2": {"text": "", "term": "Become impure: a kohen may not become impure from a dead body, except for his close relatives (halacha 6).", "at": [{"en": "Become impure", "he": "מתטמא"}]},
-   "3.1": {"text": "A child of a maidservant or gentile woman follows his mother, so he is not counted as family. A convert is like a newborn, with no relatives from before.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:3:1-2"},
+   "3.1": {"q": "Why not mourn for these relatives?", "text": "A child of a maidservant or gentile woman follows his mother, so he is not counted as family. A convert is like a newborn, with no relatives from before.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:3:1-2", "on": {"en": "born by a maid-servant or a gentile woman", "he": "הבא מן השפחה ומן הנכרית"}},
    "3.2": {"text": "", "term": "Aninus: the state of a close relative on the day of a death; among other things, he may not eat from offerings.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:3:3", "at": [{"en": "the rites of aninut", "he": "אונן"}]},
-   "4.2": {"text": "His son's brother from another wife, or his son's mother after a divorce: they are his son's relatives, not his own.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:4:3-4"},
-   "5.3": {"text": "These are related to his relatives only by marriage, not by blood.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:5:3"},
-   "7": {"text": "Mourning a wife is a rule of the Sages, but treating her like an unattended body lets her burial override the Torah's ban on impurity.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:7:2"},
+   "4.2": {"q": "Who are these relatives?", "text": "His son's half-brother through the mother, or his son's mother after a divorce: they are his son's relatives, not his own.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:4:3-4", "on": {"en": "his son's maternal brother, or son's mother", "he": "או אחי בנו או אם בנו"}},
+   "5.3": {"q": "Why no mourning for a son's wife?", "text": "These are related to his relatives only by marriage, not by blood.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:5:3", "on": {"en": "the wife of one's son or the husband of one's daughter", "he": "שמתה אשת בנו או בעל בתו"}},
+   "7": {"q": "If it's rabbinic, how can it override the Torah?", "text": "Mourning a wife is a rule of the Sages, but treating her like an unattended body lets her burial override the Torah's ban on impurity.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:7:2", "on": {"en": "Our Sages had her considered as an unattended corpse", "he": "עשאוה כמת מצוה"}},
    "9.2": {"text": "", "term": "Challalah: a woman unfit to marry a kohen, such as one born to a kohen and a divorcee.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:9:5", "at": [{"en": "Challalah", "he": "חללה"}]},
-   "10": {"text": "A girl past twelve and a half, or one hurt in an accident, may lose the signs of virginity without a man. She still counts.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:10:2-3"},
-   "12": {"text": "Only siblings from the same father inherit one another.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:12:1"},
-   "13.1": {"text": "A widow who remarried within three months: her baby could be the first husband's at nine months, or the second's at seven.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:13:2"},
-   "14": {"text": "Collecting bones means moving them to another grave. A whole spine makes impure like a whole body, but it doesn't count as the whole body here.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:14:3-4"}
+   "10": {"text": "", "term": "Bogeres: a girl past twelve and a half. Mukas etz: one whose signs of virginity were lost through an injury.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:10:2-3", "at": [{"en": "attain majority", "he": "הבוגרת", "term": "Bogeres: a girl past twelve and a half."}, {"en": "lost her signs of virginity because of reasons other than relations", "he": "ומכת עץ", "term": "Mukas etz: one whose signs of virginity were lost through an injury, not through a man."}]},
+   "12": {"q": "Don't maternal siblings inherit each other?", "text": "No. Only brothers and sisters from the same father inherit one another, so maternal ones are left out.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:12:1", "on": {"en": "he must be fit to inherit the estates of his brother and sister", "he": "אף אחיו ואחותו הראויים לירשתו"}},
+   "13.1": {"q": "How can there be such a doubt?", "text": "A widow who remarried within three months: her baby could be the first husband's at nine months, or the second's at seven.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:13:2", "on": {"en": "born after seven months from conception to his mother's later husband", "he": "ספק בן שבעה לאחרון"}},
+   "14": {"q": "What does \"collecting bones\" mean?", "text": "Collecting bones means moving them to another grave. A whole spine makes impure like a whole body, but it doesn't count as the whole body here.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 2:14:3-4", "on": {"en": "when one's father's bones are being collected", "he": "המלקט עצמות אביו"}}
   },
   "splits": { "3": ["וכן אשתו ארוסה"], "4": ["כיצד הרי שמת בן"], "5": ["כיצד מי שמת חמיו", "וכן יראה לי שאם"], "6": ["במה דברים אמורים בזכרים"], "8": ["ועד מתי מצוה להתטמא"], "9": ["אבל מטמא הוא לאמו"], "13": ["וכן כל המתגרשת ספק"], "15": ["הטמאה לקרובים דחויה", "לפיכך כהן שמת לו"] },
   "takeaways": ["Mourn parents, children and siblings; the Sages added a spouse.", "A kohen must become impure to bury his close relatives.", "Not for a doubtful relative, or a body that isn't whole.", "Even then, he may not become impure for anyone else."]
@@ -12807,17 +12807,17 @@
   "about": "Two people barred from each other's benefit: what they may still share.",
   "heads": [[1, "Returning a lost item is allowed"], [2, "What all Jews own is permitted"], [4, "Partners in one courtyard"], [7, "A vow about a whole nation"], [9, "A vow about a town, or everyone"], [12, "Helping him through someone else"], [15, "A gift that isn't really a gift"], [17, "Giving to a daughter, not her husband"]],
   "notes": {
-   "2": {"text": "A share in what belongs to all Jews is tiny, so it doesn't count. A share in town property is big enough to matter.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:2:1-3"},
+   "2": {"q": "Why is town property different?", "text": "A share in what belongs to all Jews is tiny, so it doesn't count. A share in town property is big enough to matter.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:2:1-3", "on": {"en": "those entities that are owned jointly by all the inhabitants of that city", "he": "בשתפות כל אנשי העיר"}},
    "3": {"text": "", "term": "Nasi: the head of the Jewish people.", "at": [{"en": "Nasi", "he": "נשיא"}]},
-   "4": {"text": "Partners can usually object to an oven, a mill or chickens in a shared yard. Letting it pass would be a favor.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:4:5"},
-   "5.1": {"text": "His vow could trip up his partner when using the yard, so he must sell his share.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:5:3"},
-   "7": {"text": "Barred from one person, he may not sell to him even at a loss, in case he comes to buy from him at a bargain.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:7:3"},
-   "9": {"text": "The sage's release is itself a benefit from someone of that town.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:9:1"},
-   "10": {"text": "These belong to no owner. At the granary the tithe goes to any poor man who comes; at home the owner chooses, which is a favor.", "term": "Leket, shichechah, pe'ah: fallen stalks, forgotten sheaves and the field's corner, left for the poor.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:10:1-2", "at": [{"en": "Leket, shichechah, pe'ah", "he": "לקט שכחה ופאה"}]},
-   "11.2": {"text": "He could give to other kohanim, so choosing these would be a favor to them.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:11:3"},
-   "15": {"text": "On the road he had nothing to eat, so a gift through another was allowed. Here it is only a way around the vow.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:15:1"},
-   "16.1": {"text": "Like that feast: if the guest tried to consecrate it, it wouldn't work, since it was never really his.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:16:1"},
-   "17.1": {"text": "A husband normally gets the profits of his wife's gifts, so a plain gift would benefit him.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:17:1"}
+   "4": {"q": "Why can't they set up an oven or a mill?", "text": "Partners can usually object to an oven, a mill or chickens in a shared yard. Letting it pass would be a favor.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:4:5", "on": {"en": "to place a mill or an oven there", "he": "להעמיד רחים ותנור"}},
+   "5.1": {"q": "Why must he sell his share?", "text": "His vow could trip up his partner when using the yard, so he must sell his share.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:5:3", "on": {"en": "we force the person who took the oath to sell his portion", "he": "כופין את הנודר למכר חלקו"}},
+   "7": {"q": "What would the rule be for one person?", "text": "Barred from one person, he may not even sell to him, in case he comes to buy from him.", "term": "", "src": "Hilchos Nedarim 6:16", "ref": "Mishneh Torah, Vows 6:16", "on": {"en": "We do not issue a decree forbidding him to sell", "he": "ואין גוזרין כאן שלא ימכר"}},
+   "9": {"q": "Why not ask that city's sage?", "text": "The sage's release is itself a benefit from someone of that town.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:9:1", "on": {"en": "he is forbidden to ask the sage of the city", "he": "אסור להשאל על נדרו לחכם"}},
+   "10": {"q": "Why at the granary, but not at home?", "text": "These belong to no owner. At the granary the tithe goes to any poor man who comes; at home the owner chooses, which is a favor.", "term": "Leket, shichechah, pe'ah: fallen stalks, forgotten sheaves and the field's corner, left for the poor.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:10:1-2", "at": [{"en": "Leket, shichechah, pe'ah", "he": "לקט שכחה ופאה"}], "on": {"en": "that is distributed in the granaries", "he": "המתחלק בגרנות"}},
+   "11.2": {"q": "Why are these kohanim forbidden?", "text": "He could give to other kohanim, so choosing these would be a favor to them.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:11:3", "on": {"en": "These priests and these Levites", "he": "כהנים אלו ולוים אלו"}},
+   "15": {"q": "How is this different from the gift on the road?", "text": "On the road he had nothing to eat, so a gift through another was allowed. Here it is only a way around the vow.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:15:1", "on": {"en": "Let so-and-so who is forbidden to benefit from me come and eat with us", "he": "ויבוא פלוני שהוא אסור בהניתי"}},
+   "16.1": {"q": "Why does consecrating decide it?", "text": "If he couldn't consecrate it, it was never really his. The feast before is an example: it was given only so another could eat.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:16:1", "on": {"en": "the consecration would not be effective", "he": "לא תהיה מקדשת"}},
+   "17.1": {"q": "Why say her husband has no say?", "text": "A husband normally gets the profits of his wife's gifts, so a plain gift would benefit him.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 7:17:1", "on": {"en": "on the condition that your husband has no authority over it", "he": "ובלבד שלא יהא לבעליך רשות בהן"}}
   },
   "splits": { "5": ["נדר שלא יהנה הוא"], "11": ["ואם אמר כהנים אלו"], "16": ["וכל הנותן לזה מתנה"], "17": ["אבל אם נתן לה מתנה"] },
   "takeaways": ["Returning a lost item is a mitzvah, so it's allowed.", "What all Jews share is allowed; what the town shares isn't.", "You may pay his storekeeper or workers for him.", "A gift made only to get around the vow doesn't work."]
@@ -14147,5 +14147,626 @@
     "list": true
    }
   }
+ },
+ "Foundations of the Torah 1": {
+  "about": "Knowing that Hashem exists, is One, and has no body.",
+  "heads": [
+   [
+    1,
+    "Everything exists only through Hashem"
+   ],
+   [
+    6,
+    "Knowing this is a mitzvah"
+   ],
+   [
+    7,
+    "Hashem is One like no other"
+   ],
+   [
+    8,
+    "Hashem has no body"
+   ],
+   [
+    9,
+    "Why the Torah speaks of Hashem's hand"
+   ],
+   [
+    10,
+    "What Moshe asked to see"
+   ],
+   [
+    11,
+    "No change or feeling in Hashem"
+   ]
+  ],
+  "notes": {
+   "4": {
+    "q": "Do other things not exist at all?",
+    "text": "They do exist. But their existence could end, while His is complete and lasting. No other existence is true like His.",
+    "term": "",
+    "on": {
+     "en": "There is nothing else aside from Him",
+     "he": "אין עוד מלבדו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:1:4:1"
+   },
+   "5": {
+    "text": "",
+    "term": "Sphere (galgal): the turning heaven that carries the stars; chapter 3 describes it.",
+    "at": [
+     {
+      "en": "the sphere",
+      "he": "הגלגל"
+     }
+    ]
+   },
+   "7.2": {
+    "q": "Why can't alike things be told apart without bodies?",
+    "text": "Things exactly alike can be told apart only by having different bodies and what happens to them. Without a body, nothing could make them two.",
+    "term": "",
+    "on": {
+     "en": "only through the circumstances associated with body and form",
+     "he": "אלא במארעין שיארעו בגופות"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:1:7:4"
+   },
+   "9.3": {
+    "q": "When did Moshe see this at Sinai?",
+    "text": "After the golden calf, when Hashem taught him the Thirteen Attributes of Mercy. The Sages say Hashem appeared wrapped like a chazzan, showing him how to daven.",
+    "term": "",
+    "on": {
+     "en": "as the leader of a congregation",
+     "he": "כשליח צבור עטוף"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:1:9:14"
+   },
+   "10.3": {
+    "q": "What does seeing Hashem's \"back\" mean?",
+    "text": "Moshe grasped fully how Hashem differs from everything else, though not what He is. It is like knowing someone well from behind, without seeing his face.",
+    "term": "",
+    "on": {
+     "en": "when one sees his back",
+     "he": "שראה אחוריו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:1:10:5"
+   },
+   "12.2": {
+    "q": "How does this verse prove it?",
+    "text": "Yirmiyahu asks: are they really angering Me? The verse itself says that anger doesn't truly apply to Hashem.",
+    "term": "",
+    "on": {
+     "en": "Are they enraging Me?",
+     "he": "האתי הם מכעסים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:1:12:3-4"
+   }
+  },
+  "splits": {
+   "6": [
+    "וכל המעלה על דעתו"
+   ],
+   "7": [
+    "אלו היו אלהות הרבה",
+    "ואלו היה היוצר גוף",
+    "וידיעת דבר זה מצות"
+   ],
+   "8": [
+    "ונאמר דברים ד טו"
+   ],
+   "9": [
+    "הכל לפי דעתן של",
+    "ראיה לדבר שנביא אחד",
+    "לומר שאין לו דמות"
+   ],
+   "10": [
+    "בקש לידע אמתת המצאו",
+    "והשיבו ברוך הוא",
+    "ועל דבר זה רמז"
+   ],
+   "11": [
+    "ואינו מצוי בזמן",
+    "ואין לו לא מות",
+    "לא שנה ולא הקיצה"
+   ],
+   "12": [
+    "וכן הוא אומר"
+   ]
+  },
+  "takeaways": [
+   "Everything exists only because Hashem exists.",
+   "Hashem is One, unlike any other kind of one.",
+   "Hashem has no body, shape or form.",
+   "\"Hashem's hand\" in the Torah is a parable for us."
+  ]
+ },
+ "Foundations of the Torah 2": {
+  "about": "Loving and fearing Hashem, the angels, and how Hashem knows.",
+  "heads": [
+   [
+    1,
+    "How to love and fear Hashem"
+   ],
+   [
+    3,
+    "Three kinds of creations"
+   ],
+   [
+    5,
+    "How angels differ from each other"
+   ],
+   [
+    7,
+    "Ten levels of angels"
+   ],
+   [
+    9,
+    "Hashem knows all by knowing Himself"
+   ],
+   [
+    11,
+    "These secrets are taught to few"
+   ]
+  ],
+  "notes": {
+   "2.3": {
+    "q": "What is \"in this manner\" about?",
+    "text": "The Sifrei says that taking Torah's words to heart brings you to know Hashem. The Rambam applies the same to learning about His works.",
+    "term": "",
+    "on": {
+     "en": "In this manner, you will recognize He who spoke",
+     "he": "שמתוך כך אתה מכיר"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 2:2:6"
+   },
+   "3.2": {
+    "q": "What are \"matter\" and \"form\"?",
+    "text": "Matter is the bare stuff, with no qualities of its own. Form is all its qualities: weight, color, shape and the rest.",
+    "term": "",
+    "on": {
+     "en": "a combination of matter and form",
+     "he": "מחברים מגלם וצורה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:2:3:1"
+   },
+   "4": {
+    "q": "Why fire and wings?",
+    "text": "They are prophetic images, not literal. Like fire, angels have no solid body, and the wings hint that they have no weight.",
+    "term": "",
+    "on": {
+     "en": "an angel of fire or with wings",
+     "he": "שראו המלאך אש ובעל כנפים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:2:4:3"
+   },
+   "10.3": {
+    "q": "Why chai for Hashem?",
+    "text": "For Pharaoh the Hebrew says chei, \"the life of Pharaoh,\" as if life were something he has. For Hashem it says chai, \"lives,\" since His life is not separate from Him.",
+    "term": "",
+    "on": {
+     "en": "but chai Adonai",
+     "he": "אלא חי ה'"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:2:10:6-7"
+   },
+   "12.1": {
+    "q": "Why only one student at a time?",
+    "text": "With several, one might misunderstand, and the teacher might not notice. One to one, he can see it is grasped properly.",
+    "term": "",
+    "on": {
+     "en": "except to a single individual",
+     "he": "אלא לאיש אחד בלבד"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:2:12:1"
+   }
+  },
+  "splits": {
+   "2": [
+    "וכשמחשב בדברים האלו",
+    "ולפי הדברים האלו"
+   ],
+   "3": [
+    "מהן ברואים שהן",
+    "ומהן ברואים שהן מחברים מגלם וצורה",
+    "ומהן ברואים צורה בלא"
+   ],
+   "5": [
+    "והכל נמצאים מכחו"
+   ],
+   "7": [
+    "חיות הקדש והם למעלה",
+    "ואופנים ואראלים וחשמלים",
+    "",
+    "",
+    "",
+    "",
+    "כל אלו עשרה השמות",
+    "ומעלה עשירית היא"
+   ],
+   "8": [
+    "אפלו מעלה הראשונה",
+    "וכן כל מעלה ומעלה"
+   ],
+   "10": [
+    "שאלמלי היה חי",
+    "ודבר זה אין כח",
+    "לפיכך אינו מכיר הברואים"
+   ],
+   "12": [
+    "ודברים אלו דברים עמקים",
+    "ועליהם אמר משלי ה יז"
+   ]
+  },
+  "takeaways": [
+   "Seeing Hashem's wondrous works brings love and awe.",
+   "Angels have no bodies; they differ by their level.",
+   "Hashem knows everything by knowing Himself.",
+   "These deep matters are taught one to one, to the wise."
+  ]
+ },
+ "Foundations of the Torah 3": {
+  "about": "The heavens, the stars, and the four elements below them.",
+  "heads": [
+   [
+    1,
+    "Nine spheres around the earth"
+   ],
+   [
+    3,
+    "The spheres have no color or weight"
+   ],
+   [
+    5,
+    "Counting the spheres from the stars' paths"
+   ],
+   [
+    6,
+    "The twelve mazalos"
+   ],
+   [
+    8,
+    "How big the sun and moon are"
+   ],
+   [
+    9,
+    "Stars and spheres know their Creator"
+   ],
+   [
+    10,
+    "Fire, air, water and earth"
+   ]
+  ],
+  "notes": {
+   "1.1": {
+    "q": "What are these \"spheres\"?",
+    "text": "In the Rambam's view, real, clear shells around the earth. The stars sit in them and are carried around by them.",
+    "term": "",
+    "on": {
+     "en": "The spheres are called the heavens",
+     "he": "הגלגלים הם הנקראים שמים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:3:1:1"
+   },
+   "1.2": {
+    "text": "",
+    "term": "Planet names: Kochav is Mercury, Nogah Venus, Ma'dim Mars, Tzedek Jupiter, Shabbtai Saturn.",
+    "at": [
+     {
+      "en": "Kochav",
+      "he": "הנקרא כוכב",
+      "term": "Kochav: the planet Mercury."
+     },
+     {
+      "en": "Nogah",
+      "he": "נגה",
+      "term": "Nogah: the planet Venus."
+     },
+     {
+      "en": "Ma'dim",
+      "he": "מאדים",
+      "term": "Ma'dim: the planet Mars."
+     },
+     {
+      "en": "the planet Tzedek",
+      "he": "כוכב צדק",
+      "term": "Tzedek: the planet Jupiter."
+     },
+     {
+      "en": "Shabbtai",
+      "he": "שבתי",
+      "term": "Shabbtai: the planet Saturn."
+     }
+    ]
+   },
+   "5.2": {
+    "q": "Why would the Rambam rely on Greek scientists?",
+    "text": "From the Greek scientists of the Rambam's day. He explains elsewhere that such matters stand on their proofs, not on who said them.",
+    "term": "",
+    "on": {
+     "en": "Many books about these subjects were written by the wise men of Greece",
+     "he": "וספרים רבים חברו בהן חכמי יון"
+    },
+    "src": "Hilchos Kiddush HaChodesh 17:24",
+    "ref": "Mishneh Torah, Sanctification of the New Month 17:24"
+   },
+   "6.2": {
+    "text": "",
+    "term": "Mazalos: the twelve sections of the outermost sphere, named for the star shapes seen beneath them.",
+    "at": [
+     {
+      "en": "mazalot",
+      "he": "המזלות"
+     }
+    ]
+   },
+   "8.2": {
+    "q": "Is the sun really only 170 times the earth?",
+    "text": "These are an ancient estimate. And \"larger\" means in volume, not in width.",
+    "term": "",
+    "on": {
+     "en": "Our Earth is approximately 40 times larger than the moon",
+     "he": "והארץ גדולה מן הירח כמו ארבעים פעמים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah:3:8:1-2"
+   },
+   "10.3": {
+    "text": "",
+    "term": "Wind (ruach): here, the element of air.",
+    "at": [
+     {
+      "en": "wind",
+      "he": "הרוח"
+     }
+    ]
+   }
+  },
+  "splits": {
+   "1": [
+    "והם תשעה גלגלים",
+    "וזה שתראה כל הכוכבים"
+   ],
+   "3": [
+    "וכן אין להם לא טעם"
+   ],
+   "4": [
+    "ויש למקצת מן הכוכבים"
+   ],
+   "5": [
+    "וממהלך הכוכבים וידיעת"
+   ],
+   "6": [
+    "והם המזלות ששמותם"
+   ],
+   "7": [
+    "ואלו השנים עשר צורות"
+   ],
+   "8": [
+    "והארץ גדולה מן הירח"
+   ],
+   "9": [
+    "כל אחד ואחד לפי"
+   ],
+   "10": [
+    "ונקבע כל צורה וצורה",
+    "וצורה שניה צורת הרוח",
+    "וצורה שלישית צורת המים",
+    "וצורה רביעית צורת הארץ",
+    "נמצא למטה מן הרקיע"
+   ],
+   "11": [
+    "וזה שאמר דוד"
+   ]
+  },
+  "takeaways": [
+   "Nine spheres circle the earth, carrying the moon, sun and stars.",
+   "The stars and spheres are alive and praise Hashem.",
+   "Below the moon, all is made of fire, air, water and earth.",
+   "The elements don't think; their power makes us praise Hashem."
+  ]
+ },
+ "Nazariteship 7": {
+  "about": "Which impurities undo a nazir's days, and mitzvos that override his vow.",
+  "heads": [
+   [
+    1,
+    "Only real body parts undo his days"
+   ],
+   [
+    3,
+    "When a body's dust makes impure"
+   ],
+   [
+    6,
+    "A tiny bone, and lesser impurities"
+   ],
+   [
+    9,
+    "Tzara'as and zav days"
+   ],
+   [
+    11,
+    "Mitzvah impurity allowed, mitzvah wine not"
+   ],
+   [
+    13,
+    "Who buries: the nazir or the kohen?"
+   ],
+   [
+    15,
+    "Why tzara'as shaving overrides nazirus"
+   ]
+  ],
+  "notes": {
+   "1": {
+    "q": "What is \"the actual substance of the corpse\"?",
+    "text": "Parts of the body big enough, or whole enough, to count like the whole body. Only these undo his days and need offerings.",
+    "term": "",
+    "on": {
+     "en": "the actual substance of the corpse",
+     "he": "מעצמו של מת"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship:7:1:2"
+   },
+   "2.1": {
+    "text": "",
+    "term": "Measures and terms for the remains of a body.",
+    "at": [
+     {
+      "en": "the majority of the number of the bones",
+      "he": "רב מנין העצמות",
+      "term": "Most of the bones by count: 125 of a man's bones (126 for a woman)."
+     },
+     {
+      "en": "a fourth of a kav",
+      "he": "רבע הקב",
+      "term": "A quarter-kav: about 300 cc (10 oz.)."
+     },
+     {
+      "en": "the majority of the structure",
+      "he": "רב בנינו",
+      "term": "Most of the frame: most of the big bones of legs, thighs, ribs and spine, like both shins and a thigh."
+     },
+     {
+      "en": "half a log",
+      "he": "חצי לוג",
+      "term": "Half a log: about 150 cc (5 oz.)."
+     },
+     {
+      "en": "the decomposed mass of a corpse",
+      "he": "רקב המת",
+      "term": "Rekev: the dust left once a body has fully decayed and its bones crumbled."
+     }
+    ]
+   },
+   "3": {
+    "q": "Why must it be buried naked, in marble?",
+    "text": "Otherwise crumbs of the clothes or the coffin mix into the dust, and it is no longer the body's own remains.",
+    "term": "",
+    "on": {
+     "en": "buried naked in a marble coffin",
+     "he": "שיקבר ערום בארון של שיש"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship:7:3:1"
+   },
+   "6.3": {
+    "q": "Why is earth from outside Eretz Yisrael impure?",
+    "text": "The Sages declared it impure because burials there weren't kept to set places, so a small bone may be in any clod.",
+    "term": "",
+    "on": {
+     "en": "a clod of earth from the Diaspora",
+     "he": "בגוש ארץ"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship:7:6:3"
+   },
+   "6.4": {
+    "q": "Why is such a field impure?",
+    "text": "Plowing scatters small bones from the grave all over the field, so the Sages declared the whole field impure.",
+    "term": "",
+    "on": {
+     "en": "a field in which a grave had been plowed",
+     "he": "בשדה שנחרש קבר בתוכה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship:7:6:4"
+   },
+   "9": {
+    "q": "Why do zav days still count?",
+    "text": "Like quarantine days, they need no shaving afterwards. So, unlike a metzora's set-apart days, they can count toward his nazirus.",
+    "term": "",
+    "on": {
+     "en": "all of the days of the emission are counted",
+     "he": "כל ימי זיבתן עולין להן"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship:7:9:6"
+   },
+   "9.1": {
+    "text": "",
+    "term": "Quarantined: the kohen isn't sure the mark is tzara'as, so he shuts the person away seven days to look again.",
+    "at": [
+     {
+      "en": "quarantined",
+      "he": "ימי הסגר"
+     }
+    ]
+   },
+   "11.2": {
+    "q": "Isn't Kiddush a mitzvah from the Torah?",
+    "text": "Saying Kiddush is. Saying it over wine is only a rabbinic rule, so it can't override his vow.",
+    "term": "",
+    "on": {
+     "en": "Kiddush and Havdalah are recited",
+     "he": "ביין קדוש והבדלה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship:7:11:4"
+   },
+   "13": {
+    "q": "Isn't a lifelong nazir holy for good?",
+    "text": "No. His holiness comes from his own vow, which can even be undone. A kohen is holy from birth.",
+    "term": "",
+    "on": {
+     "en": "even if he took an everlasting nazirite vow",
+     "he": "ואפלו היה נזיר עולם"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship:7:13:1"
+   },
+   "14": {
+    "q": "Why is a lifelong nazir's holiness stricter?",
+    "text": "He brings offerings each time he trims his hair, every year. A set term, by contrast, can be as short as thirty days.",
+    "term": "",
+    "on": {
+     "en": "the nazirite for all time has a higher degree of holiness",
+     "he": "שנזירות עולם קדשתו חמורה מזה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship:7:14:3"
+   }
+  },
+  "splits": {
+   "2": [
+    "אי זהו נצל"
+   ],
+   "4": [
+    "וכן אם טחן המת"
+   ],
+   "6": [
+    "אבל נטמא באחת",
+    "בגוש ארץ העכום",
+    "או בשדה שנחרש קבר",
+    "או שהאהיל עליו ועל",
+    "או שנטמא באהל רבע",
+    "או שנטמא ברביעית דם"
+   ],
+   "11": [
+    "כיצד מי שנשבע"
+   ],
+   "15": [
+    "שהרי תגלחתו מצות עשה",
+    "והלא נזיר שגלח"
+   ]
+  },
+  "takeaways": [
+   "Only real parts of a body undo a nazir's days.",
+   "Lesser impurities make him impure but don't erase his days.",
+   "A nazir must bury an abandoned body; a kohen mustn't.",
+   "Even wine for Kiddush stays forbidden to a nazir."
+  ]
  }
 }
