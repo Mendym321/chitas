@@ -11,7 +11,8 @@
 // never lost by hiding something.
 //
 // Editing works like the iPhone's Home Screen (mendel: "learn from Apple"):
-// hold any block (or tap Edit Home at the foot) and the blocks wiggle. Tap a
+// tap Edit Home at the foot of Home (the only way in: holding a block does
+// nothing outside editing, mendel 29 Dec) and the blocks wiggle. Tap a
 // block for its menu: its sizes, as little pictures, and Remove from Home. The
 // − on a corner asks before it removes. Hold and drag a block to move it; the
 // others slide out of its way. What's off Home waits in a shelf along the
@@ -279,7 +280,7 @@ function _hbMenuOpen(anchor, html) {
 // Scrolling away closes the menu (it stays with its block, as on the iPhone)
 let _hbMenuY = 0;
 window.addEventListener('scroll', () => { if (document.getElementById('hm-menu') && Math.abs(window.scrollY - _hbMenuY) > 40) _hbMenuClose(); }, { passive: true });
-// A menu outside editing (a long press on Home) also has Edit Home, as the iPhone's does
+// (A menu outside editing would carry Edit Home; menus open only while editing now)
 const _hbEditRow = () => _hbOn() ? '' : '<button type="button" class="hm-menu-row" onclick="_hbMenuClose();openArrangeHome()"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg>Edit Home<small>Move things around</small></button>';
 // The little pictures of each size
 const _hbSizePic = (id, v) => {
@@ -382,8 +383,8 @@ function _hbKey(e) {
 }
 
 // ── Holding and dragging ────────────────────────────────────────────────────
-// Not editing: holding a block for half a second starts editing (as on the
-// iPhone). Editing: a tap opens the block's menu; holding it a moment lifts
+// Only while editing (outside it, Home's blocks work as usual): a tap opens
+// the block's menu; holding it a moment lifts
 // it (a mouse: pressing and moving), then it follows the finger, and passing
 // the middle of the block beside it swaps the two, the others sliding aside.
 // A quick swipe still scrolls the page. Near the top or bottom of the screen
@@ -393,36 +394,25 @@ function _hbPointerDown(e) {
   if (e.button > 0 || e.target.closest('button[data-hm], #hm-top, #hm-menu, #hm-bank')) return;
   const b = e.target.closest('#hb-list > .hb');
   if (!b || b.classList.contains('hb-off') || document.getElementById('hm-menu')) return;
-  const on = _hbOn();
-  if (!on && e.pointerType === 'mouse') return;   // a mouse uses Edit Home at the foot
-  if (on) b.classList.add('hb-press');   // it gives a little under the finger, so the hold is felt
+  // Only while editing: Edit Home (at the foot of Home) is the one way in
+  // (mendel, 29 Dec: a long press on Home "can become confusing")
+  if (!_hbOn()) return;
+  b.classList.add('hb-press');   // it gives a little under the finger, so the hold is felt
   const tile = e.target.closest('#more-learning .ml-tile');
   _hbPress = { b, tile, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', timer: setTimeout(() => {
     const p = _hbPress;
     if (!p) return;
-    // Not editing: the block's menu, as the iPhone's long press (sizes, Edit Home, Remove).
-    // Moving on from there picks the block up, straight into editing.
-    if (!_hbOn()) { p.peek = true; _hbSwallow = true; _hbBuzz(12); p.tile ? _hbTileMenu(p.tile.dataset.id, p.tile) : _hbMenuFor(p.b.dataset.hb); return; }
+    if (!_hbOn()) { _hbPress = null; p.b.classList.remove('hb-press'); return; }
     if (p.mouse) return;   // a mouse lifts once it moves (below)
     _hbPress = null;
     p.b.classList.remove('hb-press');
     _hbDragStart(p.b, p.x, p.y);
-  }, on ? 220 : 450) };
+  }, 220) };
 }
 function _hbPointerMove(e) {
   if (_hbDrag) { _hbDrag.x = e.clientX; _hbDrag.y = e.clientY; _hbDragPlace(); return; }
   if (!_hbPress) return;
   const p = _hbPress, dist = Math.hypot(e.clientX - p.x, e.clientY - p.y);
-  if (p.peek) {
-    if (dist > 10) {   // held, then moved: into editing with the block in hand
-      _hbPress = null;
-      _hbMenuClose();
-      openArrangeHome(p.b);
-      _hbDragStart(p.b, p.x, p.y);
-      _hbDrag.x = e.clientX; _hbDrag.y = e.clientY; _hbDragPlace();
-    }
-    return;
-  }
   if (dist > 6 && p.mouse && _hbOn()) {
     clearTimeout(p.timer); _hbPress = null; p.b.classList.remove('hb-press');
     _hbDragStart(p.b, p.x, p.y); _hbDrag.x = e.clientX; _hbDrag.y = e.clientY; _hbDragPlace();
@@ -441,8 +431,8 @@ window.addEventListener('pointermove', _hbPointerMove);
 window.addEventListener('pointerup', _hbPointerUp);
 window.addEventListener('pointercancel', _hbPointerUp);
 // While a block is held (or its long-press menu is up under the finger), the page doesn't scroll
-document.addEventListener('touchmove', e => { if (_hbDrag || _hbPress?.peek) e.preventDefault(); }, { passive: false });
-document.addEventListener('contextmenu', e => { if (e.target.closest('#hb-list')) e.preventDefault(); });
+document.addEventListener('touchmove', e => { if (_hbDrag) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (_hbOn() && e.target.closest('#hb-list')) e.preventDefault(); });
 
 function _hbDragStart(b, x, y) {
   _hbMenuClose();
