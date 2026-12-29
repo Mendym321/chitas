@@ -12002,6 +12002,22 @@ function _dhBold(t) {
   return i > 0 && i < 120 ? '<b>' + t.slice(0, i) + '</b> ' + t.slice(i + 3) : t;
 }
 
+// A daf's links (Rashi, Tosafos…) with their text. Sefaria gives the text only one amud
+// at a time ("Temurah 9a-9b" answers with an error), so ask for each amud and join them
+function _dafAmudim(ref) {
+  const m = ref.match(/^(.+?) (\d+)([ab])-(?:(\d+))?([ab])$/);
+  if (!m) return [ref];
+  const [, book, n1, s1, n2, s2] = m, from = n1 * 2 + (s1 === 'b'), to = (n2 || n1) * 2 + (s2 === 'b');
+  const out = [];
+  for (let k = from; k <= to && out.length < 6; k++) out.push(book + ' ' + Math.floor(k / 2) + (k % 2 ? 'b' : 'a'));
+  return out;
+}
+async function _dafLinks(ref) {
+  const lists = await Promise.all(_dafAmudim(ref).map(r =>
+    fetch('https://www.sefaria.org/api/links/' + encodeURIComponent(r) + '?with_text=1').then(res => res.json()).catch(() => [])));
+  return lists.flatMap(l => Array.isArray(l) ? l : []);
+}
+
 // Daf Yomi, or Amud Yomi (one side of the daf, the same reader)
 async function _loadDafYomi(id = 'dafYomi') {
   const def = EXTRA_TRACK_DEFS[id], sid = 'extra_' + id, oneAmud = id === 'amudYomi';
@@ -12019,7 +12035,7 @@ async function _loadDafYomi(id = 'dafYomi') {
     return Promise.all([
       fetch('https://www.sefaria.org/api/v3/texts/' + enc + '?version=english&fill_in_missing_segments=1').then(r=>r.json()).catch(()=>null),
       fetch('https://www.sefaria.org/api/texts/' + enc + '?context=0&commentary=0').then(r=>r.json()).catch(()=>null),
-      ref.startsWith('Mishnah ') ? [] : fetch('https://www.sefaria.org/api/links/' + enc + '?with_text=1').then(r=>r.json()).catch(()=>[]),
+      ref.startsWith('Mishnah ') ? [] : _dafLinks(ref),
     ]).then(([enRes, heRes, links]) => ({ ref, enRes, heRes, links }));
   }));
   if (!_readerShows(sid, iso)) return;            // you moved on while it loaded
