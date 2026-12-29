@@ -89,8 +89,8 @@ const NQ = s => s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, '');
 console.log('Hebrew and English');
 await openTanya('both');
 let m = await marks();
-ok('each of the day\'s quotes has its line in the Hebrew', m.filter(x => x.he).map(x => [NQ(x.text), x.ref]), today.map(x => [x.he, x.ref]));
-ok('the English ones that are tied to the Hebrew have it too', m.filter(x => !x.he).map(x => [x.text, x.ref]), today.filter(x => x.en).map(x => [x.en, x.ref]));
+ok('each of the day\'s quotes has its line in the Hebrew', m.filter(x => x.he).map(x => [NQ(x.text), x.ref]), today.filter(x => x.he).map(x => [x.he, x.ref]));
+ok('and in the English (tied to the Hebrew, or by Kehot\'s footnote)', m.filter(x => !x.he).map(x => [x.text, x.ref]).sort(), today.filter(x => x.en).map(x => [x.en, x.ref]).sort());
 ok('the text itself is unchanged', await page.$eval('#native-reader-content', el => el.textContent.replace(/[\u0591-\u05C7]/g, '').includes('הלא את השמים ואת הארץ אני מלא')), true);
 
 // A tap: the verse itself, in the pop-up
@@ -107,7 +107,7 @@ ok('a tap elsewhere closes it', await page.$eval('#rambam-note-popup', el => get
 console.log('Hebrew only, English only');
 await openTanya('he');
 m = await marks();
-ok('Hebrew only: the Hebrew lines', [m.length, m.every(x => x.he)], [today.length, true]);
+ok('Hebrew only: the Hebrew lines', [m.length, m.every(x => x.he)], [today.filter(x => x.he).length, true]);
 await openTanya('en');
 m = await marks();
 ok('English only: the English lines', [m.length, m.every(x => !x.he)], [today.filter(x => x.en).length, true]);
@@ -126,7 +126,7 @@ await page.waitForFunction(() => window._tanyaData?.guide, null, { timeout: 8000
 await sleep(400);
 m = await marks();
 const heGot = m.filter(x => x.he).map(x => x.ref);
-ok('the guide\'s Hebrew gets the lines (a quote cut by a piece\'s end stays plain)', heGot.every(r => today.some(t => t.ref === r)) && heGot.length >= today.length - 1, true);
+ok('the guide\'s Hebrew gets the lines (a quote cut by a piece\'s end stays plain)', heGot.every(r => today.some(t => t.ref === r)) && heGot.length >= today.filter(x => x.he).length - 1, true);
 
 ok('no errors on the page', errors, []);
 await browser.close(); server.close();

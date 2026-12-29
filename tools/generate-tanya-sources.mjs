@@ -151,6 +151,50 @@ async function verify(ref, pieces) {
   return r;
 }
 
+// A footnote's source on Sefaria: → { ref (narrowed to the passage with most of the quote's words), share
+// (how many of the quote's words are there, 0–1) }, or null if Sefaria hasn't got it
+async function near(ref, words) {
+  const d = await textOf(ref).catch(() => null);
+  if (!d || d.error || !flat(d.he).join('').trim()) return null;
+  const r = d.ref || ref;
+  const segs = Array.isArray(d.he) && !d.he.some(Array.isArray) ? d.he.map(x => looseAll(heWords(flat(x).join(' '))).filter(w => w !== '|')) : [looseAll(heWords(flat(d.he).join(' '))).filter(w => w !== '|')];
+  // how much of the quote is there in runs: each piece's (between וגו׳s) longest run of words, in a row, as in
+  // the source; summed, over all its words ("ברוך הוא" alone in a passage is not "אין סוף ברוך הוא")
+  const share = ws => {
+    if (!words?.length) return 0;
+    let got = 0, all = 0;
+    for (const piece of words.join(' ').split('|').map(x => x.trim().split(' ').filter(Boolean)).filter(x => x.length)) {
+      all += piece.length;
+      let best = 0;
+      for (let i = 0; i < ws.length; i++) for (let j = 0; j < piece.length; j++) {
+        let n = 0; while (ws[i + n] !== undefined && ws[i + n] === piece[j + n]) n++;
+        if (n > best) best = n;
+      }
+      got += best;
+    }
+    return all ? got / all : 0;
+  };
+  const whole = share(segs.flat());
+  if (segs.length < 2 || !words?.length) return { ref: r, share: whole };
+  // a daf or chapter: the passage with the most of the words (only if it alone has the best share)
+  const run = r.match(/^(.*\D)(\d+)-(\d+)$/);
+  const base = run && /:$/.test(run[1]) ? run[1].slice(0, -1) : !/[:-]/.test(r.replace(/^[^\d]*/, '')) ? r : null, start = run ? +run[2] : 1;
+  const sc = segs.map(share), best = Math.max(...sc);
+  if (base && best >= 0.6 && sc.filter(x => x === best).length === 1) return { ref: base + ':' + (start + sc.indexOf(best)), share: Math.max(best, whole) };
+  return { ref: r, share: whole };
+}
+
+const STOP = new Set('the and that this with from your have will shall which there their they them what when were whom who whose into unto upon than then also been being more most such only even very said says said just like over under about after before every other some each many much made make does doth hath thee thou thy thine unto אין'.split(' '));
+const stem = w => w.toLowerCase().replace(/[^a-z]/g, '').replace(/(ing|ed|es|s|eth|est|ly)$/, '').slice(0, 5);
+async function englishShare(ref, en) {
+  const d = await textOf(ref).catch(() => null);
+  if (!d) return 0;
+  const src = new Set(flat(d.text).join(' ').replace(/<[^>]+>/g, ' ').split(/\s+/).map(stem).filter(Boolean));
+  const ws = en.replace(/\[[^\]]*\]/g, ' ').replace(/[–-]/g, '').split(/[^A-Za-z']+/).filter(w => w.length >= 4 && !STOP.has(w.toLowerCase())).map(stem);
+  if (!ws.length) return 0;
+  return ws.filter(w => src.has(w)).length / ws.length;
+}
+
 // ── The English footnotes' sources ("Job 31:2", "Berachot 61b", "Avot 2:13") ──
 const BIBLE = {
   Genesis: 'Genesis', Gen: 'Genesis', Exodus: 'Exodus', Exod: 'Exodus', Ex: 'Exodus', Leviticus: 'Leviticus', Lev: 'Leviticus',
@@ -174,7 +218,7 @@ const TRACTATES = {
 const BOOKS_TANACH = new Set(Object.values(BIBLE));
 const plainEn = s => String(s || '').replace(/<[^>]+>/g, '').replace(/&nbsp;|&thinsp;/g, ' ').replace(/\s+/g, ' ');
 export function footnoteRefs(note) {
-  const t = plainEn(note).replace(/[\u2019]/g, "'");
+  const t = plainEn(note).replace(/[\u2019]/g, "'").replace(/(\d)\s*:\s*(\d)/g, '$1:$2');
   const out = [];
   const bookRe = Object.keys(BIBLE).sort((a, b) => b.length - a.length).map(b => b.replace(/ /g, '\\s')).join('|');
   // "Psalms 16:5; 73:26" → both
@@ -185,7 +229,34 @@ export function footnoteRefs(note) {
   const trRe = Object.keys(TRACTATES).sort((a, b) => b.length - a.length).map(b => b.replace(/ /g, '\\s')).join('|');
   for (const m of t.matchAll(new RegExp('\\b(' + trRe + ')\\s+(\\d+[ab])\\b', 'g'))) out.push(TRACTATES[m[1].replace(/\s+/g, ' ')] + ' ' + m[2]);
   for (const m of t.matchAll(/\b(?:Avot|Pirkei Avot|Ethics of the Fathers)\s+(\d+:\d+)/g)) out.push('Pirkei Avot ' + m[1]);
+  // "Mishnah, Yoma 8:9", "Bereishit Rabbah 34:11", "Tikkunei Zohar, Introduction 1b"
+  for (const m of t.matchAll(new RegExp('\\bMishnah,?\\s+(' + trRe + ')\\s+(\\d+:\\d+)', 'g'))) out.push('Mishnah ' + TRACTATES[m[1].replace(/\s+/g, ' ')] + ' ' + m[2]);
+  for (const m of t.matchAll(/\b(Bereishit|Bereshit|Shemot|Vayikra|Bamidbar|Devarim|Kohelet|Shir HaShirim|Eichah) Rabbah,?\s+(\d+:\d+)/g))
+    out.push({ Bereishit: 'Bereshit', Bereshit: 'Bereshit' }[m[1]] ? 'Bereshit Rabbah ' + m[2] : m[1] + ' Rabbah ' + m[2]);
+  for (const m of t.matchAll(/\bTikkunei Zohar,?\s+(?:Introduction,?\s+)?(\d+[ab])\b/g)) out.push('Tikkunei Zohar ' + m[1]);
   return [...new Set(out)];
+}
+// A footnote that IS a citation: it starts with the source ("Job 31:2; cf. also …", "Ibid., v. 3."), not
+// "Cf. …" or "See …" or an explanation. → the source, or null. `last`: the one source of the note before
+// (for "Ibid.")
+export function noteSource(note, last) {
+  const t = plainEn(note).replace(/[\u2019]/g, "'").trim();
+  const first = t.replace(/(\d)\s*:\s*(\d)/g, '$1:$2').split(/;|\.\s+(?=[A-Z“(])|\.$/)[0].trim();
+  if (!first || first.length > 45 || /^(cf|comp|see|quoted|literally|i\.e|lit)\b/i.test(first)) return null;
+  const ib = first.match(/^Ibid\.?(?:,\s*(?:vs?\.\s*(\d+)|(\d+):(\d+)|(\d+[ab])))?\s*$/i) || t.match(/^Ibid\.?\s*$/i);
+  if (ib) {
+    if (!last) return null;
+    if (ib[1]) return /^(.+ \d+):\d+$/.test(last) ? last.replace(/:\d+$/, ':' + ib[1]) : null;
+    if (ib[2]) return /^(.+?) \d+:\d+$/.test(last) ? last.replace(/ \d+:\d+$/, ' ' + ib[2] + ':' + ib[3]) : null;
+    if (ib[4]) return /^(.+?) \d+[ab]/.test(last) ? last.replace(/ \d+[ab].*$/, ' ' + ib[4]) : null;
+    return last;
+  }
+  // the chunk is the citation itself: it starts with the source ("Mechilta, Exodus 12:41" is not Exodus)
+  const refs = footnoteRefs(first);
+  if (refs.length !== 1) return null;
+  const head = first.replace(/^Mishnah,?\s+/, '').split(/\s/)[0].replace(/\.$/, '');
+  const known = [...Object.keys(BIBLE), ...Object.keys(TRACTATES), 'Avot', 'Pirkei', 'Ethics', 'Bereishit', 'Bereshit', 'Shemot', 'Vayikra', 'Bamidbar', 'Devarim', 'Kohelet', 'Shir', 'Eichah', 'Tikkunei', 'I', 'II', 'Song', 'Bava', 'Rosh', 'Moed', 'Avodah'];
+  return known.some(k => k.split(' ')[0] === head) ? refs[0] : null;
 }
 // Two refs name the same place (a footnote's "Job 31:2" and Sefaria's "Job 31:2"; a daf and a passage on it)
 const sameSpot = (a, b) => {
@@ -227,7 +298,7 @@ export async function versesWith(pieces) {
 
 // ── One chapter ────────────────────────────────────────────────────────────────
 const report = [];
-const stats = { quotes: 0, kept: 0, notNamed: 0, manyVerses: 0, oneWord: 0, noSource: 0, twoSources: 0, en: 0 };
+const stats = { quotes: 0, kept: 0, notNamed: 0, manyVerses: 0, enQuotes: 0, enFromNotes: 0, heFromNotes: 0, oneWord: 0, noSource: 0, twoSources: 0, en: 0 };
 async function chapter(slug, report) {
   const d = await getJson(SEFARIA + '/api/texts/' + encodeURIComponent(slug) + '?lang=bi&context=0&commentary=0', 't_' + slug);
   const links = await getJson(SEFARIA + '/api/links/' + encodeURIComponent(slug), 'l_' + slug) || [];
@@ -241,6 +312,7 @@ async function chapter(slug, report) {
     for (let p = +m[2]; p <= +(m[3] || m[2]); p++) (byPara[p] = byPara[p] || new Set()).add(x.ref);
   }
   const out = [], outcome = [];   // outcome: [words, ref or null] for every quote of the chapter
+  let last = null;   // the source of the note before, for "Ibid."
   for (let i = 0; i < he.length; i++) {
     const p = i + 1;
     const heHtml = he[i] || '', enHtml = en[i] || '';
@@ -252,7 +324,10 @@ async function chapter(slug, report) {
       let depth = 1, j = 0, s = enParts[k];
       while (j < s.length && depth) { const o = s.indexOf('<i', j), c = s.indexOf('</i>', j); if (o !== -1 && o < c) { depth++; j = o + 2; } else if (c !== -1) { depth--; j = c + 4; } else break; }
       const before = plainEn(enParts[k - 1].replace(/<i class="footnote">[\s\S]*$/, '')).trimEnd();
-      notes.push({ refs: footnoteRefs(s.slice(0, j - 4)), before });
+      const text = s.slice(0, j - 4), src = noteSource(text, last), refs = footnoteRefs(text);
+      notes.push({ refs: [...new Set([...refs, ...(src ? [src] : [])])], src, before });
+      const all = [...new Set([...refs, ...(src ? [src] : [])])];
+      last = all.length === 1 ? all[0] : null;   // ("Ibid." after a note with several sources: which? not used)
     }
     const fnRefs = notes.flatMap(n => n.refs);
     const plainHe = heHtml.replace(/<i class="footnote">[\s\S]*?<\/i>/g, '').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ');
@@ -314,15 +389,73 @@ async function chapter(slug, report) {
       out.push(entry);
       outcome[outcome.length - 1][1] = entry.ref;
     }
+    // Kehot's own footnotes: an English quote with a footnote right after it that IS a citation ("Job 31:2.")
+    // gets that source, as Kehot gives it. Where the Hebrew and English have as many quotes, the Hebrew one
+    // in the same place gets it too, if most of its words are in that source (it may quote loosely)
+    const tied = new Set(out.filter(e => e.p === p && e.en).map(e => e.en));
+    for (const n of notes) {
+      if (!n.src) continue;
+      const q = n.before.match(/“([^“”]{3,400})”[\s.,;:!?)\]]*$/);
+      if (!q) continue;
+      const enWords = q[1].replace(/\s+/g, ' ').trim();
+      if (tied.has(enWords) || enWords.split(' ').length < 2) continue;
+      stats.enQuotes++;
+      // Checked against the Hebrew: one of the paragraph's Hebrew quotes must be in that place, most of it in
+      // runs of words. If none is, a verse or two beside it is tried (Kehot sometimes numbers verses as
+      // English Bibles do: Yirmiyahu 31:2 for 31:3), and then the fit must be closer
+      const quotes = heQuotes.map(hq => [hq, looseAll(heWords(hq[1]))]).filter(([, ws]) => ws.filter(w => w !== '|').length >= 2);
+      const fit = async ref => {
+        let b = null;
+        for (const [hq, ws] of quotes) { const got = await near(ref, ws); if (got && (!b || got.share > b.share)) b = { ...got, hq }; }
+        return b;
+      };
+      let best = await fit(n.src);
+      const vm = n.src.match(/^(.+ \d+):(\d+)$/);
+      if ((!best || best.share < 0.6) && vm && BOOKS_TANACH.has(n.src.replace(/ \d+:.*$/, ''))) {
+        const beside = [];
+        // (only for the Hebrew quote in the same place in the order as this English one, the two having as many)
+        const k = enQuotes.lastIndexOf(enWords), same = heQuotes.length === enQuotes.length && k >= 0 ? heQuotes[k] : null;
+        for (const dv of [-2, -1, 1, 2]) if (same && +vm[2] + dv > 0) { const b = await fit(vm[1] + ':' + (+vm[2] + dv)); if (b && b.share >= 0.8 && b.hq === same) beside.push(b); }
+        if (beside.length === 1) { best = beside[0]; best.moved = true; }
+      }
+      let entry = null, how = '';
+      if (best && best.share >= 0.6) {
+        const heInner = best.hq[1].replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, '').replace(/\s+/g, ' ').trim();
+        const other = out.find(e => e.p === p && e.he === heInner);
+        if (other && !sameSpot(other.ref, best.ref)) { report.push(`✗ EN ${slug}:${p} “${enWords}” → ${best.ref} (its Hebrew has another source: ${other.ref})`); continue; }
+        // (a verse quoted in the Gemara is still the verse: its Hebrew doesn't point to the Gemara)
+        const verseItself = !other && !BOOKS_TANACH.has(best.ref.replace(/ \d+:.*$/, '')) && (await versesWith(piecesOf(heWords(best.hq[1])))).length > 0;
+        const withHe = !other && !verseItself;
+        entry = { p, ...(withHe ? { he: heInner } : {}), ref: best.ref, en: enWords };
+        how = (withHe ? '  HE ״' : '  (by HE ״') + heInner + '״ (' + Math.round(best.share * 100) + '%' + (best.moved ? ', Kehot: ' + n.src : '') + ')';
+        if (withHe) { stats.heFromNotes++; const o = outcome.find(([w, r]) => w === heInner && r === null); if (o) o[1] = best.ref; }
+      } else {
+        // no Hebrew quote fits (a paraphrase): Kehot's place as it is, if Sefaria's English there is like this English
+        const got = await near(n.src, null);
+        if (!got) { report.push(`✗ EN ${slug}:${p} “${enWords}” → ${n.src} (not on Sefaria)`); continue; }
+        const enShare = await englishShare(got.ref, enWords);
+        const main = enWords.replace(/\[[^\]]*\]/g, ' ').split(/[^A-Za-z']+/).filter(w => w.length >= 4 && !STOP.has(w.toLowerCase())).length;
+        if (main < 3) { report.push(`✗ EN ${slug}:${p} “${enWords}” → ${n.src} (no Hebrew quote there, and too short to check by its English)`); continue; }
+        if (/Rabbah/.test(n.src) || enShare < 0.6) { report.push(`✗ EN ${slug}:${p} “${enWords}” → ${n.src} (no Hebrew quote there, and its English only ${Math.round(enShare * 100)}% like Sefaria's)`); continue; }
+        entry = { p, ref: got.ref, en: enWords };
+        how = '  (English ' + Math.round(enShare * 100) + '%)';
+      }
+      out.push(entry);
+      stats.enFromNotes++;
+      report.push(`✓ EN ${slug}:${p} “${enWords}” → ${entry.ref}${how}`);
+    }
   }
   // The app finds a quote by its words, anywhere in the day's text: the same words quoted twice in a
   // chapter can't be told apart there. So they're kept only if every time they have the same source
-  const key = e => (e.he ?? e).replace(/[^\u05D0-\u05EA ]/g, '').replace(/\s+/g, ' ').trim();
+  const key = e => (typeof e === 'string' ? e : e.he || '').replace(/[^\u05D0-\u05EA ]/g, '').replace(/\s+/g, ' ').trim();
   const clash = new Set(outcome.filter(([w, r]) => outcome.some(([w2, r2]) => key(w2) === key(w) && r2 !== r)).map(([w]) => key(w)));
   stats.kept -= out.filter(e => clash.has(key(e))).length;
   clash.forEach(k => report.push(`✗ ${slug} ״${k}״: quoted more than once in this chapter, not every time with a source`));
+  const enClash = new Set(out.filter(e => e.en && out.some(o => o.en === e.en && o.ref !== e.ref)).map(e => e.en));
+  enClash.forEach(w => report.push(`✗ EN ${slug} “${w}”: quoted more than once in this chapter, with different sources`));
+  out.forEach(e => { if (enClash.has(e.en)) delete e.en; });
   const seen = new Set();
-  return out.filter(e => !clash.has(key(e)) && !seen.has(key(e) + '|' + e.ref + '|' + (e.en || '')) && seen.add(key(e) + '|' + e.ref + '|' + (e.en || '')));
+  return out.filter(e => e.he || e.en).filter(e => !clash.has(key(e)) && !seen.has(key(e) + '|' + e.ref + '|' + (e.en || '')) && seen.add(key(e) + '|' + e.ref + '|' + (e.en || '')));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
