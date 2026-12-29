@@ -412,7 +412,7 @@ const sameSpot = (a, b) => {
 // ── The whole Tanach, to see whether a quote's words are in more than one verse ─────
 // ("סור מרע ועשה טוב" is in Tehillim 34:15 and 37:27): then only a footnote can say which
 let TANACH = null;   // [[ref, words], …] (verse by verse, loose spelling)
-async function loadTanach() {
+export async function loadTanach() {
   if (TANACH) return TANACH;
   TANACH = [];
   for (const book of new Set(Object.values(BIBLE))) {
