@@ -42,7 +42,9 @@ await page.route(/sefaria\.org\/api\//, route => {
   asked.push(decodeURIComponent(u.pathname.replace(/^\/api\/(v3\/)?texts\//, '').replace(/^\/api\//, '')) + u.search);
   if (u.pathname.startsWith('/api/links/')) {                    // one Rashi, on the 2nd line of amud beis
     const ref = decodeURIComponent(u.pathname.split('/links/')[1]);
-    const m = ref.match(/^(.+) (\d+)a-\d+b$/);
+    // as Sefaria does (since Dec 2026): with text, only one amud at a time
+    if (/\d+a-\d+b$/.test(ref)) return route.fulfill({ json: { error: 'with_text=1 supports refs within one section, such as a chapter or one side of a daf.' } });
+    const m = ref.match(/^(.+) (\d+)b$/);
     return route.fulfill({ json: m ? [{ collectiveTitle: { en: 'Rashi' }, anchorRef: m[1] + ' ' + m[2] + 'b:2', he: 'רש"י על ב', text: 'Rashi on b' }] : [] });
   }
   if (!u.pathname.includes('/texts/')) return route.fulfill({ json: [] });
