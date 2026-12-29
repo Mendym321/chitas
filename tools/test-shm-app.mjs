@@ -74,6 +74,9 @@ console.log('Today, Wed 28 Oct 2026 (day 268):');
   ok('a printed-page heading: מצות לא תעשה רנא, day 268', [r.heads, r.labels], [['מצות לא תעשה רנא'], ['Negative Commandment 251 · Day 268']]);
   ok('our digest, then the whole text side by side (5 paragraphs)', [r.name, r.rows, r.both], ['Not to hurt others with words', 5, 5]);
   ok('no stray tags, nothing downloaded', [r.tags, asked.length], [false, 0]);
+  ok('the verse and the Rambam\'s chapter are tappable sources', await p.evaluate(() => [...document.querySelectorAll('.sm-digest .ts-src')].map(e => [e.textContent, e.dataset.ref])),
+    [['Vayikra 25:17', 'Leviticus 25:17'], ['Rambam, Laws of Sales, chapter 14', 'Mishneh Torah, Sales 14']]);
+  if (process.env.SHOT) { await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => document.querySelector('.sm-digest').scrollIntoView({ block: 'start' })); await new Promise(r => setTimeout(r, 500)); await p.screenshot({ path: process.env.SHOT }); }
   if (SHOTS) { await p.waitForTimeout(800); await p.screenshot({ path: join(SHOTS, 'shm-today.png') }); }
   await p.evaluate(() => _smSetLang('en'));
   ok('English only', await p.evaluate(() => [document.querySelectorAll('.sm-row .rd-he').length, document.querySelectorAll('.sm-row').length]), [0, 5]);
@@ -98,6 +101,7 @@ console.log('Five mitzvos not written yet (Sat 14 Nov, day 285):');
   ok('Nataf\'s English beside Ibn Tibbon\'s Hebrew for four, credited', [asked.length, r.credits, r.both > 0], [5, 4, true]);
   ok('in Chabad words, no tags', [r.firstEn?.slice(0, 94), r.tags], ['That He commanded us about this mitzvah. And that is His saying, "and G-d said" (Shemos 21:2).', false]);
   ok('its closing note becomes the where line', r.wheres[0], 'Parshas Mishpatim · Mishneh Torah, Slaves 1');
+  ok('its Rambam tappable', await p.evaluate(() => document.querySelector('.sm-where-top .ts-src')?.dataset.ref), 'Mishneh Torah, Slaves 1');
   ok('the fifth, with no English, shows the Hebrew with a note', r.soon, 'Our English for this mitzvah is on its way. Here is the Hebrew.');
   ok('no errors', p.__errors, []);
   await p.close();

@@ -14,7 +14,7 @@
  *   (index.html, _saveAhead) and the answers are kept here like any other
  */
 
-const VERSION     = 'v182';
+const VERSION     = 'v183';
 const SHELL_CACHE = `chitas-shell-${VERSION}`;
 const DATA_CACHE  = `chitas-data-${VERSION}`;
 
@@ -64,6 +64,7 @@ const SHELL_URLS = [
   '/data/guides/rambam-heads.json',
   '/data/guides/rambam-ai.json',
   '/data/sefer-hamitzvos.json',
+  '/data/more-sources.json',
   '/data/cycles.json',
   '/data/likkutei-torah.json',
 ];
