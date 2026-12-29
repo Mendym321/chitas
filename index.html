@@ -2647,6 +2647,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <div class="ps-row" style="cursor:default;flex-wrap:wrap;"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg></span><span class="ps-row-label">Appearance</span><div class="tz-seg th-seg" role="group" aria-label="Appearance"><button type="button" data-th="auto" onclick="setThemePref('auto')">Automatic</button><button type="button" data-th="light" onclick="setThemePref('light')">Light</button><button type="button" data-th="dark" onclick="setThemePref('dark')">Dark</button></div></div>
         <!-- Swiping sideways in the reader changes the day; some people only ever learn today's and want it off (phones and tablets only) -->
         <div class="ps-row" id="ps-swipe-row" style="cursor:default;display:none"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span><div style="flex:1;min-width:0;"><p class="ps-row-label">Swipe to change day</p><p class="ps-row-sub">Swipe sideways while learning to go to yesterday or tomorrow.</p></div><button type="button" role="switch" id="ps-swipe-sw" class="ml-sw" aria-label="Swipe to change day" onclick="setDaySwipe(this.getAttribute('aria-checked') !== 'true')"></button></div>
+        <div class="ps-row" id="ps-src-row" style="cursor:default"><span class="ps-icon" style="color:var(--t2);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.5 1.5M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.5-1.5"/></svg></span><div style="flex:1;min-width:0;"><p class="ps-row-label">Sources</p><p class="ps-row-sub">Small tappable sources after quotes, in Chumash, Tanya, Hayom Yom and more. Off for the classic page.</p></div><button type="button" role="switch" id="ps-src-sw" class="ml-sw" aria-label="Sources" onclick="_setSources(this.getAttribute('aria-checked') === 'true' ? 'off' : 'on')"></button></div>
       </div>
 
       <p class="ps-label" id="ps-phone-label" style="display:none">On this phone</p>
@@ -8047,7 +8048,7 @@ function _renderChumashContent() {
 
   // Language, then the options (the translation is chosen in the gear)
   let t = _langSeg(lang, "_setChumashLang('LANG')")
-    + '<div class="tz-opts">' + _optChip('chumash', 'rashi', 'Rashi') + (_guideHas.chumash.length ? _optChip('chumash', 'guide', 'Guide') : '') + '</div>'
+    + '<div class="tz-opts">' + _optChip('chumash', 'rashi', 'Rashi') + (_guideHas.chumash.length ? _optChip('chumash', 'guide', 'Guide') : '') + (rashiOn ? _srcChip() : '') + '</div>'
     + (shown ? _guideTip() : '');
 
   // Heading like the top of a printed Chumash: book and parsha, then the aliyah
@@ -9653,7 +9654,7 @@ function _renderTanyaContent() {
   // Controls: language, then the guide switch
   let t = _langSeg(lang, "_setTanyaLang('LANG')")
     + '<div class="tz-opts">'
-    + _optChip('tanya', 'guide', 'Guide')
+    + _optChip('tanya', 'guide', 'Guide') + (d.srcs ? _srcChip() : '')
     + '</div>' + ((sumOn && _guideHas.tanya.includes('summary')) || (headsOn && _guideHas.tanya.includes('heads')) ? _guideTip() : '');
 
   // Heading: part and chapter, like the top of a printed page
@@ -10193,15 +10194,10 @@ function _buildSettingsSectionOpts(sectionId) {
     }
   }
 
-  // A maamar's paragraphs: Sefaria's shorter ones, or as printed (a new one only at a bold opening word)
+  // A maamar's paragraphs: Classic (as printed: a new one only at a bold opening word), or in Sefaria's parts (as Rambam's Halachos)
   if (/likkuteiTorah/.test(sectionId) && document.querySelector('#native-reader-content .lt-sefer')) {
     if (html) html += _rsDivider();
-    html += '<div><p class="lbl">Paragraphs</p>' + _langSegLike([['short', 'Shorter'], ['classic', 'As printed']], _ltClassic() ? 'classic' : 'short', '_setLtParas') + '</div>';
-  }
-  // Sources (tappable tags), in any reader whose text has them
-  if (document.querySelector('#native-reader-content .ts-src, #native-reader-content .rs-src')) {
-    if (html) html += _rsDivider();
-    html += '<div><p class="lbl">Sources</p>' + _langSegLike([['on', 'Show'], ['off', 'Hide']], _srcOn() ? 'on' : 'off', '_setSources') + '</div>';
+    html += '<div><p class="lbl">Paragraphs</p>' + _langSegLike([['classic', 'Classic'], ['parts', 'In parts']], _ltClassic() ? 'classic' : 'parts', '_setLtParas') + '</div>';
   }
 
   el.innerHTML = html;
@@ -11010,6 +11006,7 @@ function renderProfile() {
   try { _lwProfileVal(); } catch (e) {}
   _showThemePref();
   _showSwipePref();
+  _showSourcesPref();
   _showPlacePref();
   _showPhonePrefs();
 }
@@ -11120,8 +11117,13 @@ function _setSources(v) {
   haptic('select');
   try { if (v === 'off') localStorage.setItem('chitas_sources', 'off'); else localStorage.removeItem('chitas_sources'); } catch {}
   _applySources();
-  const sid = document.getElementById('chabad-mark-btn')?.dataset?.sectionId;
-  if (sid) _buildSettingsSectionOpts(sid);
+  _showSourcesPref();
+}
+// The Sources chip at the top of a reader (beside Guide, Rashi): one choice for every reader
+const _srcChip = () => '<button type="button" class="tz-opt src-chip' + (_srcOn() ? ' on' : '') + '" aria-pressed="' + _srcOn() + '" onclick="_setSources(_srcOn() ? \'off\' : \'on\')">Sources</button>';
+function _showSourcesPref() {
+  document.querySelectorAll('.src-chip').forEach(b => { b.classList.toggle('on', _srcOn()); b.setAttribute('aria-pressed', _srcOn()); });
+  document.getElementById('ps-src-sw')?.setAttribute('aria-checked', _srcOn());
 }
 _applySources();
 function setThemePref(pref) {
@@ -12452,7 +12454,8 @@ async function _loadHayomYomNative(silent) {
     ? '<div class="hy-head hy-head-en"><span>' + (orig ? EN_DAY[orig[0]] : '') + '</span><b>' + escapeHtml(hebMonthSpelling(hd + ' ' + hm)) + '</b><span>' + (orig ? orig[1] : '') + '</span></div>'
     : '<div class="hy-head"><span>' + (orig ? HE_DAY[orig[0]] : '') + '</span><b>' + gersh(hebNumeral(+hd)) + ' ' + (HE_MONTH[hm] || hm) + '</b><span>' + (orig ? 'ה׳' + gersh(hebNumeral(orig[1] % 1000)) : '') + '</span></div>';
 
-  let html = _langSeg(lang, "_hayomYomSetLang('LANG')") + head
+  const hasSrc = docs.some(x => moreSrc.hy?.[x.key] || moreSrc.hyq?.[x.key]);
+  let html = _langSeg(lang, "_hayomYomSetLang('LANG')") + (hasSrc ? '<div class="tz-opts">' + _srcChip() + '</div>' : '') + head
     + (isChaiElul ? '<p class="lbl" style="margin:0 0 10px;">' + dateLabel + '</p>' : '');
 
   docs.forEach((data, idx) => {
@@ -12882,6 +12885,7 @@ async function _ltOpen(i) {
     if (_ltClassic()) paras.splice(0, paras.length, ..._ltJoin(paras));
     const orn = '<div class="lt-orn" aria-hidden="true"><span></span><i></i><span></span></div>';
     contEl.innerHTML = back
+      + (src?.p?.length ? '<div class="tz-opts">' + _srcChip() + '</div>' : '')
       + '<div class="lt-sefer" lang="he" dir="rtl">'
       +   '<p class="lt-run">' + escapeHtml(heBook) + '<span>·</span>' + escapeHtml(heParsha) + '</p>'
       +   '<p class="lt-title">פרשת ' + escapeHtml(heParsha) + '</p>'
@@ -13084,7 +13088,7 @@ function _renderSeferHamitzvos() {
     ? '<div class="sm-row both">' + enP(en) + heP(he) + '</div>'
     : '<div class="sm-row">' + (lang === 'en' && en ? enP(en) : he ? heP(he) : enP(en)) + '</div>';
 
-  let v = _langSeg(lang, "_smSetLang('LANG')");
+  let v = _langSeg(lang, "_smSetLang('LANG')") + (results.some(r => window._moreSrcData?.shm?.[r.item.id]) ? '<div class="tz-opts">' + _srcChip() + '</div>' : '');
   if (same) v += '<p class="sm-same">The same as yesterday: the Rambam is still on its laws.</p>';
   results.forEach((r, k) => {
     const it = r.item, o = r.own;

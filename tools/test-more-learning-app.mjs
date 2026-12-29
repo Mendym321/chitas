@@ -366,7 +366,7 @@ await check('tapping a maamar opens it like the printed sefer (title, drop-cap f
 }, ['אנכי מגן לך', true, true]);
 if (!asked.some(a => a.startsWith('Torah Ohr, Lech Lecha 2'))) { failed++; console.log('  ✗ the maamar asked for', asked); }
 
-await check('the gear: Paragraphs (Shorter / As printed: one only at a bold opening word) and Sources (Show / Hide)', async () => {
+await check('the gear: Paragraphs (Classic: one only at a bold opening word / In parts)', async () => {
   const fake = '<b>פתיחה של</b> טקסט 1';
   const joined = _ltJoin([_ltHtml(fake), _ltHtml('טקסט 2'), _ltHtml('<b>והנה</b> טקסט 3')]).length;
   openReaderSettings(); await new Promise(r => setTimeout(r, 100));
@@ -374,15 +374,16 @@ await check('the gear: Paragraphs (Shorter / As printed: one only at a bold open
   closeReaderSettings();
   return [joined, lbls.includes('Paragraphs')];
 }, [2, true]);
-await check('Sources: Hide gives the classic page (tags hidden, printed sources plain), and is kept', async () => {
+await check('the Sources chip (as Guide, Rashi) turned off gives the classic page (tags hidden, printed sources plain), and is kept', async () => {
   const d = document.createElement('div'); d.id = 'srctest';
   d.innerHTML = 'מלה <span class="ts-tags lt-tags">(<span class="ts-src" data-ref="Psalms 84:12">תהלים</span>)</span> <span class="ts-src" id="srcin" data-ref="Genesis 1:1">(Bereishis 1:1)</span> <button class="ts-if-off">1</button>';
   document.body.appendChild(d);
   const st = () => [getComputedStyle(d.querySelector('.lt-tags')).display, getComputedStyle(d.querySelector('#srcin')).pointerEvents, getComputedStyle(d.querySelector('.ts-if-off')).display];
-  const on = st(); _setSources('off'); const off = st(); const kept = localStorage.getItem('chitas_sources'); _setSources('on');
+  d.insertAdjacentHTML('beforeend', _srcChip());
+  const on = st(); d.querySelector('.src-chip').click(); const off = st(); const kept = localStorage.getItem('chitas_sources'), chip = d.querySelector('.src-chip').classList.contains('on'); _setSources('on');
   d.remove();
-  return [on, off, kept, localStorage.getItem('chitas_sources')];
-}, [['inline', 'auto', 'none'], ['none', 'none', 'inline-block'], 'off', null]);
+  return [on, off, kept, chip, localStorage.getItem('chitas_sources')];
+}, [['inline', 'auto', 'none'], ['none', 'none', 'inline-block'], 'off', false, null]);
 await check('back goes to the list', () => { _ltBack(); return document.querySelectorAll('.lt-m').length; }, 6);
 await check('a maamar\'s sources (Kehot\'s, as Sefaria has them) are small tags right after its words', async () => {
   const src = await _ltSources('Torah Ohr, Lech Lecha 2');
