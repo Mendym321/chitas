@@ -1607,7 +1607,7 @@ a.rs-src.active { background:color-mix(in srgb, var(--c-chumash) 18%, transparen
 .ts-src { text-decoration:underline dotted color-mix(in srgb, var(--c-tanya) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .ts-src.active { background:color-mix(in srgb, var(--c-tanya) 16%, transparent); border-radius:3px; }
 /* (in another reader, Sefer HaMitzvos or Hayom Yom, the line takes that reader's colour) */
-.sm-digest .ts-src, .sm-where .ts-src, .hy-en .ts-src { text-decoration-color:color-mix(in srgb, var(--rc, var(--c-tanya)) 85%, transparent); }
+.sm-digest .ts-src, .sm-where .ts-src, .hy-en .ts-src, .hy-he .ts-src { text-decoration-color:color-mix(in srgb, var(--rc, var(--c-tanya)) 85%, transparent); }
 .ts-tag { font-size:.78em; color:var(--t2); white-space:nowrap; }
 .ts-tags { font-size:.78em; color:var(--t2); }
 .ts-tags .ts-src { white-space:nowrap; }
@@ -9566,6 +9566,25 @@ function _linkWhere(text, map) {
     return ref ? _tanyaSrcLink(escapeHtml(w), ref, null, '', false) : escapeHtml(w);
   }).join(' · ');
 }
+// Hayom Yom's quotes that print no source (data/more-sources.json "hyq", each checked: 4+ words of one verse,
+// no other verse has them): a tag right after the words, in the Hebrew, and in the English after its own quote
+// of that verse. `placed` keeps each to once a reading.
+function _hyQuoteSrc(html, list, he, placed) {
+  (list || []).forEach((x, i) => {
+    const key = (he ? 'h' : 'e') + i, words = he ? x.he : x.en;
+    if (!words || placed.has(key)) return;
+    const k = html.indexOf(escapeHtml(words));
+    if (k < 0) return;
+    let at = k + escapeHtml(words).length;
+    const close = html.slice(at).match(/^(?:&quot;|\u05F4|\u201D)/);   // (after the quote's closing mark)
+    if (he && close) at += close[0].length;
+    const text = he ? x.hl : _tanyaSrcName(x.ref).label;
+    if (!text) return;
+    html = html.slice(0, at) + ' ' + _tanyaSrcLink('(' + escapeHtml(text) + ')', x.ref, null, he ? x.he : '', true) + html.slice(at);
+    placed.add(key);
+  });
+  return html;
+}
 // Where a quote ends in the HTML as shown: just after its closing ״ / ” (→ -1 if the quote isn't there)
 function _tanyaQuoteEnd(html, words, he) {
   const got = _rbMark(html, (he ? '\u05F4' : '\u201C') + words, he, 0, '\uE020');
@@ -12188,7 +12207,9 @@ async function _loadHayomYomNative(silent) {
 
   docs.forEach((data, idx) => {
     if (isNonLeapAdar && docs.length === 2) html += '<p class="lbl" style="margin:16px 0 8px;">' + (idx === 0 ? 'Adar I' : 'Adar II') + '</p>';
-    const H = paras(heClean(data.hebrew)), E = paras(data.english).map(x => _linkSources(x, moreSrc.hy?.[data.key]));
+    const q = moreSrc.hyq?.[data.key], placed = new Set();
+    const H = paras(heClean(data.hebrew)).map(x => _hyQuoteSrc(x, q, true, placed)),
+      E = paras(data.english).map(x => _hyQuoteSrc(_linkSources(x, moreSrc.hy?.[data.key]), q, false, placed));
     const show = lang === 'both' && H.length && E.length ? 'both' : (lang === 'en' && E.length) || !H.length ? 'en' : 'he';
     if (show === 'both' && H.length === E.length) H.forEach((h, i) => { html += '<div class="hy-pair">' + he(h) + en(E[i]) + '</div>'; });
     else if (show === 'both') html += '<div class="hy-pair"><div>' + H.map(he).join('') + '</div><div>' + E.map(en).join('') + '</div></div>';

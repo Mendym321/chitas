@@ -480,6 +480,16 @@ await check('Hayom Yom\'s own brackets are tappable sources (14 Cheshvan: Tehill
   window._hayomYomLang = null; closeChabadPanel();
   return r.sort();
 }, [['Bereishis 18:19', 'Genesis 18:19'], ['Tehillim 37:23', 'Psalms 37:23']]);
+await check('Hayom Yom quotes that print no source get one, checked (20 Cheshvan: Tehillim 60:6, after the Hebrew\'s words and the English\'s)', async () => {
+  window._hayomYomLang = 'both'; await openExtraReader('hayomYom');
+  _readerGoDay(8); await new Promise(r => setTimeout(r, 1500));
+  const t = s => [s?.textContent, s?.dataset.ref, (s?.previousSibling?.textContent || '').trim().slice(-8)];
+  const he = [...document.querySelectorAll('#native-reader-content .hy-he .ts-tag')], en = [...document.querySelectorAll('#native-reader-content .hy-en .ts-tag')];
+  const r = [he.length, t(he[0]), en.length, t(en[0])];
+  _readerGoDay(-8); await new Promise(r => setTimeout(r, 800));
+  window._hayomYomLang = null; closeChabadPanel();
+  return r;
+}, [1, ['(תהלים ס, ו)', 'Psalms 60:6', 'קושט סלה'], 1, ['(Tehillim 60:6)', 'Psalms 60:6', 'et Selah']]);
 await page.setViewportSize(wasSize || { width: 1280, height: 720 });
 
 await check('a text that doesn\'t load says why, and Try again opens it again', async () => {

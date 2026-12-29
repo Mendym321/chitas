@@ -11,14 +11,21 @@
  *     used only when the Rambam's Hebrew there has the verse's words, and the "where" line's Rambam
  *     ("Rambam, Laws of Sales, chapter 14"), used when Sefaria has that chapter.
  *
- * Output: { hy: { "<day>": { "<words as printed>": ref } }, shm: { "<id>": { "<words as printed>": ref } } }
+ *   Hayom Yom quotes with no source printed (HY_QUOTES below): found by searching all of Tanach for 4 or
+ *     more words in a row, then checked by hand (mendel approved the list, 29 Dec 2026). Each is checked
+ *     again here: the day's Hebrew must have 4+ words of that verse in a row, and no other verse in Tanach
+ *     may have them. The tag goes right after those words in the Hebrew, and in the English after the
+ *     words given here (the English's own quote of the same verse).
+ *
+ * Output: { hy: { "<day>": { "<words as printed>": ref } }, shm: { "<id>": { "<words as printed>": ref } },
+ *           hyq: { "<day>": [{ he: "<the Hebrew's words, as shown>", ref, hl: "<Hebrew name>", en?: "<English words>" }] } }
  *
  * Run:  node tools/generate-more-sources.mjs  [--cache /tmp/tc]  [--report /tmp/more.txt]
  */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { heWords, versesWith } from './generate-tanya-sources.mjs';
+import { heWords, versesWith, loadTanach, heLabel } from './generate-tanya-sources.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const arg = k => process.argv.includes(k) ? process.argv[process.argv.indexOf(k) + 1] : null;
@@ -135,6 +142,67 @@ for (const [id, o] of Object.entries(SHM)) {
     const ok = d && !d.error && flat(d.he).join('').trim();
     report.push(`${ok ? '✓' : '✗'} SHM ${id} [${w}] → ${book} ${m[2]}`);
     if (ok) (out.shm[id] = out.shm[id] || {})[w] = book + ' ' + m[2];
+  }
+}
+
+// ── Hayom Yom quotes with no source printed ──
+// [day, verse, the English words the tag goes after (null: Hebrew only)]. Left out on purpose (not sure):
+// Adar I 23 "ראשי אלפי ישראל" (a common phrase), Nissan 26 "ורחץ במים את בשרו" (many immersions),
+// Tammuz 17 "קירון עור פני משה" (a reworded hint, 3 verses), Tammuz 27 "כי ירא אלקים אתה" (his own words),
+// Elul 27 "גוי אחד בארץ" (2 verses), Cheshvan 6 "עינים להם ולא יראו…" (Yirmiyahu 5 and Tehillim 115, 135).
+const HY_QUOTES = [
+  ['Tevet_18', 'Genesis 47:28', '"And Yaakov lived in the land of Egypt for seventeen years."'],
+  ['Tevet_18', 'Genesis 46:28', 'to prepare the way to Goshen."'],
+  ['Shvat_16', 'Deuteronomy 4:24', 'is a consuming fire"'],
+  ['Shvat_17', 'Exodus 14:27', 'toward morning to its strength (le\'eisano),"'],
+  ['Shvat_19', 'I Chronicles 28:9', 'and serve Him with a whole heart,"'],
+  ['Shvat_23', 'Proverbs 12:4', '"A woman of valor is the crown of her husband."'],
+  ['Adar_I_1', 'Psalms 104:23', '"Man goes out to his work and to his labor until evening."'],
+  ['Adar_I_8', 'Deuteronomy 11:19', '\'and you shall teach them to your children.\''],
+  ['Adar_I_12', 'Proverbs 18:16', 'makes room for him and leads him before the great."'],
+  ['Adar_I_15', 'Habakkuk 2:11', 'and a beam from the wood shall answer it."'],
+  ['Adar_II_14', 'Esther 9:2', '(and no one stood up against them)'],
+  ['Adar_II_14', 'Esther 9:29', '(this second letter of Purim)'],
+  ['Adar_II_27', 'Leviticus 16:1', 'and they died.”'],
+  ['Av_15', 'Zechariah 13:2', '"I will remove the spirit of impurity"'],
+  ['Elul_12', 'Genesis 18:17', 'Shall I hide from Avraham."'],
+  ['Elul_19', 'Proverbs 19:21', '"many thoughts in a man\'s heart."'],
+  ['Tishrei_3', 'Deuteronomy 18:13', '(Be wholehearted with Havayeh your G\u2011d)'],
+  ['Tishrei_3', 'Psalms 16:8', '(I have set Havayeh before me always)'],
+  ['Tishrei_4', 'Nehemiah 9:8', '"You found his heart faithful before You."'],
+  ['Tishrei_5', 'Psalms 16:8', '"I have set Havayeh before me always."'],
+  ['Tishrei_11', 'Deuteronomy 4:7', 'whenever we call to Him."'],
+  ['Tishrei_23', 'Proverbs 3:18', '"It is a tree of life to those who hold on to it"'],
+  ['Tishrei_26', 'Psalms 119:89', 'Your word stands in the heavens"'],
+  ['Tishrei_26', 'Leviticus 16:30', 'Ki Vayom Hazeh Yechaper'],
+  ['Cheshvan_1', 'Genesis 12:9', 'going on and journeying toward the south."'],
+  ['Cheshvan_19', 'Isaiah 40:26', '"and see Who created these."'],
+  ['Cheshvan_20', 'Psalms 60:6', 'Nasata Lirei\u2019echa Nes Lehisnoses Mipnei Koshet Selah'],
+];
+// (the Hebrew as the app shows it: the bracketed expansions left out)
+const heShown = t => String(t || '').replace(/\s*\[[^\]\n]*\]/g, '').replace(/ +([,.:;?!])/g, '$1');
+out.hyq = {};
+{
+  const T = await loadTanach(), at = new Map(T.map(([r], i) => [r, i]));
+  for (const [day, ref, en] of HY_QUOTES) {
+    const shown = heShown(HY[day]?.he), toks = shown.split(/\s+/).filter(Boolean);
+    const tw = toks.map(t => loose(heWords(t)));   // each word as loose spelling (a word can be two: "וכמ"ש")
+    const verse = T[at.get(ref)]?.[1] || [], vs = ' ' + verse.join(' ') + ' ';
+    // the longest run of the Hebrew's words, from a word's start to a word's end, that's in the verse
+    let best = null;
+    for (let a = 0; a < toks.length; a++) for (let b = a + 1; b <= toks.length; b++) {
+      const ws = tw.slice(a, b).flat();
+      if (!ws.length || !vs.includes(' ' + ws.join(' ') + ' ')) break;
+      if (!best || ws.length > best.n) best = { a, b, n: ws.length, ws };
+    }
+    const why = !best || best.n < 4 ? 'fewer than 4 words of the verse'
+      : T.some(([r, w]) => r !== ref && (' ' + w.join(' ') + ' ').includes(' ' + best.ws.join(' ') + ' ')) ? 'another verse has those words'
+      : en && !String(HY[day].en).includes(en) ? 'the English words aren\'t there' : '';
+    if (why) { report.push(`✗ HYQ ${day} ${ref}: ${why}`); continue; }
+    const he = toks.slice(best.a, best.b).join(' ').replace(/[,.:;?!"'״׳)\-–]+$/, m => m.startsWith("'") && /ה$/.test(toks[best.b - 1].replace(/'.*/, '')) ? m.replace(/[^']+$/, '') : '');
+    const hl = await heLabel(ref);
+    report.push(`✓ HYQ ${day} ${ref} (${hl}) after "${he}"` + (en ? ` | en after ${en}` : ''));
+    (out.hyq[day] = out.hyq[day] || []).push({ he, ref, hl, ...(en ? { en } : {}) });
   }
 }
 
