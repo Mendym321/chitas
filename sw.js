@@ -53,6 +53,8 @@ const SHELL_URLS = [
   '/js/learning-stats.js',
   '/js/day-note.js',
   '/js/more-learning.js',
+  '/js/home-layout.js',
+  '/js/home-addons.js',
   '/js/account-merge.js',
   '/data/hayom-yom.json',
   '/data/tehillim-intros.json',

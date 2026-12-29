@@ -12,6 +12,20 @@ export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET');
 
+  // ?places=<text>: Hebcal's city search for the Shabbos times add-on (Hebcal
+  // doesn't allow the browser to ask it directly). Only city names go out.
+  if (typeof req.query.places === 'string') {
+    const q = req.query.places.trim().slice(0, 60);
+    if (q.length < 2) { res.status(200).json([]); return; }
+    try {
+      const r = await fetch('https://www.hebcal.com/complete.php?q=' + encodeURIComponent(q), { headers: { 'User-Agent': 'chitas-daily/1.0' } });
+      const j = r.ok ? await r.json() : [];
+      res.setHeader('Cache-Control', 's-maxage=604800');
+      res.status(200).json((Array.isArray(j) ? j : []).slice(0, 10).map(x => ({ id: x.id, value: x.value })));
+    } catch (e) { res.status(502).json({ error: "Couldn't reach Hebcal" }); }
+    return;
+  }
+
   const { gy, gm, gd } = req.query;
   let url = 'https://www.sefaria.org/api/calendars?timezone=America/New_York';
   if (gy || gm || gd) {

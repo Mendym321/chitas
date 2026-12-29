@@ -510,6 +510,213 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .ml-tile .ml-p { display:block; margin-top:1px; font-size:13px; line-height:1.35; color:var(--t2); }
 .ml-tile.done { background:color-mix(in srgb, var(--c) 7%, var(--card)); }
 .ml-tile.done .ml-tile-bar, .ml-tile.done .ml-tile-t { opacity:.55; }
+
+/* ── Arrange Home (js/home-layout.js) ── */
+/* Blocks in a person's order: the first that shows sits close under the chips */
+#hb-list > .hb-off { display:none !important; }
+#hb-list > .hb[data-hb="week"]:not(:first-child) #week-strip { margin-top:20px; }
+#hb-list > .hb[data-hb="chitas"]:not(:first-child) { margin-top:14px; }
+#hb-list > .hb:first-child > #thought, #hb-list > .hb:first-child > #review-ready, #hb-list > .hb:first-child > #lw-ask, #hb-list > .hb:first-child > #lw-row { margin-top:6px; }
+#hb-list > .hb:first-child .ml-label { margin-top:8px; }
+/* Sizes */
+.hm-chitas-small .tiles4 { grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+.hm-chitas-small .stile { height:96px; padding:10px; border-radius:20px; }
+.hm-chitas-small .stile-art, .hm-chitas-small .stile-rv { display:none; }
+.hm-chitas-small .stile .check { width:26px; height:26px; border-width:2px; }
+.hm-chitas-small .stile .check svg { width:12px; height:12px; }
+.hm-chitas-small .stile-t p:first-child { font-size:14px; letter-spacing:-.2px; }
+.hm-chitas-small .stile-t p:last-child { display:none; }
+.hm-hy-one .thought-t { -webkit-line-clamp:1; }
+.hm-ml3 .ml-tiles { grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.hm-ml3 .ml-tile { min-height:84px; padding:10px; }
+.hm-ml3 .ml-tile .ml-n { font-size:14.5px; }
+/* A Big sefer in More learning: a full colour tile across, like Chitas's */
+.ml-tile.big { grid-column:1 / -1; min-height:132px; padding:14px 16px; background:var(--c); color:#fff; }
+.ml-tile.big .ml-tile-bar { background:#fff; opacity:.85; }
+.ml-tile.big .ml-n { font:800 24px/1.15 var(--ui-font); letter-spacing:-.3px; }
+.ml-tile.big .ml-p { color:#fff; opacity:.92; font-size:14px; }
+.ml-tile.big .check { border-color:#fff; }
+.ml-tile.big .check.on { background:#fff; border-color:#fff; color:var(--c); }
+.ml-tile.big.done .ml-tile-bar, .ml-tile.big.done .ml-tile-t { opacity:1; }
+@media (min-width:1000px) { .ml-tile.big { grid-column:span 2; } .hm-chitas-small .stile { height:120px; } .hm-ml3 .ml-tiles { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+/* The quiet way in, at the foot of Home */
+#hm-open { display:block; margin:30px auto 0; padding:10px 14px; background:none; border:none; font:600 13px var(--ui-font); color:var(--t3); cursor:pointer; }
+#hm-open:hover { color:var(--t1); }
+/* Blocks side by side: a Small add-on takes half the width */
+#hb-list { display:flex; flex-wrap:wrap; column-gap:12px; }
+#hb-list > .hb { flex:1 1 100%; min-width:0; }
+#hb-list > .hb.hb-half { flex:1 1 calc(50% - 6px); max-width:calc(50% - 6px); }
+#hb-list > .hb-addon { margin-top:16px; }
+#hb-list > .hb-addon:first-child, #hb-list > .hb-half:first-child + .hb-half { margin-top:6px; }
+/* The add-ons: the same colour-tile family as Chitas */
+.wg { position:relative; height:100%; min-height:124px; border-radius:var(--r-l); padding:14px 16px 15px; overflow:hidden; cursor:pointer; font-family:var(--ui-font); -webkit-user-select:none; user-select:none; transition:transform .15s ease; }
+.wg:active { transform:scale(.98); }
+.hm-arr .wg:active { transform:none; }
+.wg-k { font:800 11.5px/1.2 var(--ui-font); letter-spacing:.06em; text-transform:uppercase; opacity:.78; padding-right:26px; }
+.wg-big { font:800 32px/1.05 var(--title-font); letter-spacing:-.6px; margin-top:8px; }
+.wg-big small { font-size:15px; letter-spacing:0; margin-left:4px; font-weight:800; }
+.wg-big.wg-set, .wg-big.wg-wish { font-size:22px; letter-spacing:-.3px; }
+.wg-s { font:600 13px/1.35 var(--ui-font); margin-top:5px; opacity:.86; }
+.wg-then { font:600 12.5px/1.3 var(--ui-font); margin-top:10px; padding-top:9px; border-top:1px solid color-mix(in srgb, currentColor 18%, transparent); opacity:.8; }
+.hb-half .wg-then, .hb-half .wg-wide-only { display:none; }
+.wg-candle { position:absolute; right:14px; top:13px; }
+.wg-shabbos { background:#2B2546; color:#F6E9C8; }
+.wg-days { background:color-mix(in srgb, var(--gold) 17%, var(--card)); color:var(--t1); }
+.wg-days .wg-big { color:var(--gold); }
+.wg-siyum { background:var(--c-rambam); color:var(--on-rambam); }
+.wg-bar { height:7px; border-radius:4px; margin-top:12px; background:color-mix(in srgb, var(--on-rambam) 24%, transparent); overflow:hidden; }
+.wg-bar i { display:block; height:100%; border-radius:4px; background:var(--on-rambam); }
+.wg-year { background:var(--card); color:var(--t1); min-height:0; }
+.wg-year .wg-k { color:var(--t3); opacity:1; }
+.wg-line { font:600 14.5px/1.35 var(--ui-font); margin-top:6px; color:var(--t2); }
+.wg-line b { font:800 22px var(--title-font); color:var(--t1); margin-right:3px; }
+.wg-dots { display:grid; grid-template-columns:repeat(26, minmax(0, 13px)); gap:4px; margin-top:12px; }
+.wg-dots i { aspect-ratio:1; border-radius:50%; background:var(--card2); }
+.wg-dots i.l0 { background:color-mix(in srgb, var(--t3) 22%, var(--card)); }
+.wg-dots i.l1 { background:color-mix(in srgb, var(--gold) 35%, var(--card)); }
+.wg-dots i.l2 { background:color-mix(in srgb, var(--gold) 68%, var(--card)); }
+.wg-dots i.l3 { background:var(--gold); }
+.wg-dots i.f0 { background:none; box-shadow:inset 0 0 0 1.5px color-mix(in srgb, var(--t3) 25%, transparent); }
+#wg-place input { width:100%; }
+.wg-place-list { margin-top:8px; display:flex; flex-direction:column; }
+.wg-place-list button { text-align:left; padding:12px 4px; border:none; border-bottom:1px solid var(--border); background:none; font:600 15px var(--ui-font); color:var(--t1); cursor:pointer; }
+.wg-none { padding:12px 4px; font:500 14px var(--ui-font); color:var(--t3); }
+.wg-here { display:flex; align-items:center; gap:8px; margin-top:14px; padding:12px 16px; border:none; border-radius:999px; background:var(--card2); font:700 14px var(--ui-font); color:var(--t1); cursor:pointer; }
+.wg-foot { margin-top:16px; font:500 12.5px/1.45 var(--ui-font); color:var(--t3); }
+.wg-n { font:700 13px var(--ui-font); color:var(--t2); white-space:nowrap; }
+/* The shelf along the bottom while editing: what's off Home */
+#hm-bank { position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom, 0px)); z-index:1000; max-width:560px; margin:0 auto; padding:10px 0 12px; border-radius:28px;
+  background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:var(--shadow-pop), var(--glass-edge); }
+.hm-bank-k { padding:0 18px 8px; font:800 11.5px var(--ui-font); letter-spacing:.06em; text-transform:uppercase; color:var(--t3); }
+.hm-bank-row { display:flex; gap:8px; overflow-x:auto; padding:0 12px; scrollbar-width:none; }
+.hm-bank-row::-webkit-scrollbar { display:none; }
+.hm-chip { position:relative; flex:none; width:112px; display:flex; flex-direction:column; gap:6px; padding:8px; border:none; border-radius:18px; background:color-mix(in srgb, var(--card) 85%, transparent); text-align:left; cursor:pointer; color:var(--t1); }
+.hm-chip-pic { display:block; height:46px; border-radius:11px; background:var(--bg); padding:7px; overflow:hidden; }
+.hm-chip-t { font:700 12px/1.2 var(--ui-font); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hm-chip > i { position:absolute; right:5px; top:5px; width:20px; height:20px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--on-ink); font:800 14px/1 var(--ui-font); font-style:normal; }
+@media (min-width:1000px) { #hm-bank { left:calc(280px + 24px); right:24px; } }
+/* A block's menu while editing: glass, by the block */
+#hm-menu-shade { position:fixed; inset:0; z-index:10001; }
+/* While a block's menu is up: that block in focus, lifted; the rest of Home falls back (as the iPhone's long press) */
+#hb-list > .hb, #more-learning .ml-tile { transition:opacity .22s ease, filter .22s ease, scale .22s cubic-bezier(.32,1.22,.5,1); }
+#hb-list.hm-focus > .hb:not(.hb-peek):not(:has(.hb-peek)) { opacity:.32; filter:saturate(.6); }
+#hb-list.hm-focus .ml-tiles:has(.hb-peek) > .ml-tile:not(.hb-peek) { opacity:.32; filter:saturate(.6); }
+#hb-list.hm-focus .hb-peek { scale:1.02; filter:drop-shadow(0 14px 26px rgba(0,0,0,.16)); }
+#hm-menu { position:fixed; z-index:10002; width:min(300px, calc(100vw - 24px)); padding:14px; border-radius:24px; background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:var(--shadow-pop), var(--glass-edge); color:var(--t1); }
+.hm-menu-t { font:800 16px var(--ui-font); padding:0 4px 10px; }
+.hm-menu-note { font:500 13px/1.4 var(--ui-font); color:var(--t2); padding:0 4px; margin:2px 0 4px; }
+.hm-sizes { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+.hm-sizes button { display:flex; flex-direction:column; align-items:center; gap:7px; padding:12px 8px 10px; border:2px solid transparent; border-radius:16px; background:color-mix(in srgb, var(--card) 85%, transparent); font:700 13px var(--ui-font); color:var(--t2); cursor:pointer; }
+.hm-sizes button.on { border-color:var(--t1); color:var(--t1); }
+.szp { display:grid; gap:3px; width:64px; height:44px; }
+.szp i, .szp b, .szp u { display:block; border-radius:5px; background:var(--c-chumash); }
+.szp-grid { grid-template-columns:1fr 1fr; }
+.szp-grid i:nth-child(2) { background:var(--c-tehillim); } .szp-grid i:nth-child(3) { background:var(--c-tanya); } .szp-grid i:nth-child(4) { background:var(--c-rambam); }
+.szp-row { grid-template-columns:repeat(4,1fr); align-content:center; }
+.szp-row i { height:16px; border-radius:4px; }
+.szp-row i:nth-child(2) { background:var(--c-tehillim); } .szp-row i:nth-child(3) { background:var(--c-tanya); } .szp-row i:nth-child(4) { background:var(--c-rambam); }
+.szp-lines { align-content:center; gap:5px; }
+.szp-lines b { height:6px; width:60%; background:var(--t1); opacity:.7; border-radius:3px; }
+.szp-lines u { height:5px; background:var(--t3); opacity:.5; border-radius:3px; }
+.szp-half { grid-template-columns:1fr 1fr; }
+.szp-half i { background:var(--t1); opacity:.75; border-radius:8px; }
+.szp-half i.o { background:none; box-shadow:inset 0 0 0 1.5px var(--t3); opacity:.6; }
+.szp-wide i { background:var(--t1); opacity:.75; border-radius:8px; }
+.hm-menu-row { display:flex; align-items:center; gap:10px; width:100%; padding:13px 6px; margin-top:2px; border:none; border-top:1px solid color-mix(in srgb, var(--t3) 22%, transparent); background:none; font:700 15px var(--ui-font); color:var(--t1); cursor:pointer; text-align:left; }
+.hm-menu-row small { margin-left:auto; font:500 13px var(--ui-font); color:var(--t3); }
+.hm-menu-row.hm-menu-rm { color:var(--red); }
+.hm-menu-row:active { opacity:.6; }
+.hm-ask { display:flex; gap:8px; margin-top:12px; }
+.hm-ask button { flex:1; height:44px; border:none; border-radius:999px; font:700 15px var(--ui-font); cursor:pointer; }
+.hm-no { background:var(--card2); color:var(--t1); }
+.hm-yes { background:var(--btn, var(--ink)); color:var(--on-btn, var(--on-ink)); }
+/* Little pictures of the add-ons (shelf and gallery) */
+.hgp-shab { height:100%; border-radius:8px; background:#2B2546; display:flex; align-items:flex-end; padding:4px 6px; }
+.hgp-shab b { font:800 13px var(--title-font); color:#F6E9C8; }
+.hgp-days { height:100%; border-radius:8px; background:color-mix(in srgb, var(--gold) 20%, var(--card)); display:flex; align-items:baseline; gap:3px; padding:4px 6px; }
+.hgp-days b { font:800 15px var(--title-font); color:var(--gold); } .hgp-days span { font:700 8px var(--ui-font); color:var(--t2); }
+.hgp-siyum { height:100%; border-radius:8px; background:var(--c-rambam); padding:6px; display:flex; flex-direction:column; justify-content:space-between; }
+.hgp-siyum b { width:50%; height:6px; border-radius:3px; background:var(--on-rambam); opacity:.8; }
+.hgp-siyum span { height:4px; border-radius:2px; background:color-mix(in srgb, var(--on-rambam) 30%, transparent); } .hgp-siyum span i { display:block; width:60%; height:100%; border-radius:2px; background:var(--on-rambam); }
+.hgp-year { display:grid; grid-template-columns:repeat(9,1fr); gap:3px; align-content:center; height:100%; }
+.hgp-year i { aspect-ratio:1; border-radius:50%; background:color-mix(in srgb, var(--t3) 25%, var(--card)); } .hgp-year i.f { background:var(--gold); }
+/* Editing Home, as on the iPhone: the blocks wiggle, a − on a corner, Apple's corner handle for sizes */
+.hm-arr #app-head, .hm-arr #day-chips, .hm-arr #hm-open { display:none !important; }
+@media (max-width:999px) { .hm-arr .tabbar, .hm-arr #main-app::after { display:none !important; } }
+#hm-top { position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; gap:12px; margin:-20px -20px 14px; padding:calc(var(--sat) + 10px) 14px 16px; pointer-events:none;
+  background:linear-gradient(to bottom, var(--bg) 0, var(--bg) calc(100% - 22px), color-mix(in srgb, var(--bg) 0%, transparent)); }
+#hm-top > * { pointer-events:auto; }
+#hm-top .hm-plus, #hm-top .hm-done { border:none; cursor:pointer; background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:0 2px 12px rgba(0,0,0,.12), var(--glass-edge); color:var(--t1); }
+#hm-top .hm-plus { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; padding:0; }
+#hm-top .hm-done { height:42px; padding:0 20px; border-radius:999px; font:800 15px var(--ui-font); }
+#hm-top .hm-hint { flex:1; min-width:0; text-align:center; pointer-events:none; line-height:1.25; }
+#hm-top .hm-hint b { display:block; font:800 15px var(--ui-font); color:var(--t1); }
+#hm-top .hm-hint span { display:block; font:600 12px var(--ui-font); color:var(--t3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@keyframes hbWiggle { 0% { rotate:-.32deg; } 50% { rotate:.32deg; } 100% { rotate:-.32deg; } }
+@keyframes hbWiggleS { 0% { rotate:-1.1deg; } 50% { rotate:1.1deg; } 100% { rotate:-1.1deg; } }
+.hm-arr #hb-list > .hb { position:relative; animation:hbWiggle .36s ease-in-out var(--wd, 0ms) infinite; transform-origin:50% 50%; outline:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.hm-arr #more-learning .ml-tile { animation:hbWiggleS .34s ease-in-out infinite; position:relative; }
+.hm-arr #more-learning .ml-tile:nth-child(2n) { animation-delay:-.17s; }
+.hm-arr #hb-list > .hb:focus-visible { outline:2px solid var(--t1); outline-offset:6px; border-radius:var(--r-l); }
+@media (prefers-reduced-motion: reduce) { .hm-arr #hb-list > .hb, .hm-arr #more-learning .ml-tile { animation:none; } }
+.hm-arr #hb-list > .hb.hb-lift { animation:none; z-index:40; filter:drop-shadow(0 18px 28px rgba(0,0,0,.22)); transition:filter .15s; }
+.hm-arr #hb-list > .hb.hb-lift .ml-tile { animation:none; }
+.hm-arr #hb-list > .hb:not(:first-child) { margin-top:16px; }
+.hm-arr #hb-list > .hb > :not(.hb-ctl):not(.hb-rs):not(.hb-ph) { margin-top:0 !important; }
+.hm-arr #hb-list > .hb #week-strip { margin-bottom:0; padding-left:14px; }
+.hm-arr #hb-list > .hb .ml-label { padding-left:22px; }
+.hm-arr #hb-list > .hb #tiles-wrap { overflow:visible; padding-top:0; }
+.hm-arr #hb-list > .hb .ml-label button { visibility:hidden; }
+.hm-arr .hb-ctl { position:absolute; inset:0; pointer-events:none; z-index:5; }
+.hm-arr .hb-hide { position:absolute; left:-8px; top:-8px; width:26px; height:26px; border-radius:50%; border:none; padding:0; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
+  background:color-mix(in srgb, var(--t2) 78%, transparent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); color:var(--bg); box-shadow:0 1px 4px rgba(0,0,0,.2); }
+.hm-arr .hb-hide::after, .hm-arr .hb-size::after { content:''; position:absolute; inset:-9px; }
+/* The size button: bottom right of what comes in sizes, glass, so sizes are plain to see */
+.hm-arr .hb-size { position:absolute; right:-6px; bottom:-6px; width:32px; height:32px; border-radius:50%; border:none; padding:0; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
+  background:var(--glass); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); color:var(--t1); box-shadow:0 2px 8px rgba(0,0,0,.18), var(--glass-edge); }
+/* A press while editing: the block gives a little, then lifts */
+.hm-arr #hb-list > .hb.hb-press { scale:.98; }
+.hm-arr .hb-ph { padding:11px 16px; border-radius:var(--r-m); background:color-mix(in srgb, var(--card) 70%, transparent); border:1.5px dashed color-mix(in srgb, var(--t3) 40%, transparent); }
+.hm-arr .hb-ph b { display:block; font:800 15px var(--ui-font); color:var(--t1); }
+.hm-arr .hb-ph span { display:block; margin-top:1px; font:500 13px var(--ui-font); color:var(--t3); }
+.hm-arr .hm-chitas-small .stile-t p:first-child { font-size:13px; }
+.hm-arr #tab-learn { padding-bottom:150px !important; }
+/* The gallery (+): what's hidden, each as a little picture of itself */
+#hm-gallery .hg-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+#hm-gallery .hg-card { position:relative; display:flex; flex-direction:column; gap:10px; padding:12px; border:none; border-radius:var(--r-m); background:color-mix(in srgb, var(--card) 82%, transparent); text-align:left; cursor:pointer; font:inherit; color:var(--t1); }
+#hm-gallery .hg-pic { display:block; height:64px; border-radius:14px; background:var(--bg); padding:10px; overflow:hidden; }
+#hm-gallery .hg-t b { display:block; font:800 14px var(--ui-font); }
+#hm-gallery .hg-t small { display:block; margin-top:2px; font:500 12px/1.3 var(--ui-font); color:var(--t3); }
+#hm-gallery .hg-add { position:absolute; right:8px; top:8px; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:var(--ink); color:var(--on-ink); font:800 16px/1 var(--ui-font); }
+#hm-gallery .hg-none { font:500 14px/1.4 var(--ui-font); color:var(--t2); padding:4px 2px; }
+#hm-gallery .hg-lbl { margin:22px 0 8px; }
+#hm-gallery .hm-style { margin:0; }
+#hm-gallery .hg-note { margin:6px 2px 0; font:500 12.5px/1.4 var(--ui-font); color:var(--t3); }
+#hm-gallery .hg-reset { display:block; margin:22px auto 4px; padding:8px 12px; border:none; background:none; font:600 14px var(--ui-font); color:var(--t2); cursor:pointer; }
+#hm-gallery .hg-reset-ask { margin:20px 0 4px; padding:14px; border-radius:var(--r-m); background:color-mix(in srgb, var(--card) 82%, transparent); }
+#hm-gallery .hg-reset-ask p { font:500 14px/1.4 var(--ui-font); color:var(--t1); }
+#hm-gallery .hg-reset-ask div { display:flex; gap:8px; margin-top:12px; }
+#hm-gallery .hg-reset-ask button { flex:1; height:42px; border:none; border-radius:999px; font:700 14px var(--ui-font); cursor:pointer; }
+#hm-gallery .hg-cancel { background:var(--card2); color:var(--t1); }
+#hm-gallery .hg-yes { background:var(--btn, var(--ink)); color:var(--on-btn, var(--on-ink)); }
+/* The little pictures */
+.hgp-week { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+.hgp-week i { display:flex; flex-direction:column; align-items:center; gap:4px; font-style:normal; }
+.hgp-week b { font:700 8px var(--ui-font); color:var(--t3); }
+.hgp-week u { width:14px; height:14px; border-radius:50%; border:3px solid; border-color:var(--c-chumash) var(--c-tehillim) var(--c-tanya) var(--c-rambam); }
+.hgp-friends { display:flex; gap:8px; padding-top:6px; }
+.hgp-friends u { width:30px; height:30px; border-radius:50%; border:4px solid; border-color:var(--c-chumash) var(--c-tehillim) var(--c-tanya) var(--c-rambam); }
+.hgp-review { display:flex; align-items:center; gap:8px; height:100%; }
+.hgp-review u { width:24px; height:24px; border-radius:7px; background:var(--c-chumash); flex:none; }
+.hgp-review span { flex:1; display:flex; flex-direction:column; gap:5px; }
+.hgp-review b { height:6px; border-radius:3px; background:var(--t3); opacity:.5; }
+.hgp-review b + b { width:60%; opacity:.3; }
+.hgp-review i { width:30px; height:16px; border-radius:999px; background:var(--ink); }
+.hgp-hy { display:flex; flex-direction:column; gap:6px; }
+.hgp-hy b { width:55%; height:7px; border-radius:3px; background:var(--t1); opacity:.7; }
+.hgp-hy span { height:5px; border-radius:3px; background:var(--t3); opacity:.45; }
+.hgp-more { display:grid; grid-template-columns:1fr 1fr; gap:6px; height:100%; }
+.hgp-more u { border-radius:8px; background:color-mix(in srgb, var(--c) 22%, var(--card)); border-top:3px solid var(--c); }
 .ml-r { display:flex; align-items:center; gap:14px; width:100%; padding:13px 16px; background:none; border:none; font-family:inherit; text-align:left; color:var(--t1); cursor:pointer; }
 .ml-r + .ml-r { border-top:1px solid var(--border); }
 .ml-bar { width:4px; align-self:stretch; border-radius:2px; flex-shrink:0; }
@@ -2333,8 +2540,6 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <span id="day-note"></span>
       </div>
 
-      <!-- The last 7 days: tap a day to read it or catch up -->
-      <div id="week-strip"></div>
 
       <!-- What's done, in words (for screen readers; the rings and tiles show it) -->
       <div id="progress-card" class="sr-only" aria-live="polite">
@@ -2343,6 +2548,13 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <p id="progress-sub"></p>
       </div>
 
+      <!-- Actual sections -->
+      <!-- Home is in blocks (.hb), each one a person can move, size or hide: js/home-layout.js.
+           Things that show only when they matter (the dedication, the Omer, Welcome back…) go with Chitas. -->
+      <div id="hb-list">
+      <!-- The last 7 days: tap a day to read it or catch up -->
+      <div class="hb" data-hb="week"><div id="week-strip"></div></div>
+      <div class="hb" data-hb="chitas">
       <!-- API error -->
       <div id="api-error" style="display:none;background:color-mix(in srgb, var(--red) 8%, transparent);border:1px solid color-mix(in srgb, var(--red) 25%, transparent);border-radius:var(--r-m);padding:12px 16px;margin-bottom:16px;gap:10px;align-items:flex-start;color:var(--red);">
         <svg width="18" height="18" viewBox="0 0 24 24" style="flex-shrink:0;margin-top:1px;"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.8" fill="none"/><line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16" r="1" fill="currentColor"/></svg>
@@ -2355,7 +2567,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <button onclick="goToDay(0)" style="padding:0;background:none;border:none;color:var(--gold);font-size:var(--fs-2);font-weight:600;">Back to today</button>
       </div>
 
-      <!-- Skeleton loaders -->      <!-- Skeleton loaders -->
+      <!-- Skeleton loaders -->
       <span id="hebcal-link" style="display:none;"></span>
       <div id="skeletons" class="group" style="opacity:.5;">
         <div class="lrow"><div class="lrow-ic"></div><div class="lrow-t"><p>&nbsp;</p><p>&nbsp;</p></div></div>
@@ -2364,28 +2576,30 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
         <div class="lrow"><div class="lrow-ic"></div><div class="lrow-t"><p>&nbsp;</p><p>&nbsp;</p></div></div>
       </div>
 
-      <!-- Actual sections -->
       <div id="tiles-wrap"><div id="sections-list" class="tiles4" style="display:none;"></div></div>
       <!-- The day's dedication, when someone sponsored it (/sponsor/, api/dedication.js): a plaque under the four -->
       <div id="dedication" hidden></div>
       <!-- Nittel Nacht evening only: a game of chess (_nittelCard) -->
       <button type="button" id="nittel-card" hidden onclick="openNittel()"></button>
-      <!-- Learning with: friends' rings for today (js/learning-with.js), or, rarely, an invitation to start (_lwAsk) -->
-      <div id="lw-ask" hidden></div>
-      <div id="lw-row" hidden></div>
       <p id="day-readonly" style="display:none;"></p>
       <div id="omer" style="display:none;"></div>
-      <div id="review-ready" style="display:none;"></div>
       <div id="welcome-back" style="display:none;"></div>
       <div id="rem-nudge" style="display:none;"></div>
-
-      <!-- A few lines of today's Hayom Yom (tap to read it all) -->
-      <button id="thought" onclick="openExtraReader('hayomYom')" style="display:none;"></button>
       <!-- Friday: the week's Shnayim Mikra, for those who added it, until it's learned -->
       <button id="smk-card" onclick="openExtraReader('shnayimMikra')" style="display:none;"></button>
+      </div>
+      <!-- Learning with: friends' rings for today (js/learning-with.js), or, rarely, an invitation to start (_lwAsk) -->
+      <div class="hb" data-hb="friends"><div id="lw-ask" hidden></div><div id="lw-row" hidden></div></div>
+      <div class="hb" data-hb="review"><div id="review-ready" style="display:none;"></div></div>
+
+      <!-- A few lines of today's Hayom Yom (tap to read it all) -->
+      <div class="hb" data-hb="hayomYom"><button id="thought" onclick="openExtraReader('hayomYom')" style="display:none;"></button></div>
 
       <!-- More learning (beta): a small tile for each (its colour, name, today's piece, and a box to mark it) -->
-      <div id="more-learning" style="display:none;"></div>
+      <div class="hb" data-hb="more"><div id="more-learning" style="display:none;"></div></div>
+      </div>
+      <!-- Edit Home: a quiet link at the foot of Home (or hold any block) (js/home-layout.js) -->
+      <button type="button" id="hm-open" onclick="openArrangeHome()">Edit Home</button>
 
 
     </div>
@@ -2621,6 +2835,8 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
 <script src="/js/learning-stats.js"></script>
 <script src="/js/day-note.js"></script>
 <script src="/js/more-learning.js"></script>
+<script src="/js/home-layout.js"></script>
+<script src="/js/home-addons.js"></script>
 <script>
   // A file above can fail to arrive: a weak connection with no saved copy on
   // the phone, or the server busy for a moment (right while a new version
@@ -2636,7 +2852,7 @@ window._fsLive = { db, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimesta
     'tanya-split': 'tanyaApplySplits', 'rambam-names': 'rambamBookNames', reminders: 'reminderNudge',
     'account-merge': 'mergeGuestIntoAccount', 'learning-data': 'RAMBAM_BOOK_SPANS',
     'learning-stats': 'hebMonthSpelling', 'day-note': 'dayNote', 'more-learning': 'hebNumeral',
-    kapitel: 'openKapitel', 'rambam-words': '_rbMark'
+    kapitel: 'openKapitel', 'rambam-words': '_rbMark', 'home-layout': 'homeLayout', 'home-addons': 'homeAddonsDraw'
   };
   window.__jsMissing = function () {
     return Object.keys(window.__jsFiles).filter(function (f) {
@@ -6780,7 +6996,8 @@ function _sendPlaces() {
 const _PREF_KEYS = ['chitas_lang_chumash', 'chitas_lang_tehillim', 'chitas_lang_tanya', 'chitas_lang_rambam', 'hayomYomLang',
   'chitas_chumash_translation', 'chitas_tehillim_translation', 'chitas_chumash_rashi', 'chitas_chumash_guide', 'chitas_rambam_guide',
   'chitas_rambam_parts', 'chitas_tip_guide', 'chitas_smk_friday',
-  'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates'];
+  'chitas_tanya_nikud', 'chitas_tanya_guide', 'chitas_daf_commentary', 'chitas_omer_lang', 'chitas_cal_dates',
+  'chitas_home_layout', 'chitas_shabbos_place'];   // how you arranged Home, and where you are for Shabbos times (js/home-layout.js, js/home-addons.js)
 const _isPrefKey = k => _PREF_KEYS.includes(k) || /^chitas_lang_extra_[A-Za-z]+$/.test(k);
 var _prefsOut = {}, _prefsTimer = null;
 function _prefsKnown() { try { return JSON.parse(localStorage.getItem('chitas_prefs_known') || '{}') || {}; } catch { return {}; } }
@@ -6836,6 +7053,7 @@ window._cloudPrefsIn = p => {
   }
   if (moved) try { localStorage.setItem('chitas_prefs_known', JSON.stringify(known)); } catch {}
   if (came.length) setTimeout(() => _redrawForPrefs(came), 50);
+  if (came.includes('chitas_home_layout') || came.includes('chitas_shabbos_place')) try { localStorage.removeItem('chitas_shabbos_cache'); homeLayoutApply(); } catch {}
   _thMoveToOurs();
   // Newer here than in the account (or not there yet): send
   for (const k in known) if (_isPrefKey(k) && (known[k].t || 0) > ((p[k] && p[k].t) || 0)) _prefsOut[k] = known[k];
@@ -11063,6 +11281,7 @@ async function _resetProgressNow() {
 // ════════════════════════════════════════════════════════════════════
 // ── TABS ──────────────────────────────────────────────────────────────────────
 function switchTab(id) {
+  if (window._hmArr && id !== 'learn') try { closeArrangeHome(); } catch (e) {}   // leaving Home ends arranging
   // On a computer the pane's Today / Progress / you are there while reading: they close the reader
   if (document.documentElement.classList.contains('reader-open') && document.getElementById('chabad-panel')?.style.display !== 'none' && window.matchMedia?.('(min-width:1000px)').matches) _closeReaderNow();
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
@@ -11447,6 +11666,7 @@ function _renderExtraTrackCards(iso, isToday) {
           : (on ? '<span class="check on" aria-label="Learned">' + tick + '</span>' : ''))
         + '</div><div class="ml-tile-t"><span class="ml-n" id="ml-name-' + id + '">' + def.label + '</span><span class="ml-p" id="extra-sub-' + id + '">&nbsp;</span></div></div>';
     }).join('') + '</div>';
+  try { _hbTiles(); } catch (e) {}   // Big ones first (Arrange Home)
   ids.forEach(id => _loadExtraSubtitle(id));
 }
 
