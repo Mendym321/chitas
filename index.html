@@ -1607,10 +1607,11 @@ a.rs-src.active { background:color-mix(in srgb, var(--c-chumash) 18%, transparen
 .ts-src { text-decoration:underline dotted color-mix(in srgb, var(--c-tanya) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .ts-src.active { background:color-mix(in srgb, var(--c-tanya) 16%, transparent); border-radius:3px; }
 /* (in another reader, Sefer HaMitzvos or Hayom Yom, the line takes that reader's colour) */
-.sm-digest .ts-src, .sm-where .ts-src, .hy-en .ts-src, .hy-he .ts-src { text-decoration-color:color-mix(in srgb, var(--rc, var(--c-tanya)) 85%, transparent); }
+.sm-digest .ts-src, .sm-where .ts-src, .hy-en .ts-src, .hy-he .ts-src, .lt-body .ts-src { text-decoration-color:color-mix(in srgb, var(--rc, var(--c-tanya)) 85%, transparent); }
 .ts-tag { font-size:.78em; color:var(--t2); white-space:nowrap; }
 .ts-tags { font-size:.78em; color:var(--t2); }
 .ts-tags .ts-src { white-space:nowrap; }
+.lt-body .lt-tags { font-family:'Frank Ruhl Libre','Noto Serif Hebrew',serif; font-size:.72em; }
 .tz-he .ts-tag { font-size:.72em; }
 .rs-en { font-size:.86em; }
 #rambam-note-popup.rn-rashi .rn-he p { font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; font-size:1.2rem; line-height:1.65; }   /* as the Chumash reader's Rashi */
@@ -12559,6 +12560,36 @@ function _ltHtml(raw) {
   }).replace(/<b>/g, '<span class="lt-em">').replace(/<\/b>/g, '</span>');
 }
 
+// Kehot's "Sources and References" (מראי מקומות) for a maamar, as small tappable tags right after the
+// maamar's own words (data/lt-sources/<maamar>.json, from tools/generate-lt-sources.mjs, which keeps only
+// whole citations Sefaria has, a verse only when it has the words). None for the maamar: plain text.
+function _ltSources(ref) {
+  return fetch('/data/lt-sources/' + encodeURIComponent(ref.replace(/[, ]+/g, '_')) + '.json').then(r => r.ok ? r.json() : null).catch(() => null);
+}
+// Where words end in the HTML as shown (tags skipped), or -1
+function _wordsEnd(html, words, he) {
+  // (a ' or " is shown as &#39; / &quot;, which the search sees as one mark)
+  const got = _rbMark(html, String(words).replace(/["']/g, '\u00B7'), he, 0, '\uE020');
+  if (!got) return -1;
+  let out = '', i = 0, end = -1;
+  for (;;) {
+    const st = got.indexOf('\uE020', i);
+    if (st < 0) { out += got.slice(i); break; }
+    const cl = got.indexOf('</span>', st);
+    out += got.slice(i, st) + got.slice(st + 1, cl); end = out.length; i = cl + 7;
+  }
+  return out === html ? end : -1;
+}
+function _ltSrcMark(html, src, p) {
+  (src?.p || []).filter(x => x[0] === p).forEach(([, words, cites]) => {
+    const at = _wordsEnd(html, words, true);
+    if (at < 0) return;
+    const links = cites.map(([ref, label, see]) => _tanyaSrcLink(escapeHtml((see ? 'ראה ' : '') + label), ref, null, see ? '' : words, false));
+    html = html.slice(0, at) + ' <span class="ts-tags lt-tags">(' + links.join(' · ') + ')</span>' + html.slice(at);
+  });
+  return html;
+}
+
 async function _ltOpen(i) {
   const piece = window._ltWeek, m = piece?.list[i];
   if (!m) return;
@@ -12573,10 +12604,12 @@ async function _ltOpen(i) {
   document.getElementById('chabad-panel-sub').textContent = 'Parshas ' + parshaSpelling(piece.parsha);
   const back = '<button type="button" class="lt-back" onclick="_ltBack()">‹ The week\'s maamarim</button>';
   try {
-    const res = await fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(m.ref) + '?context=0&commentary=0&lang=he')
-      .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)));
+    const [res, src] = await Promise.all([fetch('https://www.sefaria.org/api/texts/' + encodeURIComponent(m.ref) + '?context=0&commentary=0&lang=he')
+      .then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))), _ltSources(m.ref)]);
     if (!_readerShows(sid, iso)) return;
-    const paras = (Array.isArray(res.he) ? res.he.flat(Infinity) : [res.he]).map(_ltHtml).filter(Boolean);
+    // (each paragraph with its sources: Sefaria's paragraph numbers, before empty ones are dropped; not the subject line)
+    const paras = (Array.isArray(res.he) ? res.he.flat(Infinity) : [res.he]).map(_ltHtml)
+      .map((h, k) => !h || /^<small>\(.*\)<\/small>$/.test(h) ? h : _ltSrcMark(h, src, k + 1)).filter(Boolean);
     if (!paras.length) throw new Error('No text for ' + m.ref);
     if (loadEl) loadEl.style.display = 'none';
     // Set like the printed sefer: running head, the parsha, the maamar's subject line, bold openings,

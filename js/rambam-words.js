@@ -18,14 +18,22 @@ function _rbMark(html, phrase, he, id, open) {
     if (/\s/.test(c)) return ' ';
     return c.replace(/[\u2018\u2019\u02BC`]/g, "'").toLowerCase();
   };
-  let vis = '';
+  let vis = '', drop = false;
   const map = [];
+  const gap = at => { if (vis && !vis.endsWith(' ')) { vis += ' '; map.push(at); } };
   for (let i = 0; i < html.length; i++) {
     const c = html[i];
     if (c === '<') {
       // a translator's note number is a button: skipped whole
       if (html.startsWith('<button', i)) { const e = html.indexOf('</button>', i); i = e < 0 ? html.length : e + 8; }
-      else { const e = html.indexOf('>', i); i = e < 0 ? html.length : e; }
+      // (Likkutei Torah: a printed page number is skipped whole, and the drop-cap first word is a word of its own)
+      else if (html.startsWith('<span class="lt-pg"', i)) { const e = html.indexOf('</span>', i); gap(i); i = e < 0 ? html.length : e + 6; }
+      else {
+        const e = html.indexOf('>', i);
+        if (drop && html.startsWith('</span>', i)) { drop = false; gap(i); }
+        if (html.startsWith('<span class="lt-drop"', i)) drop = true;
+        i = e < 0 ? html.length : e;
+      }
       continue;
     }
     if (c === '&') { const e = html.indexOf(';', i); if (e > i && e - i < 10) { vis += '\u00B7'; map.push(i); i = e; continue; } }
