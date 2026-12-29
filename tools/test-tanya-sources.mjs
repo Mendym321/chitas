@@ -1,10 +1,12 @@
 /**
- * Browser test: the Tanya's quotes are tappable. Likkutei Amarim 41, paragraphs
- * 1–11 (Sefaria's real text, tools/fixtures/tanya-41.json), with the quotes'
- * sources from data/tanya-sources. Checks that each quote of the day gets its
- * dotted line in the Hebrew (and in the English where it's tied), that a tap
- * opens the verse in the source pop-up, that the guide's pieces get them too,
- * and that Hebrew-only and English-only show only their own.
+ * Browser test: the Tanya's sources, as Rashi's in the Chumash. Likkutei Amarim 41,
+ * paragraphs 1–11 (Sefaria's real text, tools/fixtures/tanya-41.json), with the
+ * sources from data/tanya-sources. Checks that each quote of the day has its source
+ * right after it, small, "(ירמיה כג, כד)", in the Hebrew, and in the English where
+ * tied; that a translator's note that's only a citation shows as its source in place
+ * of its number; that a tap opens the verse in the source pop-up; that a source named
+ * inside a note is tappable there; that the guide's pieces get them too; and that
+ * Hebrew-only and English-only show only their own.
  *
  * Run:  cd tools && npm run test:tanyasrc
  */
@@ -16,7 +18,7 @@ import { chromium } from 'playwright';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const FIX = JSON.parse(await readFile(new URL('./fixtures/tanya-41.json', import.meta.url), 'utf8'));
-const SRC = JSON.parse(await readFile(new URL('../data/tanya-sources/likkutei-amarim.json', import.meta.url), 'utf8'))['41'];
+const SRC = JSON.parse(await readFile(new URL('../data/tanya-sources/likkutei-amarim.json', import.meta.url), 'utf8'))['41'].s;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf' };
 const server = createServer(async (req, res) => {
   const path = decodeURIComponent(req.url.split('?')[0]);
@@ -82,15 +84,23 @@ async function openTanya(lang) {
   await page.waitForSelector('#native-reader-content .tz-p', { timeout: 10000 });
   await sleep(400);
 }
-const marks = () => page.$$eval('#native-reader-content .ts-src', els => els.map(e => ({ he: !!e.closest('.tz-he'), text: e.textContent, ref: e.dataset.ref })));
+const marks = () => page.$$eval('#native-reader-content .ts-src', els => els.map(e => ({ he: !!e.closest('.tz-he'), text: e.textContent, ref: e.dataset.ref,
+  tag: e.classList.contains('ts-tag'), before: (e.previousSibling?.textContent || '').trimEnd().slice(-1) })));
 const today = SRC.filter(x => x.p <= 11);
-const NQ = s => s.replace(/[\u0591-\u05BD\u05BF-\u05C7]/g, '');
 
 console.log('Hebrew and English');
 await openTanya('both');
 let m = await marks();
-ok('each of the day\'s quotes has its line in the Hebrew', m.filter(x => x.he).map(x => [NQ(x.text), x.ref]), today.filter(x => x.he).map(x => [x.he, x.ref]));
-ok('and in the English (tied to the Hebrew, or by Kehot\'s footnote)', m.filter(x => !x.he).map(x => [x.text, x.ref]).sort(), today.filter(x => x.en).map(x => [x.en, x.ref]).sort());
+ok('each of the day\'s quotes has its source after it in the Hebrew, by its Hebrew name', m.filter(x => x.he).map(x => [x.text, x.ref]), today.filter(x => x.he).map(x => ['(' + x.hl + ')', x.ref]));
+ok('right after the quote\'s closing ״', m.filter(x => x.he).every(x => x.before === '\u05F4'), true);
+ok('all of them small tags (no underlined sentence)', m.every(x => x.tag), true);
+const enRefs = m.filter(x => !x.he).map(x => x.ref);
+ok('the English quotes have their sources too', today.filter(x => x.en).every(x => enRefs.includes(x.ref)), true);
+ok('in English names', m.find(x => !x.he && x.ref === 'Jeremiah 23:24')?.text, '(Yirmiyahu 23:24)');
+ok('each English source once after its quote (the note\'s and the quote\'s not both)', enRefs.filter(r => r === 'Jeremiah 23:24').length, 1);
+const nums = await page.$$eval('#native-reader-content .tanya-fn', els => els.map(e => e.textContent));
+const notes = await page.evaluate(() => window._tanyaData.notes);
+ok('a note that\'s only a citation has no number left', notes.some((t, i) => t === 'Jeremiah 23:24.' && nums.includes(String(i + 1))), false);
 ok('the text itself is unchanged', await page.$eval('#native-reader-content', el => el.textContent.replace(/[\u0591-\u05C7]/g, '').includes('הלא את השמים ואת הארץ אני מלא')), true);
 
 // A tap: the verse itself, in the pop-up
@@ -104,13 +114,24 @@ await page.screenshot({ path: '/tmp/tanya-src-popup.png' });
 await page.mouse.click(10, 300);
 ok('a tap elsewhere closes it', await page.$eval('#rambam-note-popup', el => getComputedStyle(el).display), 'none');
 
+// A note that names a source among other words: the source tappable inside the note
+const zi = notes.findIndex(t => /Zohar III:108a/.test(t));
+const zb = await page.$('.tanya-fn[aria-label="Note ' + (zi + 1) + '"]');
+await zb.scrollIntoViewIfNeeded(); await sleep(400);
+await zb.click(); await sleep(200);
+const inNote = await page.$$eval('#rambam-note-popup .ts-src', els => els.map(e => [e.textContent, e.dataset.ref]));
+ok('a source inside a note is tappable', inNote, [['Zohar III:108a', 'Zohar, Behar 1:3-4:13']]);
+await page.click('#rambam-note-popup .ts-src'); await sleep(300);
+ok('and opens it, by its page in the printed Zohar', await page.$eval('#rambam-note-popup', el => [getComputedStyle(el).display !== 'none', el.querySelector('.rn-label')?.textContent]), [true, 'Zohar III, 108a']);
+await page.mouse.click(10, 300);
+
 console.log('Hebrew only, English only');
 await openTanya('he');
 m = await marks();
-ok('Hebrew only: the Hebrew lines', [m.length, m.every(x => x.he)], [today.filter(x => x.he).length, true]);
+ok('Hebrew only: the Hebrew sources', [m.length, m.every(x => x.he)], [today.filter(x => x.he).length, true]);
 await openTanya('en');
 m = await marks();
-ok('English only: the English lines', [m.length, m.every(x => !x.he)], [today.filter(x => x.en).length, true]);
+ok('English only: only English sources', [m.length > 0, m.every(x => !x.he)], [true, true]);
 
 console.log('The guide\'s pieces');
 // The guide cuts the text into its own pieces (plain text): the lines are found there too
@@ -126,7 +147,7 @@ await page.waitForFunction(() => window._tanyaData?.guide, null, { timeout: 8000
 await sleep(400);
 m = await marks();
 const heGot = m.filter(x => x.he).map(x => x.ref);
-ok('the guide\'s Hebrew gets the lines (a quote cut by a piece\'s end stays plain)', heGot.every(r => today.some(t => t.ref === r)) && heGot.length >= today.filter(x => x.he).length - 1, true);
+ok('the guide\'s Hebrew gets the sources (a quote cut by a piece\'s end has none)', heGot.every(r => today.some(t => t.ref === r)) && heGot.length >= today.filter(x => x.he).length - 1, true);
 
 ok('no errors on the page', errors, []);
 await browser.close(); server.close();

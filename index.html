@@ -1601,9 +1601,13 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 a.rs-src { color:inherit; text-decoration:underline dotted color-mix(in srgb, var(--c-chumash) 90%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; -webkit-tap-highlight-color:transparent; }
 a.rs-src.active { background:color-mix(in srgb, var(--c-chumash) 18%, transparent); border-radius:3px; }
 .rs-br { font-size:.8em; color:var(--t2); }
-/* Tanya's quotes: the words the Alter Rebbe quotes get a dotted line in Tanya's colour; tap for the source itself */
-.ts-src { text-decoration:underline dotted color-mix(in srgb, var(--c-tanya) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:5px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+/* Tanya's sources, as Rashi's in the Chumash: where a quote is from, small, right after it, "(Yirmiyahu 23:24)",
+   "(ירמיה כג, כד)", with a dotted line in Tanya's colour; tap for the source itself. In a translator's note the
+   sources it names get the same line */
+.ts-src { text-decoration:underline dotted color-mix(in srgb, var(--c-tanya) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .ts-src.active { background:color-mix(in srgb, var(--c-tanya) 16%, transparent); border-radius:3px; }
+.ts-tag { font-size:.78em; color:var(--t2); white-space:nowrap; }
+.tz-he .ts-tag { font-size:.72em; }
 .rs-en { font-size:.86em; }
 #rambam-note-popup.rn-rashi .rn-he p { font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; font-size:1.2rem; line-height:1.65; }   /* as the Chumash reader's Rashi */
 #rambam-note-popup .rn-about { font-size:var(--fs-1); line-height:1.45; color:var(--t3); margin:-2px 0 8px; }
@@ -8570,6 +8574,8 @@ async function _showSource(e, a) {
   const popup = document.getElementById('rambam-note-popup');
   if (!popup) return;
   if (a.classList.contains('active')) { _hideRambamNote(); return; }
+  // (a source named in a translator's note: the bubble stays by the note's number)
+  const anchor = a.closest('#rambam-note-popup') ? document.querySelector('.tanya-fn.active') || a : a;
   _hideRambamNote();
   a.classList.add('active');
   const ref = a.dataset.ref, label = a.dataset.label || a.textContent;
@@ -8582,7 +8588,7 @@ async function _showSource(e, a) {
   const foot = '<a class="rn-more" href="' + escapeHtml(href) + '" target="_blank" rel="noopener">Open in Sefaria ›</a>';
   popup.classList.add('rn-src');
   popup.innerHTML = head + '<p class="rn-text" style="color:var(--t3)">Loading…</p>';
-  _positionPopup(popup, a, 340);
+  _positionPopup(popup, anchor, 340);
   const flat = x => Array.isArray(x) ? x.flatMap(flat) : x ? [String(x)] : [];
   // Sefaria's text is HTML: keep bold and italics, drop the rest (and its footnotes)
   // A poem's lines (<br>) keep a space between them; a verse's section mark ({ס}, {פ}) is left out
@@ -8611,7 +8617,7 @@ async function _showSource(e, a) {
     if (!a.classList.contains('active')) return;
     popup.innerHTML = head + '<p class="rn-text">Couldn\'t load it just now.</p>' + foot;
   }
-  _positionPopup(popup, a, 340);
+  _positionPopup(popup, anchor, 340);
 }
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a.rb-src[data-ref], a.rs-src[data-ref], .ts-src[data-ref]');
@@ -9414,7 +9420,7 @@ function _renderTanyaContent() {
   _guideHas.tanya = [gd && (gd.intro || gd.recap || gd.summary) && 'summary', blocks.some(b => (b.heading && !b.always) || b.title) && 'heads'].filter(Boolean);
   const nikud = true;   // always with nekudos (the switch was taken out)
   const fixHe = h => nikud ? h : h.replace(/[֑-ֽֿ-ׇ]/g, '');
-  const fixEn = e => _tanyaNoteMarkers(e);
+  const fixEn = e => _tanyaNoteMarkers(e, d.notes, d.srcs);
 
   // Controls: language, then the guide switch
   let t = _langSeg(lang, "_setTanyaLang('LANG')")
@@ -9487,61 +9493,112 @@ function _renderTanyaContent() {
     + '<div id="reader-bottom-sentinel" style="height:1px;"></div>';
 }
 
-// Tanya's quotes, tappable. A verse or saying the Alter Rebbe quotes (״…״) gets a dotted line, and a tap
-// opens it where it comes from, in the source pop-up (_showSource), as with Rashi's sources. Which quote
-// is from where: data/tanya-sources/<part>.json, made by tools/generate-tanya-sources.mjs, which found
-// each quote's words, word for word, in its source: { chapter: [{ p, he, ref, en? }] }. The English quote
-// has `en` where Kehot's footnote beside it names the same place. A quote is found in the text as it's
-// shown (the guide's pieces too), vowels ignored; not found: left plain.
+// Tanya's sources, as Rashi's in the Chumash. After a verse or saying the Alter Rebbe quotes (״…״) comes
+// where it's from, small, "(ירמיה כג, כד)"; in the English "(Yirmiyahu 23:24)". A tap opens the source in
+// the source pop-up (_showSource). A translator's note that is only a citation ("Isaiah 40:8.") shows as that
+// source in place of its number; in the other notes, the sources they name are tappable inside the note.
+// Which is where: data/tanya-sources/<part>.json, made by tools/generate-tanya-sources.mjs, which found each
+// quote's words, word for word, in its source:
+//   { chapter: { s: [{ p, he?, ref, en?, hl?, lb? }], n: { noteKey: { c?: [ref, lb?], l: [[words, ref, lb?], …] } } } }
+// he/en: the quote's words, hl: the source's Hebrew name, lb: its English name where it isn't made from the ref
+// (the Zohar by its printed page); n: the notes, by their letters and numbers (noteKey). A quote is found in the
+// text as it's shown (the guide's pieces too), vowels ignored; not found: no source shown
 const _TANYA_SRC_FILES = [[/Likkutei_Amarim\.\d+$/, 'likkutei-amarim'], [/Shaar_HaYichud_VehaEmunah\.\d+$/, 'shaar-hayichud'],
   [/Iggeret_HaTeshuvah\.\d+$/, 'iggeret-hateshuvah'], [/Iggeret_HaKodesh\.\d+$/, 'iggeret-hakodesh'], [/Kuntres_Acharon\.\d+$/, 'kuntres-acharon']];
 const _tanyaSrcData = {};
 function _loadTanyaSources(slug) {
   const f = _TANYA_SRC_FILES.find(([re]) => re.test(slug || ''))?.[1];
-  if (!f) return Promise.resolve([]);
+  if (!f) return Promise.resolve(null);
   const ch = String(slug).match(/\.(\d+)$/)[1];
   const all = _tanyaSrcData[f] || (_tanyaSrcData[f] = fetch('/data/tanya-sources/' + f + '.json')
     .then(r => r.ok ? r.json() : {}).catch(() => { delete _tanyaSrcData[f]; return {}; }));
-  return all.then(d => d[ch] || []).catch(() => []);
+  return all.then(d => d[ch] || null).catch(() => null);
 }
-// What a source is called: "Tehillim 73:25", "Gemara, Berachos 61b", "Mishnah, Niddah 3:2", "Zohar, Pinchas"
-function _tanyaSrcName(ref) {
+// What a source is called: "Tehillim 73:25", "Gemara, Berachos 61b", "Mishnah, Niddah 3:2", "Zohar III, 152a"
+function _tanyaSrcName(ref, lb) {
   let m;
+  if (lb) return { label: lb, about: /^Zohar/.test(lb) ? 'The Zohar, the main book of Kabbalah' : undefined };
   if ((m = ref.match(/^Pirkei Avot (\d+):(\d+)/))) return { label: 'Pirkei Avos ' + m[1] + ':' + m[2], about: 'Ethics of the Fathers, in the Mishnah' };
   if ((m = ref.match(/^Mishnah (.+?) (\d+):(\d+)/))) return { label: 'Mishnah, ' + (MASECHTOS[m[1]] || m[1]) + ' ' + m[2] + ':' + m[3] };
+  if ((m = ref.match(/^Jerusalem Talmud (.+?) (\d+):(\d+)/))) return { label: 'Yerushalmi, ' + (MASECHTOS[m[1]] || m[1]) + ' ' + m[2] + ':' + m[3], about: 'The Talmud Yerushalmi' };
   if ((m = ref.match(/^Zohar, (.+?) \d/))) return { label: 'Zohar, ' + m[1], about: 'The Zohar, the main book of Kabbalah' };
+  if ((m = ref.match(/^Tikkunei Zohar (\d+[ab])/))) return { label: 'Tikkunei Zohar ' + m[1], about: 'Part of the Zohar' };
   if (/^Tikkunei Zohar/.test(ref)) return { label: 'Tikkunei Zohar', about: 'Part of the Zohar' };
-  if (/^Mishneh Torah, /.test(ref)) return { label: 'Rambam, ' + rambamBookNames(ref.replace(/^Mishneh Torah, /, '')) };
+  if (/^Mishneh Torah, /.test(ref)) return { label: 'Rambam, ' + rambamBookNames(ref.replace(/^Mishneh Torah, /, '').replace(/(\d+:\d+)-\d+$/, '$1')) };
+  if ((m = ref.match(/^Shulchan Arukh, (.+?) (\d+):(\d+)/))) return { label: 'Shulchan Aruch, ' + m[1].replace('Chayim', 'Chaim') + ' ' + m[2] + ':' + m[3] };
+  if ((m = ref.match(/^Sefer Etz Chaim (\d+):(\d+)/))) return { label: 'Etz Chaim ' + m[1] + ':' + m[2], about: 'The Arizal\'s teachings, written by Rabbi Chaim Vital' };
+  if ((m = ref.match(/^Pardes Rimmonim (\d+):(\d+)/))) return { label: 'Pardes Rimonim ' + m[1] + ':' + m[2], about: 'Kabbalah, by Rabbi Moshe Cordovero' };
   if ((m = ref.match(/^(\w+ Rabbah) (\d+):\d+/))) return _rashiSrcName(ref, m[2]);   // (the chapter only: Sefaria numbers some sections differently from the print)
   // a verse or two: "Yeshayahu 66:22–23"
   if ((m = ref.match(/^(.+?) (\d+):(\d+)-(\d+)$/)) && (_TORAH_BOOKS[m[1]] || NACH_BOOKS[m[1]])) return { label: (_TORAH_BOOKS[m[1]]?.[1] || NACH_BOOKS[m[1]]) + ' ' + m[2] + ':' + m[3] + '–' + m[4] };
   if ((m = ref.match(/^(.+?) (\d+[ab])(?::[\d-]+)?$/)) && MASECHTOS[m[1]] && !_RS_GEMARA[m[1]]) return { label: 'Gemara, ' + MASECHTOS[m[1]] + ' ' + m[2], about: 'The Talmud Bavli' };
   return _rashiSrcName(ref);
 }
-// A piece's HTML with its quotes marked (each quote once a reading: `placed` remembers, per language)
+// The tappable source: a small "(…)" after a quote (tag), or a note's own words for a source (in the note)
+function _tanyaSrcLink(text, ref, lb, q, tag) {
+  const n = _tanyaSrcName(ref, lb);
+  return '<span class="ts-src' + (tag ? ' ts-tag' : '') + '" role="button" tabindex="0" data-ref="' + escapeHtml(ref) + '" data-label="' + escapeHtml(n.label) + '"'
+    + (q ? ' data-q="' + escapeHtml(q) + '"' : '') + (n.about ? ' data-about="' + escapeHtml(n.about) + '"' : '') + '>' + text + '</span>';
+}
+// Where a quote ends in the HTML as shown: just after its closing ״ / ” (→ -1 if the quote isn't there)
+function _tanyaQuoteEnd(html, words, he) {
+  const got = _rbMark(html, (he ? '\u05F4' : '\u201C') + words, he, 0, '\uE020');
+  if (!got) return -1;
+  // (the words come back wrapped: unwrapped again, keeping where they end)
+  let out = '', i = 0, end = -1;
+  for (;;) {
+    const st = got.indexOf('\uE020', i);
+    if (st < 0) { out += got.slice(i); break; }
+    const cl = got.indexOf('</span>', st);
+    out += got.slice(i, st) + got.slice(st + 1, cl); end = out.length; i = cl + 7;
+  }
+  if (out !== html || end < 0) return -1;
+  // the closing mark: right after the words, or after a "וגו׳" / "etc." the quote ends with (tags skipped)
+  const close = he ? '\u05F4' : '\u201D';
+  for (let k = end, seen = 0; k < html.length && seen < 14; k++) {
+    if (html[k] === '<') { if (html.startsWith('<button', k)) return -1; k = html.indexOf('>', k); if (k < 0) return -1; continue; }
+    if (html[k] === close) return k + 1;
+    if (html[k] === (he ? '\u05F4' : '\u201C')) return -1;
+    seen++;
+  }
+  return -1;
+}
+// A piece's HTML with each quote's source after it (each quote once a reading: `placed` remembers, per language)
 function _tanyaSrcMark(html, srcs, he, placed) {
-  if (!html || !srcs?.length) return html;
-  srcs.forEach((x, i) => {
+  const list = srcs?.s || (Array.isArray(srcs) ? srcs : null);
+  if (!html || !list?.length) return html;
+  list.forEach((x, i) => {
     const words = he ? x.he : x.en, key = (he ? 'h' : 'e') + i;
     if (!words || placed.has(key)) return;
-    const n = _tanyaSrcName(x.ref);
-    const open = '<span class="ts-src" role="button" tabindex="0" data-s="' + i + '" data-ref="' + escapeHtml(x.ref) + '" data-label="' + escapeHtml(n.label) + '" data-q="' + escapeHtml(x.he) + '"'
-      + (n.about ? ' data-about="' + escapeHtml(n.about) + '"' : '') + '>';
-    // only where the words stand in quotes in the text (״…״, “…”), and the quote marks themselves left out of the line
-    const got = _rbMark(html, (he ? '\u05F4' : '\u201C') + words, he, 0, open);
-    if (!got) return;
-    const at = got.indexOf(open), lead = got.slice(at + open.length).match(he ? /^((?:[\u05D0-\u05EA][\u0591-\u05C7]*){0,3})\u05F4/ : /^\u201C/);
-    if (!lead) return;
-    html = got.slice(0, at) + lead[0] + open + got.slice(at + open.length + lead[0].length);
+    const at = _tanyaQuoteEnd(html, words, he);
+    if (at < 0) return;
+    // (the English quote's note may already show its source, in place of its number: not twice)
+    if (!he && /^(?:\s|[.,;:!?)\]]|<\/[^>]+>)*<span class="ts-src ts-tag"/.test(html.slice(at))) { placed.add(key); return; }
+    const text = he ? (x.hl || '') : _tanyaSrcName(x.ref, x.lb).label;
+    if (!text) return;
+    html = html.slice(0, at) + ' ' + _tanyaSrcLink('(' + escapeHtml(text) + ')', x.ref, x.lb, x.he, true) + html.slice(at);
     placed.add(key);
   });
   return html;
 }
+// A translator's note, as the sources file knows it (by its letters and numbers, and the words before it when
+// the same note says different things in two places: "Ibid.")
+function _tanyaNoteSrc(srcs, note, before) {
+  if (!srcs?.n || !note) return null;
+  const k = String(note).toLowerCase().replace(/[^a-z0-9\u05D0-\u05EA]+/g, '');
+  const prev = String(before || '').replace(/<[^>]+>/g, ' ').replace(/[\uE000\uE001]\d*/g, ' ').trim().split(/\s+/).slice(-3).join(' ').toLowerCase().replace(/[^a-z0-9\u05D0-\u05EA]+/g, '');
+  return srcs.n[k + '|' + prev] || srcs.n[k] || null;
+}
 
-// The translator's footnotes in Tanya: same tappable numbers and bubble as Rambam
-function _tanyaNoteMarkers(html) {
-  return html.replace(new RegExp(FN_OPEN + '(\\d+)' + FN_CLOSE, 'g'), (_, n) =>
-    '<button type="button" class="rambam-fn tanya-fn" aria-label="Note ' + (+n + 1) + '" onclick="_showTanyaNote(event,' + n + ')">' + (+n + 1) + '</button>');
+// The translator's footnotes in Tanya: same tappable numbers and bubble as Rambam. A note that's only a
+// citation shows as its source, "(Yeshayahu 40:8)", in place of the number
+function _tanyaNoteMarkers(html, notes, srcs) {
+  return html.replace(new RegExp(FN_OPEN + '(\\d+)' + FN_CLOSE, 'g'), (_, n, off) => {
+    const before = html.slice(Math.max(0, off - 200), off).replace(/<[^>]+>/g, ' ').replace(/[\uE000\uE001]\d*/g, ' ').trim().split(/\s+/).slice(-3).join(' ');
+    const ns = notes && srcs && _tanyaNoteSrc(srcs, notes[n], before);
+    if (ns?.c) return ' ' + _tanyaSrcLink('(' + escapeHtml(_tanyaSrcName(ns.c[0], ns.c[1]).label) + ')', ns.c[0], ns.c[1], '', true);
+    return '<button type="button" class="rambam-fn tanya-fn" aria-label="Note ' + (+n + 1) + '" data-before="' + escapeHtml(before) + '" onclick="_showTanyaNote(event,' + n + ')">' + (+n + 1) + '</button>';
+  });
 }
 
 function _showTanyaNote(e, n) {
@@ -9554,7 +9611,15 @@ function _showTanyaNote(e, n) {
   _hideRambamNote();
   if (wasOpen) return;
   btn.classList.add('active');
-  popup.innerHTML = '<p class="rn-label" style="color:var(--purple);">Translator\'s note ' + (n + 1) + '</p><p class="rn-text">' + escapeHtml(note) + '</p>';
+  // the sources the note names, tappable (each opens in this same bubble)
+  let text = escapeHtml(note);
+  const ns = _tanyaNoteSrc(window._tanyaData?.srcs, note, btn.dataset.before);
+  (ns?.l || []).forEach(([w, ref, lb]) => {
+    const at = text.indexOf(escapeHtml(w));
+    if (at < 0 || text.slice(0, at).lastIndexOf('<span') > text.slice(0, at).lastIndexOf('</span>')) return;
+    text = text.slice(0, at) + _tanyaSrcLink(escapeHtml(w), ref, lb, '', false) + text.slice(at + escapeHtml(w).length);
+  });
+  popup.innerHTML = '<p class="rn-label" style="color:var(--purple);">Translator\'s note ' + (n + 1) + '</p><p class="rn-text">' + text + '</p>';
   _positionPopup(popup, btn);
 }
 
