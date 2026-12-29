@@ -62,7 +62,7 @@ Use the same name in both stores, because people search for it. On the phone, un
 > A beautiful, easy way to learn Chumash, Tehillim, Tanya and Rambam every day. Open the app and today's learning is waiting, in Hebrew and English.
 >
 > Helpful guides
-> Plain-English guides walk you through the Tanya. In the Rambam, a line on each chapter, headings that say what comes next, and short notes on the harder halachos, drawn from the commentaries. There when you want them, out of the way when you don't.
+> In Chumash, a short note on what happens in today's part of the parsha. Plain-English guides walk you through the Tanya. In the Rambam, a line on each chapter, headings that say what comes next, and short notes on the harder halachos, drawn from the commentaries. There when you want them, out of the way when you don't.
 >
 > Quizzes
 > A few quick questions after you learn, each with the answer explained. See what stayed with you, and send it to a friend to try.
