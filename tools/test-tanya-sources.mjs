@@ -85,7 +85,7 @@ async function openTanya(lang) {
   await sleep(400);
 }
 const marks = () => page.$$eval('#native-reader-content .ts-src', els => els.map(e => ({ he: !!e.closest('.tz-he'), text: e.textContent, ref: e.dataset.ref,
-  tag: e.classList.contains('ts-tag'), before: (e.previousSibling?.textContent || '').trimEnd().slice(-1) })));
+  tag: e.classList.contains('ts-tag') || !!e.closest('.ts-tags'), before: (e.previousSibling?.textContent || '').trimEnd().slice(-1) })));
 const today = SRC.filter(x => x.p <= 11);
 
 console.log('Hebrew and English');
@@ -94,7 +94,7 @@ let m = await marks();
 ok('each of the day\'s quotes has its source after it in the Hebrew, by its Hebrew name', m.filter(x => x.he).map(x => [x.text, x.ref]), today.filter(x => x.he).map(x => ['(' + x.hl + ')', x.ref]));
 ok('right after the quote\'s closing ״', m.filter(x => x.he).every(x => x.before === '\u05F4'), true);
 ok('all of them small tags (no underlined sentence)', m.every(x => x.tag), true);
-const enRefs = m.filter(x => !x.he).map(x => x.ref);
+const enRefs = m.filter(x => !x.he).map(x => x.ref);   // (with the sources beside a note's number)
 ok('the English quotes have their sources too', today.filter(x => x.en).every(x => enRefs.includes(x.ref)), true);
 ok('in English names', m.find(x => !x.he && x.ref === 'Jeremiah 23:24')?.text, '(Yirmiyahu 23:24)');
 ok('each English source once after its quote (the note\'s and the quote\'s not both)', enRefs.filter(r => r === 'Jeremiah 23:24').length, 1);
@@ -117,6 +117,7 @@ ok('a tap elsewhere closes it', await page.$eval('#rambam-note-popup', el => get
 // A note that names a source among other words: the source tappable inside the note
 const zi = notes.findIndex(t => /Zohar III:108a/.test(t));
 const zb = await page.$('.tanya-fn[aria-label="Note ' + (zi + 1) + '"]');
+ok('its sources beside its number too (one tap)', await zb.evaluate(b => [...(b.nextElementSibling?.matches('.ts-tags') ? b.nextElementSibling.querySelectorAll('.ts-src') : [])].map(e => [e.textContent, e.dataset.ref])), [['Zohar III, 108a', 'Zohar, Behar 1:3-4:13']]);
 await zb.scrollIntoViewIfNeeded(); await sleep(400);
 await zb.click(); await sleep(200);
 const inNote = await page.$$eval('#rambam-note-popup .ts-src', els => els.map(e => [e.textContent, e.dataset.ref]));

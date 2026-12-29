@@ -1607,6 +1607,8 @@ a.rs-src.active { background:color-mix(in srgb, var(--c-chumash) 18%, transparen
 .ts-src { text-decoration:underline dotted color-mix(in srgb, var(--c-tanya) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .ts-src.active { background:color-mix(in srgb, var(--c-tanya) 16%, transparent); border-radius:3px; }
 .ts-tag { font-size:.78em; color:var(--t2); white-space:nowrap; }
+.ts-tags { font-size:.78em; color:var(--t2); }
+.ts-tags .ts-src { white-space:nowrap; }
 .tz-he .ts-tag { font-size:.72em; }
 .rs-en { font-size:.86em; }
 #rambam-note-popup.rn-rashi .rn-he p { font-family:'Vilna','Shlomo','Noto Serif Hebrew',serif; font-size:1.2rem; line-height:1.65; }   /* as the Chumash reader's Rashi */
@@ -9574,6 +9576,8 @@ function _tanyaSrcMark(html, srcs, he, placed) {
     if (at < 0) return;
     // (the English quote's note may already show its source, in place of its number: not twice)
     if (!he && /^(?:\s|[.,;:!?)\]]|<\/[^>]+>)*<span class="ts-src ts-tag"/.test(html.slice(at))) { placed.add(key); return; }
+    const beside = !he && html.slice(at).match(/^(?:\s|[.,;:!?)\]]|<\/[^>]+>)*<button[^>]*tanya-fn[^>]*>\d+<\/button> <span class="ts-tags">(.*?)\)<\/span>/);
+    if (beside && beside[1].includes('data-ref="' + escapeHtml(x.ref) + '"')) { placed.add(key); return; }
     const text = he ? (x.hl || '') : _tanyaSrcName(x.ref, x.lb).label;
     if (!text) return;
     html = html.slice(0, at) + ' ' + _tanyaSrcLink('(' + escapeHtml(text) + ')', x.ref, x.lb, x.he, true) + html.slice(at);
@@ -9591,13 +9595,23 @@ function _tanyaNoteSrc(srcs, note, before) {
 }
 
 // The translator's footnotes in Tanya: same tappable numbers and bubble as Rambam. A note that's only a
-// citation shows as its source, "(Yeshayahu 40:8)", in place of the number
+// citation shows as its source, "(Yeshayahu 40:8)", in place of the number; a longer note that names sources
+// keeps its number, with those sources beside it, "³ (Zohar I, 1b · Zohar I, 224a)"
 function _tanyaNoteMarkers(html, notes, srcs) {
   return html.replace(new RegExp(FN_OPEN + '(\\d+)' + FN_CLOSE, 'g'), (_, n, off) => {
     const before = html.slice(Math.max(0, off - 200), off).replace(/<[^>]+>/g, ' ').replace(/[\uE000\uE001]\d*/g, ' ').trim().split(/\s+/).slice(-3).join(' ');
     const ns = notes && srcs && _tanyaNoteSrc(srcs, notes[n], before);
     if (ns?.c) return ' ' + _tanyaSrcLink('(' + escapeHtml(_tanyaSrcName(ns.c[0], ns.c[1]).label) + ')', ns.c[0], ns.c[1], '', true);
-    return '<button type="button" class="rambam-fn tanya-fn" aria-label="Note ' + (+n + 1) + '" data-before="' + escapeHtml(before) + '" onclick="_showTanyaNote(event,' + n + ')">' + (+n + 1) + '</button>';
+    // the sources a longer note names, beside its number too: one tap to the source, not two
+    const seen = new Set(), links = (ns?.l || []).filter(([, ref]) => !seen.has(ref) && seen.add(ref))
+      .map(([w, ref, lb]) => {
+        // ("Cf. Shemos 26:28", "See Zohar …": said so here too, as the note says it)
+        const t = String(notes[n]), at = t.indexOf(w), lead = at > 0 ? t.slice(0, at).split(/[;(]/).pop() : '';
+        const cf = /\b(cf|comp|see)\b/i.test(lead) ? (/\bsee\b/i.test(lead) ? 'see ' : 'cf. ') : '';
+        return cf + _tanyaSrcLink(escapeHtml(_tanyaSrcName(ref, lb).label), ref, lb, '', false);
+      });
+    return '<button type="button" class="rambam-fn tanya-fn" aria-label="Note ' + (+n + 1) + '" data-before="' + escapeHtml(before) + '" onclick="_showTanyaNote(event,' + n + ')">' + (+n + 1) + '</button>'
+      + (links.length ? ' <span class="ts-tags">(' + links.join(' · ') + ')</span>' : '');
   });
 }
 
