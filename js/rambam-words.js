@@ -51,6 +51,7 @@ function _rbMark(html, phrase, he, id, open) {
     while (w > 0 && LET.test(vis[w - 1])) w--;
     if (he ? !/^[והבכלמש]{0,3}$/.test(vis.slice(w, k)) : w !== k) continue;
     let s = map[w], e = map[k + q.length - 1] + 1;
+    if (html[e - 1] === '&') e = html.indexOf(';', e) + 1;   // (ending on an escaped mark, &#39;: after the whole of it)
     if (he) while (e < html.length && NIK.test(html[e])) e++;   // the last letter's vowels too
     // each stretch of text between tags gets the line (a phrase can cross <b> and the translator's additions)
     open = open || '<span class="rb-w" data-w="' + id + '" role="button" tabindex="0" onclick="_rbWord(event,' + id + ')">';
