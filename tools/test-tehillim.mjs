@@ -135,11 +135,19 @@ console.log('Written chapter explanations:');
 const KNOWN = ['Rashi', 'Metzudas David', 'Metzudas Tziyon', 'Radak', 'Ibn Ezra', 'Malbim'];
 const dir = new URL('../data/kapitel/', import.meta.url);
 const bad = [];
+// Verses in each chapter, as in the Hebrew text
+const VERSES = [0, 6,12,9,9,13,11,18,10,21,18,7,9,6,7,5,11,15,51,15,10,14,32,6,10,22,12,14,9,11,13,25,11,22,23,28,13,40,23,14,18,14,12,5,27,18,12,10,15,21,23,21,11,7,9,24,14,12,12,18,14,9,13,12,11,14,20,8,36,37,6,24,20,28,23,11,13,21,72,13,20,17,8,19,13,14,17,7,19,53,17,16,16,5,23,11,13,12,9,9,5,8,29,22,35,45,48,43,14,31,7,10,10,9,8,18,19,2,29,176,7,8,9,4,8,5,6,5,6,8,8,3,18,3,3,21,26,9,8,24,14,10,8,12,15,21,10,20,14,9,6];
 for (const f of readdirSync(dir)) {
   const d = JSON.parse(readFileSync(new URL(f, dir), 'utf8')), n = +f.replace('.json', '');
   if (d.chapter !== n || typeof d.about !== 'string' || !d.about) bad.push(f + ': chapter/about');
   (d.notes || []).forEach(x => { if (!(x.v >= 1) || !KNOWN.includes(x.src) || !x.text) bad.push(f + ': note on ' + x.v); });
   (d.words || []).forEach(x => { if (!(x.v >= 1) || !x.en || !x.he || !x.note || !(x.src || []).length || x.src.some(s => !KNOWN.includes(s))) bad.push(f + ': word ' + x.en); });
+  // Our own English: a verse each, and every word note's words found in its verse
+  if (!Array.isArray(d.en) || d.en.length !== (VERSES[n] || 0) || d.en.some(s => typeof s !== 'string' || !s.trim())) bad.push(f + ': en');
+  else (d.words || []).forEach(x => { if (!d.en[x.v - 1]?.includes(x.en)) bad.push(f + ': word ' + x.en + ' not in verse ' + x.v); });
+  // Supplied words are in [brackets] (shown grey); a dotted word can't cross one
+  if (Array.isArray(d.en)) d.en.forEach((s, i) => { if ((s.match(/\[/g) || []).length !== (s.match(/\]/g) || []).length || /[\u201C\u201D\u2018\u2019]/.test(s)) bad.push(f + ': brackets/quotes in verse ' + (i + 1)); });
+  (d.words || []).forEach(x => { if (/[\[\]]/.test(x.en)) bad.push(f + ': bracket inside dotted word ' + x.en); });
 }
 check('every file is complete and names its sources', bad.join('; '), '');
 

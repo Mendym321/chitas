@@ -2,21 +2,106 @@
   "chapter": 39,
   "about": "Dovid had decided to keep quiet and not complain about his suffering, until the pain burned inside him and he had to speak. A person's days are short, he says, and everything he gathers is empty, so his only hope is Hashem. The little header explains he wasn't rejecting his suffering, only upset that it kept him from learning Torah. Rashi reads it as the Jewish people speaking about the troubles that come on them, and the Radak as a person who is very ill.",
   "words": [
-    { "v": 1, "en": "yeduthun", "he": "יְדוּתוּן", "note": "Rashi: the name of one of the Levi'im who sang (Divrei Hayamim I 16:41–42), and also of a musical instrument.", "src": ["Rashi", "Metzudas Tziyon"] },
-    { "v": 2, "en": "muzzle", "he": "מַחְסוֹם", "note": "What is put on an animal's mouth so it can't bite or eat, as in “do not muzzle an ox” (Devarim 25:4).", "src": ["Metzudas Tziyon"] },
-    { "v": 6, "en": "limits", "he": "טְפָחוֹת", "note": "Handbreadths: a person's days are measured out like something measured by the handbreadth, the smallest of measures.", "src": ["Rashi", "Radak"] },
-    { "v": 7, "en": "darkness", "he": "בְּצֶלֶם", "note": "Dunash reads it as darkness, like צַלְמָוֶת, the shadow of death. Menachem reads it as “image,” as in “in the image of G-d” (Bereishis 9:6), but Rashi says that reading doesn't fit.", "src": ["Rashi"] },
-    { "v": 14, "en": "recover", "he": "אַבְלִיגָה", "note": "Grow strong again, as in Amos 5:9.", "src": ["Rashi", "Metzudas Tziyon"] }
+    {
+      "v": 1,
+      "en": "Yedusun",
+      "he": "יְדוּתוּן",
+      "note": "Rashi: the name of one of the Levi'im who sang (Divrei Hayamim I 16:41–42), and also of a musical instrument.",
+      "src": [
+        "Rashi",
+        "Metzudas Tziyon"
+      ]
+    },
+    {
+      "v": 2,
+      "en": "muzzle",
+      "he": "מַחְסוֹם",
+      "note": "What is put on an animal's mouth so it can't bite or eat, as in \"do not muzzle an ox\" (Devarim 25:4).",
+      "src": [
+        "Metzudas Tziyon"
+      ]
+    },
+    {
+      "v": 6,
+      "en": "handbreadths",
+      "he": "טְפָחוֹת",
+      "note": "Handbreadths: a person's days are measured out like something measured by the handbreadth, the smallest of measures.",
+      "src": [
+        "Rashi",
+        "Radak"
+      ]
+    },
+    {
+      "v": 7,
+      "en": "darkness",
+      "he": "בְּצֶלֶם",
+      "note": "Dunash reads it as darkness, like צַלְמָוֶת, the shadow of death. Menachem reads it as \"image,\" as in \"in the image of G-d\" (Bereishis 9:6), but Rashi says that reading doesn't fit.",
+      "src": [
+        "Rashi"
+      ]
+    }
   ],
   "notes": [
-    { "v": 1, "src": "Radak", "text": "David wrote this psalm too and gave it to Yedusun the singer. It's about the same thing as the psalm before it." },
-    { "v": 3, "src": "Metzudas David", "text": "He kept silent even from good, comforting words, so that talking a lot wouldn't lead him to cry out and complain. Though his pain grew sharp, he held himself back." },
-    { "v": 4, "src": "Radak", "text": "The illness was so heavy that his heart grew hot, and the breath that came out of his mouth was hot like fire." },
-    { "v": 6, "src": "Radak", "text": "Every person's days are short, and my lifetime is as nothing before You, because You live and last forever." },
-    { "v": 8, "src": "Radak", "text": "In my illness my hope isn't in anyone else, not even in the doctors. It is in You alone." },
-    { "v": 9, "src": "Radak", "text": "My sins are the cause of my illness and pain. Save me from them by forgiving them." },
-    { "v": 10, "src": "Radak", "text": "I have no one to cry out against: the pain didn't come from people, but from You. And I can't cry out against You either, because it all comes from my sins." },
-    { "v": 13, "src": "Malbim", "text": "Don't be silent to my tears, because the gates of tears are never locked." },
-    { "v": 14, "src": "Radak", "text": "Let me grow strong from the illness and go back to doing Your will, because I've come to see that my sins caused it." }
+    {
+      "v": 1,
+      "src": "Radak",
+      "text": "David wrote this psalm too and gave it to Yedusun the singer. It's about the same thing as the psalm before it."
+    },
+    {
+      "v": 3,
+      "src": "Metzudas David",
+      "text": "He kept silent even from good, comforting words, so that talking a lot wouldn't lead him to cry out and complain. Though his pain grew sharp, he held himself back."
+    },
+    {
+      "v": 4,
+      "src": "Radak",
+      "text": "The illness was so heavy that his heart grew hot, and the breath that came out of his mouth was hot like fire."
+    },
+    {
+      "v": 6,
+      "src": "Radak",
+      "text": "Every person's days are short, and my lifetime is as nothing before You, because You live and last forever."
+    },
+    {
+      "v": 8,
+      "src": "Radak",
+      "text": "In my illness my hope isn't in anyone else, not even in the doctors. It is in You alone."
+    },
+    {
+      "v": 9,
+      "src": "Radak",
+      "text": "My sins are the cause of my illness and pain. Save me from them by forgiving them."
+    },
+    {
+      "v": 10,
+      "src": "Radak",
+      "text": "I have no one to cry out against: the pain didn't come from people, but from You. And I can't cry out against You either, because it all comes from my sins."
+    },
+    {
+      "v": 13,
+      "src": "Malbim",
+      "text": "Don't be silent to my tears, because the gates of tears are never locked."
+    },
+    {
+      "v": 14,
+      "src": "Radak",
+      "text": "Let me grow strong from the illness and go back to doing Your will, because I've come to see that my sins caused it."
+    }
+  ],
+  "en": [
+    "For the conductor, for Yedusun, a psalm of David.",
+    "I said, \"I will guard my ways so as not to sin with my tongue; I will keep a muzzle on my mouth as long as the wicked one is before me.\"",
+    "I was mute and silent; I kept quiet even from good, and my pain was stirred up.",
+    "My heart grew hot within me; as I mused, a fire burned; then I spoke with my tongue:",
+    "\"L-rd, let me know my end and the measure of my days, what it is; let me know when I will cease.",
+    "Indeed, You have made my days [measured] in handbreadths, and my old age is as nothing before You; surely every living man is utter vanity, Selah.",
+    "Surely man walks about in darkness; surely they bustle in vain; he heaps up [produce] and does not know who will gather it in.",
+    "And now, what do I hope for, my L-rd? My hope is in You.",
+    "Rescue me from all my transgressions; do not make me the scorn of the base man.",
+    "I was mute; I would not open my mouth, for You are the One who did it.",
+    "Take Your plague away from me; I am consumed by the blows of Your hand.",
+    "With rebukes for sin You chastise a man; like a moth You waste away what is precious to him; surely every man is vanity, Selah.",
+    "Hear my prayer, L-rd, and listen to my cry; do not be silent at my tears, for I am a stranger with You, a temporary resident like all my fathers.",
+    "Hold back [Your hand] from me so that I may regain my strength, before I go and am no more.\""
   ]
 }

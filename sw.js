@@ -14,7 +14,7 @@
  *   (index.html, _saveAhead) and the answers are kept here like any other
  */
 
-const VERSION     = 'v180';
+const VERSION     = 'v184';
 const SHELL_CACHE = `chitas-shell-${VERSION}`;
 const DATA_CACHE  = `chitas-data-${VERSION}`;
 
@@ -58,6 +58,7 @@ const SHELL_URLS = [
   '/js/account-merge.js',
   '/data/hayom-yom.json',
   '/data/tehillim-intros.json',
+  '/data/tehillim-intros-en.json',
   '/data/guides/chumash.json',
   '/data/guides/reminders.json',
   '/data/haftaros.json',
@@ -65,6 +66,7 @@ const SHELL_URLS = [
   '/data/guides/rambam-heads.json',
   '/data/guides/rambam-ai.json',
   '/data/sefer-hamitzvos.json',
+  '/data/more-sources.json',
   '/data/cycles.json',
   '/data/likkutei-torah.json',
 ];

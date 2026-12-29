@@ -12085,72 +12085,672 @@
  },
  "Rebels 4": {
   "about": "Which disputes with the Sanhedrin make a sage a rebellious elder.",
-  "heads": [[1, "Only disputes about the gravest sins"], [2, "Disputes that lead to a kares sin"], [3, "Tefillin: the one exception"]],
+  "heads": [
+   [
+    1,
+    "Only disputes about the gravest sins"
+   ],
+   [
+    2,
+    "Disputes that lead to a kares sin"
+   ],
+   [
+    3,
+    "Tefillin: the one exception"
+   ]
+  ],
   "notes": {
-   "1.1": {"text": "", "term": "Chatas: the sin offering brought for doing such a sin by mistake.", "at": [{"en": "a sin offering", "he": "חטאת"}]},
-   "1.2": {"text": "By Torah law chametz is forbidden from the seventh hour of Erev Pesach. The Sages forbade all use from the sixth hour, and eating from the fifth.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 4:1:4"},
-   "2.3": {"text": "Whether the year gets a second Adar decides when Pesach falls, and so when eating chametz brings kares.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 4:2:20"},
-   "2.5": {"text": "", "term": "Arachin: a pledge to give a person's set \"value\" to the Temple. Charamim: property devoted to the Temple or the kohanim.", "at": [{"he": "ערכין", "term": "Arachin: a pledge to give a person's set \"value\" to the Temple."}, {"en": "consecrated property", "he": "חרמין", "term": "Charamim: property devoted to the Temple or the kohanim."}]},
-   "2.7": {"text": "", "term": "Eglah arufah: the calf a town brings when a murdered person is found nearby; no one may benefit from it. Leket, shichechah, pe'ah: harvest gifts for the poor.", "at": [{"en": "Eglah arufah", "he": "עריפת העגלה", "term": "Eglah arufah: the calf a town brings when a murdered person is found nearby; no one may benefit from it."}, {"en": "Leket", "he": "לקט", "term": "Leket, shichechah, pe'ah: harvest gifts for the poor."}]},
-   "2.9": {"text": "", "term": "Sotah: a wife suspected of unfaithfulness, tested with special water. Yibbum: marrying a childless brother's widow.", "at": [{"en": "Sotah", "he": "סוטה", "term": "Sotah: a wife suspected of unfaithfulness, tested with special water."}, {"en": "Yibbum", "he": "מתיבמת", "term": "Yibbum: marrying a childless brother's widow."}]},
-   "3.3": {"text": "Someone with this lighter impurity who enters the Temple is not liable to kares, so the dispute never reaches the gravest sins.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 4:3:4"}
+   "1.1": {
+    "text": "",
+    "term": "Chatas: the sin offering brought for doing such a sin by mistake.",
+    "at": [
+     {
+      "en": "a sin offering",
+      "he": "חטאת"
+     }
+    ]
+   },
+   "1.2": {
+    "q": "What's special about the fifth and sixth hours?",
+    "text": "By Torah law chametz is forbidden from the seventh hour of Erev Pesach. The Sages forbade eating it and any benefit from the sixth hour, and eating from the fifth.",
+    "term": "",
+    "on": {
+     "en": "during the sixth hour",
+     "he": "בשעה ששית"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 4:1:4"
+   },
+   "2.3": {
+    "q": "How does a leap year lead to kares?",
+    "text": "Adding a second Adar moves Pesach a month later. So the dispute decides on which days eating chametz brings kares.",
+    "term": "",
+    "on": {
+     "en": "For this leads to partaking of chametz on Pesach",
+     "he": "שזה מביא לידי חמץ בפסח"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 4:2:20"
+   },
+   "2.5": {
+    "text": "",
+    "term": "Arachin: a pledge to give a person's set \"value\" to the Temple. Charamim: property devoted to the Temple or the kohanim.",
+    "at": [
+     {
+      "he": "ערכין",
+      "term": "Arachin: a pledge to give a person's set \"value\" to the Temple."
+     },
+     {
+      "en": "consecrated property",
+      "he": "חרמין",
+      "term": "Charamim: property devoted to the Temple or the kohanim."
+     }
+    ]
+   },
+   "2.7": {
+    "text": "",
+    "term": "Eglah arufah: the calf a town brings when a murdered person is found nearby; no one may benefit from it. Leket, shichechah, pe'ah: harvest gifts for the poor.",
+    "at": [
+     {
+      "en": "Eglah arufah",
+      "he": "עריפת העגלה",
+      "term": "Eglah arufah: the calf a town brings when a murdered person is found nearby; no one may benefit from it."
+     },
+     {
+      "en": "Leket",
+      "he": "לקט",
+      "term": "Leket, shichechah, pe'ah: harvest gifts for the poor."
+     }
+    ]
+   },
+   "2.9": {
+    "text": "",
+    "term": "Sotah: a wife suspected of unfaithfulness, tested with special water. Yibbum: marrying a childless brother's widow.",
+    "at": [
+     {
+      "en": "Sotah",
+      "he": "סוטה",
+      "term": "Sotah: a wife suspected of unfaithfulness, tested with special water."
+     },
+     {
+      "en": "Yibbum",
+      "he": "מתיבמת",
+      "term": "Yibbum: marrying a childless brother's widow."
+     }
+    ]
+   },
+   "3.3": {
+    "q": "Why no death for \"impure two degrees removed\"?",
+    "text": "Entering the Temple with this lighter impurity doesn't bring kares, so the dispute never leads to a sin punished by kares, which is what makes an elder liable.",
+    "term": "",
+    "on": {
+     "en": "impure two degrees removed",
+     "he": "שני לטמאה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 4:3:4"
+   }
   },
-  "splits": { "1": ["וכן אם חלק עליהם בגזרה"], "2": ["כיצד נחלקו באשה זו", "וכיצד דבר המביא לידי", "וכן אם נחלקו בדיני מכות", "וכן אם נחלקו בערכין", "וכן אם חלק עליהן בפדיון", "וכן אם נחלקו בעריפת", "וכן אם חלק עליהן באב", "וכן אם נחלקו בהשקאת", "צריכין לבדק ולחקר"], "3": ["כיצד הורה להוסיף", "וחיוב זקן ממרא"] },
-  "takeaways": ["Only a dispute touching the gravest sins makes a rebellious elder.", "Even a long chain of steps to such a sin counts.", "Stricter or more lenient than the court, he is liable.", "Tefillin is the one exception."]
+  "splits": {
+   "1": [
+    "וכן אם חלק עליהם בגזרה"
+   ],
+   "2": [
+    "כיצד נחלקו באשה זו",
+    "וכיצד דבר המביא לידי",
+    "וכן אם נחלקו בדיני מכות",
+    "וכן אם נחלקו בערכין",
+    "וכן אם חלק עליהן בפדיון",
+    "וכן אם נחלקו בעריפת",
+    "וכן אם חלק עליהן באב",
+    "וכן אם נחלקו בהשקאת",
+    "צריכין לבדק ולחקר"
+   ],
+   "3": [
+    "כיצד הורה להוסיף",
+    "וחיוב זקן ממרא"
+   ]
+  },
+  "takeaways": [
+   "Only a dispute touching the gravest sins makes a rebellious elder.",
+   "Even a long chain of steps to such a sin counts.",
+   "Stricter or more lenient than the court, he is liable.",
+   "Tefillin is the one exception."
+  ]
  },
  "Rebels 5": {
   "about": "The punishment for cursing or striking a parent, and who is liable.",
-  "heads": [[1, "Cursing a parent is a capital crime"], [5, "Striking a parent: only if it wounds"], [7, "A son as his parent's doctor"], [9, "Whose children are held liable?"], [12, "Even wicked parents may not be struck"], [15, "Even shaming parents is forbidden"]],
+  "heads": [
+   [
+    1,
+    "Cursing a parent is a capital crime"
+   ],
+   [
+    5,
+    "Striking a parent: only if it wounds"
+   ],
+   [
+    7,
+    "A son as his parent's doctor"
+   ],
+   [
+    9,
+    "Whose children are held liable?"
+   ],
+   [
+    12,
+    "Even wicked parents may not be struck"
+   ],
+   [
+    15,
+    "Even shaming parents is forbidden"
+   ]
+  ],
   "notes": {
-   "1.1": {"text": "Wherever the Torah says \"his blood is upon him\", it means death by stoning.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 5:1:1"},
-   "1.2": {"text": "", "term": "Tumtum: one whose gender can't be seen. Androginos: one with signs of both.", "at": [{"en": "Tumtum", "he": "טמטום", "term": "Tumtum: one whose gender can't be seen."}, {"en": "androgynus", "he": "אנדרוגינוס", "term": "Androginos: one with signs of both."}]},
-   "2": {"text": "", "term": "Hashem's unique names: the seven Names that may never be erased. Other terms, like \"Merciful\", are only descriptions.", "at": [{"en": "one of God's unique names", "he": "השמות המיחדין"}]},
-   "5.1": {"text": "Where the Torah says \"he shall die\" without saying how, it means strangulation.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 5:5:1"},
-   "5.3": {"text": "", "term": "A wound here means one that draws blood.", "at": [{"en": "wound", "he": "חבורה"}]},
-   "7.1": {"text": "He shouldn't do it himself, in case he wounds them more than the treatment needs.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 5:7:2"},
-   "9.1": {"text": "", "term": "Shetuki: one whose father isn't known for certain.", "at": [{"en": "shituki", "he": "שתוקי"}]},
-   "9.2": {"text": "Such a child follows his mother's status. Once freed or converted, he is like a newborn, with no legal tie to his parents.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 5:9:3"},
-   "12.1": {"text": "The punishment applies only for cursing or striking a proper person, not a wicked one.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 5:12:1"},
-   "15.1": {"text": "An oath with a curse calls a curse on the one swearing if he lies. A son must not bring a curse on his father.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 5:15:2"},
-   "15.3": {"text": "", "term": "Makas mardus: lashes set by the Sages, beyond those in the Torah.", "at": [{"en": "stripes for rebellious conduct", "he": "מכת מרדות"}]}
+   "1.1": {
+    "q": "Where does the verse say stoning?",
+    "text": "The Hebrew here is d'mav bo, \"his blood is upon him.\" Wherever the Torah uses this phrase, the Sages learned that it means stoning.",
+    "term": "",
+    "on": {
+     "en": "he is responsible for his death",
+     "he": "דמיו בו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 5:1:1"
+   },
+   "1.2": {
+    "text": "",
+    "term": "Tumtum: one whose gender can't be seen. Androginos: one with signs of both.",
+    "at": [
+     {
+      "en": "Tumtum",
+      "he": "טמטום",
+      "term": "Tumtum: one whose gender can't be seen."
+     },
+     {
+      "en": "androgynus",
+      "he": "אנדרוגינוס",
+      "term": "Androginos: one with signs of both."
+     }
+    ]
+   },
+   "2": {
+    "text": "",
+    "term": "Hashem's unique names: the seven Names that may never be erased. Other terms, like \"Merciful\", are only descriptions.",
+    "at": [
+     {
+      "en": "one of God's unique names",
+      "he": "השמות המיחדין"
+     }
+    ]
+   },
+   "5.1": {
+    "q": "Why strangulation?",
+    "text": "Where the Torah says \"he shall die\" without saying how, it means strangulation.",
+    "term": "",
+    "on": {
+     "en": "should certainly die",
+     "he": "מות יומת"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 5:5:1"
+   },
+   "5.3": {
+    "text": "",
+    "term": "A wound here means one that draws blood.",
+    "at": [
+     {
+      "en": "wound",
+      "he": "חבורה"
+     }
+    ]
+   },
+   "7.1": {
+    "q": "If he isn't liable, why hold back?",
+    "text": "He might wound them more than the treatment needs, so someone else should do it.",
+    "term": "",
+    "on": {
+     "en": "the initial and preferred option is for him not to perform the operation",
+     "he": "לכתחלה לא יעשה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 5:7:2"
+   },
+   "9.1": {
+    "text": "",
+    "term": "Shetuki: one whose father isn't known for certain.",
+    "at": [
+     {
+      "en": "shituki",
+      "he": "שתוקי"
+     }
+    ]
+   },
+   "9.2": {
+    "q": "Why not liable even for his mother?",
+    "text": "Legally he isn't his Jewish father's son; he has his mother's status, slave or gentile. Once freed or converted, he is like a newborn, tied to neither parent.",
+    "term": "",
+    "on": {
+     "en": "is not liable for cursing or striking his father or his mother",
+     "he": "אינו חיב לא על אביו ולא על אמו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 5:9:3"
+   },
+   "12.1": {
+    "q": "If it's forbidden, why isn't he liable?",
+    "text": "The death penalty is only for cursing or striking a proper person, not a wicked one. It is still forbidden.",
+    "term": "",
+    "on": {
+     "en": "If he curses them or wounds them, however, he is not liable",
+     "he": "ואם קלל או חבל בהן פטור"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 5:12:1"
+   },
+   "15.1": {
+    "q": "What's wrong with an oath with a curse?",
+    "text": "It calls a curse on the one swearing if he lies. A son must not bring a curse on his father.",
+    "term": "",
+    "on": {
+     "en": "an oath that involves a curse",
+     "he": "בשבועת האלה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 5:15:2"
+   },
+   "15.3": {
+    "text": "",
+    "term": "Makas mardus: lashes set by the Sages, beyond those in the Torah.",
+    "at": [
+     {
+      "en": "stripes for rebellious conduct",
+      "he": "מכת מרדות"
+     }
+    ]
+   }
   },
-  "splits": { "1": ["ואחד האיש ואחד האשה"], "5": ["ואחד האיש ואחד האשה", "אינו חיב חנק עד"], "7": ["במה דברים אמורים כשיש"], "9": ["אבל בנו מן השפחה"], "11": ["אבל העבד אין לו"], "12": ["במה דברים אמורים בבנו"], "15": ["וכבר בארנו שהאב", "ולא על הכאה ולא"] },
-  "takeaways": ["Cursing a parent with Hashem's Name is a capital crime.", "Striking a parent is a capital crime only if it draws blood.", "Don't treat a parent yourself if someone else can.", "Even shaming a parent with a hint is forbidden."]
+  "splits": {
+   "1": [
+    "ואחד האיש ואחד האשה"
+   ],
+   "5": [
+    "ואחד האיש ואחד האשה",
+    "אינו חיב חנק עד"
+   ],
+   "7": [
+    "במה דברים אמורים כשיש"
+   ],
+   "9": [
+    "אבל בנו מן השפחה"
+   ],
+   "11": [
+    "אבל העבד אין לו"
+   ],
+   "12": [
+    "במה דברים אמורים בבנו"
+   ],
+   "15": [
+    "וכבר בארנו שהאב",
+    "ולא על הכאה ולא"
+   ]
+  },
+  "takeaways": [
+   "Cursing a parent with Hashem's Name is a capital crime.",
+   "Striking a parent is a capital crime only if it draws blood.",
+   "Don't treat a parent yourself if someone else can.",
+   "Even shaming a parent with a hint is forbidden."
+  ]
  },
  "Rebels 6": {
   "about": "Honoring and fearing parents: what it means and how far it goes.",
-  "heads": [[1, "Honoring parents is like honoring Hashem"], [3, "What fear and honor mean in practice"], [7, "How far honor and fear go"], [8, "A parent shouldn't demand too much"], [11, "Even a wicked parent is honored"], [12, "When the Torah comes first"], [15, "A stepparent and an older brother"]],
+  "heads": [
+   [
+    1,
+    "Honoring parents is like honoring Hashem"
+   ],
+   [
+    3,
+    "What fear and honor mean in practice"
+   ],
+   [
+    7,
+    "How far honor and fear go"
+   ],
+   [
+    8,
+    "A parent shouldn't demand too much"
+   ],
+   [
+    11,
+    "Even a wicked parent is honored"
+   ],
+   [
+    12,
+    "When the Torah comes first"
+   ],
+   [
+    15,
+    "A stepparent and an older brother"
+   ]
+  ],
   "notes": {
-   "2.2": {"text": "For honor the Torah says \"your father and your mother\"; for fear it says \"his mother and his father\".", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 6:2:4"},
-   "3.1": {"text": "His place: the father's usual seat or spot. Outweighing his words: deciding a debate between his father and someone else.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 6:3:1-3"},
-   "3.2": {"text": "Calling others by a rare, unusual name that his father has would make light of the father.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 6:3:8"},
-   "3.3": {"text": "Bringing him out and home means helping him come and go, when he is old and needs a hand to lean on.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 6:3:10"},
-   "6": {"text": "A married woman is busy with her own household, so she can't always tend to her parents.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 6:6:1"},
-   "9": {"text": "The grown son might hit back and so commit a sin. That is the \"stumbling block\".", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 6:9:1"},
-   "11.1": {"text": "A mamzer's father sinned in fathering him, so until he does teshuvah the son isn't punished for striking or cursing him.", "term": "Mamzer: a child of a forbidden union, such as adultery.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 6:11:1", "at": [{"en": "Mamzer", "he": "ממזר"}]},
-   "13.1": {"text": "The other mitzvah here is one that can't wait until later.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Rebels 6:13:1"}
+   "2.2": {
+    "q": "Where is the order switched?",
+    "text": "The command to honor (Shemos 20:12) names the father first; the command to fear (Vayikra 19:3) names the mother first.",
+    "term": "",
+    "on": {
+     "en": "A father is mentioned before a mother with regard to honor",
+     "he": "הקדים אב לאם לכבוד"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 6:2:4"
+   },
+   "3.1": {
+    "q": "What does \"offering an opinion that outweighs his\" mean?",
+    "text": "Taking a side when someone else argues with his father, as if deciding between them.",
+    "term": "His place: the spot where his father usually sits or stands.",
+    "on": {
+     "en": "nor offering an opinion that outweighs his",
+     "he": "ולא מכריע את דבריו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 6:3:3",
+    "at": [
+     {
+      "en": "not standing in his place",
+      "he": "לא עומד במקומו"
+     }
+    ]
+   },
+   "3.2": {
+    "q": "Why only an unusual name?",
+    "text": "A rare name stands out as his father's, so calling others by it makes light of the father.",
+    "term": "",
+    "on": {
+     "en": "a name that is unusual",
+     "he": "בשם שהוא פלא"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 6:3:8"
+   },
+   "3.3": {
+    "q": "What does \"bring him out and bring him home\" mean?",
+    "text": "Helping him come and go, when he is old and needs a hand to lean on.",
+    "term": "",
+    "on": {
+     "en": "He should bring him out and bring him home",
+     "he": "ומוציא ומכניס"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 6:3:10"
+   },
+   "6": {
+    "q": "What does \"subject to another's influence\" mean?",
+    "text": "A married woman answers to her husband and is busy with her own home, so she can't always tend to her parents.",
+    "term": "",
+    "on": {
+     "en": "a woman is subject to another's influence",
+     "he": "שהרי רשות אחרים עליה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 6:6:1"
+   },
+   "9": {
+    "q": "What is the stumbling block here?",
+    "text": "A grown son might hit back, and so sin by striking his father. Hitting him sets that trap.",
+    "term": "",
+    "on": {
+     "en": "Do not place a stumbling block in front of the blind",
+     "he": "ולפני עור לא תתן מכשל"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 6:9:1"
+   },
+   "11.1": {
+    "q": "Why isn't he liable for striking him?",
+    "text": "His father sinned in fathering a mamzer, and the penalty is only for striking a proper person. Once the father does teshuvah, it applies.",
+    "term": "Mamzer: a child of a forbidden union, such as adultery.",
+    "on": {
+     "en": "even though he is not liable for striking him or cursing him",
+     "he": "אף על פי שהוא פטור על מכתו וקללתו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 6:11:1",
+    "at": [
+     {
+      "en": "Mamzer",
+      "he": "ממזר"
+     }
+    ]
+   },
+   "13.1": {
+    "q": "What kind of mitzvah is meant here?",
+    "text": "Another mitzvah he is obliged to do at that moment, for example one that can't be put off until later.",
+    "term": "",
+    "on": {
+     "en": "he has the opportunity to perform a mitzvah",
+     "he": "ויש בידו לעשות מצוה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Rebels 6:13:1"
+   }
   },
-  "splits": { "2": ["הקדים אב לאם"], "3": ["ולא יקרא לו בשמו", "אי זהו כבוד מאכיל"], "4": ["וחיב לכבדו בשאר דרכיו"], "5": ["במה דברים אמורים בתוך"], "7": ["ועד היכן מוראן"], "11": ["ראהו עובר על דברי"], "13": ["ותלמוד תורה גדול"], "15": ["ומדברי סופרים שיהיה"] },
-  "takeaways": ["Honor and fear your parents as you honor and fear Hashem.", "Don't sit in a parent's place or contradict them.", "Even when parents hurt you, stay silent and respectful.", "If a parent says to sin, don't listen."]
+  "splits": {
+   "2": [
+    "הקדים אב לאם"
+   ],
+   "3": [
+    "ולא יקרא לו בשמו",
+    "אי זהו כבוד מאכיל"
+   ],
+   "4": [
+    "וחיב לכבדו בשאר דרכיו"
+   ],
+   "5": [
+    "במה דברים אמורים בתוך"
+   ],
+   "7": [
+    "ועד היכן מוראן"
+   ],
+   "11": [
+    "ראהו עובר על דברי"
+   ],
+   "13": [
+    "ותלמוד תורה גדול"
+   ],
+   "15": [
+    "ומדברי סופרים שיהיה"
+   ]
+  },
+  "takeaways": [
+   "Honor and fear your parents as you honor and fear Hashem.",
+   "Don't sit in a parent's place or contradict them.",
+   "Even when parents hurt you, stay silent and respectful.",
+   "If a parent says to sin, don't listen."
+  ]
  },
  "Vows 6": {
   "about": "What someone barred from another's benefit may and may not accept.",
-  "heads": [[1, "Barred from benefit that leads to food"], [4, "Paying his debts is not a benefit"], [5, "What Shimon may still do for him"], [9, "Sharing a bath, a bed, a table"], [12, "Shimon's bathhouse, field, and Shemitah"], [16, "Steps that keep him from benefiting"]],
+  "heads": [
+   [
+    1,
+    "Barred from benefit that leads to food"
+   ],
+   [
+    4,
+    "Paying his debts is not a benefit"
+   ],
+   [
+    5,
+    "What Shimon may still do for him"
+   ],
+   [
+    9,
+    "Sharing a bath, a bed, a table"
+   ],
+   [
+    12,
+    "Shimon's bathhouse, field, and Shemitah"
+   ],
+   [
+    16,
+    "Steps that keep him from benefiting"
+   ]
+  ],
   "notes": {
-   "1": {"text": "A sack or donkey prepares no food, but it carries food, so it too leads to food.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:1:6"},
-   "2": {"text": "Where tools are rented out, free use saves him the rent, and that money buys food.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:2:1"},
-   "4.1": {"text": "", "term": "Half-shekel: the yearly gift every Jew gives toward the Temple's communal offerings.", "at": [{"en": "Half-shekel", "he": "מחצית השקל"}]},
-   "4.2": {"text": "Even an animal he won't eat: fattening it raises its price when he sells it.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:4:4"},
-   "5.2": {"text": "A grown daughter marries only if she agrees, so her father gives him nothing. A na'arah's father can marry her off himself.", "term": "Na'arah: a girl from twelve, with signs of maturity. Six months later she is a bogeres, \"past maturity\".", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:5:4-5", "at": [{"en": "Na'arah", "he": "נערה"}]},
-   "7": {"text": "Teaching the son frees the father of his duty to teach him. Like paying his debt, that isn't a real benefit.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:7:3"},
-   "8": {"text": "Healing is a mitzvah: the Sages read \"return it to him\", said of lost objects, as including a person's lost health.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:8:4"},
-   "9.1": {"text": "There is no mitzvah to heal another's animal, so treating it would be plain benefit.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:9:1"},
-   "10": {"text": "", "term": "Cup of comfort: wine drunk at a mourner's home. Cup of the bathhouse: warm water given after bathing.", "at": [{"en": "Cup of comfort", "he": "כוס של תנחומין", "term": "Cup of comfort: wine drunk at a mourner's home."}, {"en": "Cup of the bathhouse", "he": "כוס של בית המרחץ", "term": "Cup of the bathhouse: warm water given after bathing."}]},
-   "11": {"text": "A coal is something real to benefit from; a flame has no substance.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:11:1"},
-   "13": {"text": "In Shemitah all produce is free to everyone. But \"this property\" stays forbidden even after leaving its owner, so a vow from before Shemitah still holds.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 6:13:1-2"}
+   "1": {
+    "q": "Why not a sack or a donkey?",
+    "text": "They don't prepare food, but they carry it, so they also lead to food.",
+    "term": "",
+    "on": {
+     "en": "He is forbidden to borrow from him a sack or a donkey",
+     "he": "ואסור לשאל ממנו שק"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:1:6"
+   },
+   "2": {
+    "q": "Why not even ordinary tools there?",
+    "text": "Where tools are rented out, borrowing free saves him the rent, and that money can buy food.",
+    "term": "",
+    "on": {
+     "en": "even utensils that are not used to produce food",
+     "he": "אסור לשאל ממנו אף כלים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:2:1"
+   },
+   "4.1": {
+    "text": "",
+    "term": "Half-shekel: the yearly gift every Jew gives toward the Temple's communal offerings.",
+    "at": [
+     {
+      "en": "Half-shekel",
+      "he": "מחצית השקל"
+     }
+    ]
+   },
+   "4.2": {
+    "q": "Why not even a non-kosher animal?",
+    "text": "Even an animal he won't eat gains value: fattening it raises its price when he sells it.",
+    "term": "",
+    "on": {
+     "en": "whether a kosher animal or a non-kosher one",
+     "he": "בין טמאה בין טהורה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:4:4"
+   },
+   "5.2": {
+    "q": "Why is a grown daughter allowed?",
+    "text": "A grown daughter marries only if she agrees, so her father gives him nothing. A na'arah's father can marry her off himself.",
+    "term": "Na'arah: a girl from twelve, with signs of maturity. Six months later she is a bogeres, \"past maturity\".",
+    "on": {
+     "en": "with her consent",
+     "he": "מדעתה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:5:4-5",
+    "at": [
+     {
+      "en": "Na'arah",
+      "he": "נערה"
+     }
+    ]
+   },
+   "7": {
+    "q": "Isn't teaching his son a benefit to him?",
+    "text": "It frees the father of his duty to teach his son, but that only spares him effort, like paying his debt (halacha 4).",
+    "term": "",
+    "on": {
+     "en": "may teach",
+     "he": "מתר ללמד את בנו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:7:3"
+   },
+   "8": {
+    "q": "Why is healing a mitzvah?",
+    "text": "The Sages read \"return it to him,\" said of lost objects, as including a person's lost health.",
+    "term": "",
+    "on": {
+     "en": "for this fulfills a mitzvah",
+     "he": "שזו מצוה היא"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:8:4"
+   },
+   "9.1": {
+    "q": "Why not treat his animal?",
+    "text": "There is no mitzvah to heal another's animal, so treating it would be plain benefit.",
+    "term": "",
+    "on": {
+     "en": "Shimon should not give it veterinary attention",
+     "he": "לא ירפא אותה שמעון"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:9:1"
+   },
+   "10": {
+    "text": "",
+    "term": "Cup of comfort: wine drunk at a mourner's home. Cup of the bathhouse: warm water given after bathing.",
+    "at": [
+     {
+      "en": "Cup of comfort",
+      "he": "כוס של תנחומין",
+      "term": "Cup of comfort: wine drunk at a mourner's home."
+     },
+     {
+      "en": "Cup of the bathhouse",
+      "he": "כוס של בית המרחץ",
+      "term": "Cup of the bathhouse: warm water given after bathing."
+     }
+    ]
+   },
+   "11": {
+    "q": "Why a coal but not a flame?",
+    "text": "A coal is something real he benefits from; a flame has no substance.",
+    "term": "",
+    "on": {
+     "en": "but he is permitted to use his flame",
+     "he": "ומתר בשלהבת שלו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:11:1"
+   },
+   "13": {
+    "q": "Why does the old vow still apply in Shemitah?",
+    "text": "When he vowed, the field was still Shimon's. A vow forbidding specific property (\"these properties\") holds even after it leaves its owner's hands.",
+    "term": "",
+    "on": {
+     "en": "for he took the vow before the beginning of the Sabbatical year",
+     "he": "שהרי לפני שביעית נדר"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Vows 6:13:1-2"
+   }
   },
-  "splits": { "4": ["לפיכך מתר לו לזון"], "5": ["ומשיא שמעון בתו"], "9": ["ורוחץ עמו באמבטי"], "17": ["המדיר את בנו מפני"] },
-  "takeaways": ["Barred from benefit means no borrowing tools used for food.", "Paying his debt or feeding his family is allowed.", "A mitzvah, like visiting or healing him, is allowed.", "Vowed not to speak to someone? Writing is allowed."]
+  "splits": {
+   "4": [
+    "לפיכך מתר לו לזון"
+   ],
+   "5": [
+    "ומשיא שמעון בתו"
+   ],
+   "9": [
+    "ורוחץ עמו באמבטי"
+   ],
+   "17": [
+    "המדיר את בנו מפני"
+   ]
+  },
+  "takeaways": [
+   "Barred from benefit means no borrowing tools used for food.",
+   "Paying his debt or feeding his family is allowed.",
+   "A mitzvah, like visiting or healing him, is allowed.",
+   "Vowed not to speak to someone? Writing is allowed."
+  ]
  },
  "Rebels 7": {
   "about": "The rebellious son: when he is liable and how he is judged.",
@@ -13299,5 +13899,253 @@
   },
   "splits": { "3": ["כיצד הרי שצרף ענבים"], "4": ["כיצד יין שנתערב בדבש"], "8": ["וכן אם אכל כזית זג"], "10": ["מדברי סופרים שאסור לנזיר"], "20": ["ולמה לא ילקה המטמא"], "21": ["הא למדת שהנזיר", "לא יטמא ומשום", "לא יחל דברו ומשום", "ומשום לא תאחר לשלמו"] },
   "takeaways": ["A nazir avoids grapes, haircuts, and impurity from the dead.", "All grape foods add up to the measure together.", "One hair cut from the root brings lashes, even for the barber.", "Making a nazir impure isn't lashed; only the nazir himself is."]
+ },
+ "Nazariteship 6": {
+  "about": "What undoes a nazir's counted days, and how he starts again.",
+  "heads": [
+   [
+    1,
+    "Wine doesn't undo days; shaving does"
+   ],
+   [
+    3,
+    "Impurity from the dead undoes all"
+   ],
+   [
+    7,
+    "Vowing while impure or in a cemetery"
+   ],
+   [
+    11,
+    "The shaving after impurity, step by step"
+   ],
+   [
+    15,
+    "One offering for many impurities"
+   ],
+   [
+    16,
+    "Finding out about impurity afterwards"
+   ],
+   [
+    18,
+    "Unknown bodies, and who stays impure"
+   ]
+  ],
+  "notes": {
+   "1.2": {
+    "q": "Why does shaving undo days, but wine doesn't?",
+    "text": "His term ends with shaving hair that grew during it. Shaving early takes that growth away, so he must grow it back first.",
+    "term": "",
+    "on": {
+     "en": "thirty days are invalidated",
+     "he": "הרי זה סותר שלשים יום"
+    },
+    "src": "Kesef Mishneh",
+    "ref": "Kessef Mishneh on Mishneh Torah, Nazariteship 6:1:6"
+   },
+   "4.2": {
+    "q": "Why does one sprinkling of blood matter?",
+    "text": "Once blood from one of his final offerings is sprinkled on the altar, his term counts as finished. Impurity after that undoes nothing.",
+    "term": "",
+    "on": {
+     "en": "after the blood",
+     "he": "אחר שנזרק עליו אחד מן הדמים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:4:2-3"
+   },
+   "5": {
+    "q": "What is \"the day fit to let his hair grow\"?",
+    "text": "The day after his offerings day. By then his last day and the day for his offerings and shaving have both passed.",
+    "term": "",
+    "on": {
+     "en": "the day which is fit for him to begin letting his hair grow",
+     "he": "שהוא יום שראוי לגדל שער"
+    },
+    "src": "Kesef Mishneh",
+    "ref": "Kessef Mishneh on Mishneh Torah, Nazariteship 6:5:1"
+   },
+   "7": {
+    "q": "Why does his seventh day count, but not a pure nazir's?",
+    "text": "The offerings hold back his count. A nazir who became impure brings them on day eight; one who vowed while impure brings none, so day seven counts.",
+    "term": "",
+    "on": {
+     "en": "the seventh day is counted for him",
+     "he": "ויום שביעי שלו עולה לו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Kessef Mishneh on Mishneh Torah, Nazariteship 6:7:3"
+   },
+   "8": {
+    "q": "What does the warning line mean?",
+    "text": "The commentators found this line hard and suggest it should read: if warned not to vow there, he is lashed even without staying. Either way, he doesn't shave on leaving.",
+    "term": "",
+    "on": {
+     "en": "If he was warned not to take a nazirite vow while there",
+     "he": "ואם התרו בו שלא יזיר שם"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:8:1"
+   },
+   "9": {
+    "q": "He stayed there: why no lashes?",
+    "text": "He became impure only because his friend opened the chest, against his will. So the Torah's lashes don't apply, even if he stays.",
+    "term": "Stripes for rebellious conduct: lashes set by the Sages, not by the Torah.",
+    "on": {
+     "en": "he is not liable for lashes even though he remains there",
+     "he": "אף על פי ששהה שם אינו לוקה"
+    },
+    "at": [
+     {
+      "en": "stripes for rebellious conduct",
+      "he": "מכת מרדות"
+     }
+    ],
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:9:2"
+   },
+   "10": {
+    "q": "Doesn't going back in undo those days?",
+    "text": "Not by itself: a cemetery's impurity isn't the kind a nazir shaves for. Only impurity of that kind undoes them, as the halacha goes on.",
+    "term": "",
+    "on": {
+     "en": "the days that he counts are significant for him",
+     "he": "אותן הימים שמנה עולין לו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:10:2"
+   },
+   "14": {
+    "q": "Why may no one benefit from his hair?",
+    "text": "The Torah calls the nazir's growing hair holy, so no one may benefit from it.",
+    "term": "",
+    "on": {
+     "en": "it is forbidden to benefit from his hair",
+     "he": "שערו אסור בהנאה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:14:3"
+   },
+   "15.2": {
+    "q": "Why is the sin offering the dividing line?",
+    "text": "Bringing the sin offering starts his new pure count (halacha 12). Impurity after that falls in the new count, so it needs offerings of its own.",
+    "term": "",
+    "on": {
+     "en": "should he contract impurity a second time after bringing his sin offering",
+     "he": "ונטמא פעם שניה אחר שהביא חטאתו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:15:3"
+   },
+   "16.1": {
+    "text": "",
+    "term": "Known impurity: a body someone knew was there.",
+    "at": [
+     {
+      "en": "that was known",
+      "he": "בטמאה ידועה"
+     }
+    ],
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:16:2"
+   },
+   "16.2": {
+    "text": "",
+    "term": "Impurity of the depths: a hidden body no one at all knew of (halacha 18).",
+    "at": [
+     {
+      "en": "the depths",
+      "he": "בטמאת התהום",
+      "term": "Impurity of the depths: a hidden body no one at all knew of (halacha 18)."
+     },
+     {
+      "en": "a law communicated by the Oral Tradition",
+      "he": "הלכה מפי הקבלה",
+      "term": "Law communicated by the Oral Tradition: a rule the Sages received, not learned from a verse."
+     }
+    ]
+   },
+   "17": {
+    "q": "Why does a hidden body undo it before the blood?",
+    "text": "Until one offering's blood is sprinkled, his term isn't over, so any impurity undoes it. After that the term is finished.",
+    "term": "",
+    "on": {
+     "en": "before the blood from one of his sacrifices was sprinkled upon him",
+     "he": "ואם עד שלא נזרק עליו אחד מן הדמים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:17:1-2"
+   },
+   "19": {
+    "q": "Why isn't dark water \"the depths\"?",
+    "text": "Eyes can still reach into dark water or rock clefts, so someone may have seen the body. It isn't certain no one ever knew of it.",
+    "term": "",
+    "on": {
+     "en": "in water in the dark or clefts of the rocks",
+     "he": "במים באפלה ובנקיקי הסלעים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:19:3"
+   },
+   "20.2": {
+    "q": "Who is the one cooling off?",
+    "text": "A different nazir, one who is pure, going into the water only to cool off. He stays pure unless it's sure he touched the body.",
+    "term": "",
+    "on": {
+     "en": "to cool himself off",
+     "he": "ירד להקר"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 6:20:3-4"
+   }
+  },
+  "splits": {
+   "1": [
+    "נתגלח רב ראשו"
+   ],
+   "4": [
+    "וכיצד יעשה"
+   ],
+   "15": [
+    "במה דברים אמורים"
+   ],
+   "16": [
+    "ואם בטמאת התהום"
+   ],
+   "20": [
+    "ירד להקר"
+   ]
+  },
+  "takeaways": [
+   "Wine doesn't undo a nazir's days; shaving most hair undoes thirty.",
+   "Impurity from the dead undoes all his days.",
+   "After impurity he shaves, brings offerings, and counts again.",
+   "A body no one knew of doesn't undo a finished term."
+  ],
+  "examples": {
+   "11": {
+    "title": "Shaving after impurity, step by step",
+    "cols": [
+     "Day after becoming impure",
+     "What he does"
+    ],
+    "rows": [
+     [
+      "3rd",
+      "Sprinkled with the Red Heifer's ashes"
+     ],
+     [
+      "7th",
+      "Sprinkled again, shaves, immerses, waits for sunset"
+     ],
+     [
+      "8th",
+      "Brings two birds and a lamb; counts anew from his sin offering"
+     ]
+    ],
+    "list": true
+   }
+  }
  }
 }

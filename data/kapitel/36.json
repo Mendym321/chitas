@@ -2,22 +2,107 @@
   "chapter": 36,
   "about": "This kapitel is about the voice of the yetzer hara. Dovid describes how it whispers inside a wicked person that there's no need to fear Hashem, and makes wrong things look fine, until he stops trying to do good. Against that, Dovid speaks of how good it is to shelter under Hashem's wings, because with Him is the source of life.",
   "words": [
-    { "v": 2, "en": "the offense", "he": "פֶּשַׁע", "note": "The yetzer hara is called “sin,” as in “sin crouches at the door” (Bereishis 4:7).", "src": ["Metzudas Tziyon", "Radak"] },
-    { "v": 7, "en": "mighty mountains", "he": "הַרְרֵי אֵל", "note": "Literally “mountains of G-d.” To make something sound great, Hebrew joins it to Hashem's name, as in “a great city to G-d” (Yonah 3:3).", "src": ["Radak", "Metzudas Tziyon"] }
+    {
+      "v": 2,
+      "en": "transgression",
+      "he": "פֶּשַׁע",
+      "note": "The yetzer hara is called \"sin,\" as in \"sin crouches at the door\" (Bereishis 4:7).",
+      "src": [
+        "Metzudas Tziyon",
+        "Radak"
+      ]
+    },
+    {
+      "v": 7,
+      "en": "mighty mountains",
+      "he": "הַרְרֵי אֵל",
+      "note": "Literally \"mountains of G-d.\" To make something sound great, Hebrew joins it to Hashem's name, as in \"a great city to G-d\" (Yonah 3:3).",
+      "src": [
+        "Radak",
+        "Metzudas Tziyon"
+      ]
+    }
   ],
   "notes": [
-    { "v": 1, "src": "Radak", "text": "This psalm speaks of the wicked man who thinks he has no Master to punish him. So David calls himself “servant of Hashem”: he knows he has a Master, who repays good and bad." },
-    { "v": 1, "src": "Malbim", "text": "This psalm lays out the arguments the yetzer hara uses to tempt a person, and the answers with which the servant of Hashem defeats it." },
-    { "v": 2, "src": "Metzudas David", "text": "The yetzer hara tells the wicked man: no one needs to fear G-d, because He doesn't watch over this lowly world, so do whatever your heart wants." },
-    { "v": 4, "src": "Radak", "text": "Even when he says something good, it's deceit, because in his heart he is planning evil." },
-    { "v": 5, "src": "Radak", "text": "At night in bed he plans the evil, because bed is where a person thinks while he's awake with nothing else to do. By day he takes his stand on the bad path to do it." },
-    { "v": 5, "src": "Metzudas David", "text": "At first he only stands on a path that isn't good, without doing evil yet. But in the end he doesn't refuse even evil: that is the way of one lured by the yetzer hara." },
-    { "v": 6, "src": "Metzudas David", "text": "In truth, Hashem's kindness is in this lowly world too, reaching from the earth up to the heavens, and He watches over everything." },
-    { "v": 7, "src": "Metzudas David", "text": "Hashem saves man and even animals, because He watches over everything." },
-    { "v": 8, "src": "Radak", "text": "In this world His kindness sometimes reaches the good and the bad alike. The kindness of the World to Come is for the good alone, and it is dearer, because the good of this world passes." },
-    { "v": 9, "src": "Radak", "text": "All this is about the World to Come. The “fats” and the “pleasures” are knowing Hashem." },
-    { "v": 10, "src": "Radak", "text": "Like water from a spring, which never stops, unlike water that is collected: life there has no death after it, and light with no darkness after it." },
-    { "v": 12, "src": "Radak", "text": "“The foot of pride”: enemies coming proudly to fight him, so he wouldn't be free to serve Hashem." },
-    { "v": 13, "src": "Malbim", "text": "Evildoers may succeed sometimes in this world, but “there,” in the eternal world, they fall. One who falls here can rise in the World to Come, but one who falls there cannot get up." }
+    {
+      "v": 1,
+      "src": "Radak",
+      "text": "This psalm speaks of the wicked man who thinks he has no Master to punish him. So David calls himself \"servant of Hashem\": he knows he has a Master, who repays good and bad."
+    },
+    {
+      "v": 1,
+      "src": "Malbim",
+      "text": "This psalm lays out the arguments the yetzer hara uses to tempt a person, and the answers with which the servant of Hashem defeats it."
+    },
+    {
+      "v": 2,
+      "src": "Metzudas David",
+      "text": "The yetzer hara tells the wicked man: no one needs to fear G-d, because He doesn't watch over this lowly world, so do whatever your heart wants."
+    },
+    {
+      "v": 4,
+      "src": "Radak",
+      "text": "Even when he says something good, it's deceit, because in his heart he is planning evil."
+    },
+    {
+      "v": 5,
+      "src": "Radak",
+      "text": "At night in bed he plans the evil, because bed is where a person thinks while he's awake with nothing else to do. By day he takes his stand on the bad path to do it."
+    },
+    {
+      "v": 5,
+      "src": "Metzudas David",
+      "text": "At first he only stands on a path that isn't good, without doing evil yet. But in the end he doesn't refuse even evil: that is the way of one lured by the yetzer hara."
+    },
+    {
+      "v": 6,
+      "src": "Metzudas David",
+      "text": "In truth, Hashem's kindness is in this lowly world too, reaching from the earth up to the heavens, and He watches over everything."
+    },
+    {
+      "v": 7,
+      "src": "Metzudas David",
+      "text": "Hashem saves man and even animals, because He watches over everything."
+    },
+    {
+      "v": 8,
+      "src": "Radak",
+      "text": "In this world His kindness sometimes reaches the good and the bad alike. The kindness of the World to Come is for the good alone, and it is dearer, because the good of this world passes."
+    },
+    {
+      "v": 9,
+      "src": "Radak",
+      "text": "All this is about the World to Come. The \"fats\" and the \"pleasures\" are knowing Hashem."
+    },
+    {
+      "v": 10,
+      "src": "Radak",
+      "text": "Like water from a spring, which never stops, unlike water that is collected: life there has no death after it, and light with no darkness after it."
+    },
+    {
+      "v": 12,
+      "src": "Radak",
+      "text": "\"The foot of pride\": enemies coming proudly to fight him, so he wouldn't be free to serve Hashem."
+    },
+    {
+      "v": 13,
+      "src": "Malbim",
+      "text": "Evildoers may succeed sometimes in this world, but \"there,\" in the eternal world, they fall. One who falls here can rise in the World to Come, but one who falls there cannot get up."
+    }
+  ],
+  "en": [
+    "For the conductor. Of David, the servant of the L-rd.",
+    "It seems to me, in my heart, that transgression tells the wicked that there should be no fear of G-d before his eyes.",
+    "For it flatters him in his own eyes, so that [G-d] will find his sin and hate him.",
+    "The words of his mouth are wrongdoing and deceit; he has held back from understanding how to do good.",
+    "He plans wrongdoing on his bed; he sets himself on a path that is not good; he does not reject evil.",
+    "L-rd, Your kindness is in the heavens; Your faithfulness reaches to the skies.",
+    "Your righteousness is like the mighty mountains, Your judgments like the great deep; man and beast You save, L-rd.",
+    "How precious is Your kindness, G-d! But the people who take shelter in the shadow of Your wings,",
+    "they will be filled with the richness of Your house, and You will give them drink from the river of Your delights.",
+    "For with You is the source of life; in Your light we see light.",
+    "Extend Your kindness to those who know You, and Your righteousness to the upright in heart.",
+    "Do not let the foot of the proud come with me, and do not let the hand of the wicked drive me away.",
+    "There the evildoers have fallen; they have been thrust down and cannot rise."
   ]
 }

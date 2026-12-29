@@ -470,6 +470,14 @@ await check('Hayom Yom in Both: side by side on a phone too, English left and He
   window._hayomYomLang = null; closeChabadPanel();
   return r;
 }, ['grid', true, true, true]);
+await check('Hayom Yom\'s own brackets are tappable sources (14 Cheshvan: Tehillim 37:23, Bereishis 18:19)', async () => {
+  window._hayomYomLang = 'en'; await openExtraReader('hayomYom');
+  _readerGoDay(2); await new Promise(r => setTimeout(r, 1500));
+  const r = [...document.querySelectorAll('#native-reader-content .hy-en .ts-src')].map(e => [e.textContent, e.dataset.ref]);
+  _readerGoDay(-2); await new Promise(r => setTimeout(r, 800));
+  window._hayomYomLang = null; closeChabadPanel();
+  return r.sort();
+}, [['Bereishis 18:19', 'Genesis 18:19'], ['Tehillim 37:23', 'Psalms 37:23']]);
 await page.setViewportSize(wasSize || { width: 1280, height: 720 });
 
 await check('a text that doesn\'t load says why, and Try again opens it again', async () => {

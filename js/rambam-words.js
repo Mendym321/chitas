@@ -3,9 +3,10 @@
 // text back with those words in a dotted-line <span> that opens the meaning.
 // Tags and the translator's note numbers (buttons) are skipped, the Hebrew's
 // vowels ignored, a Hebrew word may carry its prefix letters (לבית for בית); an
-// English phrase must be whole words. Not found: null. Used by the app and by
+// English phrase must be whole words. Not found: null. `open` (optional): another
+// opening <span …> for the words (the Tanya's quotes use it for their sources). Used by the app and by
 // tools/batch.mjs check (which makes sure every written note's words are there).
-function _rbMark(html, phrase, he, id) {
+function _rbMark(html, phrase, he, id, open) {
   if (!html || !phrase) return null;
   const NIK = /[\u0591-\u05BD\u05BF-\u05C7]/;
   const norm = c => {
@@ -44,7 +45,7 @@ function _rbMark(html, phrase, he, id) {
     let s = map[w], e = map[k + q.length - 1] + 1;
     if (he) while (e < html.length && NIK.test(html[e])) e++;   // the last letter's vowels too
     // each stretch of text between tags gets the line (a phrase can cross <b> and the translator's additions)
-    const open = '<span class="rb-w" data-w="' + id + '" role="button" tabindex="0" onclick="_rbWord(event,' + id + ')">';
+    open = open || '<span class="rb-w" data-w="' + id + '" role="button" tabindex="0" onclick="_rbWord(event,' + id + ')">';
     const mid = html.slice(s, e).split(/(<[^>]+>)/).map(x => !x || x[0] === '<' ? x : open + x + '</span>').join('');
     return html.slice(0, s) + mid + html.slice(e);
   }

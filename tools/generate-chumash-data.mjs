@@ -33,12 +33,18 @@ const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0
 const start = new HDate(1, 'Tishrei', FIRST_HEBREW_YEAR).onOrAfter(6).greg();
 const end   = new HDate(1, 'Tishrei', LAST_HEBREW_YEAR + 1).greg();
 
-const shabbosim = [];
-for (let d = new Date(start); d < end; d.setDate(d.getDate() + 7)) {
-  const hd = new HDate(new Date(d));
-  const res = new Sedra(hd.getFullYear(), false).lookup(hd);
-  shabbosim.push({ iso: iso(d), hdate: hd, hebcal: res.parsha, name: res.chag ? null : appName(res.parsha) });
+// il: Israel's calendar (one day of Yom Tov, so in some years a parsha is read
+// there a week earlier, until the Diaspora catches up by joining two)
+function readings(il) {
+  const out = [];
+  for (let d = new Date(start); d < end; d.setDate(d.getDate() + 7)) {
+    const hd = new HDate(new Date(d));
+    const res = new Sedra(hd.getFullYear(), il).lookup(hd);
+    out.push({ iso: iso(d), hdate: hd, hebcal: res.parsha, name: res.chag ? null : appName(res.parsha) });
+  }
+  return out;
 }
+const shabbosim = readings(false), shabbosimIL = readings(true);
 
 // THE RULE: Chitas always learns the parsha that will be read NEXT in shul.
 //  • Shabbos is Yom Tov → shul reads the holiday portion, so the upcoming
@@ -47,22 +53,31 @@ for (let d = new Date(start); d < end; d.setDate(d.getDate() + 7)) {
 //    So weeks whose Shabbos is Yom Kippur / Sukkos / Shemini Atzeres learn it.
 //  • Simchas Torah itself: see section 3 below.
 // (Verified against Chabad.org, Oct 2026.)
+// In Israel the same rule, by the parsha read in Israel (as Chitas is learned
+// there: the weekly parsha read in that place).
 const VEZOS = 'Vezot Haberakhah';
-const schedule = {};
 const holidayWeeks = [];
-for (let i = 0; i < shabbosim.length; i++) {
-  const s = shabbosim[i];
-  if (s.name) { schedule[s.iso] = s.name; continue; }
-  const isTishreiAfterRoshHashana = s.hdate.getMonth() === months.TISHREI && s.hdate.getDate() >= 10;
-  const name = isTishreiAfterRoshHashana ? VEZOS : shabbosim.slice(i + 1).find(x => x.name)?.name;
-  if (!name) continue;
-  schedule[s.iso] = name;
-  holidayWeeks.push(`${s.iso}  (${s.hebcal.join(' ')})  → ${name}`);
+function weekly(list, log) {
+  const schedule = {};
+  for (let i = 0; i < list.length; i++) {
+    const s = list[i];
+    if (s.name) { schedule[s.iso] = s.name; continue; }
+    const isTishreiAfterRoshHashana = s.hdate.getMonth() === months.TISHREI && s.hdate.getDate() >= 10;
+    const name = isTishreiAfterRoshHashana ? VEZOS : list.slice(i + 1).find(x => x.name)?.name;
+    if (!name) continue;
+    schedule[s.iso] = name;
+    if (log) log.push(`${s.iso}  (${s.hebcal.join(' ')})  → ${name}`);
+  }
+  return schedule;
 }
+const schedule = weekly(shabbosim, holidayWeeks);
+const scheduleIL = weekly(shabbosimIL);
+// Israel: only the weeks that differ (most weeks are the same everywhere)
+const scheduleILDiff = Object.fromEntries(Object.entries(scheduleIL).filter(([d, n]) => schedule[d] !== n));
 
 // ── 2. Every parsha (single + combined) → 7 aliyah refs ─────────────────────
 const aliyot = {};
-for (const parts of new Set(shabbosim.filter(s => s.name).map(s => s.hebcal.join('|')))) {
+for (const parts of new Set([...shabbosim, ...shabbosimIL].filter(s => s.name).map(s => s.hebcal.join('|')))) {
   const hebcalParts = parts.split('|');
   const leyning = getLeyningForParsha(hebcalParts.join('-'));
   aliyot[appName(hebcalParts)] = [1, 2, 3, 4, 5, 6, 7].map(n => {
@@ -109,31 +124,39 @@ aliyot[VEZOS] = [1, 2, 3, 4, 5, 6, 7].map(n => {
   return `${a.k} ${a.b}-${a.e}`;
 });
 
-// ── 3. Simchas Torah (Diaspora, 23 Tishrei) — day-by-day exceptions ─────────
+// ── 3. Simchas Torah (Diaspora 23 Tishrei, Israel 22) — day-by-day exceptions
 // Vezos Habracha is read on Simchas Torah, so from that day the upcoming
 // parsha becomes Bereishis. Finish the rest of Vezos Habracha, then start
 // Bereishis and "catch up" through that weekday's aliyah, so tomorrow is back
 // on track. Earlier days of that same week are still Vezos Habracha.
 // (Verified on Chabad.org for a Sunday and a Wednesday Simchas Torah.)
 // Multiple refs are joined with "|".
-const dayOverrides = {};
-for (let y = FIRST_HEBREW_YEAR; y <= LAST_HEBREW_YEAR; y++) {
-  const st = new HDate(23, months.TISHREI, y).greg();
-  const dow = st.getDay();
-  // Finish the REST of Vezos Habracha (from today's aliyah to the end) —
-  // earlier aliyos were already learned this week. On a Sunday that's all of it.
-  const vezosStart   = aliyot[VEZOS][dow].split(' ')[1].split('-')[0]; // e.g. "33:18"
-  const bereishisEnd = aliyot.Bereishit[dow].split('-')[1];            // e.g. "4:18"
-  dayOverrides[iso(st)] = 'Deuteronomy ' + vezosStart + '-34:12|Genesis 1:1-' + bereishisEnd;
-  for (let back = 1; back <= dow; back++) {
-    const d = new Date(st); d.setDate(st.getDate() - back);
-    dayOverrides[iso(d)] = aliyot[VEZOS][d.getDay()];
+function simchasTorah(day) {
+  const dayOverrides = {};
+  for (let y = FIRST_HEBREW_YEAR; y <= LAST_HEBREW_YEAR; y++) {
+    const st = new HDate(day, months.TISHREI, y).greg();
+    const dow = st.getDay();
+    // Finish the REST of Vezos Habracha (from today's aliyah to the end) —
+    // earlier aliyos were already learned this week. On a Sunday that's all of it.
+    const vezosStart   = aliyot[VEZOS][dow].split(' ')[1].split('-')[0]; // e.g. "33:18"
+    // In Israel Simchas Torah can be Shabbos (never in the Diaspora). Catching up
+    // all of Bereishis then would learn it twice (the week from Sunday is
+    // Bereishis again), so on a Shabbos only its first aliyah, as read in shul.
+    // ⚠ Not checked against a Chabad source: next Shabbos Simchas Torah in Israel is 2030.
+    const bereishisEnd = aliyot.Bereishit[dow === 6 ? 0 : dow].split('-')[1]; // e.g. "4:18"
+    dayOverrides[iso(st)] = 'Deuteronomy ' + vezosStart + '-34:12|Genesis 1:1-' + bereishisEnd;
+    for (let back = 1; back <= dow; back++) {
+      const d = new Date(st); d.setDate(st.getDate() - back);
+      dayOverrides[iso(d)] = aliyot[VEZOS][d.getDay()];
+    }
   }
+  return dayOverrides;
 }
+const dayOverrides = simchasTorah(23), dayOverridesIL = simchasTorah(22);
 
 // ── 4. Write the file ───────────────────────────────────────────────────────
 const out = `// ⚠️ GENERATED FILE — do not edit by hand.
-// Source: tools/generate-chumash-data.mjs (Hebcal ${FIRST_HEBREW_YEAR}–${LAST_HEBREW_YEAR}, Diaspora)
+// Source: tools/generate-chumash-data.mjs (Hebcal ${FIRST_HEBREW_YEAR}–${LAST_HEBREW_YEAR}, Diaspora and Israel)
 // To update: cd tools && npm run generate
 
 // Shabbos date → parsha learned that week (Sun–Shabbos)
@@ -144,6 +167,11 @@ const PARSHA_ALIYOT = ${JSON.stringify(aliyot, null, 1)};
 
 // Specific days that don't follow the weekly pattern (Simchas Torah week)
 const CHUMASH_DAY_OVERRIDES = ${JSON.stringify(dayOverrides, null, 1)};
+
+// In Israel (js/chumash.js: setChumashIsrael): the weeks whose parsha differs
+// there (Shabbos date → parsha), and Israel's Simchas Torah week (22 Tishrei)
+const PARSHA_SCHEDULE_IL = ${JSON.stringify(scheduleILDiff)};
+const CHUMASH_DAY_OVERRIDES_IL = ${JSON.stringify(dayOverridesIL, null, 1)};
 `;
 writeFileSync(new URL('../js/chumash-data.js', import.meta.url), out);
 
@@ -158,7 +186,7 @@ const YOM_TOV_DATES = ${JSON.stringify(yomTov)};
 `);
 console.log(`Wrote js/holidays-data.js: ${yomTov.length} Yom Tov days`);
 
-console.log(`Wrote js/chumash-data.js: ${Object.keys(schedule).length} weeks, ${Object.keys(aliyot).length} parshiyos`);
+console.log(`Wrote js/chumash-data.js: ${Object.keys(schedule).length} weeks, ${Object.keys(aliyot).length} parshiyos; Israel differs in ${Object.keys(scheduleILDiff).length} weeks`);
 console.log(`\nHoliday weeks:\n  ` + holidayWeeks.slice(0, 12).join('\n  '));
 console.log(`\nSimchas Torah overrides (first years):`);
 Object.entries(dayOverrides).slice(0, 8).forEach(([d, r]) => console.log('  ' + d + '  ' + r));

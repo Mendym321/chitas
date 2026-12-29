@@ -18,6 +18,7 @@
     "test:omer": "node test-omer-app.mjs",
     "test:shm": "node test-shm-app.mjs",
     "test:rashi": "node test-chumash-rashi.mjs",
+    "test:tanyasrc": "node test-tanya-sources.mjs",
     "test:markdays": "node test-mark-days.mjs",
     "test:placesync": "node test-place-sync.mjs",
     "test:exactplace": "node test-exact-place.mjs",
@@ -33,7 +34,8 @@
     "test:quickstart": "node test-quick-start.mjs",
     "test:nittel": "node test-nittel.mjs",
     "test:with": "node test-learning-with.mjs",
-    "test:home": "node test-home-layout.mjs"
+    "test:home": "node test-home-layout.mjs",
+    "test:israel": "node test-israel.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",
