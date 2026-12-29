@@ -1818,6 +1818,11 @@ a.rs-src.active { background:color-mix(in srgb, var(--c-chumash) 18%, transparen
 .ts-tag { font-size:.78em; color:var(--t2); white-space:nowrap; }
 .ts-tags { font-size:.78em; color:var(--t2); }
 .ts-tags .ts-src { white-space:nowrap; }
+/* Sources hidden (the reader's gear, Sources: Hide): the classic page. Tags we add go; what the
+   text itself prints (Rashi's brackets, a note's number) stays, plain, not tappable */
+.src-off .ts-tag, .src-off .ts-tags, .src-off .rs-en, .src-off .ts-gap { display:none !important; }
+.src-off .ts-src, .src-off a.rs-src { text-decoration:none !important; pointer-events:none; color:inherit; cursor:auto; }
+html:not(.src-off) .ts-if-off { display:none !important; }
 .lt-body .lt-tags { font-family:'Frank Ruhl Libre','Noto Serif Hebrew',serif; font-size:.72em; }
 .tz-he .ts-tag { font-size:.72em; }
 .rs-en { font-size:.86em; }
@@ -7866,7 +7871,7 @@ function _rashiSrcEn(en, src) {
     const seen = new Set(), links = [];
     parts.forEach(([, ref, printed]) => { if (!seen.has(ref)) { seen.add(ref); links.push(_rsLink(escapeHtml(_rashiSrcName(ref, printed).label), ref, printed)); } });
     const a = at && at.replace(NQ, ''), i = a ? plain.indexOf(a) : -1;
-    put.push([i >= 0 ? i + a.length : plain.length, put.length, ' <span class="rs-br rs-en">(' + links.join(' · ') + ')</span>']);
+    put.push([i >= 0 ? i + a.length : plain.length, put.length, '<span class="rs-br rs-en"> (' + links.join(' · ') + ')</span>']);
   });
   // into the HTML, last first, counting only the text (the tags <b>, <i> skipped)
   let out = String(en);
@@ -9799,7 +9804,7 @@ function _hyQuoteSrc(html, list, he, placed) {
     if (he && close) at += close[0].length;
     const text = he ? x.hl : _tanyaSrcName(x.ref).label;
     if (!text) return;
-    html = html.slice(0, at) + ' ' + _tanyaSrcLink('(' + escapeHtml(text) + ')', x.ref, null, he ? x.he : '', true) + html.slice(at);
+    html = html.slice(0, at) + '<span class="ts-gap"> </span>' + _tanyaSrcLink('(' + escapeHtml(text) + ')', x.ref, null, he ? x.he : '', true) + html.slice(at);
     placed.add(key);
   });
   return html;
@@ -9837,12 +9842,12 @@ function _tanyaSrcMark(html, srcs, he, placed) {
     const at = _tanyaQuoteEnd(html, words, he);
     if (at < 0) return;
     // (the English quote's note may already show its source, in place of its number: not twice)
-    if (!he && /^(?:\s|[.,;:!?)\]]|<\/[^>]+>)*<span class="ts-src ts-tag"/.test(html.slice(at))) { placed.add(key); return; }
-    const beside = !he && html.slice(at).match(/^(?:\s|[.,;:!?)\]]|<\/[^>]+>)*<button[^>]*tanya-fn[^>]*>\d+<\/button> <span class="ts-tags">(.*?)\)<\/span>/);
+    if (!he && /^(?:\s|[.,;:!?)\]]|<\/[^>]+>|<span class="ts-gap"> )*<span class="ts-src ts-tag"/.test(html.slice(at))) { placed.add(key); return; }
+    const beside = !he && html.slice(at).match(/^(?:\s|[.,;:!?)\]]|<\/[^>]+>)*<button[^>]*tanya-fn[^>]*>\d+<\/button><span class="ts-tags"> (.*?)\)<\/span>/);
     if (beside && beside[1].includes('data-ref="' + escapeHtml(x.ref) + '"')) { placed.add(key); return; }
     const text = he ? (x.hl || '') : _tanyaSrcName(x.ref, x.lb).label;
     if (!text) return;
-    html = html.slice(0, at) + ' ' + _tanyaSrcLink('(' + escapeHtml(text) + ')', x.ref, x.lb, x.he, true) + html.slice(at);
+    html = html.slice(0, at) + '<span class="ts-gap"> </span>' + _tanyaSrcLink('(' + escapeHtml(text) + ')', x.ref, x.lb, x.he, true) + html.slice(at);
     placed.add(key);
   });
   return html;
@@ -9863,7 +9868,9 @@ function _tanyaNoteMarkers(html, notes, srcs) {
   return html.replace(new RegExp(FN_OPEN + '(\\d+)' + FN_CLOSE, 'g'), (_, n, off) => {
     const before = html.slice(Math.max(0, off - 200), off).replace(/<[^>]+>/g, ' ').replace(/[\uE000\uE001]\d*/g, ' ').trim().split(/\s+/).slice(-3).join(' ');
     const ns = notes && srcs && _tanyaNoteSrc(srcs, notes[n], before);
-    if (ns?.c) return ' ' + _tanyaSrcLink('(' + escapeHtml(_tanyaSrcName(ns.c[0], ns.c[1]).label) + ')', ns.c[0], ns.c[1], '', true);
+    const btn = cls => '<button type="button" class="rambam-fn tanya-fn' + cls + '" aria-label="Note ' + (+n + 1) + '" data-before="' + escapeHtml(before) + '" onclick="_showTanyaNote(event,' + n + ')">' + (+n + 1) + '</button>';
+    // (a note that only names its source: the source in place of its number; with sources hidden, the number)
+    if (ns?.c) return '<span class="ts-gap"> </span>' + _tanyaSrcLink('(' + escapeHtml(_tanyaSrcName(ns.c[0], ns.c[1]).label) + ')', ns.c[0], ns.c[1], '', true) + btn(' ts-if-off');
     // the sources a longer note names, beside its number too: one tap to the source, not two
     const seen = new Set(), links = (ns?.l || []).filter(([, ref]) => !seen.has(ref) && seen.add(ref))
       .map(([w, ref, lb]) => {
@@ -9872,8 +9879,8 @@ function _tanyaNoteMarkers(html, notes, srcs) {
         const cf = /\b(cf|comp|see)\b/i.test(lead) ? (/\bsee\b/i.test(lead) ? 'see ' : 'cf. ') : '';
         return cf + _tanyaSrcLink(escapeHtml(_tanyaSrcName(ref, lb).label), ref, lb, '', false);
       });
-    return '<button type="button" class="rambam-fn tanya-fn" aria-label="Note ' + (+n + 1) + '" data-before="' + escapeHtml(before) + '" onclick="_showTanyaNote(event,' + n + ')">' + (+n + 1) + '</button>'
-      + (links.length ? ' <span class="ts-tags">(' + links.join(' · ') + ')</span>' : '');
+    return btn('')
+      + (links.length ? '<span class="ts-tags"> (' + links.join(' · ') + ')</span>' : '');
   });
 }
 
@@ -10184,6 +10191,17 @@ function _buildSettingsSectionOpts(sectionId) {
           + '</div></div>';
       }
     }
+  }
+
+  // A maamar's paragraphs: Sefaria's shorter ones, or as printed (a new one only at a bold opening word)
+  if (/likkuteiTorah/.test(sectionId) && document.querySelector('#native-reader-content .lt-sefer')) {
+    if (html) html += _rsDivider();
+    html += '<div><p class="lbl">Paragraphs</p>' + _langSegLike([['short', 'Shorter'], ['classic', 'As printed']], _ltClassic() ? 'classic' : 'short', '_setLtParas') + '</div>';
+  }
+  // Sources (tappable tags), in any reader whose text has them
+  if (document.querySelector('#native-reader-content .ts-src, #native-reader-content .rs-src')) {
+    if (html) html += _rsDivider();
+    html += '<div><p class="lbl">Sources</p>' + _langSegLike([['on', 'Show'], ['off', 'Hide']], _srcOn() ? 'on' : 'off', '_setSources') + '</div>';
   }
 
   el.innerHTML = html;
@@ -11095,6 +11113,17 @@ function _applyTheme() {
   const pref = _themePref();
   setTheme(pref === 'auto' ? (_systemDark().matches ? 'dark' : 'light') : pref, false);
 }
+// Sources in the readers: shown (tappable tags), or hidden for the classic page. One choice for every reader
+const _srcOn = () => localStorage.getItem('chitas_sources') !== 'off';
+function _applySources() { document.documentElement.classList.toggle('src-off', !_srcOn()); }
+function _setSources(v) {
+  haptic('select');
+  try { if (v === 'off') localStorage.setItem('chitas_sources', 'off'); else localStorage.removeItem('chitas_sources'); } catch {}
+  _applySources();
+  const sid = document.getElementById('chabad-mark-btn')?.dataset?.sectionId;
+  if (sid) _buildSettingsSectionOpts(sid);
+}
+_applySources();
 function setThemePref(pref) {
   try { if (pref === 'auto') localStorage.removeItem('chitas_theme'); else localStorage.setItem('chitas_theme', pref); } catch {}
   _applyTheme();
@@ -12805,14 +12834,27 @@ function _ltSrcMark(html, src, p) {
     const at = _wordsEnd(html, words, true);
     if (at < 0) return;
     const links = cites.map(([ref, label, see]) => _tanyaSrcLink(escapeHtml((see ? 'ראה ' : '') + label), ref, null, see ? '' : words, false));
-    html = html.slice(0, at) + ' <span class="ts-tags lt-tags">(' + links.join(' · ') + ')</span>' + html.slice(at);
+    html = html.slice(0, at) + '<span class="ts-tags lt-tags"> (' + links.join(' · ') + ')</span>' + html.slice(at);
   });
   return html;
 }
 
+const _ltClassic = () => localStorage.getItem('chitas_lt_paras') === 'classic';
+function _setLtParas(v) {
+  haptic('select');
+  try { if (v === 'classic') localStorage.setItem('chitas_lt_paras', 'classic'); else localStorage.removeItem('chitas_lt_paras'); } catch {}
+  if (window._ltCur != null) _ltOpen(window._ltCur).then(() => _buildSettingsSectionOpts(document.getElementById('chabad-mark-btn')?.dataset?.sectionId || 'likkuteiTorah'));
+}
+// As printed: Sefaria's paragraphs joined, a new one only where one opens with its bold word (the drop cap)
+function _ltJoin(paras) {
+  const out = [];
+  paras.forEach(p => { if (!out.length || p.startsWith('<span class="lt-drop">')) out.push(p); else out[out.length - 1] += ' ' + p; });
+  return out;
+}
 async function _ltOpen(i) {
   const piece = window._ltWeek, m = piece?.list[i];
   if (!m) return;
+  window._ltCur = i;
   const sid = 'extra_likkuteiTorah:' + m.ref;
   _readerBegin(sid);
   _rv.iso = weekShabbos(_viewedISO());                            // the place is kept for the week
@@ -12837,6 +12879,7 @@ async function _ltOpen(i) {
     const heRef = String(res.heRef || '').replace(/\s+\S+$/, '');           // "תורה אור, לך לך ב" → "תורה אור, לך לך"
     const [heBook, heParsha] = heRef.includes(',') ? heRef.split(/,\s*/) : [m.book, parshaSpelling(piece.parsha)];
     const subject = /^<small>\(.*\)<\/small>$/.test(paras[0]) ? paras.shift() : '';
+    if (_ltClassic()) paras.splice(0, paras.length, ..._ltJoin(paras));
     const orn = '<div class="lt-orn" aria-hidden="true"><span></span><i></i><span></span></div>';
     contEl.innerHTML = back
       + '<div class="lt-sefer" lang="he" dir="rtl">'
@@ -12859,6 +12902,7 @@ async function _ltOpen(i) {
 }
 
 function _ltBack() {
+  window._ltCur = null;
   _readerBegin('extra_likkuteiTorah');
   _ltShowList();
 }
