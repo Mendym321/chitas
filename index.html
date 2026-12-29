@@ -7258,6 +7258,68 @@ function _charTop(el, c, w) {
   const b = k >= 0 ? _charBox(ch, k) : null;
   return b ? b.box.top : null;
 }
+// Hebrew or not: the two columns of Both
+const _isRtl = el => getComputedStyle(el).direction === 'rtl';
+// Beside passage i, in the other language (in its row, or else its verse,
+// halacha or piece): the first line you see of it, as { a, i, c, w }
+function _altLine(els, i, top) {
+  const el = els[i], rtl = _isRtl(el);
+  const other = scope => scope ? els.map((e, j) => [e, j]).filter(([e]) => e !== el && scope.contains(e) && _placeText(e.textContent).length >= 6 && _isRtl(e) !== rtl) : [];
+  let cand = other(el.parentElement);
+  if (!cand.length) cand = other(el.closest('[data-u], .hy-pair'));
+  let last = null;
+  for (const [e, j] of cand) {
+    const r = e.getBoundingClientRect();
+    if (r.height < 4) continue;
+    const a = _placeText(e.textContent).slice(0, 48);
+    const line = r.bottom > top + 4 ? _firstCharBelow(e, top) : null;
+    if (line) return { a, i: j, c: line.c, w: line.w };
+    // All its lines above (the other language ran shorter): its last line,
+    // should nothing after it beside you still show
+    const ch = _placeChars(e);
+    for (let k = ch.len - 1, n = 0; k >= 0 && n < 400; k--, n++) {
+      if (_skipChar(ch.text[k])) continue;
+      const lb = _charBox(ch, k);
+      if (!lb || lb.k !== k) continue;
+      const end = _firstCharBelow(e, lb.box.top - 1);
+      if (end) last = { a, i: j, c: end.c, w: end.w };
+      break;
+    }
+  }
+  return last;
+}
+// Where the words w (vowels ignored) start, in the reader's pixels: anywhere in
+// the text, the one nearest y when they're there more than once; or null.
+// Fewer of the words if all of them aren't together any more (the end of a
+// verse, and the next one in its own row)
+function _wordsY(w, y, reader, top) {
+  // (w; then fewer and fewer of its words, down to about two; then its later words)
+  const tries = [w];
+  for (let k = w.lastIndexOf(' '); k >= 8; k = w.lastIndexOf(' ', k - 1)) tries.push(w.slice(0, k));
+  for (let k = w.indexOf(' '); k > 0 && w.length - k > 9; k = w.indexOf(' ', k + 1)) tries.push(w.slice(k + 1));
+  for (const need of tries) {
+    let best = null;
+    for (const el of _placeEls()) {
+      if (el.getBoundingClientRect().height < 4 || el.querySelector('p, li')) continue;
+      const ch = _placeChars(el);
+      let flat = '', map = [];
+      for (let k = 0; k < ch.text.length; k++) {
+        const c = ch.text[k];
+        if (/[\u0591-\u05C7]/.test(c)) continue;
+        if (/\s/.test(c)) { if (!flat || flat.endsWith(' ')) continue; flat += ' '; map.push(k); continue; }
+        flat += c; map.push(k);
+      }
+      for (let f = flat.indexOf(need); f >= 0; f = flat.indexOf(need, f + 1)) {
+        const b = _charBox(ch, map[f]);
+        if (!b) continue;
+        const at = reader.scrollTop + (b.box.top - top);
+        if (!best || Math.abs(at - y) < Math.abs(best - y)) best = at;
+      }
+    }
+    if (best != null) return best;
+  }
+  return null;
+}
 function _readerPlace() {
   const reader = document.getElementById('native-reader');
   const content = document.getElementById('native-reader-content');
@@ -7275,6 +7337,11 @@ function _readerPlace() {
     const line = _firstCharBelow(els[i], top);
     if (!line) continue;                                         // only its last line's bottom edge shows: the next one
     const place = { y: Math.round(y), h: reader.scrollHeight, a, i, o: Math.max(0, Math.min(1, (top - r.top) / r.height)), c: line.c, w: line.w };
+    // The same spot in the other language, side by side with it (Both): its
+    // first line you see. Switching to just that language lands on it, the very
+    // line, not a guess at how far into the verse or piece you were
+    const alt = _altLine(els, i, top);
+    if (alt) place.x = alt;
     // The verse, halacha or piece it's in: the same in every language, so a
     // language switch keeps you on the same words, not the same pixels
     const unit = els[i].closest('[data-u]');
@@ -7296,23 +7363,34 @@ function _placeY(place) {
   const reader = document.getElementById('native-reader');
   if (!reader) return place.y || 0;
   const top = _readerTopY(reader);
-  if (place.a) {
+  // The passage you were on, or (it's not on the page: another language) the one beside it
+  let near = null;
+  for (const at of [place, place.x]) {
+    if (!at?.a) continue;
     let best = null, bestEl = null, bestGap = Infinity;
     _placeEls().forEach((el, i) => {
       const t = _placeText(el.textContent);
-      if (!(t.startsWith(place.a) || (t.length >= 12 && place.a.startsWith(t)))) return;
+      if (!(t.startsWith(at.a) || (t.length >= 12 && at.a.startsWith(t)))) return;
       const r = el.getBoundingClientRect();
       if (r.height < 4) return;                                 // hidden (e.g. the other language)
-      const gap = Math.abs(i - (place.i ?? i));
+      const gap = Math.abs(i - (at.i ?? i));
       if (gap < bestGap) { best = r; bestEl = el; bestGap = gap; }
     });
     if (best) {
       // The very line: its first letter at the top (a little room above it)
-      const lt = place.w ? _charTop(bestEl, place.c || 0, place.w) : null;
+      const lt = at.w ? _charTop(bestEl, at.c || 0, at.w) : null;
       if (lt != null) return Math.max(0, Math.round(reader.scrollTop + (lt - top) - 3));
-      return Math.max(0, reader.scrollTop + (best.top - top) + (place.o || 0) * best.height);
+      if (near == null) near = Math.max(0, reader.scrollTop + (best.top - top) + (at === place ? (place.o || 0) * best.height : 0));
     }
   }
+  // The same words elsewhere: a language that runs a chapter as one paragraph
+  // (Tehillim) and one that has a row for each verse don't share passages
+  const guess = place.h ? place.y * reader.scrollHeight / place.h : (place.y || 0);
+  for (const at of [place, place.x]) {
+    const wy = at?.w ? _wordsY(at.w, guess, reader, top) : null;
+    if (wy != null) return Math.max(0, Math.round(wy - 3));
+  }
+  if (near != null) return near;
   // The words aren't on the page (another language): the same verse, halacha or
   // piece (a Rambam paragraph shown joined in one language: its halacha)
   if (place.u) {
@@ -9281,7 +9359,7 @@ function _thNotes(en, id) {
 function _thChapterHTML(ch, lang, line, isWho) {
   const isHe = lang !== 'en', isBoth = lang === 'both';
   const verses = isHe ? ch.he : ch.en;
-  let v = '<div class="th-chapter' + (isHe ? ' he' : '') + '">'
+  let v = '<div class="th-chapter' + (isHe ? ' he' : '') + '" data-u="p' + ch.psalmNum + '-' + (ch.startVerse || 1) + '">'
     + '<p class="th-ch-num">' + (isHe ? _toHebrewNumeral(ch.psalmNum) + '.' : 'Psalm ' + ch.psalmNum) + '</p>';
   // The chapter's short intro (10 chapters have none): the Hebrew in the Hebrew
   // layouts, our English of it in English and Both
@@ -10289,7 +10367,11 @@ function _rsLangToggleCustom(lang, id, storageKey) {
 }
 async function _setExtraLangInline(id, storageKey, lang) {
   if (id === 'dafYomi' || id === 'amudYomi') _setDafLang(lang);
-  else { localStorage.setItem(storageKey, lang); await openExtraReader(id); }
+  else {
+    localStorage.setItem(storageKey, lang);
+    if (!_rv.placing) _storePlace(_readerPlace());   // it reopens on the same line (in the new language)
+    await openExtraReader(id);
+  }
   if (_settingsOpen) _buildSettingsSectionOpts(id);
 }
 
@@ -10312,8 +10394,8 @@ function _toggleDafCommSettings(val) {
 function _setReaderLang(sectionId, lang) {
   if (sectionId === 'chumash')  { _setChumashLang(lang); }
   else if (sectionId === 'tehillim') { _setTehillimLang(lang); }
-  else if (sectionId === 'tanya')    { localStorage.setItem('chitas_lang_tanya',    lang); _renderTanyaContent(); }
-  else if (sectionId === 'rambam')   { localStorage.setItem('chitas_lang_rambam',   lang); _renderRambamContent(); }
+  else if (sectionId === 'tanya')    { _setTanyaLang(lang); }    // (each keeps your place: the same line,
+  else if (sectionId === 'rambam')   { _setRambamLang(lang); }   //  not the same pixels, which in another language is elsewhere)
   // Re-render section options so the active button updates
   const sid = document.getElementById('chabad-mark-btn')?.dataset?.sectionId;
   if (sid) _buildSettingsSectionOpts(sid);
@@ -11164,9 +11246,11 @@ const _srcOn = () => localStorage.getItem('chitas_sources') !== 'off';
 function _applySources() { document.documentElement.classList.toggle('src-off', !_srcOn()); }
 function _setSources(v) {
   haptic('select');
+  const place = _rv.sid && _rv.drawn ? _readerPlace() : null;   // the tags come and go: keep the line you're on
   try { if (v === 'off') localStorage.setItem('chitas_sources', 'off'); else localStorage.removeItem('chitas_sources'); } catch {}
   _applySources();
   _showSourcesPref();
+  if (place) _putReaderAt(_rv.sid, place);
 }
 // The Sources chip at the top of a reader (beside Guide, Rashi): one choice for every reader
 const _srcChip = () => '<button type="button" class="tz-opt src-chip' + (_srcOn() ? ' on' : '') + '" aria-pressed="' + _srcOn() + '" onclick="_setSources(_srcOn() ? \'off\' : \'on\')">Sources</button>';
@@ -12513,9 +12597,11 @@ async function _loadHayomYomNative(silent) {
     const H = paras(heClean(data.hebrew)).map(x => _hyQuoteSrc(x, q, true, placed)),
       E = paras(data.english).map(x => _hyQuoteSrc(_linkSources(x, moreSrc.hy?.[data.key]), q, false, placed));
     const show = lang === 'both' && H.length && E.length ? 'both' : (lang === 'en' && E.length) || !H.length ? 'en' : 'he';
-    if (show === 'both' && H.length === E.length) H.forEach((h, i) => { html += '<div class="hy-pair">' + he(h) + en(E[i]) + '</div>'; });
+    // Each paragraph is the same one in every language (when they pair up), so switching keeps your place
+    const u = i => H.length === E.length ? ' data-u="y' + idx + '-' + i + '"' : '';
+    if (show === 'both' && H.length === E.length) H.forEach((h, i) => { html += '<div class="hy-pair"' + u(i) + '>' + he(h) + en(E[i]) + '</div>'; });
     else if (show === 'both') html += '<div class="hy-pair"><div>' + H.map(he).join('') + '</div><div>' + E.map(en).join('') + '</div></div>';
-    else html += '<div class="hy-page">' + (show === 'en' ? E.map(en) : H.map(he)).join('') + '</div>';
+    else html += '<div class="hy-page">' + (show === 'en' ? E.map(en) : H.map(he)).map((x, i) => x.replace(/^<p\b/, '<p' + u(i))).join('') + '</div>';
   });
 
   if (silent || !_readerShows('extra_hayomYom', iso)) return;   // you've moved on
@@ -12537,7 +12623,8 @@ window._hayomYomSetLang = function(lang) {
   window._hayomYomLang = lang;
   try { localStorage.setItem('hayomYomLang', lang); } catch(e) {}
   _hayomYomInjectLangToggle();
-  _flushReaderScroll();               // it reloads: you come back to the same passage
+  if (!_rv.placing) _storePlace(_readerPlace());   // it reloads: you come back to the same line
+  _flushReaderScroll();
   _loadHayomYomNative(false);
 };
 
@@ -13296,7 +13383,7 @@ function _renderBilingualReader(id, heSegs, enSegs, heading) {
   // Lang toggle — only show if we have English
   let t = '';
   if (enSegs.length) {
-    t = _langSeg(lang, "localStorage.setItem('chitas_lang_extra_" + id + "','LANG');openExtraReader('" + id + "')");
+    t = _langSeg(lang, "_setExtraLangInline('" + id + "','chitas_lang_extra_" + id + "','LANG')");
   }
 
 
@@ -13308,20 +13395,21 @@ function _renderBilingualReader(id, heSegs, enSegs, heading) {
     if (!he && !en) continue;
 
     const wrapStyle = 'padding:14px 0;border-bottom:1px solid var(--border);';
+    const u = ' data-u="x' + i + '"';   // the same segment in every language
     const heStyle = 'direction:rtl;text-align:right;font-family:' + HE + ';--rf-sz:' + (id === 'nachYomi' ? 21 : 19) + 'px;--rf-lh:1.92;color:var(--t1);';   // Nach like Chumash (21px), the rest like Rambam (19px)
     const enStyle = '--rf-sz:15px;--rf-lh:1.82;color:var(--t1);';
 
     if (lang === 'both' && he && en) {
-      v += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;' + wrapStyle + 'align-items:start;">';
+      v += '<div' + u + ' style="display:grid;grid-template-columns:1fr 1fr;gap:20px;' + wrapStyle + 'align-items:start;">';
       v += '<p class="rf-body" style="' + enStyle + '">' + en + '</p>';
       v += '<p class="rf-body" style="' + heStyle + '">' + he + '</p>';
       v += '</div>';
     } else if (lang === 'he' || !en) {
-      v += '<div style="' + wrapStyle + '">';
+      v += '<div' + u + ' style="' + wrapStyle + '">';
       v += '<p class="rf-body" style="' + heStyle + '">' + he + '</p>';
       v += '</div>';
     } else {
-      v += '<div style="' + wrapStyle + '">';
+      v += '<div' + u + ' style="' + wrapStyle + '">';
       v += '<p class="rf-body" style="' + enStyle + '">' + en + '</p>';
       v += '</div>';
     }
