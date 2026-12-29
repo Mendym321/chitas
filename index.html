@@ -1606,6 +1606,8 @@ a.rs-src.active { background:color-mix(in srgb, var(--c-chumash) 18%, transparen
    sources it names get the same line */
 .ts-src { text-decoration:underline dotted color-mix(in srgb, var(--c-tanya) 85%, transparent); text-decoration-thickness:2px; text-underline-offset:4px; text-decoration-skip-ink:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .ts-src.active { background:color-mix(in srgb, var(--c-tanya) 16%, transparent); border-radius:3px; }
+/* (in another reader, Sefer HaMitzvos or Hayom Yom, the line takes that reader's colour) */
+.sm-digest .ts-src, .sm-where .ts-src, .hy-en .ts-src { text-decoration-color:color-mix(in srgb, var(--rc, var(--c-tanya)) 85%, transparent); }
 .ts-tag { font-size:.78em; color:var(--t2); white-space:nowrap; }
 .ts-tags { font-size:.78em; color:var(--t2); }
 .ts-tags .ts-src { white-space:nowrap; }
@@ -9542,6 +9544,28 @@ function _tanyaSrcLink(text, ref, lb, q, tag) {
   return '<span class="ts-src' + (tag ? ' ts-tag' : '') + '" role="button" tabindex="0" data-ref="' + escapeHtml(ref) + '" data-label="' + escapeHtml(n.label) + '"'
     + (q ? ' data-q="' + escapeHtml(q) + '"' : '') + (n.about ? ' data-about="' + escapeHtml(n.about) + '"' : '') + '>' + text + '</span>';
 }
+// Sources already printed in brackets, tappable: Hayom Yom's English "(Yeshayahu 55:7)", Sefer HaMitzvos'
+// verse and Rambam chapter. Which ones, and what each opens: data/more-sources.json (tools/generate-more-sources.mjs,
+// which used one only when the Hebrew there has the source's own words). `map`: { words as printed: ref }
+let _moreSrc = null;
+function _moreSources() {
+  return _moreSrc || (_moreSrc = fetch('/data/more-sources.json').then(r => r.ok ? r.json() : {}).catch(() => { _moreSrc = null; return {}; }));
+}
+function _linkSources(html, map) {
+  if (!map || !html) return html;
+  return html.replace(/\(([^()<>]{3,80})\)/g, (all, inner) => {
+    let hit = false;
+    const out = inner.split(/(;\s*)/).map(p => map[p.trim()] ? (hit = true, _tanyaSrcLink(p, map[p.trim()], null, '', false)) : p).join('');
+    return hit ? '(' + out + ')' : all;
+  });
+}
+// A "where" line, "Parshas Behar · Rambam, Laws of Sales, chapter 14": each part that's a known place, tappable
+function _linkWhere(text, map) {
+  return String(text || '').split(' · ').map(w => {
+    const ref = map?.[w] || (/^Mishneh Torah, .+ \d+$/.test(w) ? w : null);   // (Sefaria's own note names its Rambam by Sefaria's name)
+    return ref ? _tanyaSrcLink(escapeHtml(w), ref, null, '', false) : escapeHtml(w);
+  }).join(' · ');
+}
 // Where a quote ends in the HTML as shown: just after its closing ״ / ” (→ -1 if the quote isn't there)
 function _tanyaQuoteEnd(html, words, he) {
   const got = _rbMark(html, (he ? '\u05F4' : '\u201C') + words, he, 0, '\uE020');
@@ -12106,6 +12130,7 @@ async function _loadHayomYomNative(silent) {
     if (!silent) _hayomYomError('Couldn\'t load Hayom Yom.');
     return;
   }
+  const moreSrc = silent ? {} : await _moreSources();   // (its sources in brackets, tappable)
   if (!_readerShows('extra_hayomYom', iso) && !silent) return;   // you've moved on
 
   if (!docs.length) { if (!silent) _hayomYomError('Hayom Yom for ' + hd + ' ' + hm + ' isn\'t in the app yet.'); return; }
@@ -12147,7 +12172,7 @@ async function _loadHayomYomNative(silent) {
 
   docs.forEach((data, idx) => {
     if (isNonLeapAdar && docs.length === 2) html += '<p class="lbl" style="margin:16px 0 8px;">' + (idx === 0 ? 'Adar I' : 'Adar II') + '</p>';
-    const H = paras(heClean(data.hebrew)), E = paras(data.english);
+    const H = paras(heClean(data.hebrew)), E = paras(data.english).map(x => _linkSources(x, moreSrc.hy?.[data.key]));
     const show = lang === 'both' && H.length && E.length ? 'both' : (lang === 'en' && E.length) || !H.length ? 'en' : 'he';
     if (show === 'both' && H.length === E.length) H.forEach((h, i) => { html += '<div class="hy-pair">' + he(h) + en(E[i]) + '</div>'; });
     else if (show === 'both') html += '<div class="hy-pair"><div>' + H.map(he).join('') + '</div><div>' + E.map(en).join('') + '</div></div>';
@@ -12645,6 +12670,7 @@ async function _loadSeferHamitzvos(sectionId, silent) {
     const n = Math.max(1, Math.min(Math.round(en.sentences.join(' ').length / 550), he.length || 1));
     return { item, en: _shmChunks(en.sentences, n), he: he.length ? _shmChunks(he, n) : [], where: en.where };
   }));
+  window._moreSrcData = await _moreSources();   // (the verse and the Rambam's chapter, tappable)
   if (!_readerShows('rambam', iso)) return true;    // you've moved on
   // The same mitzvah as yesterday (the Rambam is still on its laws)?
   const prev = new Date(iso + 'T12:00:00'); prev.setDate(prev.getDate() - 1);
@@ -12739,12 +12765,12 @@ function _renderSeferHamitzvos() {
     }
     if (o) {
       v += '<div class="tz-guide sm-digest"><p class="sm-name">' + escapeHtml(o.name) + '</p>'
-        + '<p class="sm-verse">' + escapeHtml(o.verse) + '</p>'
+        + '<p class="sm-verse">' + _linkSources(escapeHtml(o.verse), window._moreSrcData?.shm?.[it.id]) + '</p>'
         + '<p class="tz-gt">' + escapeHtml(o.digest) + '</p>'
-        + (o.where ? '<p class="sm-where">' + escapeHtml(o.where) + '</p>' : '') + '</div>';
+        + (o.where ? '<p class="sm-where">' + _linkWhere(o.where, window._moreSrcData?.shm?.[it.id]) + '</p>' : '') + '</div>';
       o.en.forEach((en, i) => { v += row(en, escapeHtml(o.he[i] || '')); });
     } else if (r.en && r.en.length) {
-      if (r.where) v += '<p class="sm-where sm-where-top">' + escapeHtml(r.where) + '</p>';
+      if (r.where) v += '<p class="sm-where sm-where-top">' + _linkWhere(r.where) + '</p>';
       r.en.forEach((en, i) => { v += row(escapeHtml(en), r.he[i] || ''); });
       v += '<p class="sm-credit">English: Rabbi Francis Nataf (Sefaria)</p>';
     } else if (r.he && r.he.length) {
