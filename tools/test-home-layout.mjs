@@ -212,6 +212,19 @@ await check('Shabbos: pick your city, then the candle lighting time shows (never
   document.getElementById('wg-shabbos').textContent.includes('Crown Heights'), document.getElementById('wg-shabbos').textContent.includes('5:26'), _isPrefKey('chitas_shabbos_place')],
   [null, '4:18PM', true, false, true]);
 
+await check('a place saved finely before is rounded to 0.05° (not a precise location), and synced again', () => {
+  localStorage.setItem('chitas_shabbos_place', JSON.stringify({ lat: 40.67, lng: -73.94, tzid: 'America/New_York', name: 'Where you are' }));
+  const p = _wgPlace();
+  return [p.lat, p.lng, JSON.parse(localStorage.getItem('chitas_shabbos_place')).lat];
+}, [40.65, -73.95, 40.65]);
+await page.click('#wg-shabbos');
+await page.click('#wg-place .wg-here');
+await page.waitForSelector('#wg-place-list .wg-none:not(:empty)');
+await page.waitForTimeout(500);
+await check('with no location allowed (the Android app asks for none), it says to type the city, and the box is still there', () => [document.querySelector('#wg-place-list .wg-none')?.textContent, !!document.getElementById('wg-place-q')],
+  ['No location allowed. Type your city instead.', true]);
+await page.evaluate(() => document.getElementById('wg-place')?.remove());
+
 await check('no errors on the page', () => window.__errs || [], []);
 if (pageErrors.length) { failed++; console.log('  ✗ page errors:', pageErrors); }
 await browser.close(); server.close();

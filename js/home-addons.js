@@ -46,7 +46,22 @@ function _wgTap(id, fn) {
 
 // ── Shabbos times ───────────────────────────────────────────────────────────
 const WG_PLACE = 'chitas_shabbos_place';
-function _wgPlace() { try { const p = JSON.parse(localStorage.getItem(WG_PLACE) || 'null'); return p && (p.id || (p.lat != null && p.lng != null)) ? p : null; } catch (e) { return null; } }
+// "Use my location" keeps only a rough place: 0.05° (about 5 km north–south;
+// even in the far north each square is over 3 km², so not a precise location).
+// Candle lighting moves by seconds within it.
+const _wgRough = x => Math.round(x * 20) / 20;
+function _wgPlace() {
+  try {
+    const p = JSON.parse(localStorage.getItem(WG_PLACE) || 'null');
+    if (!p || !(p.id || (p.lat != null && p.lng != null))) return null;
+    if (!p.id && (_wgRough(p.lat) !== p.lat || _wgRough(p.lng) !== p.lng)) {   // one saved finer before
+      p.lat = _wgRough(p.lat); p.lng = _wgRough(p.lng);
+      localStorage.setItem(WG_PLACE, JSON.stringify(p));
+      try { _prefsSoon(); } catch (e) {}
+    }
+    return p;
+  } catch (e) { return null; }
+}
 const _wgPlaceQuery = p => p.id ? 'geonameid=' + encodeURIComponent(p.id) : 'latitude=' + p.lat + '&longitude=' + p.lng + '&tzid=' + encodeURIComponent(p.tzid || Intl.DateTimeFormat().resolvedOptions().timeZone);
 // "2027-01-01T16:21:00-05:00" → "4:21" and "PM": the place's own clock, as Hebcal gives it
 const _wgClock = iso => { const [h, m] = iso.slice(11, 16).split(':').map(Number); return { t: ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0'), ap: h < 12 ? 'AM' : 'PM' }; };
@@ -161,8 +176,8 @@ function _wgPlaceHere() {
   if (!navigator.geolocation) { if (list) list.innerHTML = '<p class="wg-none">This phone can\'t share its location here. Type your city instead.</p>'; return; }
   if (list) list.innerHTML = '<p class="wg-none">Finding where you are…</p>';
   navigator.geolocation.getCurrentPosition(pos => {
-    // Rounded: a neighbourhood is plenty for candle lighting, and keeps your exact place private
-    const lat = Math.round(pos.coords.latitude * 100) / 100, lng = Math.round(pos.coords.longitude * 100) / 100;
+    // Rounded (see _wgRough): plenty for candle lighting, and keeps where you are private
+    const lat = _wgRough(pos.coords.latitude), lng = _wgRough(pos.coords.longitude);
     _wgPlaceSet({ lat, lng, tzid: Intl.DateTimeFormat().resolvedOptions().timeZone, name: 'Where you are' });
   }, () => { if (list) list.innerHTML = '<p class="wg-none">No location allowed. Type your city instead.</p>'; }, { timeout: 15000, maximumAge: 3600e3 });
 }
