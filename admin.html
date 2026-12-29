@@ -406,7 +406,8 @@ function render(s) {
 
     + '<h2 id="use">What people use</h2><div class="tiles">'
     + '<div class="tile"><b>' + pct(set.reminders, set.remindersKnown) + '</b><span>have reminders on (' + n(set.reminders) + ')</span></div>'
-    + '<div class="tile"><b>' + pct(set.tehillim, set.tehillimKnown) + '</b><span>use Personal Tehillim (' + n(set.tehillim) + ')</span></div></div>'
+    + '<div class="tile"><b>' + pct(set.tehillim, set.tehillimKnown) + '</b><span>use Personal Tehillim (' + n(set.tehillim) + ')</span></div>'
+    + '<div class="tile"><b>' + n(set.sefer || 0) + '</b><span>count some of it from a sefer (not counted above as learning in the app)</span></div></div>'
     + '<div class="two"><div><h2>Where they learn</h2><div class="card">' + rowsOf(s.device || {}, { 'iPhone app': 'var(--c-tehillim)', 'Android app': 'var(--c-rambam)', 'Website': 'var(--c-chumash)' }, Math.max(1, set.knownOf)) + knownNote + '</div></div>'
     + '<div><h2>Rambam track</h2><div class="card">' + rowsOf(s.rambamTracks, {}, Math.max(1, acc.total)) + '</div></div></div>'
     + '<div class="two"><div><h2>Where this week\'s learners are</h2><div class="card">' + rowsOf(x.devicesActive || {}, { 'iPhone app': 'var(--c-tehillim)', 'Android app': 'var(--c-rambam)', 'Website': 'var(--c-chumash)' }) + '</div></div>'
