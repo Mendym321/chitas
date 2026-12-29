@@ -597,6 +597,13 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 @media (min-width:1000px) { #hm-bank { left:calc(280px + 24px); right:24px; } }
 /* A block's menu while editing: glass, by the block */
 #hm-menu-shade { position:fixed; inset:0; z-index:10001; }
+/* While a block's menu is up: that block in focus, lifted; the rest of Home falls back (as the iPhone's long press) */
+#hb-list > .hb, #more-learning .ml-tile { transition:opacity .22s ease, filter .22s ease, scale .22s cubic-bezier(.32,1.22,.5,1); }
+#hb-list.hm-focus > .hb:not(.hb-peek):not(:has(.hb-peek)) { opacity:.32; filter:saturate(.6); }
+#hb-list.hm-focus .ml-tiles:has(.hb-peek) > .ml-tile:not(.hb-peek) { opacity:.32; filter:saturate(.6); }
+#hb-list.hm-focus .hb-peek { scale:1.02; filter:drop-shadow(0 14px 26px rgba(0,0,0,.16)); }
+/* Home's blocks: a long press is the block's menu, never the phone's text selection */
+#hb-list > .hb { -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
 #hm-menu { position:fixed; z-index:10002; width:min(300px, calc(100vw - 24px)); padding:14px; border-radius:24px; background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:var(--shadow-pop), var(--glass-edge); color:var(--t1); }
 .hm-menu-t { font:800 16px var(--ui-font); padding:0 4px 10px; }
 .hm-menu-note { font:500 13px/1.4 var(--ui-font); color:var(--t2); padding:0 4px; margin:2px 0 4px; }
@@ -617,7 +624,10 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .szp-half i { background:var(--t1); opacity:.75; border-radius:8px; }
 .szp-half i.o { background:none; box-shadow:inset 0 0 0 1.5px var(--t3); opacity:.6; }
 .szp-wide i { background:var(--t1); opacity:.75; border-radius:8px; }
-.hm-menu-rm { display:flex; align-items:center; gap:10px; width:100%; padding:12px 6px; margin-top:2px; border:none; border-top:1px solid color-mix(in srgb, var(--t3) 22%, transparent); background:none; font:700 15px var(--ui-font); color:var(--t1); cursor:pointer; }
+.hm-menu-row { display:flex; align-items:center; gap:10px; width:100%; padding:13px 6px; margin-top:2px; border:none; border-top:1px solid color-mix(in srgb, var(--t3) 22%, transparent); background:none; font:700 15px var(--ui-font); color:var(--t1); cursor:pointer; text-align:left; }
+.hm-menu-row small { margin-left:auto; font:500 13px var(--ui-font); color:var(--t3); }
+.hm-menu-row.hm-menu-rm { color:var(--red); }
+.hm-menu-row:active { opacity:.6; }
 .hm-ask { display:flex; gap:8px; margin-top:12px; }
 .hm-ask button { flex:1; height:44px; border:none; border-radius:999px; font:700 15px var(--ui-font); cursor:pointer; }
 .hm-no { background:var(--card2); color:var(--t1); }
@@ -641,7 +651,9 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 #hm-top .hm-plus, #hm-top .hm-done { border:none; cursor:pointer; background:var(--glass); -webkit-backdrop-filter:blur(30px) saturate(1.8); backdrop-filter:blur(30px) saturate(1.8); box-shadow:0 2px 12px rgba(0,0,0,.12), var(--glass-edge); color:var(--t1); }
 #hm-top .hm-plus { width:42px; height:42px; border-radius:50%; display:grid; place-items:center; padding:0; }
 #hm-top .hm-done { height:42px; padding:0 20px; border-radius:999px; font:800 15px var(--ui-font); }
-#hm-top .hm-hint { flex:1; text-align:center; font:600 12.5px var(--ui-font); color:var(--t3); pointer-events:none; }
+#hm-top .hm-hint { flex:1; min-width:0; text-align:center; pointer-events:none; line-height:1.25; }
+#hm-top .hm-hint b { display:block; font:800 15px var(--ui-font); color:var(--t1); }
+#hm-top .hm-hint span { display:block; font:600 12px var(--ui-font); color:var(--t3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 @keyframes hbWiggle { 0% { rotate:-.32deg; } 50% { rotate:.32deg; } 100% { rotate:-.32deg; } }
 @keyframes hbWiggleS { 0% { rotate:-1.1deg; } 50% { rotate:1.1deg; } 100% { rotate:-1.1deg; } }
 .hm-arr #hb-list > .hb { position:relative; animation:hbWiggle .36s ease-in-out var(--wd, 0ms) infinite; transform-origin:50% 50%; outline:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
@@ -660,10 +672,15 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .hm-arr .hb-ctl { position:absolute; inset:0; pointer-events:none; z-index:5; }
 .hm-arr .hb-hide { position:absolute; left:-8px; top:-8px; width:26px; height:26px; border-radius:50%; border:none; padding:0; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
   background:color-mix(in srgb, var(--t2) 78%, transparent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); color:var(--bg); box-shadow:0 1px 4px rgba(0,0,0,.2); }
-.hm-arr .hb-hide::after { content:''; position:absolute; inset:-9px; }
-.hm-arr .hb-ph { padding:16px 18px; border-radius:var(--r-m); background:color-mix(in srgb, var(--card) 70%, transparent); border:1.5px dashed color-mix(in srgb, var(--t3) 40%, transparent); }
+.hm-arr .hb-hide::after, .hm-arr .hb-size::after { content:''; position:absolute; inset:-9px; }
+/* The size button: bottom right of what comes in sizes, glass, so sizes are plain to see */
+.hm-arr .hb-size { position:absolute; right:-6px; bottom:-6px; width:32px; height:32px; border-radius:50%; border:none; padding:0; display:grid; place-items:center; pointer-events:auto; cursor:pointer;
+  background:var(--glass); -webkit-backdrop-filter:blur(14px) saturate(1.8); backdrop-filter:blur(14px) saturate(1.8); color:var(--t1); box-shadow:0 2px 8px rgba(0,0,0,.18), var(--glass-edge); }
+/* A press while editing: the block gives a little, then lifts */
+.hm-arr #hb-list > .hb.hb-press { scale:.98; }
+.hm-arr .hb-ph { padding:11px 16px; border-radius:var(--r-m); background:color-mix(in srgb, var(--card) 70%, transparent); border:1.5px dashed color-mix(in srgb, var(--t3) 40%, transparent); }
 .hm-arr .hb-ph b { display:block; font:800 15px var(--ui-font); color:var(--t1); }
-.hm-arr .hb-ph span { display:block; margin-top:2px; font:500 13px var(--ui-font); color:var(--t3); }
+.hm-arr .hb-ph span { display:block; margin-top:1px; font:500 13px var(--ui-font); color:var(--t3); }
 .hm-arr .hm-chitas-small .stile-t p:first-child { font-size:13px; }
 .hm-arr #tab-learn { padding-bottom:150px !important; }
 /* The gallery (+): what's hidden, each as a little picture of itself */

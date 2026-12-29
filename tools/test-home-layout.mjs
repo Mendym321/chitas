@@ -181,8 +181,19 @@ await page.evaluate(({ x, y }) => {
   el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType: 'touch', clientX: x, clientY: y, pointerId: 7 }));
 }, { x: thought.x + 60, y: thought.y + 8 });
 await page.waitForTimeout(650);
-await check('holding a block (a finger) starts editing', () => document.documentElement.classList.contains('hm-arr'), true);
-await page.evaluate(() => { window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', pointerId: 7 })); closeArrangeHome(); });
+await check('holding a block (a finger) opens its menu, as the iPhone\'s long press: Edit Home and Remove, nothing else opened', () => [document.documentElement.classList.contains('hm-arr'),
+  document.querySelector('#hm-menu .hm-menu-t')?.textContent, [...document.querySelectorAll('#hm-menu .hm-menu-row')].map(b => b.firstChild.nextSibling.textContent), document.getElementById('hb-list').classList.contains('hm-focus')],
+  [false, 'More learning', ['Edit Home', 'Remove from Home'], true]);
+await page.evaluate(() => window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch', pointerId: 7 })));
+await page.waitForTimeout(100);
+await check('…letting go keeps the menu; Edit Home in it starts editing', async () => {
+  const kept = !!document.getElementById('hm-menu');
+  document.querySelector('#hm-menu .hm-menu-row').click();
+  await new Promise(r => setTimeout(r, 200));
+  return [kept, document.documentElement.classList.contains('hm-arr'), !!document.getElementById('hm-menu'), document.getElementById('hb-list').classList.contains('hm-focus')];
+}, [true, true, false, false]);
+await check('editing: a size button on what comes in sizes (Chitas, Hayom Yom)', () => [...document.querySelectorAll('#hb-list .hb-size')].map(b => b.closest('.hb').dataset.hb), ['chitas', 'hayomYom']);
+await page.evaluate(() => closeArrangeHome());
 
 console.log('Add-ons:');
 await check('special days from 28 Dec 2026: Chof-Daled Teves (Sun 3 Jan), Yud Shvat (Mon 18 Jan), Purim in Adar II (Tue 23 Mar)', () =>
