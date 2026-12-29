@@ -14,7 +14,7 @@
  *   (index.html, _saveAhead) and the answers are kept here like any other
  */
 
-const VERSION     = 'v188';
+const VERSION     = 'v189';
 const SHELL_CACHE = `chitas-shell-${VERSION}`;
 const DATA_CACHE  = `chitas-data-${VERSION}`;
 
