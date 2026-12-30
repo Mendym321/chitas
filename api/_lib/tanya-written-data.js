@@ -889,4 +889,14 @@ export const WRITTEN = {
     ['So the question stands: if only tzaddikim rule their hearts, how can the Torah call love "very near" to everyone?', [['שהיא רעותא דלבא', 'this being the hidden desire'], ['גם כי אינה', 'even if it does not glow'], ['ודבר זה קרוב מאד', 'This thing is very near', '', 'Anyone can control his mind'], ['כי מוחו ברשותו', 'for his brain is under'], ['וכשיתבונן בו', 'If, then, he will contemplate'], ['ממילא יוליד', 'he will inevitably generate'], ['לדבקה בו בקיום', 'to cleave to Him through']], 'The love that leads to deeds'],
   ],
 },
+'Likkutei Amarim 17|4|6': {
+  flow: 'bridges',
+  recap: 'Yesterday: the love that leads to doing mitzvos is "very near" to everyone, since anyone can direct his mind to think about Hashem\'s greatness.',
+  summary: 'Doing is the whole purpose of man, and the mind rules the heart and limbs by nature. Only the truly wicked are ruled by their heart: they must first break the kelipos through teshuvah and a broken heart.',
+  segs: [
+    ['', [['כי היום לעשותם', 'for it is written'], ['שהיום הוא עולם', 'this day referring specifically'], ['ולמחר כו', 'while tomorrow']], 'Deeds are the whole purpose'],
+    ['', [['ועל פיו', 'and over the mouth', 'The left part of the heart is where the animal soul lives, as chapter 9 explained. {{src:Tanya, chapter 9|Tanya, Part I; Likkutei Amarim 9:1}}'], ['אם לא מי שהוא', 'except in him who', '', 'Except for the truly wicked'], ['כמאמר רבותינו', 'as the Rabbis said'], ['ואין לבם ברשותם', 'but their heart is'], ['וזה עונש', 'This is a punishment'], ['ולא דברה תורה', 'But the Torah does']], 'The mind rules the heart by nature'],
+    ['So the verse\'s "very near" isn\'t said of them: the Gemara calls the wicked "dead" even in their lifetime. {{src:Berachos 18b|Berakhot 18b:3}}', [['לשבר הקליפות', 'in order to shatter'], ['שהם מסך מבדיל', 'which form a sundering'], ['על ידי שבירת לבו', 'by means of contriteness'], ['כמו שכתוב בזהר', 'as is explained in'], ['שעל ידי לב נשבר', 'For through breaking'], ['עיין שם פרשת', 'see ibid. on']], 'The wicked must first do teshuvah'],
+  ],
+},
 };
