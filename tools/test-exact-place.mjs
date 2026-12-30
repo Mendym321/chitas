@@ -6,6 +6,8 @@
  * as the same when it's the first one you see, in full (lines wrap
  * differently on every screen, so the pixels never match; the letter does).
  * Chumash (Genesis 19–21 fixture) in English, Hebrew and both, offline.
+ * And switching language (Hebrew, Both, English) in the middle of the text,
+ * from the gear and from the switch at the top: the same words on top.
  *
  * Run:  cd tools && npm run test:exactplace
  */
@@ -156,6 +158,39 @@ console.log('Resizing the window on a computer:');
   for (const w of [900, 1600, 1280]) { await laptop.setViewportSize({ width: w, height: 860 }); await laptop.waitForTimeout(400); seen.push(await laptop.evaluate(g => __lines(g), first.g)); }
   ok('narrower, wider and back: the same line on top', seen.every(sameLine), seen);
   await close(laptop);
+}
+
+console.log('Switching language in the middle of the text:');
+// Where words are now (the nearest place they're found), in lines from the top
+const wordsAt = (p, words) => p.evaluate(words => { const vt = __vt(), skip = c => /[\u0591-\u05C7\s0-9\u05BE]/.test(c);
+  const need = [...words].filter(c => !skip(c)).join('').slice(0, 12), flat = [];
+  __nodes().forEach(n => { for (let i = 0; i < n.data.length; i++) if (!skip(n.data[i])) flat.push([n, i]); });
+  const str = flat.map(([n, i]) => n.data[i]).join(''); let best = null;
+  for (let f = str.indexOf(need); f >= 0; f = str.indexOf(need, f + 1)) { const b = __box(...flat[f]); if (!b) continue; const l = (b.top - vt) / b.height; if (best == null || Math.abs(l) < Math.abs(best)) best = l; }
+  return best == null ? null : +best.toFixed(2); }, words);
+// The first letter you see in one language (he or en)
+const firstIn = (p, S) => p.evaluate(S => { const vt = __vt(), he = s => /[\u05D0-\u05EA]/.test(s);
+  for (const n of __nodes()) { if (n.data.trim().length < 4 || n.parentElement.closest('.rd-vn, .tz-seg') || he(n.data) !== (S === 'he')) continue;
+    const s = n.data; for (let i = 0; i < s.length; i++) { if (/\s/.test(s[i])) continue; const b = __box(n, i); if (b && b.top + b.height / 2 > vt) return s.slice(i, i + 30); } }
+  return null; }, S);
+for (const [dev, label] of [[phone, 'phone'], [laptop, 'laptop']]) {
+  for (const [a, b, S] of [['he', 'both', 'he'], ['both', 'he', 'he'], ['en', 'both', 'en'], ['both', 'en', 'en']]) {
+    const seen = [];
+    for (const [f, how] of [[0.3, 'gear'], [0.65, 'top']]) {
+      await setLang(dev, a); await open(dev); await scrollTo(dev, f);
+      const words = await firstIn(dev, S);
+      await dev.evaluate(([l, how]) => how === 'gear' ? _setReaderLang('chumash', l) : _setChumashLang(l), [b, how]);
+      await dev.waitForTimeout(600);
+      const end = await dev.evaluate(() => { const r = document.getElementById('native-reader'); return r.scrollTop >= r.scrollHeight - r.clientHeight - 2; });
+      seen.push(end ? 'end' : await wordsAt(dev, words));
+      await close(dev);
+    }
+    // Into Both: the very line. Out of Both: the same line, or (the other column
+    // ran shorter there, so nothing in it was beside you) its last line, just
+    // above the words that were next (a few lines: a verse's end, a Rashi's)
+    const most = b === 'both' ? 1 : 6;
+    ok(`${label}: ${a} → ${b}, the same words on top`, seen.every(n => n === 'end' || (n != null && n >= -0.3 && n < most)), seen);
+  }
 }
 
 const errs = [laptop, phone, bigText, ipad].flatMap(p => p.__errors);
