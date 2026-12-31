@@ -12892,14 +12892,14 @@
   "about": "What a mourner avoids for thirty days, and longer for a parent.",
   "heads": [[1, "Some mourning lasts thirty days"], [3, "No haircut or new pressed clothes"], [5, "No wedding within the thirty days"], [6, "Parties and business trips wait"], [11, "Not living near a crucified relative"], [12, "Part of a day counts as whole"], [13, "When mourning follows mourning"]],
   "notes": {
-   "1": {"text": "The verse speaks of a captive woman taken in war, who mourns her parents for a month.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:1:2"},
+   "1": {"q": "Who is the verse speaking about?", "text": "A woman taken captive in war. The Torah gives her a month to mourn her father and mother.", "term": "", "on": {"en": "And she shall cry for her father and mother for a month", "he": "ובכתה את אביה ואת אמה"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:1:2"},
    "2": {"text": "", "term": "Celebration of friends: a meal friends hold for one another.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:2:1", "at": [{"en": "Celebration of friends", "he": "שמחת מרעות"}]},
-   "3.2": {"text": "Once his hair is very long, he may cut it after thirty days, even if no friends have rebuked him.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:3:1"},
-   "4.1": {"text": "Linen loses its pressing quickly and wrinkles again, so ironing it isn't forbidden.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:4:2"},
-   "5.1": {"text": "He may betroth her at once, so that another man doesn't betroth her first. The wedding waits until after thirty days.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:5:1"},
-   "5.2": {"text": "Even when the wedding may be at once, relations wait thirty days: a new marriage brings extra joy.", "term": "Three festivals: Pesach, Shavuos and Sukkos.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:5:7", "at": [{"en": "Three festivals", "he": "שלשה רגלים"}]},
-   "6": {"text": "He owes it when his friend already hosted him before the death; now it is his turn to invite.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:6:1"},
-   "11": {"text": "Seeing him reminds people of his relative, and the dead is shamed. Once the flesh is gone, the face is no longer known.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:11:2"}
+   "3.2": {"q": "May he cut it once it is long?", "text": "Yes, after thirty days. Once it is very long, he needn't wait for friends to rebuke him.", "term": "", "on": {"en": "until it becomes noticeably long", "he": "עד שישלח פרע"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:3:1"},
+   "4.1": {"q": "Why is ironed linen allowed?", "text": "Pressed linen soon wrinkles again, so the pressing doesn't last.", "term": "", "on": {"en": "There is no prohibition against wearing linen clothes that were ironed", "he": "וכלי פשתן אין בהן משום גהוץ"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:4:2"},
+   "5.1": {"q": "Why may he betroth her right away?", "text": "So another man doesn't betroth her first. He brings her home only after the thirty days.", "term": "", "on": {"en": "It is, however, permitted to consecrate her even on the day", "he": "ומתר לארשה אפלו ביום המיתה"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:5:1"},
+   "5.2": {"q": "Why wait thirty days for relations?", "text": "A new marriage brings extra joy. So it waits thirty days, though normally relations are forbidden only in the seven.", "term": "Three festivals: Pesach, Shavuos and Sukkos.", "on": {"en": "forbidden for him to enter into relations with his wife", "he": "ואסור לו לבוא עליה עד שלשים יום"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:5:5-7", "at": [{"en": "Three festivals", "he": "שלשה רגלים"}]},
+   "6": {"q": "Why may he hold it right after seven days?", "text": "His friend already hosted him before the death, so he owes the return invitation now.", "term": "", "on": {"en": "which a person is obligated to requite immediately", "he": "שהיה חיב לפרע אותה מיד"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:6:1"},
+   "11": {"q": "Why may he not live in that city?", "text": "Seeing him reminds people of his relative, and the dead is shamed. Once the flesh is gone, the face is no longer recognized.", "term": "", "on": {"en": "it is forbidden for him to dwell in that city", "he": "אסור לו לשכן באותה העיר"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 6:11:2"}
   },
   "splits": { "3": ["במה דברים אמורים באיש"], "4": ["ולאחר שלשים יום מתר"], "5": ["ומי שמתה אשתו"], "13": ["וכן מי שתכפוהו אבליו ובא"] },
   "takeaways": ["Some mourning lasts a full thirty days.", "No haircut and no wedding during the thirty days.", "For a parent, no parties for twelve months.", "Part of the seventh or thirtieth day counts as whole."]
@@ -12909,11 +12909,11 @@
   "heads": [[1, "Late news: thirty days decides"], [3, "News heard on Shabbos or Yom Tov"], [4, "Arriving after the mourning began"], [5, "Back to normal life week by week"], [6, "The Kohen Gadol and the king mourn"]],
   "notes": {
    "1.1": {"text": "", "term": "Within 30 days: counted from the burial.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:1:1", "at": [{"en": "Within 30 days", "he": "בתוך שלשים יום"}]},
-   "3": {"text": "On Shabbos and Yom Tov he can't mourn openly, yet those days count toward the thirty. So by their end, the news is old.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:3:1-2"},
-   "4.1": {"text": "Ten parsaos, about 40 km, is one day's walk. So he counts as if he had been there with them.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:4:1"},
-   "6.1": {"text": "The Torah forbids him these. He fulfills tearing by tearing at the bottom of his garment.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:6:1"},
+   "3": {"q": "Why do Shabbos and Yom Tov count?", "text": "He can't mourn openly on Shabbos or Yom Tov, yet those days count toward the thirty. So by their end, the news counts as old.", "term": "", "on": {"en": "the Sabbath or the festival are counted for him", "he": "עולה לו"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:3:1-2"},
+   "4.1": {"q": "Why does ten parsaos matter?", "text": "Ten parsaos, about 40 km, is one day's walk. So he counts as if he had been there with them.", "term": "", "on": {"en": "within ten parseot away", "he": "שהוא מהלך עשרה פרסאות"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:4:1"},
+   "6.1": {"q": "How does he tear, then?", "text": "The Torah forbids him to tear at the top. He fulfills tearing by tearing at the bottom of his garment.", "term": "", "on": {"en": "he is forbidden to rend the upper portion of his garments", "he": "אלא שאסור לו לקרע בגדיו למעלה"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:6:1"},
    "6.2": {"text": "", "term": "Meal of comfort: on the first day a mourner doesn't eat his own food; others feed him.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:6:3", "at": [{"en": "Meal of comfort", "he": "מברין"}]},
-   "7": {"text": "Yoav had killed Avner without David knowing. David walked behind the bier so the people would see his grief.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:7:2"},
+   "7": {"q": "Why might people think Dovid wanted Avner dead?", "text": "Yoav, Dovid's general, killed Avner without Dovid knowing. Dovid followed the bier so people would see it was against his will.", "term": "", "on": {"en": "King David followed Avner's funeral procession", "he": "ולא יצא דוד אחר אבנר"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:7:2"},
    "8": {"text": "", "term": "Dargesh: a small bed.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 7:8:2", "at": [{"en": "Dargesh", "he": "דרגש"}]}
   },
   "splits": { "1": ["אבל אם הגיעה לו השמועה"], "4": ["ואם לא מצא מנחמים"], "6": ["וכל העם באין לנחמו", "ואם רצה לנחם אחרים"] },
@@ -12923,12 +12923,12 @@
   "about": "How, where and when a mourner tears his clothing.",
   "heads": [[1, "Tear standing, at the front"], [3, "For a parent, a bigger tear"], [4, "A child tears, a sick man doesn't"], [6, "Tearing a garment found later"], [8, "A mistaken tear may not count"], [9, "Several deaths: one tear or more"]],
   "notes": {
-   "1.1": {"text": "When Nadav and Avihu died, their brothers were told not to tear. From this the Sages learn that other mourners must.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:1:4"},
+   "1.1": {"q": "How does this verse show others must tear?", "text": "When Nadav and Avihu died, their brothers were told not to tear. From this the Sages learn that other mourners must.", "term": "", "on": {"en": "Do not rend your garments lest you die", "he": "ובגדיכם לא תפרמו"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:1:4"},
    "3.1": {"text": "", "term": "Time of emotional excitement: the time of deepest grief, close to the death.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:3:2", "at": [{"en": "Time of emotional excitement", "he": "שעת חמום"}]},
-   "4.1": {"text": "Tearing for a child makes those who see it feel the loss.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:4:1"},
-   "7": {"text": "Once told, the owner lent it knowing it might be torn. Without telling him, there is no permission to tear.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:7:3"},
-   "8.2": {"text": "A tear must be made for that particular person who died.", "term": "Immediately: the time it takes to say \"Shalom alecha, rebbi.\"", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:8:5", "at": [{"en": "Immediately", "he": "כדי דבור"}]},
-   "10.1": {"text": "Adding to the first tear within the seven days would look like the same tear, not one for the new loss.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:10:1"}
+   "4.1": {"q": "Whose sorrow does it create?", "text": "The people who see it: tearing for a child makes them feel the loss.", "term": "", "on": {"en": "A child's garments should be torn", "he": "קורעין לקטן"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:4:1"},
+   "7": {"q": "Why may he not tear it without telling?", "text": "Without being told, the owner never agreed to a tear. Once told, he lent it knowing it might be torn.", "term": "", "on": {"en": "he should not touch the garment", "he": "הרי זה לא יגע בו"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:7:3"},
+   "8.2": {"q": "Why doesn't the first tear count?", "text": "A tear must be made for the particular person who died.", "term": "Immediately: the time it takes to say \"Shalom alecha, rebbi.\"", "on": {"en": "he did not fulfill his obligation", "he": "לא יצא וחיב לקרוע"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:8:1-5", "at": [{"en": "Immediately", "he": "כדי דבור"}]},
+   "10.1": {"q": "Why a new tear within the seven days?", "text": "Adding to the first tear then would look like the same tear, not one for the new loss.", "term": "", "on": {"en": "he should tear his garments again", "he": "אם בתוך שבעה קורע קרע אחר"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Mourning 8:10:1"}
   },
   "splits": { "1": ["ואין קריעה אלא מעמד", "ומהיכן קורע"], "2": ["ויש לו לקרע בפנים"], "3": ["במה דברים אמורים בשאר", "וקורע כל הבגדים שעליו"], "4": ["וחולה שמת לו מת"], "6": ["וכל היוצא בבגד קרוע"], "8": ["וכן מי שאמרו לו"], "10": ["מת לו מת שלישי", "נתמלא מלפניו", "אמרו לו מת אביו"] },
   "takeaways": ["A mourner tears his garment standing, at the front.", "For a parent, tear every garment, by hand.", "A child's garment is torn too, to stir sorrow.", "For a parent, always a new tear, never an addition."]
@@ -12938,19 +12938,18 @@
   "heads": [[1, "Vows follow everyday speech"], [4, "When people use a word both ways"], [6, "What counts as meat"], [7, "How far each food word reaches"], [11, "What produce of the earth includes"], [14, "A word's side meaning isn't included"], [16, "Where a house or city begins"], [17, "Which people a group's name includes"]],
   "notes": {
    "1.2": {"text": "", "term": "Boiled (shaluk): cooked lightly in water, without spices.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:1:1", "at": [{"en": "Boiled", "he": "שלוק"}]},
-   "6.2": {"text": "If an agent sent for meat would check whether to bring fish instead, fish counts as meat in that place.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:6:1-2"},
-   "6.3": {"text": "Entrails are a lesser part of the animal, but still meat. Grasshoppers are not a kind of meat.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:6:5-6"},
-   "7": {"text": "\"Pot food\" means things only brought to a boil, not long cooking.", "term": "Groats and dumplings: crushed grain, and dough, boiled in a pot.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:7:3-5", "at": [{"en": "groats, dumplings", "he": "ריפות ולביבות"}]},
+   "6.3": {"q": "Why entrails, but not grasshoppers?", "text": "Entrails are a lesser part of the animal, but still meat. Grasshoppers aren't a kind of meat at all.", "term": "", "on": {"en": "is permitted to partake of grasshoppers", "he": "ומתר בחגבים"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:6:5-6"},
+   "7": {"q": "How is this narrower than \"anything in a pot\"?", "text": "It covers only foods that need just a boil, not long cooking.", "term": "Groats and dumplings: crushed grain, and dough, boiled in a pot.", "on": {"en": "those foods that are boiled in a pot", "he": "מדברים שמרתיחין אותן בקדרה"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:7:3-5", "at": [{"en": "groats, dumplings", "he": "ריפות ולביבות"}]},
    "8": {"text": "", "term": "Brine: the liquid that seeps out of salted fish.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:8:1", "at": [{"en": "Brine", "he": "ציר"}]},
-   "9": {"text": "\"Grains of wheat\" (chitim) means the kernels, raw or cooked. \"Wheat\" (chitah) means what's made from it, ground or baked.", "term": "Five grains: wheat, barley, spelt, oats and rye.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:9:1-3", "at": [{"en": "five species", "he": "חמשת המינין"}]},
-   "10.1": {"text": "\"Vegetables\" means those eaten raw. Squash is eaten only cooked.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:10:1"},
-   "10.2": {"text": "The vegetable is the main thing, so its water goes with it. The water doesn't pull the vegetable along.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:10:4"},
+   "9": {"q": "Why does \"wheat\" differ from \"grains of wheat\"?", "text": "\"Grains of wheat\" (chitim) means the kernels, raw or cooked. \"Wheat\" (chitah) means what's made from it, ground or baked.", "term": "Five grains: wheat, barley, spelt, oats and rye.", "on": {"en": "I will not taste wheat", "he": "חטה שאני טועם"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:9:1-3", "at": [{"en": "five species", "he": "חמשת המינין"}]},
+   "10.1": {"q": "Why is squash allowed?", "text": "\"Vegetables\" means those eaten raw. Squash is eaten only cooked.", "term": "", "on": {"en": "he is permitted to partake of squash", "he": "מתר בדלועין"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:10:1"},
+   "10.2": {"q": "Why may he eat the vegetable itself?", "text": "The vegetable is the main thing, so its water goes with it. The water doesn't pull the vegetable along.", "term": "", "on": {"en": "he may partake of the cooked food itself", "he": "מתר בשלקות עצמן"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:10:4"},
    "12.2": {"text": "", "term": "Kayitz: figs, so called because they are picked by hand, not cut with a tool.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:12:2", "at": [{"en": "Kayitz", "he": "פרות הקיץ"}]},
    "14.1": {"text": "", "term": "Autumn grapes: late grapes not fit to eat, used for vinegar.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:14:2", "at": [{"en": "grapes that blossom in the fall", "he": "סתוניות"}]},
    "16": {"text": "", "term": "Shabbos limits: 2,000 amos around a city. Outlying areas: nearby houses counted as part of the city.", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:16:2-3", "at": [{"en": "Sabbath limits", "he": "תחומה", "term": "Shabbos limits: 2,000 amos around a city."}, {"en": "Outlying areas", "he": "עבורה", "term": "Outlying areas: nearby houses counted as part of the city."}]},
-   "19.2": {"text": "\"Dark-haired\" means men, who sometimes cover their heads. Women always cover theirs, and children never do.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:19:3"},
-   "20.1": {"text": "The Kusim (Samaritans) kept Shabbos, but went up to Mount Gerizim, not to Yerushalayim.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:20:1-2"},
-   "21": {"text": "Yaakov received Avraham's blessing, so his children are Avraham's offspring.", "term": "", "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:21:1"}
+   "19.2": {"q": "Why are bald men included?", "text": "\"Dark-haired\" means men, who sometimes cover their heads; women always do, and children never. So it means all men, bald or grey too.", "term": "", "on": {"en": "he is forbidden to benefit from men who are bald and grey-haired", "he": "אסור בקרחים ובעלי שיבות"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:19:3"},
+   "20.1": {"q": "Don't the Kusim go on pilgrimage too?", "text": "The Kusim (Samaritans) kept Shabbos, but went up to Mount Gerizim, not to Yerushalayim.", "term": "", "on": {"en": "permitted to benefit from Samaritans", "he": "ומתר בכותים"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:20:1-2"},
+   "21": {"q": "How does this verse include Yaakov's children?", "text": "Yaakov received Avraham's blessing, so his children count as Avraham's offspring.", "term": "", "on": {"en": "And I will give you the blessing of Abraham", "he": "ויתן לך את ברכת אברהם"}, "src": "Steinsaltz", "ref": "Steinsaltz on Mishneh Torah, Vows 9:21:1"}
   },
   "splits": { "1": ["כיצד נדר או נשבע"], "6": ["כיצד מקום שדרכן", "ובכל מקום הנודר מן הבשר"], "10": ["הנודר מן הכרוב", "הנודר מן הרטב"], "12": ["הנודר מפרות הקיץ"], "14": ["מן היין מתר ביין"], "15": ["מן הבית אסור בעליה", "מן הדרגש מתר במטה"], "17": ["נדר מיושבי העיר"], "19": ["נדר מרואי חמה"], "20": ["והנודר מבני נח"], "22": ["שאין הערלה קרויה"] },
   "takeaways": ["A vow means what the words mean where you live.", "Unsure how people use the word? Be strict.", "A vow on grapes doesn't forbid wine.", "A vow from meat includes fowl, not grasshoppers."]
@@ -15544,6 +15543,535 @@
    "Shaving is a mitzvah, but wine is allowed without it.",
    "Shaving over an invalid offering costs thirty more days.",
    "A son may use his late father's nazir money."
+  ]
+ },
+ "Foundations of the Torah 7": {
+  "about": "Who can be a prophet, and how Moshe's prophecy differed.",
+  "heads": [
+   [
+    1,
+    "Who can become a prophet"
+   ],
+   [
+    2,
+    "How prophecy comes to prophets"
+   ],
+   [
+    4,
+    "Prophecy comes only with joy"
+   ],
+   [
+    6,
+    "How Moshe's prophecy was different"
+   ],
+   [
+    7,
+    "When to believe a prophet"
+   ]
+  ],
+  "notes": {
+   "1.3": {
+    "text": "",
+    "term": "Pardes: deep study of the foundations of faith, Maaseh Merkavah and Maaseh Bereishis (chapter 4).",
+    "at": [
+     {
+      "en": "Pardes",
+      "he": "לפרדס"
+     }
+    ],
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 7:1:2"
+   },
+   "1.5": {
+    "text": "",
+    "term": "Ishim: the lowest rank of angels, the ones who speak with prophets (chapter 2).",
+    "at": [
+     {
+      "en": "ishim",
+      "he": "אישים"
+     }
+    ],
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 7:1:9"
+   },
+   "6.3": {
+    "q": "What does \"through an angel\" mean?",
+    "text": "A go-between power stands between the prophet and the message. So he sees it as a parable. Moshe had no go-between, so he saw it clearly.",
+    "term": "",
+    "on": {
+     "en": "through the medium of an angel",
+     "he": "כל הנביאים על ידי מלאך"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 7:6:3-4"
+   },
+   "6.4": {
+    "q": "Who was Moshe speaking to?",
+    "text": "Men who were impure and couldn't bring the Korban Pesach. They asked what their law was, and Moshe waited to hear from Hashem.",
+    "term": "",
+    "on": {
+     "en": "Stand and hear what God will command you",
+     "he": "עמדו ואשמעה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 7:6:9"
+   },
+   "6.5": {
+    "q": "Who was told \"Return to your tents\"?",
+    "text": "All Israel, after Har Sinai, where they heard Hashem's voice like prophets. Then they went back to ordinary life, while Moshe stayed.",
+    "term": "",
+    "on": {
+     "en": "Return to your tents",
+     "he": "שובו לכם לאהליכם"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 7:6:10"
+   },
+   "7.4": {
+    "q": "Where does the verse hint at this?",
+    "text": "The verse says \"a prophet... like me\": like Moshe, he must already stand on a level fit for prophecy.",
+    "term": "",
+    "on": {
+     "en": "Listen to him",
+     "he": "אליו תשמעון"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 7:7:4"
+   },
+   "7.5": {
+    "q": "How could a wonder have another cause?",
+    "text": "It could be done by sorcery or a trick of the eye. Still, since he is fit for prophecy, we presume his sign is real.",
+    "term": "",
+    "on": {
+     "en": "even though he is not a prophet",
+     "he": "ואינו נביא"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 7:7:5-6"
+   }
+  },
+  "splits": {
+   "1": [
+    "ואין הנבואה חלה",
+    "אדם שהוא ממלא",
+    "אלא דעתו פנויה",
+    "ובעת שתנוח עליו"
+   ],
+   "2": [
+    "וכלן כשמתנבאים"
+   ],
+   "3": [
+    "כמו הסלם שראה",
+    "מהם אומרים המשל",
+    "וכלן במשל"
+   ],
+   "4": [
+    "לפיכך בני הנביאים"
+   ],
+   "6": [
+    "ומה הפרש יש",
+    "כל הנביאים על ידי מלאך",
+    "כל הנביאים אין מתנבאים",
+    "ובזה הבטיחו"
+   ],
+   "7": [
+    "ואפשר שישלח",
+    "וכשמשלחים אותו",
+    "ולא כל העושה",
+    "ואפשר שיעשה אות",
+    "כמו שנצטוינו לחתך",
+    "ובדברים האלו"
+   ]
+  },
+  "takeaways": [
+   "Prophecy comes only to a wise, self-controlled person.",
+   "Prophets see parables, and understand them right away.",
+   "Prophecy needs joy, not sadness or laziness.",
+   "Moshe heard Hashem awake, clearly, whenever he wished."
+  ]
+ },
+ "Foundations of the Torah 8": {
+  "about": "Why we believe in Moshe: Har Sinai, not his miracles.",
+  "heads": [
+   [
+    1,
+    "Sinai, not wonders, proved Moshe's prophecy"
+   ],
+   [
+    2,
+    "All Israel are Moshe's witnesses"
+   ],
+   [
+    3,
+    "No wonder can deny Moshe's prophecy"
+   ]
+  ],
+  "notes": {
+   "2.3": {
+    "q": "Which signs did Hashem give him?",
+    "text": "His staff turning into a snake, his hand turning white with tzaraas, and Nile water turning into blood.",
+    "term": "",
+    "on": {
+     "en": "gave him the signs",
+     "he": "בעת שנתן לו האותות"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 8:2:6"
+   },
+   "3.1": {
+    "q": "What does disputing Moshe's prophecy mean?",
+    "text": "Denying the Torah Moshe gave: any of its details or its mitzvos.",
+    "term": "",
+    "on": {
+     "en": "attempts to dispute Moses' prophecy",
+     "he": "ובקש להכחיש נבואתו של משה רבנו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 8:3:1"
+   }
+  },
+  "splits": {
+   "1": [
+    "אלא כל האותות",
+    "ובמה האמינו בו",
+    "וכן הוא אומר",
+    "ומנין שמעמד"
+   ],
+   "2": [
+    "כך משה רבנו",
+    "וזהו שאמר לו",
+    "ידע משה רבנו",
+    "שאני נותן לך",
+    "נמצאת אומר שכל נביא",
+    "כמו שצונו לחתך"
+   ],
+   "3": [
+    "הא למה הדבר דומה",
+    "לפיכך אמרה תורה"
+   ]
+  },
+  "takeaways": [
+   "We believe in Moshe because of Sinai, not miracles.",
+   "All Israel saw and heard Hashem speak to Moshe.",
+   "A later prophet is heeded because the Torah commands it.",
+   "No wonder can prove Moshe's Torah wrong."
+  ]
+ },
+ "Foundations of the Torah 9": {
+  "about": "No prophet can change the Torah, but may order a one-time exception.",
+  "heads": [
+   [
+    1,
+    "No prophet may change the Torah"
+   ],
+   [
+    2,
+    "What a true prophet is for"
+   ],
+   [
+    3,
+    "A prophet's one-time order is obeyed"
+   ],
+   [
+    4,
+    "No prophet may decide a halacha"
+   ],
+   [
+    5,
+    "Never for idol worship, even briefly"
+   ]
+  ],
+  "notes": {
+   "1.2": {
+    "q": "What does \"not in the heavens\" mean here?",
+    "text": "The Torah's laws no longer depend on messages from heaven, such as prophecy. So a prophet can't add to them.",
+    "term": "",
+    "on": {
+     "en": "It is not in the heavens",
+     "he": "לא בשמים היא"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 9:1:2"
+   },
+   "3.4": {
+    "q": "Was the Beis HaMikdash already built then?",
+    "text": "Yes. It already stood in Yerushalayim, so bringing offerings anywhere else was forbidden.",
+    "term": "",
+    "on": {
+     "en": "even though Jerusalem was chosen",
+     "he": "וירושלים נבחרת לכך"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 9:3:6"
+   },
+   "4.1": {
+    "q": "What kind of law is meant here?",
+    "text": "A law whose details the Sages disagree about. Even there, a prophet may not settle it by prophecy.",
+    "term": "",
+    "on": {
+     "en": "the decision follows a certain opinion",
+     "he": "והלכה כדברי פלוני"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 9:4:2"
+   },
+   "5.2": {
+    "q": "Why no one-time exception for idol worship?",
+    "text": "Moshe's Torah says anyone who urges idol worship, even with wonders, is a false prophet, and makes no exception for a short time.",
+    "term": "",
+    "on": {
+     "en": "He is coming to deny the prophecy of Moses",
+     "he": "שהרי בא להכחיש נבואתו של משה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Foundations of the Torah 9:5:3"
+   }
+  },
+  "splits": {
+   "1": [
+    "וכן הוא אומר חקת",
+    "לפיכך אם יעמד",
+    "להוסיף מצוה",
+    "או לגרע מצוה",
+    "או לפרש במצוה",
+    "או שאמר שאותן",
+    "הרי זה נביא שקר",
+    "שהוא ברוך שמו"
+   ],
+   "2": [
+    "לא לעשות דת",
+    "וכן אם צונו",
+    "מצוה לשמע לו"
+   ],
+   "3": [
+    "וכן אם יאמר לנו",
+    "וכן למדנו מחכמים",
+    "כגון אליהו בהר",
+    "ואלו שאלו את אליהו",
+    "ועל הדרך הזאת"
+   ],
+   "4": [
+    "אבל לפי שעה"
+   ],
+   "5": [
+    "ועל זה צוה הכתוב"
+   ]
+  },
+  "takeaways": [
+   "The Torah never changes, and no prophet may change it.",
+   "A proven prophet may order a one-time exception.",
+   "Never listen to a prophet urging idol worship.",
+   "Saying a mitzvah ended forever marks a false prophet."
+  ]
+ },
+ "Nazariteship 9": {
+  "about": "Leftover nazir money, cancelled vows, and doubts about impurity.",
+  "heads": [
+   [
+    1,
+    "What to do with leftover money"
+   ],
+   [
+    4,
+    "Money set aside without naming offerings"
+   ],
+   [
+    8,
+    "A mistaken vow frees the animals"
+   ],
+   [
+    9,
+    "When the vow is cancelled midway"
+   ],
+   [
+    13,
+    "A vow tied to a son's birth"
+   ],
+   [
+    14,
+    "Two nazirim, and one became impure"
+   ],
+   [
+    17,
+    "When he says he wasn't impure"
+   ],
+   [
+    18,
+    "A body lying across the road"
+   ]
+  ],
+  "notes": {
+   "1": {
+    "text": "",
+    "term": "Freewill offerings: the money goes to a Beis HaMikdash fund that buys olos for the mizbeach.",
+    "at": [
+     {
+      "en": "freewill offerings",
+      "he": "לנדבה"
+     }
+    ],
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:1:5"
+   },
+   "2": {
+    "q": "What does \"brought to the Dead Sea\" mean?",
+    "text": "The money is thrown where it is lost for good, so no one can benefit from it.",
+    "term": "",
+    "on": {
+     "en": "should be brought to the Dead Sea",
+     "he": "יוליכם לים המלח"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:2:3"
+   },
+   "3": {
+    "q": "Doesn't part of it belong to a sin offering?",
+    "text": "It does, and such money is normally destroyed. But a tradition from Moshe at Sinai says a nazir's unnamed money all goes to freewill offerings.",
+    "term": "",
+    "on": {
+     "en": "it should be used for freewill offerings",
+     "he": "יפלו לנדבה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:3:2"
+   },
+   "5": {
+    "q": "Why doesn't naming the offerings help here?",
+    "text": "A single object can't be split into parts the way coins can, so naming three offerings doesn't divide it.",
+    "term": "",
+    "on": {
+     "en": "even if he said",
+     "he": "אף על פי שאמר"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:5:2"
+   },
+   "9": {
+    "q": "Why must the sin offering die?",
+    "text": "A husband's cancelling works only from then on, so the animals already became holy. A sin offering no longer needed is left to die.",
+    "term": "",
+    "on": {
+     "en": "the sin offering should be left to die",
+     "he": "החטאת תמות"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:9:5"
+   },
+   "11": {
+    "q": "Why bring them if the vow is cancelled?",
+    "text": "The husband cancels the vow only from that moment on. When she became impure, she was still a nazir.",
+    "term": "",
+    "on": {
+     "en": "bring the sacrifices",
+     "he": "מביאה קרבן טמאה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:11:1"
+   },
+   "13": {
+    "q": "Why are the offerings in doubt?",
+    "text": "He set them aside during the first pregnancy. It is unclear whether he meant only that baby, or any son born later.",
+    "term": "",
+    "on": {
+     "en": "the status of the sacrifices is questionable",
+     "he": "הרי הקרבנות ספק"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:13:3"
+   },
+   "14.3": {
+    "q": "How did neither of them lose anything?",
+    "text": "Together they brought one set for impurity and two for purity: exactly what they would have owed had they known who was impure.",
+    "term": "",
+    "on": {
+     "en": "Thus neither one lost anything",
+     "he": "נמצאו שלא הפסידו"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:14:4"
+   },
+   "15.1": {
+    "q": "Why a bird sin offering and an animal olah?",
+    "text": "A bird sin offering may be brought on a doubt. The animal olah lets him shave if he was pure, since one offering is enough to shave on.",
+    "term": "",
+    "on": {
+     "en": "a fowl as a sin-offering and an animal as a burnt offering",
+     "he": "חטאת העוף ועולת בהמה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:15:2-3"
+   },
+   "15.2": {
+    "q": "Why only minors or women?",
+    "text": "Shaving the whole head removes the peyos, which a man may not do on a mere doubt. Minors and women aren't commanded about peyos.",
+    "term": "",
+    "on": {
+     "en": "unless they are minors or women",
+     "he": "אלא אם כן היו קטנים או נשים"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:15:10-11"
+   },
+   "17.3": {
+    "q": "Why lashes, if only one witness?",
+    "text": "Two witnesses are needed for the sin itself. Whether he is a nazir at all can rest on one witness.",
+    "term": "",
+    "on": {
+     "en": "he is given lashes",
+     "he": "לוקה"
+    },
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:17:3"
+   },
+   "18": {
+    "text": "",
+    "term": "Known impurity: a body people knew was there, not a hidden grave.",
+    "at": [
+     {
+      "en": "a source of impurity that was known",
+      "he": "טמאה ידועה"
+     }
+    ],
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:18:3"
+   },
+   "19": {
+    "text": "",
+    "term": "Move it: shifting a body, even without touching it, also makes a person impure.",
+    "at": [
+     {
+      "en": "nor move it",
+      "he": "שלא יסיט"
+     }
+    ],
+    "src": "Steinsaltz",
+    "ref": "Steinsaltz on Mishneh Torah, Nazariteship 9:19:1"
+   }
+  },
+  "splits": {
+   "12": [
+    "הפריש לו מעות סתומים"
+   ],
+   "14": [
+    "מביאין קרבן טמאה",
+    "וסופרים ימי נזירות"
+   ],
+   "15": [
+    "ואין אחד משניהם"
+   ],
+   "16": [
+    "אבל אם היה עד"
+   ],
+   "17": [
+    "וכן עד שאמר",
+    "אפלו אמר לשנים"
+   ]
+  },
+  "takeaways": [
+   "Leftover money set aside for nazirim buys others' offerings.",
+   "A dead nazir's unnamed money goes to freewill offerings.",
+   "A husband's cancelling works only from then on.",
+   "Walking past a body on a public road: a doubt is pure."
   ]
  }
 }

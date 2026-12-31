@@ -15,3 +15,4 @@ Claude plan) is noticed early.
 | 2026-12-28 | 11 Jan (and Rebels 4–6, Vows 6 notes for 29 Dec rewritten question-first) | Tanya 1, Rambam 1 (+4 upgraded, 26 notes), Chumash 1, reminders 3, quizzes 6, Hayom Yom 1, mitzvos 0 | 2 | 35 | merged |
 | 2026-12-29 | 12 Jan (and Rebels 7, Mourning 1–2, Vows 7 notes for 30 Dec rewritten question-first) | Tanya 1, Rambam 4 (+4 upgraded, 29 notes), Chumash 1, reminders 4, quizzes 8, Hayom Yom 1, mitzvos 0 | 1 | 54 | merged |
 | 2026-12-30 | 13 Jan (and Mourning 3–5, Vows 8 notes for 31 Dec rewritten question-first) | Tanya 1, Rambam 4 (+4 upgraded, 26 notes), Chumash 1, reminders 4, quizzes 8, Hayom Yom 1, mitzvos 0 | 1 | 44 | merged |
+| 2026-12-31 | 14 Jan (and Mourning 6–8, Vows 9 notes for 1 Jan rewritten question-first) | Tanya 1, Rambam 4 (+4 upgraded, 25 notes), Chumash 1, reminders 4, quizzes 8, Hayom Yom 1, mitzvos 0 | 1 | 25 | merged |
