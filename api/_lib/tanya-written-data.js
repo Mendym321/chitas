@@ -899,4 +899,13 @@ export const WRITTEN = {
     ['So the verse\'s "very near" isn\'t said of them: the Gemara calls the wicked "dead" even in their lifetime. {{src:Berachos 18b|Berakhot 18b:3}}', [['לשבר הקליפות', 'in order to shatter'], ['שהם מסך מבדיל', 'which form a sundering'], ['על ידי שבירת לבו', 'by means of contriteness'], ['כמו שכתוב בזהר', 'as is explained in'], ['שעל ידי לב נשבר', 'For through breaking'], ['עיין שם פרשת', 'see ibid. on']], 'The wicked must first do teshuvah'],
   ],
 },
+'Likkutei Amarim 17|7|end': {
+  flow: 'bridges',
+  recap: 'Yesterday: the wicked must first do teshuvah, breaking the kelipos with a broken heart. Today he explains what that teshuvah does above.',
+  summary: 'This is "lower teshuvah": sin brings the G-dly spark in a person down into exile under the animal soul, and a broken heart breaks evil\'s hold and lifts the Shechinah back up.',
+  segs: [
+    ['', [['להעלות ה״א תתאה', 'whereby the lower'], ['שהוא סוד גלות', 'which is the mystery', 'The "lower hey" is the last letter of Hashem\'s four-letter Name; the word teshuvah can be read "return the hey." {{src:Translator\'s note|}}'], ['כמאמר רבותינו', 'as our Rabbis'], ['דהיינו כשאדם עושה', 'That is to say', '', 'Sin sends the G-dly spark into exile'], ['מוריד וממשיך לשם', 'he degrades and brings'], ['המלובשים בו', 'that are clothed within'], ['שבלבו שבחלל השמאלי', 'which is in the left'], ['המולכת בו', 'which reigns over him'], ['ונפש רוח נשמה כבושים', 'while the nefesh', 'The "small city" is the body, which chapter 9 described as a city that both souls fight to rule. {{src:Tanya, chapter 9|Tanya, Part I; Likkutei Amarim 9:5}}']], 'Teshuvah lifts the Shechinah from exile'],
+    ['', [['ונשברה רוח הטומאה', 'and the spirit of'], ['היא קמה מנפילתה', 'then [the Shechinah] rises']], 'A broken heart raises the Shechinah'],
+  ],
+},
 };
