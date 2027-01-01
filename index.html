@@ -279,14 +279,24 @@
     #reader-head { position:absolute !important; top:0; left:0; right:0; z-index:6; transform:translateY(calc(-1 * var(--bar-off, 0px))); will-change:transform; }
     #reader-bottom-bar { position:absolute !important; bottom:0; left:0; right:0; z-index:6; transform:translateY(calc(var(--bar-k, 0) * var(--rb, 60px))); will-change:transform; }
     #reader-progress-wrap { position:absolute; top:0; left:0; right:0; z-index:5; transform:translateY(calc(var(--rh, 52px) - var(--bar-off, 0px))); }
-    #native-reader { padding-top:var(--rh, 52px); padding-bottom:var(--rb, 60px); }
+    #native-reader { padding-top:calc(var(--rh, 52px) + 11px); padding-bottom:var(--rb, 60px); }   /* + the progress line under the bar */
+    /* Shnayim Mikra's aliyah buttons stay just under the progress line, wherever
+       the top bar is (they used to stay where the bar ends, floating over the
+       text once it slid away, and half under the line while it's there) */
+    #native-reader .smk-jump { top:calc(-1 * var(--bar-off, 0px)); }
+    #chabad-panel.bars-anim .smk-jump { transition:top .26s cubic-bezier(.2,.8,.25,1); }
+    /* The page's own colour from the top bar down to the progress line, so the
+       text doesn't show through the gap as it scrolls under them */
+    #chabad-panel::before { content:''; position:absolute; top:0; left:0; right:0; height:11px; z-index:5; background:var(--bg); pointer-events:none; transform:translateY(calc(var(--rh, 52px) - var(--bar-off, 0px))); }
+    #chabad-panel.bars-anim::before { transition:transform .26s cubic-bezier(.2,.8,.25,1); }
+    #reader-progress-wrap { z-index:6; }
     #chabad-panel.bars-anim #reader-head, #chabad-panel.bars-anim #reader-bottom-bar, #chabad-panel.bars-anim #reader-progress-wrap { transition:transform .26s cubic-bezier(.2,.8,.25,1); }
     #chabad-panel.bars-away #reader-head, #chabad-panel.bars-away #reader-bottom-bar { pointer-events:none; }
     #reader-settings-popover { top:56px !important; max-height:calc(100% - 64px); }
   }
   /* The settings box scrolls inside itself when it's taller than the screen */
   #reader-settings-popover { max-height:calc(100% - 80px); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
-  @media (prefers-reduced-motion: reduce) { #chabad-panel.bars-anim #reader-head, #chabad-panel.bars-anim #reader-bottom-bar, #chabad-panel.bars-anim #reader-progress-wrap { transition:none !important; } }
+  @media (prefers-reduced-motion: reduce) { #chabad-panel.bars-anim #reader-head, #chabad-panel.bars-anim #reader-bottom-bar, #chabad-panel.bars-anim #reader-progress-wrap, #chabad-panel.bars-anim::before, #chabad-panel.bars-anim .smk-jump { transition:none !important; } }
   .ps-modal-close, .wb-x { position:relative; }
   .ps-modal-close::after, .wb-x::after { content:''; position:absolute; inset:-7px; border-radius:50%; }   /* the sheets' × : 30 → 44 */
   html .ps-add-btn { min-height:44px; }                                                                      /* Add extra learning: 40 → 44 */                                                  /* Mark as learned, Quiz yourself: 43 → 50, the size of iOS's large buttons */   /* the bar runs to the edge; its buttons stop where the home bar's area begins */   /* the welcome is exactly the screen: no room kept for the tab bar */   /* the welcome's dark, even when the page is pulled past its ends */
@@ -1169,7 +1179,7 @@ html.reader-open, html.reader-open body { overflow: hidden; }
 .ml-ask .ml-p { display:block; }
 .ml-ask-b { display:flex; gap:8px; margin-top:8px; width:100%; }
 .ml-sub .ml-n { font-weight:600; padding-left:14px; }
-#smk-card { display:block; width:100%; text-align:left; margin:12px 0 0; padding:16px 18px; border:none; border-left:4px solid #9C6B30; border-radius:var(--r-m); background:var(--card2); color:inherit; cursor:pointer; font:inherit; }
+#smk-card { display:block; width:100%; text-align:left; margin:16px 0 0; padding:16px 18px; border:none; border-radius:var(--r-m); background:var(--card2); color:inherit; cursor:pointer; font:inherit; }   /* the same card as the Hayom Yom one below it: same gap, same edge */
 .smk-card-t { font-family:var(--read-font); font-size:17px; line-height:1.45; color:var(--t2); }
 #thought { display:block; width:100%; text-align:left; margin:16px 0 0; padding:16px 18px; border:none; border-radius:var(--r-m); background:var(--card2); color:inherit; cursor:pointer; font:inherit; }
 .thought-k { font:800 16px var(--ui-font); color:var(--t1); margin-bottom:4px; }
@@ -1459,6 +1469,7 @@ html.kp-open, html.kp-open body { overflow:hidden; }
 .wn-txt { padding:18px 22px 4px; text-align:center; }
 /* Learning with: the rare line under the four after finishing the day (_lwAsk) */
 #lw-ask { display:flex; align-items:center; gap:12px; margin:18px 2px 2px; font-family:var(--ui-font); }
+#lw-ask[hidden] { display:none; }   /* hidden, it kept its 20px: an extra gap above the Hayom Yom card */
 #lw-ask .lwq-ic { flex:none; width:34px; height:22px; position:relative; }
 #lw-ask .lwq-ic i { position:absolute; top:0; width:22px; height:22px; border-radius:50%; border:2px solid var(--t3); }
 #lw-ask .lwq-ic i + i { left:12px; }
@@ -1906,6 +1917,13 @@ html.back #onboarding, html.back #ob-bg-glow { display:none !important; }   /* b
   font-weight: 100 900;
   font-display: swap;
 }
+/* The inverted nun (׆: Tehillim 107, Bamidbar 10:35-36) isn't in OT Siddur,
+   Vilna or Heilig, so the phone drew it from whatever font it had, thick and
+   too big, like a broken bracket. Taamey Frank has a fine one, the weight of
+   the verse numbers: only that one letter comes from it (unicode-range) */
+@font-face { font-family:'OTSiddur'; src:url('/fonts/TaameyFrankCLM-Medium.ttf') format('truetype'); font-weight:100 900; unicode-range:U+05C6; font-display:swap; }
+@font-face { font-family:'Vilna'; src:url('/fonts/TaameyFrankCLM-Medium.ttf') format('truetype'); font-weight:100 900; unicode-range:U+05C6; font-display:swap; }
+@font-face { font-family:'DachHeilig'; src:url('/fonts/TaameyFrankCLM-Medium.ttf') format('truetype'); font-weight:100 900; unicode-range:U+05C6; font-display:swap; }
 /* Likkutei Torah: bold stays regular-weight Heilig at medium size (1.15em) —
    matches the "rest of dibbur hamaschil" treatment throughout */
 .lt-body b, .lt-body strong {
