@@ -908,4 +908,14 @@ export const WRITTEN = {
     ['', [['ונשברה רוח הטומאה', 'and the spirit of'], ['היא קמה מנפילתה', 'then [the Shechinah] rises']], 'A broken heart raises the Shechinah'],
   ],
 },
+'Likkutei Amarim 18|1|3': {
+  flow: 'bridges',
+  intro: 'Chapter 17 said that thinking about Hashem\'s greatness brings love, at least in the mind. Here the Alter Rebbe goes further: the verse says "very" near, even for someone who can\'t do that.',
+  summary: 'Even someone who can\'t think his way to love and awe can keep all the mitzvos with real love and fear: the hidden love every Jew inherits from the Avos. Next he explains its roots.',
+  segs: [
+    ['', [], 'Why the verse says "very" near'],
+    ['', [['ואין לו לב להבין', 'and who has no heart'], ['להוליד ממנה דחילו', 'to produce therefrom awe'], ['אף על פי כן קרוב אליו', 'however, it is a', 'Love and awe "in his mind and understanding alone" stay in thought without stirring his feelings. This person can\'t reach even that. {{src:Translator\'s note|}}'], ['ותלמוד תורה כנגד כולן', 'and the “study of the Torah'], ['בפיו ובלבבו ממש', 'in his very mouth'], ['שהיא אהבה מסותרת', 'namely, the hidden love']], 'Very near, even without deep understanding'],
+    ['', [['ואיך היא ירושה לנו', 'how it became our']], 'First, where this love comes from'],
+  ],
+},
 };
