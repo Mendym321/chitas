@@ -279,7 +279,11 @@
     #reader-head { position:absolute !important; top:0; left:0; right:0; z-index:6; transform:translateY(calc(-1 * var(--bar-off, 0px))); will-change:transform; }
     #reader-bottom-bar { position:absolute !important; bottom:0; left:0; right:0; z-index:6; transform:translateY(calc(var(--bar-k, 0) * var(--rb, 60px))); will-change:transform; }
     #reader-progress-wrap { position:absolute; top:0; left:0; right:0; z-index:5; transform:translateY(calc(var(--rh, 52px) - var(--bar-off, 0px))); }
-    #native-reader { padding-top:calc(var(--rh, 52px) + 11px); padding-bottom:var(--rb, 60px); }   /* + the progress line under the bar */
+    #native-reader { padding-top:calc(var(--rh, 52px) + 11px); padding-bottom:0; }   /* + the progress line under the bar */
+    /* Room for "Mark as learned" after the text, so the last lines can scroll up
+       clear of it (the reader's own bottom padding didn't give that room: at the
+       very end the button still sat over the last line) */
+    #native-reader-content::after { content:''; display:block; height:calc(var(--rb, 60px) + 12px); }
     /* Shnayim Mikra's aliyah buttons stay just under the progress line, wherever
        the top bar is (they used to stay where the bar ends, floating over the
        text once it slid away, and half under the line while it's there) */
