@@ -291,7 +291,7 @@
     #chabad-panel.bars-anim::before { transition:transform .26s cubic-bezier(.2,.8,.25,1); }
     #reader-progress-wrap { z-index:6; }
     #chabad-panel.bars-anim #reader-head, #chabad-panel.bars-anim #reader-bottom-bar, #chabad-panel.bars-anim #reader-progress-wrap { transition:transform .26s cubic-bezier(.2,.8,.25,1); }
-    #chabad-panel.bars-away #reader-head, #chabad-panel.bars-away #reader-bottom-bar { pointer-events:none; }
+    #chabad-panel.bars-away #reader-head, #chabad-panel.bot-away #reader-bottom-bar { pointer-events:none; }
     #reader-settings-popover { top:56px !important; max-height:calc(100% - 64px); }
   }
   /* The settings box scrolls inside itself when it's taller than the screen */
@@ -6886,6 +6886,11 @@ let _scrollSaveTimer = null;
 // back at the top and at the end ("Mark as learned"), and on a tap on the text.
 const _sideways = window.matchMedia?.('(orientation: landscape) and (max-height: 520px)');
 let _barsLastY = 0, _barOff = 0, _barH = 0, _barSettle = null;
+// "Mark as learned" at the foot: once it has slid away, scrolling back up in
+// the middle of the text brings back only the top bar; the button would only
+// cover the lines you're reading. It comes back at the end, at the very top,
+// and on a tap on the text.
+let _botAway = false;
 function _barsMeasure() {
   const panel = document.getElementById('chabad-panel'), head = document.getElementById('reader-head'), bottom = document.getElementById('reader-bottom-bar');
   if (!panel || !head || !bottom) return;
@@ -6899,12 +6904,15 @@ function _barsSet(off, animate) {
   _barOff = Math.max(0, Math.min(_barH, off));
   panel.classList.toggle('bars-anim', !!animate);
   panel.style.setProperty('--bar-off', _barOff.toFixed(1) + 'px');
-  panel.style.setProperty('--bar-k', _barH ? (_barOff / _barH).toFixed(3) : '0');
+  if (_barH > 0 && _barOff >= _barH - .5) _botAway = true;
+  panel.style.setProperty('--bar-k', _botAway ? '1' : _barH ? (_barOff / _barH).toFixed(3) : '0');
   panel.classList.toggle('bars-away', _barH > 0 && _barOff >= _barH - .5);
+  panel.classList.toggle('bot-away', _botAway);
 }
 function _readerBars(away) {
   if (away && !_sideways?.matches) away = false;
-  if (!away && _barOff === 0) return;
+  if (!away && _barOff === 0 && !_botAway) return;
+  if (!away) _botAway = false;
   _barsMeasure();
   _barsSet(away ? _barH : 0, true);
 }
@@ -6923,12 +6931,13 @@ function _readerBarsOnScroll(reader) {
   if (!_sideways?.matches) return;
   if (!_barH) _barsMeasure();
   clearTimeout(_barSettle);
-  if (y + reader.clientHeight >= reader.scrollHeight - 30) { _barsSet(0, true); return; }   // the end: "Mark as learned" in view
+  if (y + reader.clientHeight >= reader.scrollHeight - 30) { _botAway = false; _barsSet(0, true); return; }   // the end: "Mark as learned" in view
+  if (y <= 0 && _botAway) { _botAway = false; _barsSet(0, true); return; }                  // back at the very top: both bars, as when it opened
   if (_settingsOpen || document.getElementById('reader-menu')) return;
   _barsSet(Math.min(_barOff + dy, Math.max(0, y)), false);                                 // with the finger; never hidden above the top of the text
   _barSettle = setTimeout(() => { if (_barOff > 0 && _barOff < _barH) _barsSet(_barOff > _barH / 2 ? _barH : 0, true); }, 140);
 }
-_sideways?.addEventListener?.('change', () => { _barsMeasure(); _barsSet(0, false); });
+_sideways?.addEventListener?.('change', () => { _botAway = false; _barsMeasure(); _barsSet(0, false); });
 (function watchBars() {   // their heights, kept up to date (the text size, a longer title)
   if (!window.ResizeObserver) return;
   if (document.readyState === 'loading') return document.addEventListener('DOMContentLoaded', watchBars);
@@ -6937,9 +6946,11 @@ _sideways?.addEventListener?.('change', () => { _barsMeasure(); _barsSet(0, fals
 })();
 // A tap on the text (not on a link, a note or a button) brings the bars back, or sends them away
 document.addEventListener('click', e => {
-  if (!_sideways?.matches || !e.target.closest?.('#native-reader') || e.target.closest('a, button, input, sup, [onclick], [role="button"], .fn-ref, .tz-fn')) return;
+  if (!_sideways?.matches || !e.target.closest?.('#native-reader')) return;
+  // (only a link or button inside the text counts: the whole reader panel has an onclick, which made every tap look like one)
+  if (e.target.closest('a, button, input, sup, [onclick], [role="button"], .fn-ref, .tz-fn')?.closest('#native-reader')) return;
   if (window.getSelection?.().toString()) return;
-  _readerBars(_barOff < _barH / 2);
+  _readerBars(_barOff < _barH / 2 && !_botAway);
 });
 
 function onReaderScroll() {
